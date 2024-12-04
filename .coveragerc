@@ -1,0 +1,36 @@
+[run]
+data_file = _output/.coverage
+
+[coverage:run]
+branch = True
+source = src/palm_tracer  # Analyse seulement ce module
+disable_warnings = couldnt-parse
+
+[coverage:report]
+# Exclure toutes les lignes de code dans les fichiers de test, exemples, le main et les init
+omit =
+	*/shibokensupport/*      ; shiboken créer des fichiers virtuels qui n'existent pas
+    */signature_bootstrap.py ; idem
+    */pyscript*              ; idem
+    src/palm_tracer/_tests/*
+    examples/*
+    main.py
+    conftest.py
+    __init__.py
+
+# Évite les messages "couldn't parse" restants lors du report (à cause de shiboken)
+ignore_errors = True
+
+exclude_lines =
+    # Ces commentaires excluent des lignes spécifiques si elles sont détectées
+    pragma: no cover
+
+exclude_also =
+	# Cas particulier pour hack les importations cycliques
+	if TYPE_CHECKING:
+	# Aucun appel de fichier lors des tests pour le code coverage
+	if __name__ == "__main__":
+    # Fonctions retournant un viewer Napari + QWidget
+    ^\s*def create_.*-> tuple\[napari\.Viewer,\s*QWidget\]:
+    # Fonctions prenant un viewer Napari en argument
+    ^\s*def open_.*\(_viewer:\s*["']napari\.viewer\.Viewer["']\s*=\s*None,\s*\)\s*->\s*QWidget:

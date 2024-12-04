@@ -2,19 +2,22 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: check-docstring-first
-      - id: end-of-file-fixer
-      - id: trailing-whitespace
-        exclude: ^\.napari-hub/.*
-      - id: check-yaml # checks for correct yaml syntax for github actions ex.
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.1
-    hooks:
-      - id: ruff
-  - repo: https://github.com/psf/black
-    rev: 24.10.0
-    hooks:
-      - id: black
+      - id: check-docstring-first       # Vérifie une erreur courante consistant à placer du code avant le docstring.
+      - id: check-builtin-literals      # Exige une syntaxe littérale lors de l'initialisation de types intégrés Python vides ou nuls.
+      - id: check-case-conflict         # Recherche les fichiers dont les noms pourraient être en conflit sur un système de fichiers insensible à la casse.
+      - id: check-illegal-windows-names # Recherche les fichiers qui ne peuvent pas être créés sous Windows.
+      - id: check-json                  # Tente de charger tous les fichiers JSON pour vérifier la syntaxe.
+      - id: check-toml                  # Tente de charger tous les fichiers TOML pour vérifier la syntaxe.
+      - id: check-xml                   # Tente de charger tous les fichiers XML pour vérifier la syntaxe.
+      - id: check-yaml                  # Tente de charger tous les fichiers YAML pour vérifier la syntaxe.
+      - id: end-of-file-fixer           # Assure que les fichiers se terminent par une nouvelle ligne et uniquement par une nouvelle ligne.
+      - id: name-tests-test             # Vérifie que les fichiers de test sont nommés correctement.
+        args: [ --pytest-test-first ]   # Assure que les tests correspondent au style test_.*\.py
+        exclude: ^tests/(Big_Data|Monitoring|Monitoring_tests|Utils)[.]py$  # Fichiers de support et test de monitoring lancé séparément.
+      - id: trailing-whitespace         # Supprime les espaces de fin de ligne.
+        args: [ --markdown-linebreak-ext=md ] # Exception pour les fichiers Markdown
+        exclude: ^\.napari-hub/.*       # Exclusion du dossier
+  # Napari pre-commit Hook
   - repo: https://github.com/tlambert03/napari-plugin-checks
     rev: v0.3.0
     hooks:
@@ -24,3 +27,4 @@ repos:
     rev: v1.9.0
     hooks:
       - id: mypy
+        additional_dependencies: ["types-docutils>=0.22"]

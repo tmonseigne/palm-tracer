@@ -3,9 +3,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# C extensions
-*.so
-
 # Distribution / packaging
 .Python
 env/
@@ -70,6 +67,7 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/api/
 
 # PyBuilder
 .pybuilder/
@@ -103,7 +101,6 @@ celerybeat.pid
 # Environments
 .env
 .venv
-env/
 venv/
 ENV/
 env.bak/
@@ -136,15 +133,23 @@ cython_debug/
 # OS
 .DS_Store
 
-# written by setuptools_scm
-****REMOVED***_version.py
-
 # Pycharm and VSCode
 .idea/
 .vscode/
 
 # Artifacts
-*docs/generated/*
-****REMOVED***output/**
-*reports/**
-*tests/reports/**
+reports/
+_output/**
+
+*.docx
+*_PALM_Tracer/
+
+scripts_tests/
+!docs/reports/
+
+AGENTS.md
+
+/src/palm_tracer/_tests/output/
+/src/palm_tracer/_tests/input/tmp/
+/src/palm_tracer/_tests/input/big input/
+!/src/palm_tracer/_tests/input/ref/**
