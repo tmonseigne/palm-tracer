@@ -3,7 +3,7 @@ data_file = _output/.coverage
 
 [coverage:run]
 branch = True
-source = src/palm_tracer  # Analyse seulement ce module
+source = palm_tracer  # Analyse seulement ce module
 disable_warnings = couldnt-parse
 
 [coverage:report]
@@ -12,7 +12,7 @@ omit =
 	*/shibokensupport/*      ; shiboken créer des fichiers virtuels qui n'existent pas
     */signature_bootstrap.py ; idem
     */pyscript*              ; idem
-    src/palm_tracer/_tests/*
+    palm_tracer/_tests/*
     examples/*
     main.py
     conftest.py

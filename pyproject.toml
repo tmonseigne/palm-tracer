@@ -84,7 +84,6 @@ build-backend = "setuptools.build_meta"
 include-package-data = true
 
 [tool.setuptools.packages.find]
-where = ["src"]
 include = ["palm_tracer"]
 exclude = ["docs", "tests"]
 

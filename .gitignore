@@ -149,7 +149,7 @@ scripts_tests/
 
 AGENTS.md
 
-/src/palm_tracer/_tests/output/
-/src/palm_tracer/_tests/input/tmp/
-/src/palm_tracer/_tests/input/big input/
-!/src/palm_tracer/_tests/input/ref/**
+/palm_tracer/_tests/output/
+/palm_tracer/_tests/input/tmp/
+/palm_tracer/_tests/input/big input/
+!/palm_tracer/_tests/input/ref/**
