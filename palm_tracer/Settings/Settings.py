@@ -13,8 +13,7 @@ La classe :class:`.Settings` est conçue pour interagir directement avec l'inter
 
 from dataclasses import dataclass, field
 
-from palm_tracer.Settings import Calibration
-from palm_tracer.Settings.BaseSettingGroup import BaseSettingGroup
+from palm_tracer.Settings.Groups import *
 
 
 ##################################################
@@ -30,7 +29,9 @@ class Settings:
 	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
+		self._groups["Batch"] = Batch()
 		self._groups["Calibration"] = Calibration()
+		self._groups["Localisation"] = Localisation()
 
 	##################################################
 	def reset(self):
