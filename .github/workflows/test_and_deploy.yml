@@ -183,10 +183,7 @@ jobs:
 
       # Génération de la documentation Sphinx en français et en anglais
       - name: Build documentation
-        run: |
-          python ./docs/tools/generate_api_files.py  # Génération de l'API
-          python ./docs/tools/generate_test_reports_toc.py  # Mise à jour du fichier principal des rapports de test
-          sphinx-build -b html -D language=fr docs docs/_build/html
+        run: python docs/tools/generate_doc.py --ci
 
       # Calcul du badge de lignes de code
       - name: Compute LOC badge

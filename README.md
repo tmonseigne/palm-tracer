@@ -42,6 +42,17 @@ You can install `palm-tracer` via [pip]:
 
 Contributions are very welcome. Tests can be run with [tox], please ensure the coverage at least stays the same before you submit a pull request.
 
+To build the documentation locally, install the `documentation` extra and make sure Graphviz (`dot`) is on your `PATH`.
+From the repository root, run:
+
+```sh
+python docs/tools/generate_doc.py
+```
+
+The script refreshes the local test and monitoring reports when available and regenerates the API reference and class diagrams.
+It builds the French HTML in `docs/_build/html`.
+GitHub Actions uses `--ci` to include the downloaded reports.
+
 ## License
 
 Distributed under the terms of the [GNU AGPL v3.0] license,

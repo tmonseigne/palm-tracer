@@ -36,6 +36,7 @@ PALM Tracer est un logiciel tout-en-un pour l'analyse des données de microscopi
 
    license
    user
+   diagram
    api/palm_tracer
    todo
    tests
