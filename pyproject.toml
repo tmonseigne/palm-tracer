@@ -61,6 +61,7 @@ testing = [
 ]
 
 documentation = [
+	"pylint", # .       Fournit pyreverse pour les diagrammes de classes
 	"sphinx",
 	"sphinx-autobuild",
 	"sphinx-copybutton",
