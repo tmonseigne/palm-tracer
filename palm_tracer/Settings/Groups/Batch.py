@@ -9,15 +9,12 @@ Fichier contenant la classe `Batch` dérivée de `BaseSettingGroup`, qui regroup
   - **Mode (Combo)** : Méthode d'utilisation du Batch (chaque fichier est traité séparément ou l'ensemble des fichiers correspondent à une seule
   acquisition).
 
-.. todo::
-   Changer le Add File et Files vers un seul setting FileList plus complet
-
 """
 
 from dataclasses import dataclass
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
-from palm_tracer.Settings.Types import Combo, BrowseFile
+from palm_tracer.Settings.Types import Combo, FileList
 
 
 ##################################################
@@ -34,7 +31,6 @@ class Batch(BaseSettingGroup):
 	"""
 
 	setting_list = {
-			"Add File": [BrowseFile, ["Add File", ""]],
-			"Files":    [Combo, ["Files", 0, [""]]],
+			"Files": [FileList, ["Files", 0, []]],
 			"Mode":     [Combo, ["Mode", 0, ["Each File separately", "All in One"]]],
 			}
