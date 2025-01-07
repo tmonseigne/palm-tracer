@@ -21,6 +21,7 @@ class BrowseFile(BaseSettingType):
 	Attributs :
 			- **label (str)** : Nom du paramètre à afficher.
 			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
+			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
 			- **default (str)** : Valeur par défaut du paramètre.
 			- **value (str)** : Valeur actuelle du paramètre.
 			- **box (QLineEdit)** : Objet QT permettant de manipuler le paramètre.
@@ -58,16 +59,14 @@ class BrowseFile(BaseSettingType):
 	def to_dict(self) -> dict[str, Any]:
 		return {"type": type(self).__name__, "label": self.label, "value": self.value}
 
+	##################################################
+	def update_from_dict(self, data: dict[str, Any]):
+		self.label = data.get("label", "")
+		self.set_value(data.get("value", ""))
+
 	# ==================================================
 	# endregion  Parsing
 	# ==================================================
-
-	##################################################
-	@classmethod
-	def from_dict(cls, data: dict[str, Any]) -> "BrowseFile":
-		res = cls(data.get("label", ""))
-		res.set_value(data.get("value", ""))
-		return res
 
 	# ==================================================
 	# region Initialization

@@ -20,6 +20,7 @@ class CheckBox(BaseSettingType):
 	Attributs :
 			- **label (str)** : Nom du paramètre à afficher.
 			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
+			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
 			- **default (bool)** : Valeur par défaut du paramètre.
 			- **value (bool)** : Valeur actuelle du paramètre.
 			- **box (QSpinBox)** : Objet QT permettant de manipuler le paramètre.
@@ -56,11 +57,10 @@ class CheckBox(BaseSettingType):
 		return {"type": type(self).__name__, "label": self.label, "default": self.default, "value": self.value}
 
 	##################################################
-	@classmethod
-	def from_dict(cls, data: dict[str, Any]) -> "CheckBox":
-		res = cls(data.get("label", ""), data.get("default", False))
-		res.set_value(data.get("value", False))
-		return res
+	def update_from_dict(self, data: dict[str, Any]):
+		self.label = data.get("label", "")
+		self.default = data.get("default", False)
+		self.set_value(data.get("value", False))
 
 	# ==================================================
 	# region Initialization

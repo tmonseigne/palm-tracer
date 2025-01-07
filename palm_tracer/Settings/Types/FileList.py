@@ -99,17 +99,17 @@ class FileList(BaseSettingType):
 	def to_dict(self) -> dict[str, Any]:
 		return {"type": type(self).__name__, "label": self.label, "default": self.default, "items": self.items, "value": self.value}
 
+	##################################################
+	def update_from_dict(self, data: dict[str, Any]):
+		self.label = data.get("label", "")
+		self.default = data.get("default", False)
+		self.items = data.get("items", [""])
+		self.set_value(data.get("value", self.default))
+
 	# ==================================================
 	# endregion Sérialisation
 	# ==================================================
 
-
-	##################################################
-	@classmethod
-	def from_dict(cls, data: dict[str, Any]) -> "FileList":
-		res = cls(data.get("label", ""), data.get("default", 0), data.get("items", [""]))
-		res.set_value(data.get("value", res.default))
-		return res
 
 	# ==================================================
 	# region Initialization
@@ -118,7 +118,6 @@ class FileList(BaseSettingType):
 	def initialize(self):
 		super().initialize()							 # Appelle l'initialisation de la classe mère.
 		self.box = QComboBox(None)						 # Création de la boite.
-		self.box.setFixedWidth(150)	  # Réduire la largeur de la boite.
 		self.update_box()								  # Ajout des choix possibles.
 		self.set_value(self.default)					  # Définition de la valeur.
 
