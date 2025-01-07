@@ -4,16 +4,22 @@ Module contenant la classe `PALMTracerWidget` pour l'interface principale de l'a
 Ce module définit la classe `PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
 Elle contient des sections de paramètres organisées sous forme de layout,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
+
+.. todo::
+   Ajouter un logger
+
 """
 
 import ctypes
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from qtpy.QtWidgets import QHBoxLayout, QPushButton, QWidget
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QFileDialog, QPushButton, QVBoxLayout, QWidget
 
 from palm_tracer.Settings import Settings
-from palm_tracer.Tools import print_warning
+from palm_tracer.Tools import open_json, print_warning, save_json
 
 if TYPE_CHECKING: import napari  # pragma: no cover
 
@@ -36,12 +42,7 @@ class PALMTracerWidget(QWidget):
 		self.settings = Settings()
 		self.dll = dict[str, ctypes.CDLL]()
 		self._load_dll()
-
-		btn = QPushButton("Start Processing")
-		btn.clicked.connect(self.on_click)
-
-		self.setLayout(QHBoxLayout())
-		self.layout().addWidget(btn)
+		self._init_ui()
 
 	##################################################
 	def _load_dll(self):  # pragma: no cover
@@ -56,7 +57,49 @@ class PALMTracerWidget(QWidget):
 			else: print_warning(f"Le fichier DLL '{dll_filename}' est introuvable.")
 
 	##################################################
-	def on_click(self):
-		"""Action lors d'un clic"""
+	def _init_ui(self):
+		# Base
+		self.setLayout(QVBoxLayout())
+		self.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
+
+		# Load Setting Button
+		btn = QPushButton("Load Setting")
+		btn.clicked.connect(self.load_setting)
+		self.layout().addWidget(btn)
+
+		# Settings
+		for key in self.settings: self.layout().addLayout(self.settings[key].layout)
+
+		# Launch Button
+		btn = QPushButton("Start Processing")
+		btn.clicked.connect(self.process)
+		self.layout().addWidget(btn)
+
+	##################################################
+	def load_setting(self):
+		"""Action lors d'un clic sur le bouton Load setting."""
+		print("Load settings...")
+		file_name, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier de paramètres", ".", "Fichiers JSON (*.json)")
+		self.settings.update_from_dict(open_json(file_name))
+		print(f"Setting loaded with the file \"{file_name}\".")
+
+	##################################################
+	def process(self):
+		"""Action lors d'un clic sur le bouton process"""
 		print(f"napari has {len(self.viewer.layers)} layers")
+		print("Start Processing.")
+
+		# Output directory management
+		output = self.settings.get_output_path()
+		os.makedirs(output, exist_ok=True)
+		print(f"Output directory: {output}")
+
+		# Save settings
+		print("Settings :")
 		print(self.settings)
+		save_json(f"{output}/settings.json", self.settings.to_dict())
+		print("Settings saved.")
+
+		# Process
+		# ........
+		print("Process Finished.")

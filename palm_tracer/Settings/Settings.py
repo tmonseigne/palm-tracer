@@ -12,6 +12,7 @@ La classe :class:`.Settings` est conçue pour interagir directement avec l'inter
 """
 
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 from palm_tracer.Settings.Groups import *
 
@@ -32,6 +33,8 @@ class Settings:
 		self._groups["Batch"] = Batch()
 		self._groups["Calibration"] = Calibration()
 		self._groups["Localisation"] = Localisation()
+		self._groups["Batch"].activate()
+		self._groups["Calibration"].activate()
 
 	##################################################
 	def reset(self):
@@ -72,6 +75,11 @@ class Settings:
 		"""Surcharge pour obtenir l'itérable des clés"""
 		return iter(self._groups)
 
+	##################################################
+	def get_output_path(self, suffix: str = "_PALM_Tracer"):
+		""" Récupère le chemin des dossiers de sortie des fichiers PALM Tracer"""
+		return cast(Batch, self._groups["Batch"]).get_path(suffix)
+
 	# ==================================================
 	# endregion Getter/Setter
 	# ==================================================
@@ -79,6 +87,25 @@ class Settings:
 	# ==================================================
 	# region Parsing
 	# ==================================================
+	##################################################
+	def to_dict(self) -> dict[str, Any]:
+		"""Renvoie un dictionnaire contenant toutes les informations de la classe."""
+		return {"PALM Tracer Settings": {name: group.to_dict() for name, group in self._groups.items()}}
+
+	##################################################
+	@classmethod
+	def from_dict(cls, data: dict[str, Any]) -> "Settings":
+		"""Créé une instance de la classe à partir d'un dictionnaire."""
+		res = cls()  # Instancie la classe appelée
+		res.update_from_dict(data)
+		return res
+
+	##################################################
+	def update_from_dict(self, data: dict[str, Any]):
+		"""Mets à jour la classe à partir d'un dictionnaire."""
+		groups = data["PALM Tracer Settings"]
+		for key, value in groups.items():
+			if key in self._groups: self._groups[key].update_from_dict(value)  # if key exist to avoid bad settings in dictionary
 
 	# ==================================================
 	# endregion Parsing

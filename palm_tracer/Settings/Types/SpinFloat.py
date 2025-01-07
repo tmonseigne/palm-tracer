@@ -20,6 +20,7 @@ class SpinFloat(BaseSettingType):
 	Attributs :
 			- **label (str)** : Nom du paramètre à afficher.
 			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
+			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
 			- **default (float)** : Valeur par défaut du paramètre.
 			- **min (float)** : Valeur minimale du paramètre.
 			- **max (float)** : Valeur maximale du paramètre.
@@ -68,13 +69,19 @@ class SpinFloat(BaseSettingType):
 				"value":  self.value}
 
 	##################################################
-	@classmethod
-	def from_dict(cls, data: dict[str, Any]) -> "SpinFloat":
-		res = cls(data.get("label", ""), data.get("default", 0.0),
-				  data.get("min", 0.0), data.get("max", 100.0),
-				  data.get("step", 1.0), data.get("precision", 2))
-		res.set_value(data.get("value", 0.0))
-		return res
+	def update_from_dict(self, data: dict[str, Any]):
+		# Mise à jour des membres
+		self.label = data.get("label", "")
+		self.default = data.get("default", False)
+		self.min = data.get("min", 0.0)
+		self.max = data.get("max", 100.0)
+		self.step = data.get("step", 1.0)
+		self.precision = data.get("precision", 2)
+		# Mise à jour de la boite QT
+		self.box.setRange(self.min, self.max)
+		self.box.setSingleStep(self.step)
+		self.box.setDecimals(self.precision)
+		self.set_value(data.get("value", self.default))
 
 	# ==================================================
 	# region Initialization
