@@ -5,24 +5,23 @@ Ce module définit la classe `PALMTracerWidget`, qui crée et gère l'interface 
 Elle contient des sections de paramètres organisées sous forme de layout,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
 
-.. todo::
-   Ajouter un logger
-
 """
 
 import ctypes
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import cast
 
+import napari
+import numpy as np
+import pandas as pd
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFileDialog, QPushButton, QVBoxLayout, QWidget
 
 from palm_tracer.Settings import Settings
-from palm_tracer.Tools import Logger, open_json, print_warning, save_json
-
-if TYPE_CHECKING: import napari  # pragma: no cover
+from palm_tracer.Settings.Types import FileList
+from palm_tracer.Tools import Logger, open_json, open_tif, print_error, print_warning, save_json
 
 
 ##################################################
@@ -40,6 +39,7 @@ class PALMTracerWidget(QWidget):
 		"""
 		super().__init__()
 		self.viewer = viewer
+		self.last_file = ""
 		self.settings = Settings()
 		self.dll = dict[str, ctypes.CDLL]()
 		self._load_dll()
@@ -72,8 +72,12 @@ class PALMTracerWidget(QWidget):
 		for key in self.settings: self.layout().addLayout(self.settings[key].layout)
 
 		# Add Specific behaviour
-		# Lors de l'ajout d'un fichier avec le bouton + du setting batch -> Files, le FileList est mis à jour et le selected également
-		# La mise à jour du selected fait qu'on le recharge pour la visu napari
+		# Lors de l'ajout d'un fichier avec le bouton +, -, clear du setting batch -> Files, le FileList est mis à jour et le selected également
+		# La mise à jour du selected fait qu'on le recharge pour la visu napari (sans doute une fonction connect ?)
+		# On supprime tous les layers et on charge le fichier tif dans un layer Raw
+		file_list_setting = self.settings["Batch"]["Files"]
+		if file_list_setting and isinstance(file_list_setting, FileList):
+			file_list_setting.signal.connect(self.reset_layer)
 
 		# Launch Button
 		btn = QPushButton("Start Processing")
@@ -89,9 +93,45 @@ class PALMTracerWidget(QWidget):
 		print(f"Setting loaded with the file \"{file_name}\".")
 
 	##################################################
+	def reset_layer(self):  # pragma: no cover
+		"""Lors de la mise à jour du batch, le fichier en preview dans Napari est mis à jour."""
+		#
+		selected_file = cast(FileList, self.settings["Batch"]["Files"]).get_selected()
+		if not selected_file:
+			self.last_file = ""
+			print_warning("Aucun fichier sélectionné.")
+			return
+
+		if self.last_file == selected_file: return
+		else: self.last_file = selected_file
+
+		# Nettoyez tous les layers existants dans le viewer
+		self.viewer.layers.clear()
+
+		# Chargez le fichier TIF sélectionné comme un layer Raw dans le viewer
+		try:
+			raw_data = open_tif(selected_file)
+			self.viewer.add_image(raw_data, name="Raw")
+			print(f"Loaded {selected_file} into Napari viewer.")
+		except Exception as e:
+			print_error(f"Error loading {selected_file}: {e}")
+
+	##################################################
+	def _get_actual_image(self) -> np.ndarray | None:
+		if self.last_file == "":
+			print_warning("Aucun fichier en preview.")
+			return None
+		layer = self.viewer.layers["Raw"]			  # Récupération du layer Raw
+		plane_idx = self.viewer.dims.current_step[0]  # Récupération de l'index du plan actuellement affiché
+		plane = layer.data[plane_idx]				  # Récupération des données du plan affiché
+		return np.asarray(plane, dtype=np.float32)	  # Renvoie sous le format numpy
+
+	##################################################
 	def process(self):
 		"""Action lors d'un clic sur le bouton process"""
-		print(f"napari has {len(self.viewer.layers)} layers")
+		if self.last_file == "":
+			print_warning("Aucun fichier en preview.")
+			return
 
 		# Output directory management
 		output = self.settings.get_output_path()
@@ -104,10 +144,18 @@ class PALMTracerWidget(QWidget):
 		logger.add("Start Processing.")
 
 		# Save settings
-		print("Settings :")
 		print(self.settings)
 		save_json(f"{output}/settings-{timestamp_suffix}.json", self.settings.to_dict())
-		logger.add("Settings saved.")
+		logger.add("Settings Saved.")
+
+		# Save meta file (Création du DataFrame et sauvegarde en CSV)
+		depth, height, width = self.viewer.layers["Raw"].data.shape
+		df = pd.DataFrame({"Height":                   [height], "Width": [width], "Plane Number": [depth],
+						   "Pixel Size (nm)":          [self.settings["Calibration"]["Pixel Size"].get_value()],
+						   "Exposure Time (ms/frame)": [self.settings["Calibration"]["Exposure"].get_value()],
+						   "Intensity (photon/ADU)":   [self.settings["Calibration"]["Intensity"].get_value()]})
+		df.to_csv(f"{output}/meta-{timestamp_suffix}.csv", index=False)
+		logger.add("Meta File Saved.")
 
 		# Process
 		# ........
