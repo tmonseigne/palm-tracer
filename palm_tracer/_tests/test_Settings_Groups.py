@@ -1,7 +1,6 @@
 """Fichier des tests pour les groupes de paramètres."""
 
 import sys
-from pathlib import Path
 from typing import Any, cast, Type
 
 from qtpy.QtCore import QCoreApplication, Qt
@@ -9,8 +8,6 @@ from qtpy.QtWidgets import QApplication
 
 from palm_tracer.Settings.Groups import *
 from palm_tracer.Settings.Types import *
-
-INPUT_DIR = Path(__file__).parent / "Input"
 
 
 ##################################################

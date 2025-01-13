@@ -1,16 +1,14 @@
 """
-Module contenant la classe `PALMTracerWidget` pour l'interface principale de l'application.
+Module contenant la classe :class:`PALMTracerWidget` pour l'interface principale de l'application.
 
-Ce module définit la classe `PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
+Ce module définit la classe :class:`.PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
 Elle contient des sections de paramètres organisées sous forme de layout,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
 
 """
 
-import ctypes
 import os
 from datetime import datetime
-from pathlib import Path
 from typing import cast
 
 import napari
@@ -19,6 +17,7 @@ import pandas as pd
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFileDialog, QPushButton, QVBoxLayout, QWidget
 
+from palm_tracer.Processing import load_dll
 from palm_tracer.Settings import Settings
 from palm_tracer.Settings.Types import FileList
 from palm_tracer.Tools import Logger, open_json, open_tif, print_error, print_warning, save_json
@@ -28,6 +27,9 @@ from palm_tracer.Tools import Logger, open_json, open_tif, print_error, print_wa
 class PALMTracerWidget(QWidget):
 	"""Widget principal gérant toute l'interface"""
 
+	# ==================================================
+	# region Init
+	# ==================================================
 	##################################################
 	def __init__(self, viewer: "napari.viewer.Viewer"):
 		"""
@@ -41,21 +43,12 @@ class PALMTracerWidget(QWidget):
 		self.viewer = viewer
 		self.last_file = ""
 		self.settings = Settings()
-		self.dll = dict[str, ctypes.CDLL]()
-		self._load_dll()
+		self.dll = load_dll()
 		self._init_ui()
 
-	##################################################
-	def _load_dll(self):  # pragma: no cover
-		"""Récupère les DLLs si elles existent."""
-		dll_path = Path(__file__).parent / "DLL"
-
-		# for name in ["CPU", "GPU", "Live", "Tracking"]:
-		# GPU et Live n'arrivent pas à se charger (sans doute une dépendance caché autre), elles sont retirées pour le moment.
-		for name in ["CPU", "Tracking"]:
-			dll_filename = dll_path / f"{name}_PALM.dll"
-			if dll_filename.exists(): self.dll[name] = ctypes.cdll.LoadLibrary(str(dll_filename.resolve()))
-			else: print_warning(f"Le fichier DLL '{dll_filename}' est introuvable.")
+	# ==================================================
+	# endregion Init
+	# ==================================================
 
 	##################################################
 	def _init_ui(self):
@@ -65,7 +58,7 @@ class PALMTracerWidget(QWidget):
 
 		# Load Setting Button
 		btn = QPushButton("Load Setting")
-		btn.clicked.connect(self.load_setting)
+		btn.clicked.connect(self._load_setting)
 		self.layout().addWidget(btn)
 
 		# Settings
@@ -76,8 +69,8 @@ class PALMTracerWidget(QWidget):
 		# La mise à jour du selected fait qu'on le recharge pour la visu napari (sans doute une fonction connect ?)
 		# On supprime tous les layers et on charge le fichier tif dans un layer Raw
 		file_list_setting = self.settings["Batch"]["Files"]
-		if file_list_setting and isinstance(file_list_setting, FileList):
-			file_list_setting.signal.connect(self.reset_layer)
+		if file_list_setting and isinstance(file_list_setting, FileList):  # pragma: no cover (toujours vrai)
+			file_list_setting.signal.connect(self._reset_layer)
 
 		# Launch Button
 		btn = QPushButton("Start Processing")
@@ -85,7 +78,7 @@ class PALMTracerWidget(QWidget):
 		self.layout().addWidget(btn)
 
 	##################################################
-	def load_setting(self):  # pragma: no cover
+	def _load_setting(self):  # pragma: no cover
 		"""Action lors d'un clic sur le bouton Load setting."""
 		print("Load settings...")
 		file_name, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier de paramètres", ".", "Fichiers JSON (*.json)")
@@ -93,7 +86,7 @@ class PALMTracerWidget(QWidget):
 		print(f"Setting loaded with the file \"{file_name}\".")
 
 	##################################################
-	def reset_layer(self):  # pragma: no cover
+	def _reset_layer(self):  # pragma: no cover
 		"""Lors de la mise à jour du batch, le fichier en preview dans Napari est mis à jour."""
 		#
 		selected_file = cast(FileList, self.settings["Batch"]["Files"]).get_selected()
@@ -158,6 +151,22 @@ class PALMTracerWidget(QWidget):
 		logger.add("Meta File Saved.")
 
 		# Process
-		# ........
+		# Parsing des paramètres pour le process et la DLL (localisation, tracking, HR Visualization...)
+		# Récupération de l'image selon le Batch (une image, une pile, un ensemble de pile)
+		# Pour chaque image :
+		# 	Lancement de la DLL
+		#   Enregistrement des fichiers loc et trace si selectionné
+		#   Enregistrement des Images si visu HR
+
+		# Test auto_threshold
+		# Récupération de l'image affiché dans le viewer (donc dans le layer Raw récupération du plan actuellement affiché
+		image = self._get_actual_image()
+		if image is None:
+			print_warning("image non valide")
+			return
+		# threshold = auto_threshold(image)
+		# print(f"Threshold :{threshold}")
+		# Test auto_threshold_dll
+		# Test process Palm
 		logger.add("Process Finished.")
 		logger.close()
