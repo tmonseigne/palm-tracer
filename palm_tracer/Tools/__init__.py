@@ -14,7 +14,7 @@ Ce sous-package contient des outils utilitaires pour le projet SampleMaker.
 
 # Exemple d'importation des modules pour un accès direct
 from .Drawing import draw_test_section, get_color_map_by_name
-from .FileIO import open_json, save_json, open_tif, save_tif
+from .FileIO import open_json, open_tif, save_json, save_tif
 from .Logger import Logger
 from .Utils import add_extension, add_suffix, get_timestamp_for_files, print_error, print_warning
 
