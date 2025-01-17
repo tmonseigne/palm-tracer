@@ -90,4 +90,4 @@ class Combo(BaseSettingType):
 	# ==================================================
 
 	##################################################
-	def reset(self): self.set_value(0)
+	def reset(self): self.set_value(self.default)
