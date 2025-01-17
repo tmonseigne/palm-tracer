@@ -98,3 +98,24 @@ def test_open_tif_bad_file():
 # ==================================================
 # endregion Entrées-sorties TIFF
 # ==================================================
+
+# ==================================================
+# region Entrées-sorties PNG
+# ==================================================
+##################################################
+def test_save__png():
+	""" Test de la fonction save_png. """
+	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save.png")
+
+
+##################################################
+def test_save_png_bad_sample():
+	"""Vérifie la fonction save_png avec un tableau 1D."""
+	with pytest.raises(ValueError) as exception_info:
+		FileIO.save_png(REF_GRADIENT[1, :], f"{OUTPUT_DIR}/test_save_bad.png")
+	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."
+
+
+# ==================================================
+# endregion Entrées-sorties PNG
+# ==================================================
