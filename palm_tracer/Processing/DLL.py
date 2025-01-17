@@ -22,10 +22,9 @@ Ce module regroupe des utilitaires pour :
    - `run_palm_dll` : Exécute un traitement d'image avec une DLL PALM pour détecter des points.
 
 .. todo::
-	Les différentes DLL PALM nécessitent sans doute des dépendances supplémentaires, le code source me permettrait de définir lesquelles.
-	GPU et Live ne peuvent être chargé sur mon ordinateur (peut-être CUDA pour le GPU ?).
-	CPU n'est pas non plus valide sur le CI en revanche Tracking n'a aucun problème.
-	Cela me fait donc bien penser à une sorte de dépendance caché, le CI étant un environnement vierge.
+	Les différentes DLL PALM nécessitent des dépendances supplémentaires, le code source me permettrait de définir lesquelles.
+	GPU et Live ne peuvent être chargé sur mon ordinateur (certainement CUDA 7.5).
+	CPU n'est que si vcredist 2010 n'est pas installé, en revanche Tracking n'a aucun problème.
 
 """
 
@@ -52,31 +51,7 @@ SEGMENTS = ["Sigma X", "Sigma Y", "Theta", "X", "Y",
 # region Parsing
 # ==================================================
 ##################################################
-def get_gaussian_mode(gaussian_fit: bool, sigma_fixed: bool, theta_fixed: bool) -> int:
-	"""
-	Détermine le mode d'ajustement Gaussien basé sur les paramètres donnés.
-
-	:param gaussian_fit: Indique si l'ajustement Gaussien est activé.
-	:param sigma_fixed: Indique si le sigma est fixe.
-	:param theta_fixed: Indique si le theta est fixe.
-	:return: Mode correspondant :
-		- 0 : Pas d'ajustement Gaussien
-		- 1 : Mode X, Y (theta et sigma sont fixes)
-		- 2 : Mode X, Y, sigma (theta est fixe, Sigma Non)
-		- 3 : Mode X, Y, sigmaX, sigmaY (theta n'est pas fixe, Sigma Si)
-		- 4 : Mode X, Y, sigmaX, sigmaY, Theta (theta et sigma ne sont pas fixes)
-
-	"""
-	if gaussian_fit:
-		if sigma_fixed and theta_fixed: return 1	  # Mode X, Y
-		if not sigma_fixed and theta_fixed: return 2  # Mode X, Y sigma
-		if sigma_fixed and not theta_fixed: return 3  # Mode X, Y sigmaX, sigmaY
-		return 4									  # Mode X, Y sigmaX, sigmaY, Theta
-	return 0										  # Mode None
-
-
-##################################################
-def get_max_points(height: int = 256, width: int = 256, density: float = 0.2, n_planes: int = 1) -> int:
+def _get_max_points(height: int = 256, width: int = 256, density: float = 0.2, n_planes: int = 1) -> int:
 	"""
 	Calcule le nombre maximal théorique de points détectables basé sur les dimensions et la densité de l'image.
 
@@ -91,7 +66,7 @@ def get_max_points(height: int = 256, width: int = 256, density: float = 0.2, n_
 
 
 ##################################################
-def parse_palm_result(data: np.ndarray, sort: bool = False) -> pd.DataFrame:
+def _parse_palm_result(data: np.ndarray, sort: bool = False) -> pd.DataFrame:
 	"""
 	Parsing du résultat de la DLL PALM.
 
@@ -157,7 +132,7 @@ def run_palm_image_dll(dll: ctypes.CDLL, image: np.ndarray, threshold: float, wa
 	c_image = image.ctypes.data_as(ctypes.POINTER(ctypes.c_ushort))			   # Image
 	c_height = image.shape[0]														  # Hauteur (nombre de lignes)
 	c_width = image.shape[1]														  # Largeur (nombre de colonnes)
-	n_points = get_max_points(c_height, c_width)									  # Nombre maximum de points théorique
+	n_points = _get_max_points(c_height, c_width)									  # Nombre maximum de points théorique
 	c_points = np.zeros((n_points,)).ctypes.data_as(ctypes.POINTER(ctypes.c_double))  # Liste de points
 	c_wavelet = ctypes.c_uint(1)											   # Wavelet toujours à 1.
 	c_threshold = ctypes.c_double(threshold)								   # Seuil
@@ -175,7 +150,8 @@ def run_palm_image_dll(dll: ctypes.CDLL, image: np.ndarray, threshold: float, wa
 	dll._PALMProcessing()
 	dll._closePALMProcessing()
 
-	return parse_palm_result(np.ctypeslib.as_array(c_points, shape=(n_points,)))
+	return _parse_palm_result(np.ctypeslib.as_array(c_points, shape=(n_points,)))
+
 
 ##################################################
 def run_palm_stack_dll(dll: ctypes.CDLL, stack: np.ndarray, threshold: float, watershed: bool,
