@@ -9,7 +9,8 @@ import pandas as pd
 from palm_tracer.Processing import run_palm_stack_dll
 from palm_tracer.Settings import Settings
 from palm_tracer.Settings.Groups import GaussianFit
-from palm_tracer.Tools import Logger, print_warning, save_json
+from palm_tracer.Tools import get_last_file, Logger, print_warning, save_json
+from palm_tracer.Tools.FileIO import save_png
 
 
 # ==================================================
@@ -88,39 +89,57 @@ def process(dll: dict[str, ctypes.CDLL], settings: Settings):
 
 		# Lancement de la localisation
 		if settings.localisation.active:
+			logger.add("Localisation commencée.")
 			loc = process_localisation(dll["CPU"], stack, settings)
 			loc = _palm_to_localisation_file(loc)
-			logger.add(f"{loc.size} localisation(s) trouvé.")
+			logger.add(f"\t{loc.size} localisation(s) trouvée(s).")
 			logger.add("Enregistrement du fichier de localisation")
 			loc.to_csv(f"{path}/localisations-{timestamp_suffix}.csv", index=False)
 		else:
 			logger.add("Localisation désactivé.")
-			# Chargement d'une localisation existante
-			logger.add("Chargement d'une localisation pré-calculée.")
-			# Sinon
-			logger.add("Aucune donnée de localisation pré-calculée.")
-			loc = None
+			f = get_last_file(path, "localisations")
+			if f.endswith("csv"):  # Chargement d'une localisation existante
+				logger.add("\tChargement d'une localisation pré-calculée.")
+				try:
+					loc = pd.read_csv(f)  # Lecture du fichier CSV avec pandas
+					logger.add(f"\tFichier '{f}' chargé avec succès.")
+					logger.add(f"\t\t{loc.size} localisation(s) trouvée(s).")
+				except Exception as e:
+					loc = None
+					logger.add(f"\tErreur lors du chargement du fichier '{f}' : {e}")
+			else:  # Sinon
+				loc = None
+				logger.add("\tAucune donnée de localisation pré-calculée.")
 
 		# Lancement du tracking
 		if settings.tracking.active:
+			logger.add("Tracking commencé.")
 			track = process_tracking(dll["Tracking"], loc, settings)
 			track = _palm_to_tracking_file(track)
-			if not track.empty: logger.add("Enregistrement du fichier de tracking.")
-			else: logger.add("Aucun tracking trouvé.")
+			logger.add("Enregistrement du fichier de tracking.")
+			track.to_csv(f"{path}/tracking-{timestamp_suffix}.csv", index=False)
 		else:
 			logger.add("Tracking désactivé.")
-			# Chargement d'un tracking existant
-			logger.add("Chargement d'un tracking pré-calculé.")
-			# Sinon
-			logger.add("Aucune donnée de tracking pré-calculé.")
-			track = None
+			f = get_last_file(path, "tracking")
+			if f.endswith("csv"):  # Chargement d'une localisation existante
+				logger.add("\tChargement d'un tracking pré-calculée.")
+				try:
+					track = pd.read_csv(f)  # Lecture du fichier CSV avec pandas
+					logger.add(f"\tFichier '{f}' chargé avec succès.")
+					logger.add(f"\t\t{track.size} tracking(s) trouvée(s).")
+				except Exception as e:
+					track = None
+					logger.add(f"\tErreur lors du chargement du fichier '{f}' : {e}")
+			else:  # Sinon
+				track = None
+				logger.add("\tAucune donnée de tracking pré-calculée.")
 
 		# Lancement de la visualization
 		if settings.visualization.active:
+			logger.add("Visualisation commencé.")
 			visu = process_visualization(dll["CPU"], stack, settings, loc, track)
 			logger.add("Enregistrement du fichier de visualisation.")
-		# if not visu: logger.add("Enregistrement du fichier de visualisation.")
-		# else: logger.add("Aucune visualisation enregistrée.")
+			save_png(visu, f"{path}/visualization-{timestamp_suffix}.png")
 		else:
 			logger.add("Visualisation désactivée.")
 
@@ -183,7 +202,7 @@ def process_visualization(dll: ctypes.CDLL, stack: np.ndarray, settings: Setting
 	print_warning("TODO PALM.visualization")
 	# Parse settings
 	# Run command
-	return stack
+	return stack[0]
 
 # ==================================================
 # endregion Process
