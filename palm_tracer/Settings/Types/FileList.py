@@ -10,21 +10,10 @@ Fichier contenant la classe :class:`FileList` dérivée de :class:`.BaseSettingT
 from dataclasses import dataclass, field
 from typing import Any
 
-from qtpy.QtCore import QObject, Qt, Signal
+from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QPushButton
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
-
-
-##################################################
-class SignalWrapper(QObject):
-	signal = Signal()
-
-	def __init__(self): super().__init__()
-
-	def connect(self, f): self.signal.connect(f)
-
-	def emit(self): self.signal.emit()
 
 
 ##################################################
@@ -36,6 +25,7 @@ class FileList(BaseSettingType):
 	Attributs :
 			- **label (str)** : Nom du paramètre à afficher.
 			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
+			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
 			- **default (int)** : Valeur par défaut du paramètre (aucun fichier).
 		- **items** (:class:`list[str]`) : Liste des fichiers actuels.
 			- **box (QComboBox)** : ComboBox affichant les fichiers de la liste.
@@ -52,7 +42,6 @@ class FileList(BaseSettingType):
 	"""Objet QT permettant de manipuler le paramètre."""
 	buttons: dict[str, QPushButton] = field(init=False)
 	"""Boutons d'action [+], [-], [clear]."""
-	signal: SignalWrapper = field(init=False, default_factory=SignalWrapper)
 
 	# ==================================================
 	# region Accesseurs
@@ -114,7 +103,7 @@ class FileList(BaseSettingType):
 		"""Vide la liste des fichiers."""
 		self.items.clear()
 		self.update_box()
-		self.signal.emit()
+		self.emit()
 
 	# ==================================================
 	# region Sérialisation
@@ -141,11 +130,10 @@ class FileList(BaseSettingType):
 	##################################################
 	def initialize(self):
 		super().initialize()							 # Appelle l'initialisation de la classe mère.
-		self.signal = SignalWrapper()
 		self.box = QComboBox(None)						 # Création de la boite.
 		self.update_box()								  # Ajout des choix possibles.
 		self.set_value(self.default)					  # Définition de la valeur.
-		self.box.currentIndexChanged.connect(self.signal.emit)  # Ajout de la connexion lors d'un changement de selection
+		self.box.currentIndexChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement de selection
 
 		# Créer les boutons d'action
 		self.buttons = {"add": QPushButton("+"), "remove": QPushButton("-"), "clear": QPushButton("Clear")}
