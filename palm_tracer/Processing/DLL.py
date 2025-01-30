@@ -85,7 +85,15 @@ def _parse_palm_result(data: np.ndarray, sort: bool = False) -> pd.DataFrame:
 	res = res[res['X'] > 0]													   # Filtrage des lignes remplies de 0 et -1
 
 	if sort: res = res.sort_values(by=['Y', 'X'], ascending=[True, True])	   # Tri (un tri uniquement sur Y est possible, car peu de chance de doublons)
-	return res.reset_index(drop=True)
+	res = res.reset_index(drop=True)	 								 		  # Remise à 0 des index
+	res["Index"] = range(1, len(res) + 1)								 		  # Ajout de l'index (au sein du plan) dans le tableau.
+	res["Plane"] = 1					 								 		  # Ajout d'un plan dans le tableau
+	res["Channel"] = -1					 								 		  # Ajout d'un channel dans le tableau
+	res["Integrated Intensity"] = 2 * np.pi * res["Intensity 0"] * res["Sigma X"] * res["Sigma Y"]	# Ajout de l'intensité intégré
+
+	# Réorganisation des colonnes
+	new_columns = ["Plane", "Index", "Channel", "Integrated Intensity", "X", "Y", "Sigma X", "Sigma Y", "Theta", "MSE Gauss", "Z", "Surface", "Pair Distance"]
+	return res[new_columns]  # Sélection des colonnes
 
 
 # ==================================================
@@ -173,7 +181,7 @@ def run_palm_stack_dll(dll: ctypes.CDLL, stack: np.ndarray, threshold: float, wa
 
 	for i in range(stack.shape[0]):
 		points = run_palm_image_dll(dll, stack[i], threshold, watershed, gauss_fit, sigma, theta, roi_size)
-		points.insert(0, 'Plane', i + 1) # Ajouter une colonne 'Plane' au DataFrame temporaire
+		points["Plane"] = i + 1			# Modifier une colonne 'Plane' au DataFrame temporaire
 		results.append(points)			# Ajouter à la liste
 
 	# Créer le dataframe final peut-être plus rapide que le mettre à jour à chaque iteration (réallocation des milliers de fois)

@@ -31,3 +31,12 @@
 .test-page details[open] > summary {
   background-color: #ccf;
 }
+
+/* Laisse un espace discret entre les colonnes. */
+table.image-grid tr > :not(:last-child) {
+  padding-inline-end: 3px !important;
+}
+
+table.image-grid tr > :not(:first-child) {
+  padding-inline-start: 3px !important;
+}
