@@ -103,8 +103,8 @@ def test_open_tif_bad_file():
 # region Entrées-sorties PNG
 # ==================================================
 ##################################################
-def test_save__png():
-	""" Test de la fonction save_png. """
+def test_save_png():
+	"""Test de la fonction save_png."""
 	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save.png")
 
 
