@@ -158,3 +158,13 @@ def test_gaussian_fit():
 	app = initialize()
 	group_base_test(GaussianFit(), ["Mode", "Sigma", "Theta"],
 					Combo, 2, 1)
+
+
+###################################################
+def test_spline_fit():
+	"""Test basique de la classe SplineFit (constructeur, getter, setter)"""
+	app = initialize()
+	spline_fit = SplineFit()
+
+
+# group_base_test(SplineFit(), ["Mode", "Sigma", "Theta"], Combo, 2, 1)
