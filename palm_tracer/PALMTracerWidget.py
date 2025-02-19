@@ -12,7 +12,7 @@ from typing import cast
 import napari
 import numpy as np
 from qtpy.QtCore import Qt
-from qtpy.QtWidgets import QFileDialog, QPushButton, QVBoxLayout, QWidget
+from qtpy.QtWidgets import QFileDialog, QPushButton, QTabWidget, QVBoxLayout, QWidget
 
 from palm_tracer.Processing import auto_threshold, load_dll, PALM
 from palm_tracer.Settings import Settings
@@ -41,14 +41,10 @@ class PALMTracerWidget(QWidget):
 		self.last_file = ""
 		self.settings = Settings()
 		self.dll = load_dll()
-		self._init_ui()
-
-	# ==================================================
-	# endregion Init
-	# ==================================================
+		self.__init_ui()
 
 	##################################################
-	def _init_ui(self):
+	def __init_ui(self):
 		# Base
 		self.setLayout(QVBoxLayout())
 		self.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
@@ -58,8 +54,17 @@ class PALMTracerWidget(QWidget):
 		btn.clicked.connect(self._load_setting)
 		self.layout().addWidget(btn)
 
-		# Settings
-		for layout in self.settings.get_layouts(): self.layout().addLayout(layout)
+		self.layout().addWidget(self.settings.batch.widget)
+		self.layout().addWidget(self.settings.calibration.widget)
+
+		# Ajout des onglets
+		tabs = QTabWidget()  # Création du QTabWidget
+		tabs.addTab(self.__create_tab([self.settings.localisation.widget, self.settings.tracking.widget]), "Processing")
+		tabs.addTab(self.__create_tab([self.settings.visualization.widget]), "Visualisation")
+		tabs.addTab(self.__create_tab([self.settings.filtering.widget]), "Filtering")
+
+		# Layout principal
+		self.layout().addWidget(tabs)
 
 		# Add Specific behaviour
 		# Lors de l'ajout d'un fichier avec le bouton +, -, clear du setting batch -> Files, le FileList est mis à jour et le selected également.
@@ -73,6 +78,23 @@ class PALMTracerWidget(QWidget):
 		btn = QPushButton("Start Processing")
 		btn.clicked.connect(self.process)
 		self.layout().addWidget(btn)
+
+	##################################################
+	@staticmethod
+	def __create_tab(widgets: list[QWidget]):
+		"""Crée l'onglet 'Processing' avec son QFormLayout"""
+		widget = QWidget()
+		layout = QVBoxLayout()
+		layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+
+		for w in widgets: layout.addWidget(w)
+
+		widget.setLayout(layout)
+		return widget
+
+	# ==================================================
+	# endregion Init
+	# ==================================================
 
 	##################################################
 	def _load_setting(self):  # pragma: no cover
