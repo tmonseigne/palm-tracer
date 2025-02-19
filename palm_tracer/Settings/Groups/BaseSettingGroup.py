@@ -39,7 +39,8 @@ class BaseSettingGroup:
 	"""Liste des settings du groupe."""
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
 	"""Liste des visualisations de settings (inputs) du groupe."""
-	_layout: QFormLayout = field(init=False)
+	_widget: QWidget = field(init=False)
+	"""Widget principal du groupe."""
 	_title: QLabel = field(init=False)
 	"""Nom du Groupe (objet QT)."""
 	_checkbox: QCheckBox = field(init=False)
@@ -68,8 +69,9 @@ class BaseSettingGroup:
 	def initialize_ui(self):
 		"""Initialise l'interface utilisateur."""
 		# Base
-		self._layout = QFormLayout(None)
-		self._layout.setAlignment(Qt.AlignmentFlag.AlignTop)  # Définir l'alignement du calque en haut.
+		self._widget = QWidget()
+		layout = QFormLayout(self._widget)
+		layout.setAlignment(Qt.AlignmentFlag.AlignTop)  # Définir l'alignement du calque en haut.
 
 		# Title Row
 		self._title = QLabel(f"{self.label}")
@@ -78,18 +80,19 @@ class BaseSettingGroup:
 		self._checkbox.stateChanged.connect(self.toggle_active)
 
 		self._header = QFormLayout(None)
-		self._header.setAlignment(Qt.AlignmentFlag.AlignLeft)  # Définir l'alignement du calque à gauche.
 		self._header.addRow(self._checkbox, self._title)
-		self._layout.addRow(self._header)
+		layout.addRow(self._header)
 
 		# Settings part (must be managed by the derived class.)
 		self._body = QWidget()
 		body = QFormLayout(self._body)
-		body.setAlignment(Qt.AlignmentFlag.AlignLeft)  # Définir l'alignement du calque à gauche.
 		body.setContentsMargins(20, 0, 0, 0)  # Léger décalage.
 		for key, setting in self._settings.items():
-			body.addRow(setting.layout)
-		self._layout.addRow(self._body)
+			if isinstance(setting, BaseSettingGroup): body.addRow(setting.widget)
+			else: body.addRow(setting.layout)
+		layout.addRow(self._body)
+
+		self._widget.setLayout(layout)
 
 		# Active ou non le groupe
 		self.active = self._active
@@ -110,9 +113,9 @@ class BaseSettingGroup:
 	# ==================================================
 	##################################################
 	@property
-	def layout(self) -> QFormLayout:
+	def widget(self) -> QWidget:
 		"""Retourne le calque associé à ce groupe de paramètres."""
-		return self._layout
+		return self._widget
 
 	##################################################
 	@property
@@ -127,9 +130,6 @@ class BaseSettingGroup:
 		self._checkbox.setChecked(value)
 		self.toggle_active(1 if value else 0)
 
-	# ==================================================
-	# region Getter/Setter
-	# ==================================================
 	##################################################
 	def get_setting_names(self) -> list[str]:
 		"""Récupère le nom des paramètres de ce groupe."""
@@ -162,7 +162,7 @@ class BaseSettingGroup:
 	def set_value(self, value: Any): return
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	##################################################
@@ -184,10 +184,23 @@ class BaseSettingGroup:
 			# Ajouter des espaces au nom du groupe pour conserver à minima l'alignement, oui et non à voir.
 			# self._title.setText(f"       {self.label}")
 
+	##################################################
+	def remove_header(self):
+		"""Active toujours le groupe et supprime la partie header de l'interface."""
+		self.always_active()
+		# Suppression du titre
+		if self._title:
+			self._header.layout().removeWidget(self._title)  # Retirer le titre du layout
+			self._title.deleteLater()						 # Détruire le titre
 
-	# ==================================================
-	# endregion Accesseurs
-	# ==================================================
+		# Suppression du header
+		layout = self._widget.layout()						 # Récupérer le layout principal
+		layout.removeRow(self._header)						 # Supprimer la ligne du layout
+
+		# Suppression de la marge
+		body_layout = self._body.layout()				# Récupérer le layout du widget _body
+		if isinstance(body_layout, QFormLayout):			 # Vérifier que c'est bien un QFormLayout
+			body_layout.setContentsMargins(0, 0, 0, 0)  # Aucune marge
 
 	# ==================================================
 	# region Parsing
