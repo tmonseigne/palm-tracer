@@ -250,7 +250,7 @@ def run_palm_stack_dll(dll: ctypes.CDLL, stack: np.ndarray, threshold: float, wa
 
 
 ##################################################
-def run_tracking_dll(dll: ctypes.CDLL, localisations: pd.DataFrame,
+def run_tracking_dll(dll: ctypes.CDLL, localizations: pd.DataFrame,
 					 max_distance: float, min_length: float, decrease: float, cost_birth: float) -> pd.DataFrame:
 	"""
 
@@ -262,11 +262,11 @@ def run_tracking_dll(dll: ctypes.CDLL, localisations: pd.DataFrame,
 	:param cost_birth:
 	:return:
 	"""
-	n = len(localisations)
+	n = len(localizations)
 	loc_size = n * N_SEGMENT
 	track_size = n * N_TRACK
 
-	points = _rearrange_dataframe_columns(localisations, SEGMENT_COLS, False)
+	points = _rearrange_dataframe_columns(localizations, SEGMENT_COLS, False)
 	points = points.to_numpy().flatten()
 	points = np.asarray(points, dtype=np.float64)
 
@@ -282,7 +282,7 @@ def run_tracking_dll(dll: ctypes.CDLL, localisations: pd.DataFrame,
 	c_cost_birth = ctypes.c_double(cost_birth)										   #
 	c_dim = ctypes.c_uint(2)														   # Nombre de dimensions toujours à 2.
 	c_model = ctypes.c_uint(2)														   # Model toujours à 2.
-	c_planes = ctypes.c_uint(localisations["Plane"].max())							   # Nombre de plans
+	c_planes = ctypes.c_uint(localizations["Plane"].max())							   # Nombre de plans
 
 	# Running
 	dll.tracking(c_points, c_loc_size, c_track, c_track_size, c_max_distance, c_dz_dx,

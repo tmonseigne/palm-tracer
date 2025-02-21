@@ -67,6 +67,7 @@ def test_base_group():
 	group = BaseSettingGroup()
 	group.set_value(None)
 	assert group.get_value() is None, "Get Value ne doit rien retourné pour la classe mère."
+	group.remove_header()
 
 
 ###################################################
@@ -145,10 +146,10 @@ def test_calibration():
 
 
 ###################################################
-def test_localisation():
+def test_localization():
 	"""Test basique de la classe Localisation (constructeur, getter, setter)"""
 	app = initialize()
-	group_base_test(Localisation(), ["Preview", "Threshold", "ROI Size", "Watershed", "Mode", "Gaussian Fit"],
+	group_base_test(Localization(), ["Preview", "Threshold", "ROI Size", "Watershed", "Mode", "Gaussian Fit"],
 					CheckBox, True, False)
 
 
@@ -173,8 +174,7 @@ def test_spline_fit():
 def test_filtering():
 	"""Test basique de la classe Filtering (constructeur, getter, setter)"""
 	app = initialize()
-	group_base_test(Filtering(), ["Plane", "Intensity", "Gaussian Fit", "Tracks"],
-					SpinInt, 2, 1)
+	group_base_test(Filtering(), ["Plane", "Intensity", "Gaussian Fit", "Tracks"], CheckRangeInt, [2, 3], [1, 10000])
 
 
 ###################################################
@@ -182,12 +182,11 @@ def test_filtering_gf():
 	"""Test basique de la classe FilteringGF (constructeur, getter, setter)"""
 	app = initialize()
 	group_base_test(FilteringGF(), ["Chi²", "Sigma X", "Sigma Y", "Circularity", "Z"],
-					SpinInt, 2, 0)
+					CheckRangeFloat, [1, 2], [0.6, 2.0])
 
 
 ###################################################
 def test_filtering_t():
 	"""Test basique de la classe FilteringT (constructeur, getter, setter)"""
 	app = initialize()
-	group_base_test(FilteringT(), ["Length", "D Coeff", "Instant D", "Speed", "Alpha", "Confinement"],
-					SpinInt, 2, 0)
+	group_base_test(FilteringT(), ["Length", "D Coeff", "Instant D", "Speed", "Alpha", "Confinement"], CheckRangeInt, [2, 3], [1, 10000])
