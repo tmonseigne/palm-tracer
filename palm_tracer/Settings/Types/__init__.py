@@ -3,12 +3,15 @@ Ce sous-package gère les différents types de paramètres.
 
 **Composants principaux** :
 
-- `BaseSettingTypes` : Classe principale pour la gestion des paramètres ajustables.
-- `BrowseFile` : Classe pour un paramètre spécifique de type recherche de fichier.
-- `CheckBox` : Classe pour un paramètre spécifique de type case à cocher.
-- `Combo` : Classe pour un paramètre spécifique de type liste déroulante.
-- `SpinFloat` : Classe pour un paramètre spécifique de type nombre réel.
-- `SpinInt` : Classe pour un paramètre spécifique de type nombre entier.
+- :class:`.BaseSettingTypes` : Classe principale pour la gestion des paramètres ajustables.
+- :class:`.BrowseFile` : Classe pour un paramètre spécifique de type recherche de fichier.
+- :class:`.CheckBox` : Classe pour un paramètre spécifique de type case à cocher.
+- :class:`.CheckRangeFloat` : Classe pour un paramètre spécifique de type intervalle de nombre réel à activer ou non.
+- :class:`.CheckRangeInt` : Classe pour un paramètre spécifique de type intervalle de nombre entier à activer ou non.
+- :class:`.Combo` : Classe pour un paramètre spécifique de type liste déroulante.
+- :class:`.FileList` : Classe pour un paramètre spécifique de type liste de fichier.
+- :class:`.SpinFloat` : Classe pour un paramètre spécifique de type nombre réel.
+- :class:`.SpinInt` : Classe pour un paramètre spécifique de type nombre entier.
 
 **Fonctionnalités principales** :
 
@@ -21,6 +24,8 @@ from typing import Any
 from .BaseSettingType import BaseSettingType
 from .BrowseFile import BrowseFile
 from .CheckBox import CheckBox
+from .CheckRangeFloat import CheckRangeFloat
+from .CheckRangeInt import CheckRangeInt
 from .Combo import Combo
 from .FileList import FileList
 from .SignalWrapper import SignalWrapper
@@ -37,9 +42,12 @@ def create_setting_from_dict(data: dict[str, Any]) -> "BaseSettingType":
 	elif data["type"] == "FileList": return FileList.from_dict(data)
 	elif data["type"] == "SpinFloat": return SpinFloat.from_dict(data)
 	elif data["type"] == "SpinInt": return SpinInt.from_dict(data)
+	elif data["type"] == "CheckRangeInt": return CheckRangeInt.from_dict(data)
+	elif data["type"] == "CheckRangeFloat": return CheckRangeFloat.from_dict(data)
 	raise ValueError("Le dictionnaire ne contient pas un type de paramètre valide.")
 
 
 # Définir la liste des symboles exportés
 __all__ = ["BaseSettingType", "create_setting_from_dict", "SignalWrapper",
-		   "BrowseFile", "CheckBox", "Combo", "FileList", "SpinFloat", "SpinInt"]
+		   "BrowseFile", "CheckBox", "Combo", "FileList", "SpinFloat", "SpinInt",
+		   "CheckRangeFloat", "CheckRangeInt"]

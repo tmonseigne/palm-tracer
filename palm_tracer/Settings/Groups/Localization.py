@@ -1,5 +1,5 @@
 """
-Fichier contenant la classe `Localisation` dérivée de `BaseSettingGroup`,
+Fichier contenant la classe :class:`Localisation` dérivée de :class:`.BaseSettingGroup`,
 qui regroupe les paramètres de localisation nécessaires à la configuration de PALM Tracer.
 
 .. todo:
@@ -16,29 +16,29 @@ from palm_tracer.Settings.Types import CheckBox, Combo, SpinFloat, SpinInt
 
 ##################################################
 @dataclass
-class Localisation(BaseSettingGroup):
+class Localization(BaseSettingGroup):
 	"""
 	Classe contenant les paramètres de Localisation :
 
 	Attributs :
-			- **Preview (CheckBox)** : Activation de la preview ou non (par défaut : False).
-			- **Threshold (SpinFloat)** : Seuil de détection de la localisation en intensité (par défaut : 90).
-			- **Watershed (CheckBox)** : Activation ou désactivation du mode Watershed (par défaut : True).
+		- **Preview** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox>`) : Activation de la preview ou non (par défaut : `False`).
+		- **Threshold** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat>`) : Seuil de détection de la localisation en intensité (par défaut : `90`).
+		- **Watershed** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox>`) : Activation ou désactivation du mode Watershed (par défaut : `True`).
 			- **Mode (Combo)** : Mode de calcul pour la localisation (par défaut : Gaussian Fit).
 			- **ROI Size (SpinInt)** : Taille du carré autour de la localisation (par défaut : 7).
 			- **Gaussian Fit (GaussianFit)** : Paramètres du Gaussian Fit.
 	"""
 
-	label: str = "Localisation"
+	label: str = "Localization"
+	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"Preview":      [CheckBox, ["Preview"]],
-			"Threshold":    [SpinFloat, ["Threshold", 90.0, 0.0, 1000, 1.0, 2]],
-			"ROI Size":     [SpinInt, ["ROI Size", 7, 3, 50, 1]],
-			"Watershed":    [CheckBox, ["Watershed", True]],
-			"Mode":         [Combo, ["Mode", 0, ["Gaussian Fit", "Spline"]]],
+			"Preview":        [CheckBox, ["Preview"]],
+			"Threshold":      [SpinFloat, ["Threshold", 90.0, 0.0, 1000, 1.0, 2]],
+			"ROI Size":       [SpinInt, ["ROI Size", 7, 3, 50, 1]],
+			"Watershed":      [CheckBox, ["Watershed", True]],
+			"Mode":           [Combo, ["Mode", 0, ["Gaussian Fit", "Spline"]]],
 			"Gaussian Fit": [GaussianFit, []]
 			}
-
 
 	##################################################
 	def initialize_ui(self):
