@@ -12,9 +12,7 @@ La classe :class:`.Settings` est conçue pour interagir directement avec l'inter
 """
 
 from dataclasses import dataclass, field
-from typing import Any
-
-from qtpy.QtWidgets import QFormLayout
+from typing import Any, cast
 
 from palm_tracer.Settings.Groups import *
 
@@ -26,24 +24,17 @@ class Settings:
 	Classe nécessaire au parsing et enregistrement des différents settings de PALM Tracer.
 
 	Attributs :
-			- **batch (Batch)** : Groupe de paramètres liés au batch.
-			- **calibration (Calibration)** : Groupe de paramètres liés à la calibration.
-			- **localization (Localization)** : Groupe de paramètres liés à la localisation.
-			- **tracking (Tracking)** : Groupe de paramètres liés au tracking.
-			- **visualization (Visualization)** : Groupe de paramètres liés à la visualisation.
-			- **filtering (Filtering)** : Groupe de paramètres liés au filtrage lors des processus.
-
-	.. note::
-		Un dictionnaire pourrait également être utilisé en lieu et place des éléments statique.
-		Le choix actuel est fait pour différencier la meta classe des classes filles du groupe.
+			- :class:`palm_tracer.Settings.Groups.Batch` : Groupe de paramètres liés au batch.
+			- :class:`palm_tracer.Settings.Groups.Calibration` : Groupe de paramètres liés à la calibration.
+			- :class:`palm_tracer.Settings.Groups.Localization` : Groupe de paramètres liés à la localisation.
+			- :class:`palm_tracer.Settings.Groups.Tracking` : Groupe de paramètres liés au tracking.
+			- :class:`palm_tracer.Settings.Groups.VisualizationHR` : Groupe de paramètres liés à la visualisation haute résolution.
+			- :class:`palm_tracer.Settings.Groups.VisualizationGraph` : Groupe de paramètres liés à la visualisation de graphiques.
+			- :class:`palm_tracer.Settings.Groups.Filtering` : Groupe de paramètres liés au filtrage lors des processus.
 	"""
 
-	batch: Batch = field(init=False, default_factory=Batch)
-	calibration: Calibration = field(init=False, default_factory=Calibration)
-	localization: Localization = field(init=False, default_factory=Localization)
-	tracking: Tracking = field(init=False, default_factory=Tracking)
-	visualization: Visualization = field(init=False, default_factory=Visualization)
-	filtering: Filtering = field(init=False, default_factory=Filtering)
+	_settings: dict[str, BaseSettingGroup] = field(init=False, default_factory=dict[str, BaseSettingGroup])
+	"""Dictionnaire de groupes de paramètres."""
 
 	# ==================================================
 	# region Initialisation
@@ -51,18 +42,18 @@ class Settings:
 	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
-		self.batch.always_active()
-		self.calibration.always_active()
+		self._settings = dict[str, BaseSettingGroup]()
+		list_settings = [Batch, Calibration, Localization, Tracking, VisualizationHR, VisualizationGraph, Filtering]
+		for setting in list_settings:
+			self._settings[setting.__name__] = setting()
+
+		self._settings["Batch"].always_active()
+		self._settings["Calibration"].always_active()
 
 	##################################################
 	def reset(self):
 		"""Remet les valeurs par défaut des paramètres."""
-		self.batch.reset()
-		self.calibration.reset()
-		self.localization.reset()
-		self.tracking.reset()
-		self.visualization.reset()
-		self.filtering.reset()
+		for _, setting in self._settings.items(): setting.reset()
 
 	# ==================================================
 	# endregion Initialisation
@@ -73,9 +64,32 @@ class Settings:
 	# region Accesseurs
 	# ==================================================
 	##################################################
-	def get_layouts(self) -> list[QFormLayout]:
-		return [self.batch.widget, self.calibration.widget, self.localization.widget, self.tracking.widget,
-				self.visualization.widget, self.filtering.widget]
+	@property
+	def batch(self) -> Batch: return cast(Batch, self._settings["Batch"])
+
+	##################################################
+	@property
+	def calibration(self) -> Calibration: return cast(Calibration, self._settings["Calibration"])
+
+	##################################################
+	@property
+	def localization(self) -> Localization: return cast(Localization, self._settings["Localization"])
+
+	##################################################
+	@property
+	def tracking(self) -> Tracking: return cast(Tracking, self._settings["Tracking"])
+
+	##################################################
+	@property
+	def visualization_hr(self) -> VisualizationHR: return cast(VisualizationHR, self._settings["VisualizationHR"])
+
+	##################################################
+	@property
+	def visualization_graph(self) -> VisualizationGraph: return cast(VisualizationGraph, self._settings["VisualizationGraph"])
+
+	##################################################
+	@property
+	def filtering(self) -> Filtering: return cast(Filtering, self._settings["Filtering"])
 
 	# ==================================================
 	# endregion Getter/Setter
@@ -87,12 +101,7 @@ class Settings:
 	##################################################
 	def to_dict(self) -> dict[str, Any]:
 		"""Renvoie un dictionnaire contenant toutes les informations de la classe."""
-		return {"PALM Tracer Settings": {"Batch":         self.batch.to_dict(),
-										 "Calibration":   self.calibration.to_dict(),
-										 "Localization":  self.localization.to_dict(),
-										 "Tracking":      self.tracking.to_dict(),
-										 "Visualization": self.visualization.to_dict(),
-										 "Filtering":     self.filtering.to_dict()}}
+		return {"PALM Tracer Settings": {name: obj.to_dict() for name, obj in self._settings.items()}}
 
 	##################################################
 	@classmethod
@@ -106,12 +115,8 @@ class Settings:
 	def update_from_dict(self, data: dict[str, Any]):
 		"""Mets à jour la classe à partir d'un dictionnaire."""
 		groups = data["PALM Tracer Settings"]
-		self.batch.update_from_dict(groups["Batch"])
-		self.calibration.update_from_dict(groups["Calibration"])
-		self.localization.update_from_dict(groups["Localization"])
-		self.tracking.update_from_dict(groups["Tracking"])
-		self.visualization.update_from_dict(groups["Visualization"])
-		self.filtering.update_from_dict(groups["Filtering"])
+		for name, obj in self._settings.items():
+			if name in groups: obj.update_from_dict(groups[name])
 
 	# ==================================================
 	# endregion Parsing
@@ -128,12 +133,8 @@ class Settings:
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""
 		msg = "Settings :\n"
-		msg += f"  - Batch :\n{self.batch.tostring("    ")}"
-		msg += f"  - Calibration :\n{self.calibration.tostring("    ")}"
-		msg += f"  - Localization :\n{self.localization.tostring("    ")}"
-		msg += f"  - Tracking :\n{self.tracking.tostring("    ")}"
-		msg += f"  - Visualization :\n{self.visualization.tostring("    ")}"
-		msg += f"  - Filtering :\n{self.filtering.tostring("    ")}"
+		for key, setting in self._settings.items():
+			msg += f"  - {key} :\n{setting.tostring('    ')}"
 		return msg
 
 	##################################################
