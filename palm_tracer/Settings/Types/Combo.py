@@ -19,6 +19,7 @@ class Combo(BaseSettingType):
 	Attributs :
 			- **label (str)** : Nom du paramètre à afficher.
 			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
+			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
 			- **default (int)** : Valeur par défaut du paramètre.
 		- **items** (:class:`list[str]`) : Choix de la liste déroulante.
 			- **value (int)** : Valeur actuelle du paramètre.
@@ -82,6 +83,7 @@ class Combo(BaseSettingType):
 		super().initialize()							  # Appelle l'initialisation de la classe mère.
 		self.box = QComboBox(None)						 # Création de la boite.
 		self.box.addItems(self.items)					 # Ajout des choix possibles.
+		self.box.currentIndexChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
 		self.set_value(self.default)  # .					Définition de la valeur.
 		self.add_row(self.box)							 # Ajoute la liste déroulante au calque.
 
