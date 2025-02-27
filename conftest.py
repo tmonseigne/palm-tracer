@@ -1,5 +1,4 @@
-"""Configure les hooks Pytest pour la surveillance des ressources."""
-
+import atexit
 import json
 import os
 import platform
@@ -9,10 +8,23 @@ import psutil
 import pytest
 from pytest_metadata.plugin import metadata_key
 
-from palm_tracer.Tools.Utils import print_error, print_warning
+from palm_tracer.Tools import print_error, print_warning
+
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
 from palm_tracer._tests.Monitoring import Monitoring
 
 all_tests_monitoring = Monitoring()
+
+
+##################################################
+@pytest.fixture
+def qt_app():
+	"""Fixture pour gérer une QApplication proprement"""
+	from qtpy.QtWidgets import QApplication
+
+	app = QApplication([])  # Initialisation de QApplication
+	yield app
 
 
 # ==================================================
