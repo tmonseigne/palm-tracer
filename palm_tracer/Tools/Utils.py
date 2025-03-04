@@ -15,11 +15,13 @@ Ce module regroupe des utilitaires pour des tâches courantes et est structuré 
    - :func:`add_extension` : Ajoute une extension à un fichier s'il n'en a pas.
    - :func:`add_suffix` : Ajoute un suffixe à un nom de fichier, tout en préservant l'extension.
    - :func:`get_timestamp_for_files` : Génère un horodatage au format adapté pour les noms de fichiers.
+   - :func:`get_last_file` : Récupère le dernier fichier (le plus récent) d'un chemin et un pattern prédefini.
 
 2. **Prints**
 
    - :func:`print_error` : Affiche un message d'erreur en rouge.
    - :func:`print_warning` : Affiche un avertissement en jaune.
+   - :func:`print_success` : Affiche un message de validation en vert.
 
 """
 
@@ -120,6 +122,16 @@ def print_warning(msg: str):
 	:param msg: message à afficher
 	"""
 	print(Fore.YELLOW + Style.BRIGHT + msg + Fore.RESET + Style.RESET_ALL)
+
+
+##################################################
+def print_success(msg: str):
+	"""
+	Affiche un message avec une couleur verte
+
+	:param msg: message à afficher
+	"""
+	print(Fore.GREEN + Style.BRIGHT + msg + Fore.RESET + Style.RESET_ALL)
 
 # ==================================================
 # endregion Prints
