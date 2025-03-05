@@ -17,7 +17,6 @@ REF_DICT = {"First param":  [0, 1, 2],
 			"élément":      0,
 			"Inception":   {"intern": 0}}
 
-# np.random.seed(42) # Possibilité de fixer la graine du random pour avoir un aléatoire "contrôlé".
 SIZE = 512  # .															 Taille de l'image de test
 NOISE_2D = np.random.rand(SIZE, SIZE) * 255				# Bruit sur une image 2D
 REF_BOOLEAN_MASK = NOISE_2D > 128  # .									 Conversion en booléen
@@ -107,6 +106,7 @@ def test_save_png():
 	"""Test de la fonction save_png."""
 	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save.png")
 	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save_no_normalization.png", False)
+	FileIO.save_png(np.zeros_like(REF_GRADIENT), f"{OUTPUT_DIR}/test_save_black.png")
 	assert True
 
 

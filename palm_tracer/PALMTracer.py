@@ -216,7 +216,7 @@ class PALMTracer:
 		source = self.settings.visualization_hr["Source"].get_value()
 
 		# Création de l'image finale
-		depth, width, height = self.__stack.shape
+		depth, height, width = self.__stack.shape
 		if self.localizations is not None:
 			self.visualization = render_hr_image(width, height, ratio, self.localizations[["X", "Y", HR_SOURCE[source]]].to_numpy())
 			self.logger.add(f"\tEnregistrement du fichier de visualisation haute résolution (x{ratio}, s{source}).")
@@ -238,7 +238,7 @@ class PALMTracer:
 			plot_histogram(ax, self.localizations[GRAPH_SOURCE[source]].to_numpy(), GRAPH_SOURCE[source] + " Histogram", True, True, False)
 		elif mode == 1:  # Plane Heat Map
 			plot_plane_heatmap(ax, self.localizations[["Plane", GRAPH_SOURCE[source]]].to_numpy(), GRAPH_SOURCE[source] + " Heatmap")
-		elif mode == 2:  # Plane Violin
+		else: # elif mode == 2:  # Plane Violin
 			plot_plane_violin(ax, self.localizations[["Plane", GRAPH_SOURCE[source]]].to_numpy(), GRAPH_SOURCE[source] + " Violin")
 
 		self.logger.add("\tEnregistrement du fichier de visualisation graphique.")
