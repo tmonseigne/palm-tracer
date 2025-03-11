@@ -48,10 +48,12 @@ html_context = {"allow_html_in_rst": True}
 autosummary_generate = True
 autodoc_default_options = {
 		"members":          True,
+		"private-members":  True,
 		"undoc-members":    True,
 		"show-inheritance": True,
 		}
 autodoc_member_order = "bysource"  # .		Évite le tri alphabétique
+add_module_names = False  # .				Évite le nom des modules parents au début des objets
 
 todo_include_todos = True
 
