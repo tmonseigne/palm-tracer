@@ -6,8 +6,17 @@ from palm_tracer.Tools import print_error, print_success, print_warning
 
 
 ##################################################
-def is_closed(value: float, ref: float, tol: float = 1e-5):
-	return (np.abs(value) - ref) <= tol
+def is_closed(a: float, b: float, tol: float = 1e-5) -> bool:
+	"""
+	Vérifie que deux valeurs flottantes sont proches avec une tolérance.
+
+	:param a: Première valeur.
+	:param b: Seconde valeur.
+	:param tol: Tolérance (par défaut 0.00001).
+	:return: Vrai si les deux valeurs sont proches.
+	"""
+
+	return np.abs(a - b) <= tol
 
 
 ##################################################
