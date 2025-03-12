@@ -5,7 +5,6 @@ Fichier contenant la classe :class:`Button` dérivée de :class:`.BaseSettingTyp
 from dataclasses import dataclass, field
 from typing import Any
 
-from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QPushButton
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
@@ -20,11 +19,10 @@ class Button(BaseSettingType):
 	Attributs :
 		- **label** (:class:`str`) : Nom du paramètre à afficher.
 		- **_layout** (:class:`QFormLayout`) : Le calque associé à ce paramètre, initialisé par défaut à un :class:`QFormLayout`.
-			- **value (bool)** : Valeur actuelle du paramètre.
+		- **_signal** (:class:`SignalWrapper`) : Signal permettant de communiquer avec l'interface.
 		- **box** (:class:`QSpinBox`) : Objet QT permettant de manipuler le paramètre.
 	"""
 
-	text: str = "Button"
 	box: QPushButton = field(init=False, default_factory=QPushButton)
 	"""Objet QT permettant de manipuler le paramètre."""
 
@@ -46,13 +44,12 @@ class Button(BaseSettingType):
 	# ==================================================
 	##################################################
 	def to_dict(self) -> dict[str, Any]:
-		return {"type": type(self).__name__, "text": self.text}
+		return {"type": type(self).__name__, "label": self.label}
 
 	##################################################
 	def update_from_dict(self, data: dict[str, Any]):
 		self.label = data.get("label", "")
-		self.text = data.get("text", "")
-		self.box.setText(self.text)
+		self.box.setText(self.label)
 
 	# ==================================================
 	# endregion  Parsing
@@ -64,8 +61,8 @@ class Button(BaseSettingType):
 	##################################################
 	def initialize(self):
 		super().initialize()				 # Appelle l'initialisation de la classe mère.
-		self.box = QPushButton(self.text)  # Création de la boite.
-		self.add_row(self.box)			   # Ajoute la check box au calque.
+		self.box = QPushButton(self.label)  # Création de la boite.
+		self._layout.addRow(self.box)
 
 	##################################################
 	def reset(self):
