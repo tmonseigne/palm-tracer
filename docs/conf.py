@@ -29,6 +29,7 @@ extensions = [
 		"sphinx.ext.graphviz",
 		"sphinxcontrib.jquery",
 		]
+graphviz_output_format = "svg"
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
