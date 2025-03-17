@@ -6,6 +6,7 @@ import ctypes
 import os
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -28,12 +29,15 @@ class PALMTracer:
 	"""Classe principale des paramètres PALMTracer."""
 	dlls: dict[str, ctypes.CDLL] = field(init=False, default_factory=dict)
 	logger: Logger = field(init=False, default_factory=Logger)
-	localizations: pd.DataFrame | None = field(init=False, default=None)
-	tracks: pd.DataFrame | None = field(init=False, default=None)
-	visualization: np.ndarray | None = field(init=False, default=None)
+	localizations: Optional[pd.DataFrame] = field(init=False, default=None)
+	"""Résultat de la localisation Palm."""
+	tracks: Optional[pd.DataFrame] = field(init=False, default=None)
+	"""Résultat du tracking."""
+	visualization: Optional[np.ndarray] = field(init=False, default=None)
+	"""Résultat de la visualisation."""
 
 	__path: str = field(init=False, default="")
-	__stack: np.ndarray | None = field(init=False, default=None)
+	__stack: Optional[np.ndarray] = field(init=False, default=None)
 	__suffix: str = field(init=False, default="")
 
 	##################################################
@@ -169,9 +173,14 @@ class PALMTracer:
 		"""
 		# Parse settings
 		s = self.settings.localization.get_settings()
+		filters = self.settings.filtering
+		# Filtre sur les plans
+		planes = filters["Plane"].get_value()
+		planes = list(range(planes[0] - 1, planes[1])) if filters["Plane"].active else None
 		# Run command
 		self.localizations = run_palm_stack_dll(self.dlls["CPU"], self.__stack, s["Threshold"], s["Watershed"],
-												s["Gaussian Fit Mode"], s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"], s["ROI Size"])
+												s["Gaussian Fit Mode"], s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"],
+												s["ROI Size"], planes)
 
 		self.logger.add("\tEnregistrement du fichier de localisation")
 		self.logger.add(f"\t\t{len(self.localizations)} localisation(s) trouvée(s).")
