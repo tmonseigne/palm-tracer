@@ -6,14 +6,14 @@ import ctypes
 import os
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from palm_tracer.Processing import (make_gallery, render_hr_image, load_dll, plot_histogram, plot_plane_heatmap, plot_plane_violin,
-									run_palm_stack_dll, run_tracking_dll)
+from palm_tracer.Processing import (load_dll, make_gallery, plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image, run_palm_stack_dll,
+									run_tracking_dll)
 from palm_tracer.Settings import Settings
 from palm_tracer.Settings.Groups.VisualizationGraph import GRAPH_MODE, GRAPH_SOURCE
 from palm_tracer.Settings.Groups.VisualizationHR import HR_SOURCE
@@ -21,6 +21,7 @@ from palm_tracer.Tools import get_last_file, Logger, print_warning, save_json, s
 from palm_tracer.Tools.FileIO import save_png
 
 
+##################################################
 @dataclass
 class PALMTracer:
 	"""Classe principale de PALM Tracer."""
@@ -107,6 +108,7 @@ class PALMTracer:
 					try:
 						self.localizations = pd.read_csv(f)  # Lecture du fichier CSV avec pandas
 						self.logger.add(f"\tFichier '{f}' chargé avec succès.")
+						self.__filter_localizations()
 						self.logger.add(f"\t\t{len(self.localizations)} localisation(s) trouvée(s).")
 					except Exception as e:
 						self.localizations = None
@@ -182,6 +184,7 @@ class PALMTracer:
 												s["Gaussian Fit Mode"], s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"],
 												s["ROI Size"], planes)
 
+		self.__filter_localizations()
 		self.logger.add("\tEnregistrement du fichier de localisation")
 		self.logger.add(f"\t\t{len(self.localizations)} localisation(s) trouvée(s).")
 		self.localizations.to_csv(f"{self.__path}/localizations-{self.__suffix}.csv", index=False)
@@ -221,8 +224,11 @@ class PALMTracer:
 			sources = HR_SOURCE[1:] if s["Source"] == 0 else [HR_SOURCE[s["Source"]]]
 			for source in sources:
 				self.visualization = render_hr_image(width, height, s["Ratio"], self.localizations[["X", "Y", source]].to_numpy())
-				self.logger.add(f"\tEnregistrement du fichier de visualisation haute résolution (x{s['Ratio']}, {source}).")
-				save_png(self.visualization, f"{self.__path}/visualization_x{s['Ratio']}_{source}-{self.__suffix}.png")
+				if np.all(self.visualization == self.visualization[0, 0]):
+					self.logger.add(f"\tAnnulation de la visualisation haute résolution (x{s['Ratio']}, {source}) : Image uniforme.")
+				else:
+					self.logger.add(f"\tEnregistrement de la visualisation haute résolution (x{s['Ratio']}, {source}).")
+					save_png(self.visualization, f"{self.__path}/visualization_x{s['Ratio']}_{source}-{self.__suffix}.png")
 		else:
 			self.logger.add(f"\tAucun fichier de localisation pour la visualisation.")
 
@@ -238,15 +244,20 @@ class PALMTracer:
 		modes = GRAPH_MODE[1:] if s["Mode"] == 0 else [GRAPH_MODE[s["Mode"]]]
 
 		for source in sources:
+			loc = self.localizations[["Plane", source]].to_numpy()
+			if np.all(loc[:, 1] == loc[0, 1]):
+				self.logger.add(f"\tAnnulation de la visualisation graphique : {source} uniforme.")
+				continue
+
 			for mode in modes:
 				fig, ax = plt.subplots()
 				if mode == "Histogram":
-					plot_histogram(ax, self.localizations[source].to_numpy(), source + " Histogram", True, True, False)
+					plot_histogram(ax, loc[:, 1], source + " Histogram", True, True, False)
 				elif mode == "Plane Heat Map":
-					plot_plane_heatmap(ax, self.localizations[["Plane", source]].to_numpy(), source + " Heatmap")
+					plot_plane_heatmap(ax, loc, source + " Heatmap")
 				else:  # elif mode == "Plane Violin":
-					plot_plane_violin(ax, self.localizations[["Plane", source]].to_numpy(), source + " Violin")
-				self.logger.add(f"\tEnregistrement du fichier de visualisation graphique ({mode}, {source}).")
+					plot_plane_violin(ax, loc, source + " Violin")
+				self.logger.add(f"\tEnregistrement de la visualisation graphique ({mode}, {source}).")
 				fig.savefig(f"{self.__path}/graph_{mode}_{source}-{self.__suffix}.png", bbox_inches="tight")
 				plt.close(fig)
 
@@ -262,3 +273,30 @@ class PALMTracer:
 	# ==================================================
 	# endregion Visualization
 	# ==================================================
+
+	##################################################
+	def __filter_localizations(self):
+		""" Filtre le fichier de localisation. """
+		n_init = len(self.localizations)
+		f = self.settings.filtering
+		fg = f["Gaussian Fit"]
+		filters = [[f["Plane"], "Plane"],
+				   [f["Intensity"], "Integrated Intensity"],
+				   [fg["MSE Gaussian"], "MSE Gaussian"],
+				   [fg["Sigma X"], "Sigma X"],
+				   [fg["Sigma Y"], "Sigma Y"],
+				   [fg["Theta"], "Theta"],
+				   [fg["Circularity"], "Circularity"],
+				   [fg["Z"], "Z"]]
+
+		for filt, col in filters:
+			if filt.active:
+				n_f_init = len(self.localizations)
+				limits = filt.get_value()
+				self.localizations = self.localizations[self.localizations[col].between(limits[0], limits[1])]  # Bornes incluses
+				n_f_end = len(self.localizations)
+				self.logger.add(f"\t\tFiltrage de la colonne {col} ([{limits[0]}:{limits[1]}]) : {n_f_init - n_f_end} suppression(s).")
+
+		n_end = len(self.localizations)
+		if n_init != n_end:
+			self.logger.add(f"\t\tFiltrage du fichier de localisation {n_end} localisations au lieu de {n_init} : {n_init - n_end} suppression(s)")
