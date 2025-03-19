@@ -1,16 +1,10 @@
 """ Fichier des tests pour le widget de visualisation. """
-import os
-from pathlib import Path
 
 import numpy as np
-from qtpy.QtCore import Qt, QPoint, QSize
-from qtpy.QtGui import QWheelEvent, QResizeEvent
+from qtpy.QtCore import QPoint, QSize, Qt
+from qtpy.QtGui import QResizeEvent, QWheelEvent
 
 from palm_tracer.UI import HighResViewer
-
-INPUT_DIR = Path(__file__).parent / "input"
-OUTPUT_DIR = Path(__file__).parent / "output"
-os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la première fois, il n'existe pas)
 
 SIZE = 512												# Taille de l'image de test
 GRADIENT = np.linspace(0, 255, SIZE, dtype=np.float32)  # Création du dégradé croissant de 0 à 255
