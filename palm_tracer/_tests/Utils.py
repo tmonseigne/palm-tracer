@@ -1,7 +1,8 @@
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
-from typing import Optional
 
 from palm_tracer.Tools import print_error, print_success, print_warning
 
