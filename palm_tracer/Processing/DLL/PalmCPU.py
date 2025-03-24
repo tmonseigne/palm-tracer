@@ -16,7 +16,7 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 from palm_tracer.Processing.DLL.Load import load_dll
-from palm_tracer.Processing.DLL.Parsing import N_SEGMENT, parse_palm_result
+from palm_tracer.Processing.DLL.Parsing import get_max_points, parse_palm_result
 
 
 ##################################################
@@ -35,24 +35,10 @@ class PalmCPU:
 
 	##################################################
 	@staticmethod
-	def __get_max_points(height: int = 256, width: int = 256, density: float = 0.2, n_planes: int = 1) -> int:
-		"""
-		Calcule le nombre maximal théorique de points détectables basé sur les dimensions et la densité de l'image.
-
-		:param height: Hauteur de l'image (nombre de lignes). Par défaut 256.
-		:param width: Largeur de l'image (nombre de colonnes). Par défaut 256.
-		:param density: Densité de points par pixel. Par défaut 0.2.
-		:param n_planes: Nombre de plans de l'image. Par défaut 1.
-
-		:return: Nombre maximal théorique de points détectables.
-		"""
-		return int(height * width * density * n_planes) * N_SEGMENT
-
-	##################################################
-	def __get_args(self, image: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
+	def __get_args(image: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
 				   sigma: float, theta: float, roi_size: int) -> dict[str, Any]:
 		"""
-		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une image.
+		Initialise les arguments necessaire au lancement de la DLL PALM externe.
 
 		:param image: Image d'entrée 2D sous forme de tableau numpy d'entier.
 		:param threshold: Seuil pour la détection.
@@ -61,12 +47,12 @@ class PalmCPU:
 		:param sigma: Valeur initiale du sigma pour l'ajustement Gaussien.
 		:param theta: Valeur initiale du theta pour l'ajustement Gaussien.
 		:param roi_size: Taille de la région d'intérêt (ROI).
-		:return: Liste des points détectés sous forme de dataframe contenant toutes les informations reçu de la DLL.
+		:return: Dictionniare d'arguments pour la DLL (attention l'ordre doit être respecté).
 		"""
 		# Parsing
 		image = np.asarray(image, dtype=np.uint16)  # Forcer le type de l'image en np.uint16
 		height, width = image.shape					# Récupération des dimensions
-		n = self.__get_max_points(height, width)  # Récupération d'un nombre de points maximum théorique
+		n = get_max_points(height, width)  # Récupération d'un nombre de points maximum théorique
 		image = image.flatten()						# L'image est "applati"
 
 		return {"image":     image.ctypes.data_as(ctypes.POINTER(ctypes.c_ushort)),  # Image
@@ -87,7 +73,7 @@ class PalmCPU:
 				}
 
 	##################################################
-	def run_image(self, image: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
+	def __run_image(self, image: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
 					sigma: float, theta: float, roi_size: int, plane: int = 1) -> pd.DataFrame:
 		"""
 		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une image.
@@ -111,12 +97,12 @@ class PalmCPU:
 		return parse_palm_result(np.ctypeslib.as_array(args["points"], shape=(args["n"].value,)), plane, gauss_fit, True)
 
 	##################################################
-	def run_stack(self, stack: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
+	def run(self, stack: np.ndarray, threshold: float, watershed: bool, gauss_fit: int,
 			sigma: float, theta: float, roi_size: int, planes: Optional[list[int]] = None) -> pd.DataFrame:
 		"""
-		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une image.
+		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
 
-		:param stack: Pile d'image d'entrée sous forme de tableau numpy.
+		:param stack: Pile d'images en entrée sous forme de tableau numpy (possibilité d'envoyer une image directement).
 		:param threshold: Seuil pour la détection.
 		:param watershed: Active ou désactive le mode watershed.
 		:param gauss_fit: Mode d'ajustement Gaussien (défini par `get_gaussian_mode`).
@@ -126,13 +112,15 @@ class PalmCPU:
 		:param planes: Liste des plans à analyser (None pour tous les plans).
 		:return: Liste des points détectés sous forme de dataframe contenant toutes les informations reçu de la DLL.
 		"""
+		if stack.ndim == 2: return self.__run_image(stack, threshold, watershed, gauss_fit, sigma, theta, roi_size)
+
 		n_planes = stack.shape[0]
 		if planes is None: planes = list(range(n_planes))
 		else: planes = [p for p in planes if isinstance(p, int) and 0 <= p < n_planes]
 
 		results = []
 		for i in planes:
-			points = self.run_image(stack[i], threshold, watershed, gauss_fit, sigma, theta, roi_size, i + 1)
+			points = self.__run_image(stack[i], threshold, watershed, gauss_fit, sigma, theta, roi_size, i + 1)
 			results.append(points)  # Ajouter à la liste
 
 		# Créer le dataframe final peut-être plus rapide que le mettre à jour à chaque iteration (réallocation des milliers de fois)
@@ -157,7 +145,7 @@ class PalmCPU:
 
 		for _ in range(max_iterations):
 			# Lancement d'un PALM et récupération de la liste des points (format (x, y))
-			points = self.run_image(image, std_dev, False, 0, 1, math.pi / 4.0, roi_size)
+			points = self.__run_image(image, std_dev, False, 0, 1, math.pi / 4.0, roi_size)
 			# Mise à jour du masque basé sur le résultat du PALM
 			# mask.fill(0)
 			for x, y in zip(points['X'], points['Y']):
