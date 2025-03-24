@@ -53,8 +53,8 @@ class HighResViewer(QMainWindow):
 		self.image_item = QGraphicsPixmapItem(pixmap)				# Création du conteneur de l'image
 		self.scene.addItem(self.image_item)							# Ajout de l'image
 		self.view.update()											# Forcer l'actualisation de la vue
-		QTimer.singleShot(0, lambda: self.view.fitInView(self.image_item,
-														 Qt.AspectRatioMode.KeepAspectRatio))  # Utiliser QTimer pour attendre que la scène soit prête
+		timer = QTimer()											# Utiliser QTimer pour attendre que la scène soit prête
+		timer.singleShot(0, lambda: self.view.fitInView(self.image_item, Qt.AspectRatioMode.KeepAspectRatio))
 		self._adjust_window_size(pixmap.width(), pixmap.height()) 	# Ajuster la taille de la fenêtre en fonction de l'image
 
 	##################################################
