@@ -2,7 +2,7 @@
 Module contenant la classe :class:`PALMTracerWidget` pour l'interface principale de l'application.
 
 Ce module définit la classe :class:`.PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
-Elle contient des sections de paramètres organisées sous forme de layout,
+Elle contient des sections de paramètres organisées sous forme de calque,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
 
 """
@@ -17,15 +17,15 @@ from qtpy.QtWidgets import QFileDialog, QPushButton, QTabWidget, QVBoxLayout, QW
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Types import Button, FileList
 from palm_tracer.Tools import open_json, open_tif, print_error, print_warning
-from palm_tracer.UI import HighResViewer
+from palm_tracer.UI.HighResViewer import HighResViewer
 
 
 ##################################################
 class PALMTracerWidget(QWidget):
-	"""Widget principal gérant toute l'interface"""
+	"""Widget principal gérant toute l'interface."""
 
 	# ==================================================
-	# region Init
+	# region Initialisation
 	# ==================================================
 	##################################################
 	def __init__(self, viewer: "napari.viewer.Viewer"):
@@ -34,7 +34,7 @@ class PALMTracerWidget(QWidget):
 
 		Cette méthode configure l'interface en ajoutant différentes sections de paramètres dans la mise en page.
 
-		:param viewer: Viewer napari.
+		:param viewer: Viewer Napari.
 		"""
 		super().__init__()
 		self.viewer = viewer
@@ -42,6 +42,10 @@ class PALMTracerWidget(QWidget):
 		self.pt = PALMTracer()
 		self.high_res_window: Optional[HighResViewer] = None
 		self.__init_ui()
+
+	# ==================================================
+	# endregion Initialisation
+	# ==================================================
 
 	##################################################
 	def __init_ui(self):
@@ -64,12 +68,10 @@ class PALMTracerWidget(QWidget):
 									   self.pt.settings.visualization_graph.widget]), "Visualization")
 		tabs.addTab(self.__create_tab([self.pt.settings.filtering.widget]), "Filtering")
 
-		# Layout principal
+		# Mise en page principale
 		self.layout().addWidget(tabs)
 
 		# Add Specific behaviour
-		# Lors de l'ajout d'un fichier avec le bouton +, -, clear du setting batch -> Files, le FileList est mis à jour et le selected également.
-		# La mise à jour du selected fait qu'on le recharge pour la visu napari.
 		# On supprime tous les layers et on charge le fichier tif dans un layer Raw
 		setting = self.pt.settings.batch["Files"]
 		if setting and isinstance(setting, FileList):  # pragma: no cover (toujours vrai)
@@ -105,12 +107,12 @@ class PALMTracerWidget(QWidget):
 		widget.setLayout(layout)
 		return widget
 
-	# ==================================================
-	# endregion Init
-	# ==================================================
 
 	# ==================================================
-	# region Callback
+	# region Threading
+	# ==================================================
+	# ==================================================
+	# region Fonctions de rappel des paramètres
 	# ==================================================
 	##################################################
 	def _load_setting(self):  # pragma: no cover
@@ -121,6 +123,10 @@ class PALMTracerWidget(QWidget):
 			print(f"Chargement du fichier de configuration '{file_name}'.")
 		except Exception as e:
 			print_warning(f"Erreur lors du chargement du fichier '{file_name}' : {e}")
+
+	# ==================================================
+	# endregion Fonctions de rappel des paramètres
+	# ==================================================
 
 	##################################################
 	def _reset_layer(self):
@@ -137,7 +143,7 @@ class PALMTracerWidget(QWidget):
 		# Nettoyez tous les layers existants dans le viewer
 		self.viewer.layers.clear()
 
-		# Chargez le fichier TIF sélectionné comme un layer Raw dans le viewer
+		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
 			raw_data = open_tif(selected_file)
 			self.viewer.add_image(raw_data, name="Raw")
@@ -178,7 +184,7 @@ class PALMTracerWidget(QWidget):
 		if self.last_file == "":
 			print_warning("Aucun fichier en preview.")
 			return None
-		layer = self.viewer.layers["Raw"]			  # Récupération du layer Raw
+		layer = self.viewer.layers["Raw"]					 # Récupération du layer Raw
 		plane_idx = self.viewer.dims.current_step[0]  # Récupération de l'index du plan actuellement affiché
 		plane = layer.data[plane_idx]				  # Récupération des données du plan affiché
 		return np.asarray(plane, dtype=np.uint16)	  # Renvoie sous le format numpy
@@ -195,7 +201,7 @@ class PALMTracerWidget(QWidget):
 		if image is None: return
 		s = self.pt.settings.localization.get_settings()
 		localizations = self.pt.palm_cpu.run_image(image, s["Threshold"], s["Watershed"], s["Gaussian Fit Mode"],
-												   s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"], s["ROI Size"])
+											 s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"], s["ROI Size"])
 		self._add_detection_layers(localizations[["Y", "X"]].to_numpy())
 		print(f"Preview des {len(localizations)} points détectés.")
 
@@ -204,9 +210,9 @@ class PALMTracerWidget(QWidget):
 		"""Action lors d'un clic sur le bouton auto du seuillage."""
 		image = self._get_actual_image()
 		if image is None: return
-		threshold = self.pt.palm_cpu.auto_threshold(image)				  # Calcul du seuil automatique
+		threshold = self.pt.palm_cpu.auto_threshold(image)  # Calcul du seuil automatique
 		print(f"Auto Threshold : {threshold}")
-		self.pt.settings.localization["Threshold"].set_value(threshold)  # Changement du seuil dans les settings
+		self.pt.settings.localization["Threshold"].set_value(threshold)  # .							  Changement du seuil dans les settings
 
 	##################################################
 	def _process(self):
@@ -217,7 +223,7 @@ class PALMTracerWidget(QWidget):
 		self.pt.process()
 		if self.pt.visualization is not None: self._show_high_res_image(self.pt.visualization)
 
-	##################################################
+##################################################
 	def _show_high_res_image(self, image: np.ndarray):
 		"""
 		Ouvre la fenêtre de visualisation ou la met à jour si elle existe déjà.
@@ -231,6 +237,6 @@ class PALMTracerWidget(QWidget):
 			self.high_res_window.show()	   # Affiche la fenêtre
 			self.high_res_window.raise_()  # Met en avant
 
-# ==================================================
-# endregion Callback
-# ==================================================
+	# ==================================================
+	# endregion Callback
+	# ==================================================
