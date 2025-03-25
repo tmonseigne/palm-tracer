@@ -128,7 +128,7 @@ def test_palm_cpu_stack_dll_check_quadrant():
 
 
 ##################################################
-def test_auto_threshold():
+def test_cpu_auto_threshold():
 	""" Test basique sur l'auto-seuillage avec la DLL CPU. """
 	palm = PalmCPU()
 	if not palm.is_valid():
@@ -142,26 +142,3 @@ def test_auto_threshold():
 			res = palm.auto_threshold(image[i], roi, iterations)
 			# print(f"Image {i} : {res:.6f}")
 			assert is_closed(res, ref[i]), f"Le seuil pour l'image {i} vaut {res} au lieu de {ref[i]}"
-
-# ##################################################
-# def test_process_big_data(make_napari_viewer):
-# 	"""
-# 	Test pour le process sur des données importantes.
-# 	par défaut 14min36, utilisation de CPU inférieur à 4% (1 seul coeur), Memory Usage 4Giga
-# 	2930665 détections sur 22987 plans
-# 	"""
-# 	palm = PalmCPU()
-# 	if not palm.is_valid():
-# 		print_warning("\n====================\nTest non effectué car DLL manquante\n====================\n")
-# 	else:
-# 		file = "Tubulin-A647-3D-stacks_1"
-# 		path = Path(f"{INPUT_DIR}/{file}.tif")
-# 		if path.exists() and path.is_file():
-# 			stack = open_tif(f"{INPUT_DIR}/{file}.tif")
-# 			suffix = get_loc_suffix()
-# 			localizations = palm.run_multithread_stack(stack, threshold, watershed, default_gaussian, sigma, theta, roi)
-# 			if save_output: localizations.to_csv(f"{OUTPUT_DIR}/{file}-localizations-{suffix}.csv", index=False)
-# 			assert len(localizations) > 0, "Aucune localisation trouvé"
-# 		else:
-# 			print_warning("Test non effectué car fichier manquant.")
-# 	assert True
