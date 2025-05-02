@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from palm_tracer.Processing import DLL, make_gallery, plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image
+from palm_tracer.Processing import make_gallery, Palm, plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image, Tracking
 from palm_tracer.Settings import Settings
 from palm_tracer.Settings.Groups.VisualizationGraph import GRAPH_MODE, GRAPH_SOURCE
 from palm_tracer.Settings.Groups.VisualizationHR import HR_SOURCE
@@ -26,9 +26,9 @@ class PALMTracer:
 
 	settings: Settings = field(init=False, default_factory=Settings)
 	"""Classe principale des paramètres PALMTracer."""
-	palm_cpu: DLL.Palm = field(init=False, default_factory=lambda: DLL.Palm("CPU"))
+	palm_cpu: Palm = field(init=False, default_factory=lambda: Palm("CPU"))
 	# gpu: DLL.GPU = field(init=False, default_factory=DLL.GPU)
-	tracking: DLL.Tracking = field(init=False, default_factory=DLL.Tracking)
+	tracking: Tracking = field(init=False, default_factory=Tracking)
 	logger: Logger = field(init=False, default_factory=Logger)
 	localizations: Optional[pd.DataFrame] = field(init=False, default=None)
 	"""Résultat de la localisation Palm."""
