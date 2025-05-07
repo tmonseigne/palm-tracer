@@ -11,6 +11,7 @@ from typing import cast, Optional
 
 import napari
 import numpy as np
+from napari.layers import Shapes
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFileDialog, QPushButton, QTabWidget, QVBoxLayout, QWidget
 
@@ -152,58 +153,93 @@ class PALMTracerWidget(QWidget):
 			print_error(f"Error loading {selected_file}: {e}")
 
 	##################################################
-	def _add_detection_layers(self, points: np.ndarray):
+	def _add_detection_layers(self, points_dict: dict[str, np.ndarray]):
 		"""
-		Ajoute deux calques à Napari :
-		- Un calque de formes avec des carrés verts pour les ROIs
-		- Un calque de points avec des points rouges pour les détections
+		Ajoute des calques à Napari pour les localisations dans le passé, le présent et le futur.
 
-		:param points: Numpy array de y et x (dans ce sens)
+		:param points_dict: Dictionnaire avec clés 'past', 'present', 'future' et valeurs numpy arrays (y, x)
 		"""
-		if points.size == 0:  # Pas de points, pas de calques à ajouter
-			print_warning("Aucun point détecté, les calques ne seront pas créés.")
-			return
+		state_args = {
+				"Past":    {"border": 0.2, "edge": 0.2, "color": "cyan", "face": "transparent"},
+				"Present": {"border": 0.4, "edge": 0.4, "color": "lime", "face": "lime"},
+				"Future":  {"border": 0.2, "edge": 0.2, "color": "orange", "face": "transparent"}
+				}
+		for state, points in points_dict.items():
+			if points is None or points.size == 0:
+				if f"Points {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"Points {state}"])
+				if f"ROI {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"ROI {state}"])
+				continue
 
-		# Création des points rouges
-		if "Points" in self.viewer.layers: self.viewer.layers["Points"].data = points
-		else: self.viewer.add_points(points, size=1, face_color="red", name="Points")
+			args = state_args[state]
 
-		# Création des ROIs (carrés verts)
-		roi_size = self.pt.settings.localization["ROI Size"].get_value()
-		half_size = roi_size / 2
-		rois = []
-		for y, x in points:
-			rois.append([[y - half_size, x - half_size], [y - half_size, x + half_size],  # Haut gauche, droit
-						 [y + half_size, x + half_size], [y + half_size, x - half_size]])  # Bas droit, gauche
+			# Points
+			l_name = f"Points {state}"
+			if l_name in self.viewer.layers: self.viewer.layers[l_name].data = points
+			else: self.viewer.add_points(points, size=1, border_color=args["color"], face_color=args["face"], border_width=args["border"], name=l_name)
 
-		if "ROI" in self.viewer.layers: self.viewer.layers["ROI"].data = rois
-		else: self.viewer.add_shapes(rois, shape_type="polygon", edge_color="green", edge_width=0.5, face_color="transparent", name="ROI")
+			# ROIs seulement pour le present
+			if state != "Present": continue
+			roi_size = self.pt.settings.localization["ROI Size"].get_value()
+			roi_shape = self.pt.settings.localization["ROI Shape"].get_value()
+			half_size = roi_size / 2
+			if roi_shape == 0:  # Ellipses : [[y_center, x_center], [y_radius, x_radius]]
+				rois = np.array([[[float(y), float(x)], [float(half_size), float(half_size)]] for y, x in points], dtype=np.float32)
+				s_type = "ellipse"
+			else:  # Rectangles (coins opposés)
+				rois = [[[y - half_size, x - half_size], [y + half_size, x + half_size]] for y, x in points]
+				s_type = "rectangle"
+
+			l_name = f"ROI {state}"
+			# Si le calque existe, mais n'est pas du bon type, on le supprime
+			if l_name in self.viewer.layers:
+				layer = self.viewer.layers[l_name]
+				if not isinstance(layer, Shapes) or layer.shape_type[0] != s_type:
+					self.viewer.layers.remove(layer)
+					self.viewer.add_shapes(rois, shape_type=s_type, edge_color=args["color"], edge_width=args["edge"], face_color="transparent", name=l_name)
+				else:
+					layer.data = rois
+			else:
+				self.viewer.add_shapes(rois, shape_type=s_type, edge_color=args["color"], edge_width=args["edge"], face_color="transparent", name=l_name)
 
 	##################################################
-	def _get_actual_image(self) -> Optional[np.ndarray]:
+	def _get_actual_image(self, time: int = 0) -> Optional[np.ndarray]:
+		"""
+		Récupère l'image actuelle plus ou moins un temps indiqué en paramètres.
+		:param time: Différence de temps entre l'image actuellement affichée et celle désirée.
+		:return: L'image désirée (image actuellement affichée si time = 0).
+		"""
 		if self.last_file == "":
 			print_warning("Aucun fichier en preview.")
 			return None
 		layer = self.viewer.layers["Raw"]					 # Récupération du layer Raw
-		plane_idx = self.viewer.dims.current_step[0]  # Récupération de l'index du plan actuellement affiché
-		plane = layer.data[plane_idx]				  # Récupération des données du plan affiché
-		return np.asarray(plane, dtype=np.uint16)	  # Renvoie sous le format numpy
-
+		plane_idx = self.viewer.dims.current_step[0] + time  # Récupération de l'index du plan actuellement affiché plus delta de temps
+		if plane_idx < 0 or plane_idx >= self.viewer.layers["Raw"].data.shape[0]: return None
+		plane = layer.data[plane_idx]  # .					   Récupération des données du plan affiché
+		return np.asarray(plane, dtype=np.uint16)  # .		   Renvoie sous le format numpy
 	##################################################
 	def _on_plane_change(self, event):
 		# Relancer la prévisualisation si elle à déjà été lancé
-		if "ROI" in self.viewer.layers: self._preview()
+		if "Points Present" in self.viewer.layers: self._preview()
 
 	##################################################
 	def _preview(self):
 		"""Action lors d'un clic sur le bouton de preview."""
-		image = self._get_actual_image()
-		if image is None: return
+		present = self._get_actual_image()
+		if present is None: return
+		past = self._get_actual_image(-1)
+		future = self._get_actual_image(1)
 		s = self.pt.settings.localization.get_settings()
-		localizations = self.pt.palm_cpu.run(image, s["Threshold"], s["Watershed"], s["Gaussian Fit Mode"],
-											 s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"], s["ROI Size"])
-		self._add_detection_layers(localizations[["Y", "X"]].to_numpy())
-		print(f"Preview des {len(localizations)} points détectés.")
+		t, w, gm, gs, gt, r = s["Threshold"], s["Watershed"], s["Gaussian Fit Mode"], s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"], s["ROI Size"]
+		locs = {
+				"Past":    None if past is None else self.pt.filter_localizations(self.pt.palm_cpu.run(past, t, w, gm, gs, gt, r))[["Y", "X"]].to_numpy(),
+				"Present": self.pt.filter_localizations(self.pt.palm_cpu.run(present, t, w, gm, gs, gt, r))[["Y", "X"]].to_numpy(),
+				"Future":  None if future is None else self.pt.filter_localizations(self.pt.palm_cpu.run(future, t, w, gm, gs, gt, r))[["Y", "X"]].to_numpy()
+				}
+
+		self._add_detection_layers(locs)
+		l_past, l_present, l_future = map(len, (locs["Past"], locs["Present"], locs["Future"]))
+		print(f"Preview des {l_past + l_present + l_future} points détectés "
+				  f"({l_present} sur l'image actuelle, {l_past} sur l'image précédente, {l_future} sur l'image suivante).")
 
 	##################################################
 	def _auto_threshold(self):
