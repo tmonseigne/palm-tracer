@@ -23,6 +23,7 @@ extensions = [
 		"sphinx.ext.autodoc",
 		"sphinx.ext.autosummary",
 		"sphinx.ext.autosectionlabel",
+		"sphinx.ext.intersphinx",
 		"sphinx.ext.napoleon",
 		"sphinx.ext.todo",
 		"sphinx.ext.viewcode",
@@ -33,11 +34,12 @@ extensions = [
 graphviz_output_format = "svg"
 
 intersphinx_mapping = {
-    "python": ("https://docs.python.org/3", None),
-    "numpy": ("https://numpy.org/doc/stable", None),
-	"pandas": ("https://pandas.pydata.org/pandas-docs/stable", None),
-    "napari": ("https://napari.org/stable", None),
-}
+		"python":       ("https://docs.python.org/3", None),
+		"numpy":        ("https://numpy.org/doc/stable", None),
+		"pandas":       ("https://pandas.pydata.org/pandas-docs/stable", None),
+		"napari":     ("https://napari.org/stable", None),
+		"matplotlib":   ("https://matplotlib.org/stable/", None),
+		}
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]

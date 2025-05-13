@@ -24,7 +24,7 @@ class BaseSettingGroup:
 			- **label (str)** : Nom du Groupe
 			- **setting_list (dict[str, list[Union[BaseSettingGroup, BaseSettingType, Any]]]()** : Liste des settings du groupe.
 		- **_settings** (:class:`dict[str, Union[BaseSettingGroup, BaseSettingType]]`) : Liste des visualisations de settings (inputs) du groupe.
-			- **_layout (QFormLayout)** : Layout principal du groupe.
+			- **_widget (QWidget)** : Widget principal du groupe.
 			- **_title (QLabel)** : Nom du Groupe (objet QT).
 			- **_checkbox (QCheckBox)** : Case à cocher pour activer ou non le groupe.
 			- **_header (QFormLayout)** : Titre du groupe.
@@ -172,10 +172,14 @@ class BaseSettingGroup:
 		return iter(self._settings)
 
 	##################################################
-	def get_value(self): return
+	def get_value(self):
+		"""Fonction vide necessaire aux parcours automatiques."""
+		return
 
 	##################################################
-	def set_value(self, value: Any): return
+	def set_value(self, value: Any):
+		"""Fonction vide necessaire aux parcours automatiques."""
+		return
 
 	# ==================================================
 	# endregion Accesseurs
@@ -185,10 +189,14 @@ class BaseSettingGroup:
 	# region Visibilité
 	# ==================================================
 	##################################################
-	def hide(self): self._widget.hide()
+	def hide(self):
+		"""Cache le widget."""
+		self._widget.hide()
 
 	##################################################
-	def show(self): self._widget.show()
+	def show(self):
+		"""Affiche le widget."""
+		self._widget.show()
 
 	# ==================================================
 	# endregion Visibilité
