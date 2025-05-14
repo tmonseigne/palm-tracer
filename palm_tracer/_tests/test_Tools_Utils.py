@@ -1,6 +1,9 @@
 """ Fichier des tests pour les fonctions utilitaires. """
 import ctypes
 
+import pytest
+
+from palm_tracer._tests.Utils import is_not_dll_friendly
 from palm_tracer.Tools import Utils
 
 
@@ -49,7 +52,7 @@ def test_get_timestamp_for_files():
 
 ##################################################
 def test_get_last_file():
-	"""Test de la fonction get timestamp for files."""
+	"""Test de la fonction get_last_file."""
 	res = Utils.get_last_file("input", "File")
 	# L'ordre de création des fichiers de test lors de la copie peut changer, on ne peut faire un vrai assert
 	# assert res.endswith("File-03.txt"), "Fichier trouvé incorrect"
@@ -58,8 +61,9 @@ def test_get_last_file():
 
 
 ##################################################
+@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_load_dll():
-	"""Test de la fonction get timestamp for files."""
+	"""Test de la fonction load_dll."""
 	res = Utils.load_dll("File")
 	assert res is None, "La Dll n'existe pas, None devrait être retourné."
 	res = Utils.load_dll("CPU")

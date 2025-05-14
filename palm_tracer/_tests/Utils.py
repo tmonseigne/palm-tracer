@@ -1,3 +1,5 @@
+import os
+import platform
 from typing import Optional
 
 import numpy as np
@@ -10,6 +12,15 @@ default_threshold, default_watershed, sigma, theta, roi = 103.6, True, 1.0, 0.0,
 max_distance, min_life, decrease, cost_birth = 5, 2, 10, 0.5
 default_gaussian = 4
 save_output = True
+
+
+##################################################
+def is_headless_macos():
+	return platform.system() == "Darwin" and not os.environ.get("DISPLAY") and os.environ.get("CI") == "true"
+
+
+##################################################
+def is_not_dll_friendly(): return platform.system() != "Windows"
 
 
 ##################################################
