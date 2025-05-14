@@ -3,7 +3,7 @@ Fichier contenant la classe :class:`Combo` dérivée de :class:`.BaseSettingType
 """
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Optional
 
 from qtpy.QtWidgets import QComboBox
 
@@ -17,13 +17,13 @@ class Combo(BaseSettingType):
 	Classe pour un paramètre spécifique de type liste déroulante.
 
 	Attributs :
-			- **label (str)** : Nom du paramètre à afficher.
-			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
-			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
-			- **default (int)** : Valeur par défaut du paramètre.
+		- **label** (:class:`str`) : Nom du paramètre à afficher.
+		- **_layout** (:class:`QFormLayout`) : Le calque associé à ce paramètre, initialisé par défaut à un :class:`QFormLayout`.
+		- **_signal** (:class:`SignalWrapper`) : Signal permettant de communiquer avec l'interface.
+		- **default** (:class:`int`) : Valeur par défaut du paramètre.
 		- **items** (:class:`list[str]`) : Choix de la liste déroulante.
-			- **value (int)** : Valeur actuelle du paramètre.
-			- **box (QComboBox)** : Objet QT permettant de manipuler le paramètre.
+		- **value** (:class:`int`) : Valeur actuelle du paramètre.
+		- **box** (:class:`QComboBox`) : Objet QT permettant de manipuler le paramètre.
 	"""
 
 	default: int = 0
@@ -53,6 +53,13 @@ class Combo(BaseSettingType):
 	# ==================================================
 
 
+	##################################################
+	def update_box(self, items: Optional[list[str]] = None):
+		"""Mets à jour la ComboBox pour refléter la liste actuelle des options."""
+		self.box.clear()
+		if items is not None: self.items = items
+		self.box.addItems(self.items)
+
 	# ==================================================
 	# region Parsing
 	# ==================================================
@@ -65,10 +72,7 @@ class Combo(BaseSettingType):
 		# Mise à jour des membres
 		self.label = data.get("label", "")
 		self.default = data.get("default", False)
-		self.items = data.get("items", [""])
-		# Mise à jour de la boite QT
-		self.box.clear()
-		self.box.addItems(self.items)
+		self.update_box(data.get("items", [""]))
 		self.set_value(data.get("value", self.default))
 
 	# ==================================================
