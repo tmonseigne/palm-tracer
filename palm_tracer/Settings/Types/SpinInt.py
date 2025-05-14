@@ -18,15 +18,15 @@ class SpinInt(BaseSettingType):
 	Classe pour un paramètre spécifique de type nombre entier.
 
 	Attributs :
-			- **label (str)** : Nom du paramètre à afficher.
-			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
-			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
-			- **default (int)** : Valeur par défaut du paramètre.
-			- **min (int)** : Valeur minimale du paramètre.
-			- **max (int)** : Valeur maximale du paramètre.
-			- **step (int)** : Pas à chaque appuie sur une des flèches du paramètre.
-			- **value (int)** : Valeur actuelle du paramètre.
-			- **box (QSpinBox)** : Objet QT permettant de manipuler le paramètre.
+		- **label** (:class:`str`) : Nom du paramètre à afficher.
+		- **_layout** (:class:`QFormLayout`) : Le calque associé à ce paramètre, initialisé par défaut à un :class:`QFormLayout`.
+		- **_signal** (:class:`SignalWrapper`) : Signal permettant de communiquer avec l'interface.
+		- **default** (:class:`int`) : Valeur par défaut du paramètre.
+		- **min** (:class:`int`) : Valeur minimale du paramètre.
+		- **max** (:class:`int`) : Valeur maximale du paramètre.
+		- **step** (:class:`int`) : Pas à chaque appuie sur une des flèches du paramètre.
+		- **value** (:class:`int`) : Valeur actuelle du paramètre.
+		- **box** (:class:`QSpinBox`) : Objet QT permettant de manipuler le paramètre.
 	"""
 
 	default: int = 0
@@ -87,6 +87,7 @@ class SpinInt(BaseSettingType):
 		self.box.setAlignment(Qt.AlignmentFlag.AlignLeft)  # Définir l'alignement du calque à gauche.
 		self.box.setRange(self.min, self.max)			   # Définition du min, max.
 		self.box.setSingleStep(self.step)				   # Définition du pas à chaque appuie sur une flèche.
+		self.box.valueChanged.connect(self.emit)		   # Définition du comportement lors de la modification des valeurs
 		self.set_value(self.default)			   # Définition de la valeur.
 		self.add_row(self.box)							   # Ajoute le spin au calque.
 

@@ -18,12 +18,14 @@ class CheckRangeInt(BaseSettingType):
 	Classe pour un paramètre spécifique de type intervalle de nombre entier.
 
 	Attributs :
-			- **label (str)** : Nom du paramètre à afficher.
-			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
-			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
+		- **label** (:class:`str`) : Nom du paramètre à afficher.
+		- **_layout** (:class:`QFormLayout`) : Le calque associé à ce paramètre, initialisé par défaut à un :class:`QFormLayout`.
+		- **_signal** (:class:`SignalWrapper`) : Signal permettant de communiquer avec l'interface.
 		- **default** (:class:`[int, int]`) : Valeurs par défaut du paramètre.
 		- **limit** (:class:`[int, int]`) : Valeurs minimale et maximale du paramètre.
 		- **value** (:class:`[int, int]`) : Valeurs minimale et maximale actuelles du paramètre.
+		- **_active** (:class:`bool`) : Indicateur d'activation du paramètre.
+		- **_checkbox** (:class:`QCheckBox`) : CheckBox pour activer le paramètre.
 		- **box** (:class:`[QSpinBox, QSpinBox]`) : Objet QT permettant de manipuler le paramètre.
 	"""
 
@@ -108,6 +110,7 @@ class CheckRangeInt(BaseSettingType):
 			self.box[i].setRange(self.limit[0], self.limit[1])				# Définition du min, max.
 			self.box[i].setValue(self.default[i])							# Définition de la valeur par défaut
 			self.box[i].setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)  # Supprime les flèches
+			self.box[i].valueChanged.connect(self.emit)						# Définition du comportement lors de la modification des valeurs
 
 		self.box[0].valueChanged.connect(self.check_min)  # Définition du comportement lors de la modification des valeurs
 		self.box[1].valueChanged.connect(self.check_max)  # Définition du comportement lors de la modification des valeurs

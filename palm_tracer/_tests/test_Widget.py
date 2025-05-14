@@ -1,5 +1,5 @@
 """Fichier des tests pour le widget."""
-
+import os
 from pathlib import Path
 from typing import cast
 
@@ -7,6 +7,7 @@ import numpy as np
 
 from palm_tracer import PALMTracerWidget
 from palm_tracer.Settings.Types import FileList
+from palm_tracer.UI.PALMTracerWidget import SETTINGS_FILE
 
 INPUT_DIR = Path(__file__).parent / "input"
 
@@ -55,10 +56,12 @@ def test_widget_get_actual_image(make_napari_viewer, capsys):
 	assert my_widget._get_actual_image(-100) is None, "Une image hors limite a été récupéré."  # Récupéraiton d'une image hors limite
 	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."  # Récupéraiton d'une image hors limite
 	viewer.close()
+	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)
 
 ##################################################
 def test_widget_add_detection_layers(make_napari_viewer, capsys):
 	"""Test Ajout des calques de détection."""
+	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)  #Dans ce cas, il faut supprimer le fichier setting
 	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
 	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
 

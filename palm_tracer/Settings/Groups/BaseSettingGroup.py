@@ -55,6 +55,9 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
+	# ==================================================
+	# region Initialization
+	# ==================================================
 	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
@@ -106,9 +109,28 @@ class BaseSettingGroup:
 			setting.reset()
 
 	# ==================================================
-	# endregion Initialisation
+	# region Signals
+	# ==================================================
+	##################################################
+	def connect(self, f: Any):
+		"""
+		Connecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à connecter.
+		"""
+		for _, setting in self._settings.items(): setting.connect(f)
+
+	# ==================================================
+	# endregion Signals
 	# ==================================================
 
+	# ==================================================
+	# endregion Initialization
+	# ==================================================
+
+	# ==================================================
+	# endregion Initialisation
+	# ==================================================
 
 	# ==================================================
 	# region Accesseurs
