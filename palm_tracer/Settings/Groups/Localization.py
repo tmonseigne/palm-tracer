@@ -29,7 +29,7 @@ class Localization(BaseSettingGroup):
 	label: str = "Localization"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"Preview":        [Button, ["Preview"]],
+			"Preview":        [CheckBox, ["Preview", False]],
 			"Threshold":      [SpinFloat, ["Threshold", 90.0, 0.0, 1000, 1.0, 2]],
 			"Auto Threshold": [Button, ["Auto Threshold"]],
 			"ROI Shape":      [Combo, ["ROI Shape", 0, ["Circle", "Square"]]],

@@ -19,12 +19,12 @@ class BrowseFile(BaseSettingType):
 	Classe pour un paramètre spécifique de type recherche de fichier.
 
 	Attributs :
-			- **label (str)** : Nom du paramètre à afficher.
-			- **_layout (QFormLayout)** : Le calque associé à ce paramètre, initialisé par défaut à un QFormLayout.
-			- **_signal (SignalWrapper)** : Signal permettant de communiquer avec l'interface.
-			- **default (str)** : Valeur par défaut du paramètre.
-			- **value (str)** : Valeur actuelle du paramètre.
-			- **box (QLineEdit)** : Objet QT permettant de manipuler le paramètre.
+		- **label** (:class:`str`) : Nom du paramètre à afficher.
+		- **_layout** (:class:`QFormLayout`) : Le calque associé à ce paramètre, initialisé par défaut à un :class:`QFormLayout`.
+		- **_signal** (:class:`SignalWrapper`) : Signal permettant de communiquer avec l'interface.
+		- **default** (:class:`str`) : Valeur par défaut du paramètre.
+		- **value** (:class:`str`) : Valeur actuelle du paramètre.
+		- **box** (:class:`QLineEdit`) : Objet QT permettant de manipuler le paramètre.
 	"""
 
 	default: str = ""
@@ -93,7 +93,7 @@ class BrowseFile(BaseSettingType):
 	# ==================================================
 
 	##################################################
-	def browse_file(self):  # pragma: no cover
+	def browse_file(self):  # pragma: no cover pytest à du mal avec l'ouverture de boite de dialogue.
 		"""Ouvre un dialogue de sélection de fichiers et mets à jour la boîte avec le chemin sélectionné."""
 		current = self.get_value()
 		# Si le chemin par défaut n'est pas valide, on utilise le chemin principal du projet
