@@ -6,18 +6,13 @@ Fichier contenant une classe pour utiliser la DLL externe CPU_PALM, exécuter le
 """
 
 import ctypes
-import math
-import sys
-import time
-from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
-from mpmath.functions.zetazeros import count_to
 
-from palm_tracer.Processing.Parsing import get_max_points, parse_palm_result
+from palm_tracer.Processing.Parsing import get_max_points, N_TRACK, parse_localization_to_tracking, parse_result
 from palm_tracer.Tools.Utils import load_dll
 
 
@@ -29,10 +24,6 @@ class Palm:
 	"""Type de DLL, par défaut CPU, GPU également possible."""
 	_dll: ctypes.CDLL = field(init=False)
 	"""DLL chargée."""
-	_points: np.ndarray = field(init=False)
-	"""Liste des points en sortie de la DLL."""
-	_args: OrderedDict[str, Any] = field(init=False)
-	"""Arguments à passer à la DLL."""
 
 	# ==================================================
 	# region Initialisation
@@ -41,21 +32,6 @@ class Palm:
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self._dll = load_dll(self._type)
-		self._points = np.zeros((1,), dtype=np.float64)
-
-		self._args = OrderedDict(
-				[("stack", None),	   # Pile
-				 ("points", None),	   # Liste de points
-				 ("n", None),		   # Nombre maximum de points théorique
-				 ("height", None),	   # Hauteur (nombre de lignes)
-				 ("width", None),	   # Largeur (nombre de colonnes)
-				 ("planes", None),	   # Profondeur (nombre de plans)
-				 ("threshold", None),  # Seuil
-				 ("watershed", None),  # Activation du Watershed
-				 ("fit", None),		   # Mode du Gaussian Fit
-				 ("sigma", None),	   # Valeur initiale du Sigma
-				 ("theta", None),	   # Valeur Initiale du Theta
-				 ("roi_size", None)])  # taille de la ROI
 
 	##################################################
 	def is_valid(self) -> bool:
@@ -71,8 +47,8 @@ class Palm:
 	# ==================================================
 
 	##################################################
-	def __init_args(self, stack: np.ndarray, height: int, width: int, planes: int, threshold: float, watershed: bool, fit: int,
-					sigma: float, theta: float, roi_size: int):
+	@staticmethod
+	def __get_locs_args(stack: np.ndarray, height: int, width: int, planes: int, threshold: float, watershed: bool, fit: int, fit_params: np.ndarray):
 		"""
 		Initialise les arguments necessaire au lancement de la DLL PALM externe pour la localisation.
 
@@ -82,27 +58,50 @@ class Palm:
 		:param planes: Nombre de plans.
 		:param threshold: Seuil pour la détection.
 		:param watershed: Active ou désactive le mode watershed.
-		:param fit: Mode d'ajustement Gaussien.
-		:param sigma: Valeur initiale du sigma pour l'ajustement Gaussien.
-		:param theta: Valeur initiale du theta pour l'ajustement Gaussien.
-		:param roi_size: Taille de la région d'intérêt (ROI).
-		:return: Dictionniare d'arguments pour la DLL (attention l'ordre doit être respecté).
+		:param fit: Mode d'ajustement.
+		:param fit_params: Paramètres de l'ajustement.
+		:return: Dictionnaire d'arguments pour la DLL (attention l'ordre doit être respecté).
 		"""
 		# Parsing
 		n = get_max_points(height, width, planes)  # Récupération d'un nombre de points maximum théorique
-		if n != self._args["n"]: self._points = np.zeros((n,), dtype=np.float64)
-		self._args["stack"] = np.asarray(stack, dtype=np.uint16).flatten().ctypes.data_as(ctypes.POINTER(ctypes.c_ushort))
-		self._args["points"] = self._points.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
-		self._args["n"] = ctypes.c_ulong(n)
-		self._args["height"] = ctypes.c_ulong(height)
-		self._args["width"] = ctypes.c_ulong(width)
-		self._args["planes"] = ctypes.c_ulong(planes)
-		self._args["threshold"] = ctypes.c_double(threshold)
-		self._args["watershed"] = ctypes.c_double(0 if watershed else 10)
-		self._args["fit"] = ctypes.c_ushort(fit)
-		self._args["sigma"] = ctypes.c_double(sigma)
-		self._args["theta"] = ctypes.c_double(theta)
-		self._args["roi_size"] = ctypes.c_ushort(roi_size)
+		return {
+				"stack":      np.asarray(stack, dtype=np.uint16).flatten().ctypes.data_as(ctypes.POINTER(ctypes.c_ushort)),  # Pile
+				"locs":       np.zeros((n,), dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),  # Tableau pour la localisation
+				"n":          ctypes.c_ulong(n),  # Nombre maximum de localisation théoriques lors de la localization
+				"height":     ctypes.c_ulong(height),  # Hauteur (nombre de lignes)
+				"width":      ctypes.c_ulong(width),  # Largeur (nombre de colonnes)
+				"planes":     ctypes.c_ulong(planes),  # Profondeur (nombre de plans)
+				"threshold":  ctypes.c_double(threshold),  # Seuil de détection
+				"watershed":  ctypes.c_double(0 if watershed else 10),  # Seuil du Watershed
+				"fit":        ctypes.c_ushort(fit),  # Mode d'ajustement
+				"fit_params": fit_params.ctypes.data_as(ctypes.POINTER(ctypes.c_double))  # Paramètres pour l'ajustement
+				}
+
+	##################################################
+	@staticmethod
+	def __get_tracks_args(localizations: pd.DataFrame, max_distance: float, min_life: int, decrease: float, cost_birth: float) -> dict[str, Any]:
+		"""
+		Initialise les arguments necessaire au lancement de la DLL PALM externe pour le tracking.
+
+		:param localizations: Liste des points détectés sous forme de dataframe contenant toutes les informations reçu de la DLL.
+		:param max_distance: Distance maximale autorisée entre deux points pour les relier entre deux frames successives.
+		:param min_life: Longueur minimale d'une trajectoire pour qu'elle soit conservée dans le résultat final.
+		:param decrease: Facteur de pénalisation appliqué au coût d'association entre frames éloignées.
+		:param cost_birth: Coût associé à la création d'une nouvelle trajectoire (point non associé à une trajectoire existante).
+		:return: Dictionnaire d'arguments pour la DLL (attention l'ordre doit être respecté).
+		"""
+		n = len(localizations)
+		track_size = n * N_TRACK
+		points = parse_localization_to_tracking(localizations)
+
+		return {"points":       points.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+				"tracks":       np.zeros((track_size,), dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+				"max_distance": ctypes.c_double(max_distance),
+				"min_life":     ctypes.c_ulong(min_life),
+				"decrease":     ctypes.c_double(decrease),
+				"cost_birth":   ctypes.c_double(cost_birth),
+				"planes":       ctypes.c_ulong(localizations["Plane"].max()),  # Nombre de plans
+				}
 
 	##################################################
 	@staticmethod
@@ -113,25 +112,23 @@ class Palm:
 		else: return 0  # Ajustement Spline
 
 	##################################################
-	def run(self, stack: np.ndarray, threshold: float, watershed: bool, fit: int,
-			sigma: float, theta: float, roi_size: int, planes: Optional[list[int]] = None) -> pd.DataFrame:
+	def localization(self, stack: np.ndarray, threshold: float, watershed: bool, fit: int, fit_params: np.ndarray,
+					 planes: Optional[list[int]] = None) -> pd.DataFrame:
 		"""
 		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
 
-		:param stack: Pile d'images en entrée sous forme de tableau numpy (possibilité d'envoyer une image directement).
+		:param stack: Pile d'images en entrée sous forme de tableau NumPy (possibilité d'envoyer une image directement).
 		:param threshold: Seuil pour la détection.
 		:param watershed: Active ou désactive le mode watershed.
-		:param fit: Mode d'ajustement Gaussien (défini par `get_gaussian_mode`).
-		:param sigma: Valeur initiale du sigma pour l'ajustement Gaussien.
-		:param theta: Valeur initiale du theta pour l'ajustement Gaussien.
-		:param roi_size: Taille de la région d'intérêt (ROI).
+		:param fit: Mode d'ajustement (défini par ``get_fit``).
+		:param fit_params: Paramètres du mode d'ajustement.
 		:param planes: Liste des plans à analyser (None pour tous les plans).
 		:return: Liste des points détectés sous forme de DataFrame contenant toutes les informations reçues de la DLL.
 		"""
 		height, width = stack.shape[-2:]  # Récupère les deux dernières dimensions
 		n_planes = 1 if stack.ndim == 2 else stack.shape[0]
 
-		if planes is None: planes = list(range(n_planes))
+		if planes is None: planes = list(range(n_planes))  # .							 Si aucune sélection, liste de tous les plans
 		else: planes = [p for p in planes if isinstance(p, int) and 0 <= p < n_planes]
 
 		# cut de l'image pour n'avoir que les plans voulu
@@ -139,10 +136,10 @@ class Palm:
 		# Ajoute une dimension plan artificielle pour une image 2D ou une vue mémoire (slice) pour une pile 3D
 		new_stack = stack[np.newaxis, :, :] if stack.ndim == 2 else stack[planes[0]:planes[-1] + 1]
 
-		self.__init_args(new_stack, height, width, new_n_planes, threshold, watershed, fit, sigma, theta, roi_size)
-		count = self._dll.Process(*self._args.values())
-		res = parse_palm_result(self._points, count)
-		if planes[0] != 0: res["Plane"] += planes[0]  # en cas de filtre de plans
+		args = self.__get_locs_args(new_stack, height, width, new_n_planes, threshold, watershed, fit, fit_params)
+		count = self._dll.Localization(*args.values())
+		res = parse_result(np.ctypeslib.as_array(args["locs"], shape=(count,)), "Localization")
+		if planes[0] != 0: res["Plane"] += planes[0]  # En cas de filtre des plans, on incrémente leur numéro
 		return res
 
 	##################################################
@@ -162,7 +159,7 @@ class Palm:
 
 		for _ in range(max_iterations):
 			# Lancement d'un PALM et récupération de la liste des points (format (x, y))
-			points = self.run(image, std_dev, False, 0, 1, math.pi / 4.0, roi_size)
+			points = self.localization(image, std_dev, False, 0, np.array([0, 0, 0]))
 			# Mise à jour du masque basé sur le résultat du PALM
 			# mask.fill(0)
 			for x, y in zip(points['X'], points['Y']):
@@ -178,3 +175,22 @@ class Palm:
 			else: break  # pragma: no cover	(ce else est presque impossible à avoir)
 
 		return std_dev
+
+	##################################################
+	def tracking(self, localizations: pd.DataFrame, max_distance: float, min_life: int, decrease: float, cost_birth: float) -> pd.DataFrame:
+		"""
+		Exécute l'algorithme de tracking sur les points localisés.
+
+		Cette méthode applique un algorithme de suivi (tracking) sur les données de localisation fournies,
+		en prenant en compte divers paramètres influençant le coût et la durée de vie des trajectoires.
+
+		:param localizations: Liste des points détectés sous forme de dataframe contenant toutes les informations reçu de la DLL.
+		:param max_distance: Distance maximale autorisée entre deux points pour les relier entre deux frames successives.
+		:param min_life: Longueur minimale d'une trajectoire pour qu'elle soit conservée dans le résultat final.
+		:param decrease: Facteur de pénalisation appliqué au coût d'association entre frames éloignées.
+		:param cost_birth: Coût associé à la création d'une nouvelle trajectoire (point non associé à une trajectoire existante).
+		:return: :class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées.
+		"""
+		args = self.__get_tracks_args(localizations, max_distance, min_life, decrease, cost_birth)
+		count = self._dll.Tracking(*args.values())
+		return parse_result(np.ctypeslib.as_array(args["tracks"], shape=(count,)), "Tracking")
