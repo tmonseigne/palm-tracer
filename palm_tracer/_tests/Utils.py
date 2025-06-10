@@ -37,7 +37,10 @@ def get_loc_suffix(gaussian: int = default_fit, watershed: bool = default_waters
 
 
 ##################################################
-def get_gaussian_fit_params()->np.ndarray:	return np.array([roi, sigma, theta], dtype=np.float64)
+def get_fit_params(fit: int) -> np.ndarray:
+	if fit != 5: return np.array([roi, sigma, 2 * sigma, theta], dtype=np.float64)
+	return np.array([roi, 16, 16, 64, 32, 0], dtype=np.float64)
+
 
 ##################################################
 def get_trc_suffix() -> str:
