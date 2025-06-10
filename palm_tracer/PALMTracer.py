@@ -65,7 +65,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		""" Lance le process de PALM selon les éléments en paramètres. """
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -78,7 +78,7 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# --- Parcours du batch ---
+		# Parcours du batch
 		for self._path, self._stack in zip(paths, stacks):
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
@@ -158,7 +158,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galeries
+			# Lancement de la génération de Galleries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -289,7 +289,7 @@ class PALMTracer:
 		fg = cast(FilteringGF, f["Gaussian Fit"])
 		filters = [[f["Plane"], "Plane"],
 				   [f["Intensity"], "Integrated Intensity"],
-				   [fg["MSE Gaussian"], "MSE Gaussian"],
+				   [fg["MSE XY"], "MSE XY"],
 				   [fg["Sigma X"], "Sigma X"],
 				   [fg["Sigma Y"], "Sigma Y"],
 				   [fg["Theta"], "Theta"],

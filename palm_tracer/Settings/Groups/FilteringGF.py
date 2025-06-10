@@ -25,7 +25,7 @@ class FilteringGF(BaseSettingGroup):
 
 	label: str = "Gaussian Fit"
 	setting_list = {
-			"MSE Gaussian": [CheckRangeFloat, ["MSE", [0, 2], [0, 1000]]],
+			"MSE XY":      [CheckRangeFloat, ["MSE", [0, 2], [0, 1000]]],
 			"Sigma X":     [CheckRangeFloat, ["Sigma X", [0, 2], [0, 100]]],
 			"Sigma Y":     [CheckRangeFloat, ["Sigma Y", [0, 2], [0, 100]]],
 			"Theta":       [CheckRangeFloat, ["Theta", [-10, 10], [-100, 100]]],
