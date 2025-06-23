@@ -65,7 +65,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		""" Lance le process de PALM selon les éléments en paramètres. """
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -78,7 +78,7 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# Parcours du batch
+		# --- Parcours du batch ---
 		for self._path, self._stack in zip(paths, stacks):
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
@@ -105,7 +105,8 @@ class PALMTracer:
 			# Lancement de la localisation
 			if self.settings.localization.active:
 				self._logger.add("Localisation activée.")
-				self.__localization()
+				try: self.__localization()
+				except Exception as e: raise
 			else:
 				self._logger.add("Localisation désactivé.")
 				f = get_last_file(self._path, "localizations")
@@ -158,7 +159,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galleries
+			# Lancement de la génération de Galeries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -181,8 +182,9 @@ class PALMTracer:
 		# Filtre sur les plans
 		planes = filters["Plane"].get_value()
 		planes = list(range(planes[0] - 1, planes[1])) if filters["Plane"].active else None
-		fit = Palm.get_fit(s["Fit"], s["Gaussian Fit Mode"])
-		fit_params = self.settings.localization.get_fit_params()
+		fit = self.settings.localization.get_fit()
+		try: fit_params = self.settings.localization.get_fit_params()
+		except Exception as e: raise
 		# Run command
 		self.localizations = self.palm.localization(self._stack, s["Threshold"], s["Watershed"], fit, fit_params, planes)
 
