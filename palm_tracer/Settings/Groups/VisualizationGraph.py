@@ -9,7 +9,7 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import Combo
 
 GRAPH_MODE = ["All", "Histogram", "Plane Heat Map", "Plane Violin"]
-GRAPH_SOURCE = ["All", "Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta", "MSE Gaussian", "Z", "MSE Z"]
+GRAPH_SOURCE = ["All", "Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta", "MSE XY", "Z", "MSE Z"]
 
 
 ##################################################
@@ -17,6 +17,10 @@ GRAPH_SOURCE = ["All", "Integrated Intensity", "Sigma X", "Sigma Y", "Circularit
 class VisualizationGraph(BaseSettingGroup):
 	"""
 	Classe contenant les paramètres de Visualization :
+
+	Attributs :
+		- **Mode** (:class:`Combo <palm_tracer.Settings.Types.Combo>`) : Type de graphiques à générer (histogramme, heat map, violon) (par défaut : `All`).
+		- **Source** (:class:`Combo <palm_tracer.Settings.Types.Combo>`) : Element de la localisation à analyser (par défaut : `All`).
 	"""
 
 	label: str = "Graph"
