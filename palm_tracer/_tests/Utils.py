@@ -40,6 +40,7 @@ def get_loc_suffix(gaussian: int = default_fit, watershed: bool = default_waters
 
 ##################################################
 def get_fit_params(fit: int) -> np.ndarray:
+	if fit == 0: return np.array([roi], dtype=np.float64)
 	if fit != 5: return np.array([roi, sigma, 2 * sigma, theta], dtype=np.float64)
 	calib = FileIO.open_calibration_mat(f"{INPUT_DIR}/calibration.mat")
 	sx, sy, sz = calib["coeff"].shape[:3]
@@ -65,7 +66,7 @@ def get_trc_suffix() -> str:
 ##################################################
 def is_closed(a: float, b: float, tol: float = 1e-5) -> bool:
 	"""
-	Vérifie que deux valeurs flottantes sont proche avec une tolérance.
+	Vérifie que deux valeurs flottantes sont proches avec une tolérance.
 
 	:param a: Première valeur.
 	:param b: Seconde valeur.
@@ -84,7 +85,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 
 	Laisser par défaut les colonnes pour des fichiers de localisation issues de plan-tracer python.
 
-	Changer les colonnes à comparer si la localisaiton viens de Metamorph.
+	Changer les colonnes à comparer si la localisation vient de Metamorph.
 	        ["X", "Y", "Integrated Intensity", "Sigma X", "Sigma Y", "Theta", "MSE XY", "MSE Z", "Pair Distance"]
 
 	Changer les colonnes pour le Tracking
@@ -95,7 +96,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 	:param a: Premier DataFrame.
 	:param b: Second DataFrame.
 	:param tol: Tolérance pour la comparaison des valeurs numériques. Defaults to 1e-5.
-	:param group_cols: Colonne de regroupement (pour séparer les plan et les canaux par exemple).
+	:param group_cols: Colonne de regroupement (pour séparer les plans et les canaux par exemple).
 	:param compare_cols: Colonnes à comparer. Defaults toutes les colonnes de localisations.
 	:return: True si les fichiers sont similaires selon les critères définis, False sinon.
 	"""
@@ -124,7 +125,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		group_values = (group_values,) if isinstance(group_values, (int, float, str)) else group_values
 		# Construire un masque dynamique pour filtrer `b`
 		mask = (b[col] == val for col, val in zip(group_cols, group_values))
-		group_b = b.loc[pd.concat(mask, axis=1).all(axis=1)]  # Conserver les lignes où toutes les conditions sont vraies
+		group_b = b.loc[pd.concat(mask, axis=1).all(axis=1)]  # Conserver les lignes où toutes les conditions sont vraies.
 		group_a = group_a.reset_index(drop=True)
 		group_b = group_b.reset_index(drop=True)
 		if len(group_a) != len(group_b):
@@ -152,11 +153,11 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		matched_a = group_a.iloc[matched_a_indices].reset_index(drop=True)
 		matched_b = group_b.iloc[matched_b_indices].reset_index(drop=True)
 
-		# Parcours des lignes dans a
+		# Parcours des lignes dans le premier DataFrame.
 		for i, row_a in matched_a.iterrows():
 			row_b = matched_b.iloc[i]  # Récupération du point le plus proche
 
-			total_points += 1  # Un point est comparé donc incrémentaiton du compteur
+			total_points += 1  # Un point est comparé donc incrementation du compteur
 			diff = {}  # Dictionnaire de différence
 			exact_match = True  # Le point est identique
 
