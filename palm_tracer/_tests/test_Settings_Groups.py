@@ -142,8 +142,7 @@ def test_gaussian_fit(make_napari_viewer):
 ###################################################
 def test_spline_fit(make_napari_viewer):
 	"""Test basique de la classe SplineFit (constructeur, getter, setter)"""
-	group_base_test(SplineFit(), ["Peak", "Cut-Off"],
-					SpinFloat, 2, 1)
+	group_base_test(SplineFit(), ["Sensor", "Variance Map", "File"], Combo, 1, 0)
 
 
 ###################################################
@@ -179,8 +178,7 @@ def test_filtering(make_napari_viewer):
 ###################################################
 def test_filtering_gf(make_napari_viewer):
 	"""Test basique de la classe FilteringL (constructeur, getter, setter)"""
-	group_base_test(FilteringGF(), ["MSE Gaussian", "Sigma X", "Sigma Y", "Theta", "Circularity", "Z"],
-					CheckRangeFloat, [1, 2], [0, 2])
+	group_base_test(FilteringGF(), ["MSE XY", "Sigma X", "Sigma Y", "Theta", "Circularity", "Z"], CheckRangeFloat, [1, 2], [0, 2])
 
 
 ###################################################
