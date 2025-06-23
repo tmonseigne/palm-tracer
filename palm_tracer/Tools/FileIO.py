@@ -9,6 +9,7 @@ import os
 from typing import Any
 
 import numpy as np
+import scipy.io as io
 import tifffile as tiff
 from PIL import Image
 
@@ -61,8 +62,7 @@ def save_tif(stack: np.ndarray, filename: str):
 	:param filename: Nom du fichier TIF de sortie.
 	"""
 	if stack.ndim == 2: stack = stack[np.newaxis, ...]  # Si le tableau est 2D, le transformer en 3D avec une seule frame.
-	if stack.ndim != 3:
-		raise ValueError("Le tableau doit être 2D (hauteur, largeur) ou 3D (frames, hauteur, largeur).")
+	if stack.ndim != 3: raise ValueError("Le tableau doit être 2D (hauteur, largeur) ou 3D (frames, hauteur, largeur).")
 	stack = np.clip(stack, 0, MAX_UI_16).astype(np.uint16)  # .S'assure que les valeurs sont bien entre 0 et MAX_UI_16 et de type uint16
 	tiff.imwrite(filename, stack, photometric="minisblack")  # Sauvegarde la pile avec tifffile
 
@@ -73,10 +73,12 @@ def open_tif(filename: str) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIFF à ouvrir.
-	:return: Tableau 3D contenant les données TIFF.
+	:param filename: Chemin du fichier TIF à ouvrir.
+	:return: Tableau 3D contenant les données TIF.
 
-	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
+	.. note::
+		Attention les données doivent rester telle quelle pour le transfert à la DLL.
+		Aucun cast en float ne doit être fait.
 	"""
 	if not os.path.isfile(filename): raise OSError(f"Le fichier \"{filename}\" est introuvable.")
 	stack = tiff.imread(filename)  # Lecture du fichier avec tifffile
@@ -100,7 +102,7 @@ def save_png(image: np.ndarray, filename: str, normalization: bool = True):
 
 	:param image: Tableau contenant l'image 2D.
 	:param filename: Nom du fichier TIF de sortie.
-	:param normalization: Normalise l'image avant enregistrement.
+	:param normalization: Normalize l'image avant enregistrement.
 	"""
 	if not (2 <= image.ndim <= 3):
 		raise ValueError("L'image doit être en 2D (niveaux de gris) ou 3D (RGB).")
@@ -117,4 +119,26 @@ def save_png(image: np.ndarray, filename: str, normalization: bool = True):
 # ==================================================
 # endregion Entrées-sorties PNG
 # ==================================================
+
+
+# ==================================================
+# region Matlab File IO
+# ==================================================
+##################################################
+def open_calibration_mat(filename: str) -> dict[str, Any]:
+	"""
+	Charge un fichier de calibration matlab.
+
+	:param filename: Nom du fichier mat en entrée.
+	:return: Dictionnaire contenant les éléments utiles.
+	"""
+	if not os.path.isfile(filename): raise OSError(f"Le fichier \"{filename}\" est introuvable.")
+	calibration = io.loadmat(filename)
+	cspline = calibration["SXY"]["cspline"][0, 0]  # .			   Élément cspline
+	coeff = cspline["coeff"][0][0][0][0]  # .					   Coefficients de la spline
+	if isinstance(coeff, (list, tuple)): coeff = coeff[0]  # .	   Parfois dans un sous-groupe
+	return {"z0":    cspline["z0"][0][0][0][0],					 # Z Initial (0)
+			"dz":    cspline["dz"][0][0][0][0],					 # Pas sur Z
+			"coeff": np.asfortranarray(coeff, dtype=np.float64)  # Passage en column major et en double
+			}
 
