@@ -201,9 +201,19 @@ class PALMTracer:
 		# Run command
 		self.tracks = self.palm.tracking(self.localizations, s["Max Distance"], s["Min Length"], s["Decrease"], s["Cost Birth"])
 
-		self._logger.add("\tEnregistrement du fichier de tracking.")
-		self._logger.add(f"\t\t{len(self.tracks)} tracking(s) trouvé(s).")
+		self._logger.add("\tEnregistrement du fichier de trajectoires.")
+		self._logger.add(f"\t\t{len(self.tracks)} trajectoire(s) trouvée(s).")
 		self.tracks.to_csv(f"{self._path}/tracking-{self._suffix}.csv", index=False)
+
+		if self.settings.tracking["Blinking Reconnection"].active:
+			self._logger.add("\tReconnexion des trajectoires après scintillement.")
+			s = self.settings.tracking["Blinking Reconnection"].get_settings()
+			# Run command
+			self.tracks = self.palm.blinking_reconnection(self.tracks, s["Mode"], s["Max Distance"], s["Max Speed"])
+
+			self._logger.add("\tEnregistrement du fichier de trajectoires reconnectées.")
+			self._logger.add(f"\t\t{len(self.tracks)} trajectoire(s) trouvée(s).")
+			self.tracks.to_csv(f"{self._path}/tracking-reconnected-{self._suffix}.csv", index=False)
 
 	# ==================================================
 	# endregion Basic Process
