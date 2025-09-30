@@ -21,7 +21,7 @@ PARSING_COLUMNS: dict[str, dict[str, Any]] = {
 COLS_FOR_TRACKING = ["Id", "X", "Y", "Z", "Intensity", "Surface"]
 
 # Tracking
-N_TRACK = 9  # Nombre de paramètres pour le tracking.
+N_TRACK = 8  # Nombre de paramètres pour le tracking.
 
 
 ##################################################
@@ -60,10 +60,10 @@ def rearrange_dataframe_columns(data: pd.DataFrame, columns: list[str], remainin
 
 	if remaining:
 		remaining_columns = [col for col in data.columns if col not in columns]  # Colonnes restantes (toutes sauf celles déjà définies)
-		columns = columns + remaining_columns  # .								   Ajout des colonnes restantes aux colonnes de départ
+		columns = columns + remaining_columns									 # Ajout des colonnes restantes aux colonnes de départ
 
-	if list(data.columns[:len(columns)]) == columns: return data  # .			   Optimisation : évite la copie si déjà bon ordre
-	return data.loc[:, columns]  # .											   Réorganisation du DataFrame
+	if list(data.columns[:len(columns)]) == columns: return data				 # Optimisation : évite la copie si déjà bon ordre
+	return data.loc[:, columns]													 # Réorganisation du DataFrame
 
 
 # ==================================================
@@ -80,7 +80,7 @@ def parse_result(data: np.ndarray, file_type: str = "Localization") -> pd.DataFr
 		- On le transforme en dataframe avec les colonnes définies par `SEGMENTS`.
 		- On supprime les lignes remplies de 0 et de -1. Un test sur les colonnes X ou Y strictement positif suffit (le SigmaX et SigmaY peuvent être à 0).
 
-	:param data: Données en entrée récupérées depuis la DLL PALM.
+	:param data: Donnée en entrée récupérées depuis la DLL PALM.
 	:param file_type: Type de fichier à parser ("Localization" ou "Tracking")
 	:return: Dataframe filtré
 	"""
