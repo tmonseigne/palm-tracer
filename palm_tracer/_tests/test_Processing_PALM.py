@@ -1,4 +1,4 @@
-"""Teste l'encapsulation et l'utilisation de la DLL PALM."""
+""" Fichier des tests pour l'utilisation de la DLL CPU. """
 
 import pytest
 
@@ -112,7 +112,7 @@ def test_palm_cpu_stack_dll_check_quadrant():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_cpu_auto_threshold():
-	"""Vérifie l'auto-seuillage avec la DLL CPU."""
+	""" Test basique sur l'auto-seuillage avec la DLL CPU. """
 	palm = Palm()
 	image = open_tif(f"{INPUT_DIR}/stack.tif")
 	ref = [63.639888, 65.789447, 63.192296, 64.375352, 63.954150,
@@ -162,7 +162,7 @@ def test_blinking_reconnection():
 	if path.exists() and path.is_file():
 		t_input = pd.read_csv(path)
 		for i in range(3):
-			t_output = palm.blinking_reconnection(t_input, i, 4, 2)
+			t_output = palm.blinking_reconnection(t_input, 1, i, 4, 2)
 			if save_output: t_output.round(6).to_csv(f"{OUTPUT_DIR}/{file}-blinking-{i}.csv", index=False)
 
 			assert len(t_output) > 0, "Aucun Tracking trouvé"

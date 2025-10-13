@@ -65,7 +65,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		""" Lance le process de PALM selon les éléments en paramètres. """
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -78,7 +78,7 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# --- Parcours du batch ---
+		# Parcours du batch
 		for self._path, self._stack in zip(paths, stacks):
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
@@ -159,7 +159,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galeries
+			# Lancement de la génération de Galleries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -208,8 +208,9 @@ class PALMTracer:
 		if self.settings.tracking["Blinking Reconnection"].active:
 			self._logger.add("\tReconnexion des trajectoires après scintillement.")
 			s = self.settings.tracking["Blinking Reconnection"].get_settings()
+			pixel_size = self.settings.calibration.get_settings()["Pixel Size"]
 			# Run command
-			self.tracks = self.palm.blinking_reconnection(self.tracks, s["Mode"], s["Max Distance"], s["Max Speed"])
+			self.tracks = self.palm.blinking_reconnection(self.tracks, pixel_size, s["Mode"], s["Max Distance"], s["Max Speed"])
 
 			self._logger.add("\tEnregistrement du fichier de trajectoires reconnectées.")
 			self._logger.add(f"\t\t{len(self.tracks)} trajectoire(s) trouvée(s).")
