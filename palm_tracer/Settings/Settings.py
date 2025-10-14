@@ -43,7 +43,7 @@ class Settings:
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self._settings = dict[str, BaseSettingGroup]()
-		list_settings = [Batch, Calibration, Localization, Tracking, Gallery, VisualizationHR, VisualizationGraph, Filtering]
+		list_settings = [Batch, Calibration, Localization, Tracking, TracksCompute, Gallery, VisualizationHR, VisualizationGraph, Filtering]
 		for setting in list_settings:
 			self._settings[setting.__name__] = setting()
 
@@ -70,7 +70,7 @@ class Settings:
 
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -87,6 +87,10 @@ class Settings:
 	##################################################
 	@property
 	def tracking(self) -> Tracking: return cast(Tracking, self._settings["Tracking"])
+
+	##################################################
+	@property
+	def tracks_compute(self) -> TracksCompute: return cast(TracksCompute, self._settings["TracksCompute"])
 
 	##################################################
 	@property
@@ -141,7 +145,7 @@ class Settings:
 	##################################################
 	def tostring(self) -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des paramètres.
+		Retourne une chaîne de caractères correspondant à la liste des settings.
 
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""
@@ -156,3 +160,7 @@ class Settings:
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
+
+# ==================================================
+# endregion IO
+# ==================================================
