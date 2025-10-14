@@ -6,7 +6,7 @@ from palm_tracer.Settings.Groups import *
 
 ###################################################
 def test_settings(make_napari_viewer):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)"""
 	settings = Settings()
 	settings.calibration["Pixel Size"].set_value(320)
 	dictionary = settings.to_dict()
@@ -29,6 +29,8 @@ def test_settings_group_getter(make_napari_viewer):
 	assert isinstance(s, Localization), "Récupération du groupe incorrecte."
 	s = settings.tracking
 	assert isinstance(s, Tracking), "Récupération du groupe incorrecte."
+	s = settings.tracks_compute
+	assert isinstance(s, TracksCompute), "Récupération du groupe incorrecte."
 	s = settings.gallery
 	assert isinstance(s, Gallery), "Récupération du groupe incorrecte."
 	s = settings.visualization_hr
