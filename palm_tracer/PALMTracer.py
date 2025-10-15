@@ -36,6 +36,8 @@ class PALMTracer:
 	"""Résultat de la localisation Palm."""
 	tracks: Optional[pd.DataFrame] = field(init=False, default=None)
 	"""Résultat du tracking."""
+	tracks_compute: Optional[dict[str, Optional[pd.DataFrame]]] = field(init=False, default=None)
+	"""Résultat des calculs sur trajctoires."""
 	visualization: Optional[np.ndarray] = field(init=False, default=None)
 	"""Résultat de la visualisation."""
 	_path: str = field(init=False, default="")
@@ -144,6 +146,13 @@ class PALMTracer:
 					self.tracks = None
 					self._logger.add("\tAucune donnée de tracking pré-calculée.")
 
+			# Lancement des calculs sur les trajectoires
+			if self.settings.tracks_compute.active:
+				self._logger.add("Calcul sur les trajectoires activé.")
+				self.__tracks_compute()
+			else:
+				self._logger.add("Calcul sur les trajectoires désactivé.")
+
 			# Lancement de la Visualisation Haute Résolution
 			if self.settings.visualization_hr.active:
 				self._logger.add("Visualisation haute résolution activée.")
@@ -215,6 +224,20 @@ class PALMTracer:
 			self._logger.add("\tEnregistrement du fichier de trajectoires reconnectées.")
 			self._logger.add(f"\t\t{len(self.tracks)} trajectoire(s) trouvée(s).")
 			self.tracks.to_csv(f"{self._path}/tracking-reconnected-{self._suffix}.csv", index=False)
+
+	##################################################
+	def __tracks_compute(self):
+		""" Lance le tracking à partir des settings passés en paramètres. """
+		if self.tracks is None:
+			self._logger.add("\tAucune donnée de tracking calculée, aucun calcul supplémentaire ne peut être effectué.")
+			return
+
+		# Parse settings
+		sc = self.settings.calibration.get_settings()
+		s = self.settings.tracks_compute.get_settings()
+		# Run command
+		self.tracks_compute = self.palm.tracks_compute(self.tracks, s["MSD"], s["Instant Diffusion"], s["Fit"] != 0, s["3D"], s["Log Scale"],
+													   sc["Pixel Size"], sc["Exposure"], s["Fit"], np.array([s["Fit Length"]], dtype=np.float64))
 
 	# ==================================================
 	# endregion Basic Process

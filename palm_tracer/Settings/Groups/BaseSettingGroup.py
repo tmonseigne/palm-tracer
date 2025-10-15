@@ -270,7 +270,7 @@ class BaseSettingGroup:
 				layout.removeRow(self._header)  # Supprimer la ligne du layout
 
 		# Suppression de la marge
-		body_layout = self._body.layout()				# Récupérer le layout du widget _body
+			body_layout = self._body.layout()			# Récupérer le layout du widget _body
 		if isinstance(body_layout, QFormLayout):		# pragma: no cover (toujours vrai)
 			body_layout.setContentsMargins(0, 0, 0, 0)  # Aucune marge
 
