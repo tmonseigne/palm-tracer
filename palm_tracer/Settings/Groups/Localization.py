@@ -11,7 +11,6 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Groups.GaussianFit import GaussianFit
 from palm_tracer.Settings.Groups.SplineFit import SplineFit
 from palm_tracer.Settings.Types import Button, CheckBox, Combo, SpinFloat, SpinInt
-from palm_tracer.Tools import print_error
 from palm_tracer.Tools.FileIO import open_calibration_mat
 
 
@@ -91,6 +90,3 @@ class Localization(BaseSettingGroup):
 			sx, sy, sz = calib["coeff"].shape[:3]
 			return np.concatenate([np.array([s["ROI Size"], sx, sy, sz, calib["dz"]], dtype=np.float64), calib["coeff"].flatten()])
 		except Exception as e: raise
-
-
-##################################################

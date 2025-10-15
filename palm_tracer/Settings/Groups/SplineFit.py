@@ -6,7 +6,7 @@ qui regroupe les paramètres d'ajustement de spline nécessaires à la configura
 from dataclasses import dataclass
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
-from palm_tracer.Settings.Types import BrowseFile, Combo, SpinFloat
+from palm_tracer.Settings.Types import BrowseFile, Combo
 
 
 ##################################################
@@ -16,7 +16,9 @@ class SplineFit(BaseSettingGroup):
 	Classe contenant les paramètres du Spline Fit :
 
 	Attributs :
-
+		- **Sensor** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Sélection du type de capteur (par défaut : `EMCCD`).
+		- **sCMOS Variance Map** (:class:`BrowseFile <palm_tracer.Settings.Types.BrowseFile.BrowseFile>`) : Fichier de calibration du capteur sCMOS.
+		- **Calibration File** (:class:`BrowseFile <palm_tracer.Settings.Types.BrowseFile>`) : Fichier de calibration de la PSF (calculé à partir de SMAP.
 	"""
 
 	label: str = "Spline Fit"

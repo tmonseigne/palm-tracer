@@ -68,9 +68,8 @@ class Settings:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -145,7 +144,7 @@ class Settings:
 	##################################################
 	def tostring(self) -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des settings.
+		Retourne une chaîne de caractères correspondant à la liste des paramètres.
 
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""
@@ -160,7 +159,3 @@ class Settings:
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
-
-# ==================================================
-# endregion IO
-# ==================================================
