@@ -21,7 +21,8 @@ PARSING_COLUMNS: dict[str, dict[str, Any]] = {
 COLS_FOR_TRACKING = ["Id", "X", "Y", "Z", "Intensity", "Surface"]
 
 # Tracking
-N_TRACK = 8  # Nombre de paramètres pour le tracking.
+N_COL_TRC = len(PARSING_COLUMNS["Tracking"]["columns"])		 # Nombre de paramètres pour le tracking (8).
+N_COL_LOC = len(PARSING_COLUMNS["Localization"]["columns"])  # Nombre de paramètres pour le tracking (18).
 
 
 ##################################################
@@ -60,16 +61,16 @@ def rearrange_dataframe_columns(data: pd.DataFrame, columns: list[str], remainin
 
 	if remaining:
 		remaining_columns = [col for col in data.columns if col not in columns]  # Colonnes restantes (toutes sauf celles déjà définies)
-		columns = columns + remaining_columns									 # Ajout des colonnes restantes aux colonnes de départ
+		columns = columns + remaining_columns  # .								   Ajout des colonnes restantes aux colonnes de départ
 
-	if list(data.columns[:len(columns)]) == columns: return data				 # Optimisation : évite la copie si déjà bon ordre
-	return data.loc[:, columns]													 # Réorganisation du DataFrame
+	if list(data.columns[:len(columns)]) == columns: return data  # .			   Optimisation : évite la copie si déjà bon ordre
+	return data.loc[:, columns]  # .											   Réorganisation du DataFrame
 
 
 ##################################################
 def log10_dataframe(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 	"""
-	Applique un log en base 10 sur certaines colonnes du dataframe (remplace par Nan les valeurs inférieures ou égale à 0).
+	Applique un log en base 10 sur certaines colonnes du DataFrame (remplace par Nan les valeurs inférieures ou égales à 0).
 	:param data: dataframe à modifier
 	:param columns:
 	:return:
@@ -95,7 +96,7 @@ def parse_result(data: np.ndarray, file_type: str = "Localization") -> pd.DataFr
 		- On le transforme en dataframe avec les colonnes définies par `SEGMENTS`.
 		- On supprime les lignes remplies de 0 et de -1. Un test sur les colonnes X ou Y strictement positif suffit (le SigmaX et SigmaY peuvent être à 0).
 
-	:param data: Donnée en entrée récupérées depuis la DLL PALM.
+	:param data: Données en entrée récupérées depuis la DLL PALM.
 	:param file_type: Type de fichier à parser ("Localization" ou "Tracking")
 	:return: Dataframe filtré
 	"""
@@ -163,14 +164,13 @@ def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 		rows.append(np.asarray(data[i:i + L]))
 		i += L  # passer au bloc suivant
 
-	# Construction du DataFrame avec padding NaN
-	if not rows: return pd.DataFrame()  # aucun bloc valide avant un L<=0 ou tableau vide
+	# Construction du DataFrame avec remplissage par NaN
+	if not rows: return pd.DataFrame()  # Aucun bloc valide avant un L<=0 ou tableau vide
 
 	max_len = max(len(r) for r in rows)
 	out = np.full((len(rows), max_len), np.nan, dtype=float)
 	for r_idx, r in enumerate(rows):
-		if r.size:
-			out[r_idx, :r.size] = r
+		if r.size: out[r_idx, :r.size] = r
 
 	columns = [f"Val_{k}" for k in range(max_len)]
 	df = pd.DataFrame(out, columns=columns)
