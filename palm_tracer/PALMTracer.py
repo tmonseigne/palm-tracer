@@ -69,7 +69,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		""" Lance le process de PALM selon les éléments en paramètres. """
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -82,7 +82,7 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# Parcours du batch
+		# --- Parcours du batch ---
 		for self._path, self._stack in zip(paths, stacks):
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
@@ -171,7 +171,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galleries
+			# Lancement de la génération de Galeries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -252,7 +252,7 @@ class PALMTracer:
 
 		if self.tracks_compute is None: return  # pragma: no cover - Actuellement impossible, mais on conserve une échapatoire, en cas de mise à jour
 
-		self.__filter_tracks_compute()
+		# self.__filter_tracks_compute() le filtre sera pour l'affichage et les histogrammes
 		if s["MSD"] and not self.tracks_compute["MSD"].empty:
 			self._logger.add("\tEnregistrement du fichier de calcul des MSD.")
 			self.tracks_compute["MSD"].to_csv(f"{self._path}/tracking_MSD-{self._suffix}.csv", index=False)
