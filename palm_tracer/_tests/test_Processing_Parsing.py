@@ -23,3 +23,19 @@ def test_rearrange_dataframe_columns():
 # ==================================================
 # endregion Manipulation de DataFrame
 # ==================================================
+
+##################################################
+def test_parse_irregular_array():
+	"""Vérifie la fonction parse_irregular_array."""
+	data = np.array([2, 1, 2, 2, 3, 4])
+	print(parse_irregular_array(data))
+	data = np.array([[2, 1, 2, 2, 3, 4]])
+	assert pytest.raises(ValueError, parse_irregular_array, data)
+	data = np.array(["hey", 1, 2, 2, 3, 4])
+	assert pytest.raises(ValueError, parse_irregular_array, data)
+	data = np.array([2, 1, 2, 2, 3])
+	assert pytest.raises(ValueError, parse_irregular_array, data)
+	data = np.array([])
+	print(parse_irregular_array(data))
+	data = np.array([0])
+	print(parse_irregular_array(data))

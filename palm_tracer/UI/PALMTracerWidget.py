@@ -17,7 +17,7 @@ import napari
 import numpy as np
 from napari import Viewer
 from qtpy.QtCore import Qt, QThread
-from qtpy.QtWidgets import QApplication, QFileDialog, QPushButton, QTabWidget, QVBoxLayout, QWidget
+from qtpy.QtWidgets import QFileDialog, QPushButton, QTabWidget, QVBoxLayout, QWidget
 
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Types import FileList
@@ -86,7 +86,8 @@ class PALMTracerWidget(QWidget):
 
 		# Ajout des onglets
 		tabs = QTabWidget()  # Création du QTabWidget
-		tabs.addTab(self.__create_tab([self.pt.settings.localization.widget, self.pt.settings.tracking.widget]), "Processing")
+		tabs.addTab(self.__create_tab([self.pt.settings.localization.widget, self.pt.settings.tracking.widget,
+									   self.pt.settings.tracks_compute.widget]), "Processing")
 		tabs.addTab(self.__create_tab([self.pt.settings.gallery.widget, self.pt.settings.visualization_hr.widget,
 									   self.pt.settings.visualization_graph.widget, btn_graph, btn_3d]), "Visualization")
 		tabs.addTab(self.__create_tab([self.pt.settings.filtering.widget]), "Filtering")
@@ -153,8 +154,8 @@ class PALMTracerWidget(QWidget):
 			return
 		self._processing = True
 		self.layout().setEnabled(False)  # désactive l'interface
-		QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)  # Changement du curseur
-		QApplication.processEvents()							   # met à jour l'interface
+		# QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)  # Changement du curseur
+		# QApplication.processEvents()							   # met à jour l'interface
 
 		self.thread = QThread(self)
 		self.worker = Worker(compute_func)
@@ -178,8 +179,8 @@ class PALMTracerWidget(QWidget):
 		Elle doit être appelée depuis le thread principal (GUI).
 		"""
 		self.layout().setEnabled(True)		  # Réactive l'interface
-		QApplication.restoreOverrideCursor()  # Changement du curseur
-		QApplication.processEvents()		  # met à jour l'interface
+		# QApplication.restoreOverrideCursor()  # Changement du curseur
+		# QApplication.processEvents()		  # met à jour l'interface
 		self._processing = False
 
 	# ==================================================
