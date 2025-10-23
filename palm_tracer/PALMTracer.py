@@ -1,8 +1,9 @@
 """
 Module contenant les fonctions de traitement de PALM.
 
-.. todo:: Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments
-		  et filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
+.. todo::
+	Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments et
+	filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
 """
 
 import os
@@ -13,7 +14,6 @@ from typing import cast, Optional
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
-from sympy import limit_seq
 
 from palm_tracer.Processing import make_gallery, Palm, plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image
 from palm_tracer.Settings import Settings
@@ -73,7 +73,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		""" Lance le process de PALM selon les éléments en paramètres. """
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -86,7 +86,7 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# --- Parcours du batch ---
+		# Parcours du batch
 		for self._path, self._stack in zip(paths, stacks):
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
@@ -175,7 +175,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galeries
+			# Lancement de la génération de Galleries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -417,7 +417,7 @@ class PALMTracer:
 			counts = res.groupby("Track").size()  # Comptage par trajectoire
 			keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
 			print(keep_ids)
-			res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
+			res = res[res["Track"].isin(keep_ids)]  # Filtrage (on garde l'ordre original)
 		return res
 
 	##################################################
@@ -470,7 +470,7 @@ class PALMTracer:
 		# for track_id, pct in zip(df["Track"], pct_out): print(f"Track {track_id}: {pct:.1f}% outside {limits}")
 
 		# print(f"ID After Instant D ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre sur Fit -----
+		# ===== Filtre sur Fit =====
 		df = res["Fit"]
 		df = df[df["Track"].isin(keep_ids)]
 		if not df.empty:
@@ -491,7 +491,7 @@ class PALMTracer:
 			keep_ids &= set(df["Track"].unique().tolist())
 
 		# print(f"ID After Fit ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre final des trajectoires restantes -----
+		# ===== Filtre final des trajectoires restantes =====
 		for key, df in res.items():
 			res[key] = df[df["Track"].isin(keep_ids)]  # Filtrage (on garde l'ordre original)
 		return res
