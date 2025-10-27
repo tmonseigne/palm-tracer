@@ -15,11 +15,11 @@ def group_base_test(group: BaseSettingGroup, names: list[str],
 	"""
 	Tests de base pour un groupe de paramètres.
 
-	:param group: Groupe de paramètres
-	:param names: Nom des paramètres du groupe
-	:param first_type: Type du premier paramètre
-	:param change: Changement du premier paramètre
-	:param default: Valeur par défaut du premier paramètre
+	:param group: Groupe de paramètres.
+	:param names: Nom des paramètres du groupe.
+	:param first_type: Type du premier paramètre.
+	:param change: Changement du premier paramètre.
+	:param default: Valeur par défaut du premier paramètre.
 	"""
 
 	group.toggle_active(0)
@@ -47,20 +47,20 @@ def group_base_test(group: BaseSettingGroup, names: list[str],
 
 ###################################################
 def test_base_group(make_napari_viewer):
-	"""Test basique de la classe abstraite"""
+	"""Vérifie la classe abstraite."""
 	group = BaseSettingGroup()
 	group.set_value(None)
 	assert group.get_value() is None, "Get Value ne doit rien retourné pour la classe mère."
 	group.remove_header()
 	group.remove_header()  # Seconde fois pour vérifier les erreurs de pointeurs QT
+	group.active = False  # On change le statut malgré la suppression du Header
 
 
 ###################################################
 def test_batch(make_napari_viewer):
-	"""Test basique de la classe Batch (constructeur, getter, setter)"""
+	"""Vérifie la classe Batch (constructeur, getter, setter)."""
 	batch = Batch()
-	group_base_test(batch, ["Files", "Mode"],
-					FileList, -1, -1)
+	group_base_test(batch, ["Files", "Mode"], FileList, -1, -1)
 
 
 ###################################################
@@ -123,7 +123,7 @@ def test_batch_get_stacks(make_napari_viewer):
 
 ###################################################
 def test_calibration(make_napari_viewer):
-	"""Test basique de la classe Calibration (constructeur, getter, setter)"""
+	"""Vérifie la classe Calibration (constructeur, getter, setter)."""
 	group_base_test(Calibration(), ["Pixel Size", "Exposure", "Intensity"], SpinFloat, 0.32, 0.16)
 
 
@@ -136,7 +136,7 @@ def test_localization(make_napari_viewer):
 
 ###################################################
 def test_gaussian_fit(make_napari_viewer):
-	"""Test basique de la classe GaussianFit (constructeur, getter, setter)"""
+	"""Vérifie la classe GaussianFit (constructeur, getter, setter)."""
 	group_base_test(GaussianFit(), ["Mode", "Sigma", "Theta"], Combo, 2, 0)
 
 
@@ -148,7 +148,7 @@ def test_spline_fit(make_napari_viewer):
 
 ###################################################
 def test_tracking(make_napari_viewer):
-	"""Test basique de la classe Tracking (constructeur, getter, setter)"""
+	"""Vérifie la classe Tracking (constructeur, getter, setter)."""
 	group_base_test(Tracking(), ["Max Distance", "Blinking Reconnection"], SpinFloat, 2, 1)
 
 
@@ -199,5 +199,5 @@ def test_tracks_blinking_reconnection(make_napari_viewer):
 
 ###################################################
 def test_tracks_computes(make_napari_viewer):
-	"""Test basique de la classe TracksCompute (constructeur, getter, setter)"""
+	"""Vérifie la classe TracksCompute (constructeur, getter, setter)."""
 	group_base_test(TracksCompute(), ["MSD", "Instant Diffusion", "Fit Length", "3D", "Log Scale", "Fit"], CheckBox, True, False)
