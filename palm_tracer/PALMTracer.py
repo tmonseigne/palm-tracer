@@ -1,8 +1,9 @@
 """
 Module contenant les fonctions de traitement de PALM.
 
-.. todo:: Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments
-		  et filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
+.. todo::
+	Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments et
+	filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
 """
 
 import os
@@ -112,7 +113,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		""" Lance le process de PALM selon les éléments en paramètres. """
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -125,9 +126,9 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# --- Parcours du batch ---
+		# Parcours du batch
 		for self._path, self._stack in zip(paths, stacks):
-			# Réinitialisation des DataFrames de résultats
+			# Reset result Dataframes
 			self.reset_result()
 
 			# Logger
@@ -217,7 +218,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galeries
+			# Lancement de la génération de Galleries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -287,7 +288,7 @@ class PALMTracer:
 	##################################################
 	def __tracks_compute(self):
 		""" Lance le tracking à partir des settings passés en paramètres. """
-		df = self.tracks  # Récupère automatiquement le "bon" DataFrame (blinking et filtré ou non)
+		df = self.tracks  # Récupère automatiquement le "bon" dataframe (blinking et filtré ou non)
 		if df.empty:
 			self._logger.add("\tAucune donnée de tracking calculée, aucun calcul supplémentaire ne peut être effectué.")
 			return
@@ -319,11 +320,11 @@ class PALMTracer:
 		self.__filter_tracks_compute()
 
 	# ==================================================
-	# endregion Process
+	# endregion Basic Process
 	# ==================================================
 
 	# ==================================================
-	# region Visualisation
+	# region Visualization
 	# ==================================================
 	##################################################
 	def add_color_to_tracks(self, datas: pd.DataFrame) -> pd.DataFrame:
@@ -332,9 +333,6 @@ class PALMTracer:
 		res["Color"] = 65535
 		return res
 
-	# ==================================================
-	# region Visualization
-	# ==================================================
 	##################################################
 	def __visualization_hr(self):
 		""" Lance la creation d'une visualisation haute résolution à partir des settings passés en paramètres. """
@@ -356,7 +354,7 @@ class PALMTracer:
 			if self.tracks.empty:
 				self._logger.add(f"\tAucune donnée de trajectoires pour la visualisation.")
 			else:
-				sources = HR_LOC_SOURCE[1:] if s["Source T"] == 0 else [HR_TRC_SOURCE[s["Source T"]]]
+				sources = HR_TRC_SOURCE[1:] if s["Source T"] == 0 else [HR_TRC_SOURCE[s["Source T"]]]
 				for source in sources:
 					tracks = self.add_color_to_tracks(self.tracks)
 					self.visualization = render_tracks_image(width, height, s["Ratio"], tracks)
@@ -409,10 +407,6 @@ class PALMTracer:
 	# ==================================================
 
 	# ==================================================
-	# endregion Visualization
-	# ==================================================
-
-	# ==================================================
 	# region Filtering
 	# ==================================================
 	##################################################
@@ -431,14 +425,14 @@ class PALMTracer:
 	def __filter_tracks(self, name: str, suffix: str = ""):
 		""" Filtre le fichier de tracking. """
 		n_init = len(self._df[name])
-		output_name = f"f_{name}"
-		self._df[output_name] = self.filter_tracks(self._df[name])
-		n_end = len(self._df[output_name])
+		o_name = f"f_{name}"
+		self._df[o_name] = self.filter_tracks(self._df[name])
+		n_end = len(self._df[o_name])
 		if n_init != n_end:
 			self._logger.add(f"\t\tFiltrage du fichier de trajectoires {n_end} points au lieu de {n_init} : {n_init - n_end} suppression(s)")
 		if self.settings.filtering["Save"].get_value():
 			self._logger.add("\tEnregistrement du fichier de trajectoires filtré")
-			self._df[output_name].to_csv(f"{self._path}/tracking_filtered{suffix}-{self._suffix}.csv", index=False)
+			self._df[o_name].to_csv(f"{self._path}/tracking_filtered{suffix}-{self._suffix}.csv", index=False)
 
 	##################################################
 	def __filter_tracks_compute(self):
@@ -502,7 +496,7 @@ class PALMTracer:
 			limits = f["Length"].get_value()
 			counts = res.groupby("Track").size()  # Comptage par trajectoire
 			keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
-			res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
+			res = res[res["Track"].isin(keep_ids)]  # Filtrage (on garde l'ordre original)
 		return res
 
 	##################################################
@@ -513,7 +507,7 @@ class PALMTracer:
 
 		:param tracks: DataFrame de trajectoires
 		:param msd: DataFrame de calcul des MSD
-		:param instant_d: DataFrame de calcul de la diffusion instantanée
+		:param instant_d: DataFrame de calcul de la diffusion instantannée
 		:param fit: DataFrame de calcul de l'ajustement
 		:return: DataFrames filtrés.
 		"""
@@ -525,7 +519,7 @@ class PALMTracer:
 
 		f = cast(FilteringT, self.settings.filtering["Tracks"])
 
-		# ----- Base : tous les IDs présents dans la référence -----
+		# ===== Base : tous les IDs présents dans la référence =====
 		keep_ids: set = set(o_trc["Track"].unique().tolist())
 		# print(f"Base ID ({len(keep_ids)}) : {keep_ids}")
 		# ===== Filtre Longueur =====
@@ -540,7 +534,7 @@ class PALMTracer:
 		if isinstance(f["Instant D"], CheckRangeFloat) and f["Instant D"].active and not o_ind.empty:
 			limits_d = f["Instant D"].get_value()
 
-			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]  # .					 Restreindre aux trajectoires admissibles jusqu'ici
+			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]  # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_ind.empty:
 				# colonnes de valeurs = toutes sauf 'Track'
 				val_cols = [c for c in o_ind.columns if c != "Track"]
@@ -561,12 +555,12 @@ class PALMTracer:
 		# for track_id, pct in zip(df["Track"], pct_out): print(f"Track {track_id}: {pct:.1f}% outside {limits}")
 
 		# print(f"ID After Instant D ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre sur Fit -----
+		# ===== Filtre sur Fit =====
 		if not o_fit.empty:
 			o_fit = o_fit[o_fit["Track"].isin(keep_ids)]  # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_fit.empty:
 				filters = [
-						# Quel que soit l'ajustement.
+						# Quelque soit le Fit
 						[f["D Coeff"], "D(0) (μm²/s)"],
 						# Fit Puissance
 						[f["Alpha"], "Alpha"],
@@ -582,7 +576,7 @@ class PALMTracer:
 				keep_ids &= set(o_fit["Track"].unique().tolist())
 
 		# print(f"ID After Fit ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre final des trajectoires restantes -----
+		# ===== Filtre final des trajectoires restantes =====
 		if not o_trc.empty: o_trc = o_trc[o_trc["Track"].isin(keep_ids)]
 		if not o_msd.empty: o_msd = o_msd[o_msd["Track"].isin(keep_ids)]
 		if not o_ind.empty: o_ind = o_ind[o_ind["Track"].isin(keep_ids)]
