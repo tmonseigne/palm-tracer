@@ -3,7 +3,7 @@ Fichier contenant la classe :class:`BaseSettingGroup` et ses sous-classes pour l
 
 Ce module définit la classe abstraite :class:`.BaseSettingGroup`, qui sert de base pour la création de différents groupes de paramètres.
 """
-
+from contextlib import AbstractContextManager, ExitStack, nullcontext
 from dataclasses import dataclass, field
 from typing import Any, cast, Union
 
@@ -63,10 +63,10 @@ class BaseSettingGroup:
 	"""Corps du groupe (encapsulé dans un QWidget pour avoir un Hide/Show disponible)"""
 
 	# ==================================================
-	# region Initialisation
-	# ==================================================
-	# ==================================================
 	# region Initialization
+	# ==================================================
+	# ==================================================
+	# region Initialisation
 	# ==================================================
 	##################################################
 	def __post_init__(self):
@@ -130,12 +130,20 @@ class BaseSettingGroup:
 		"""
 		for _, setting in self._settings.items(): setting.connect(f)
 
-	# ==================================================
-	# endregion Signals
-	# ==================================================
+	##################################################
+	def signal_blocked(self) -> AbstractContextManager[Any]:
+		"""
+		Blocage des signaux pour tout le groupe (récursif).
+		Retourne un context manager utilisable avec `with ...:`.
+		"""
+		if not self._settings: return nullcontext()
+
+		stack = ExitStack()
+		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
+		return stack
 
 	# ==================================================
-	# endregion Initialization
+	# endregion Signals
 	# ==================================================
 
 	# ==================================================
@@ -143,7 +151,11 @@ class BaseSettingGroup:
 	# ==================================================
 
 	# ==================================================
-	# region Accesseurs
+	# endregion Initialization
+	# ==================================================
+
+	# ==================================================
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -215,7 +227,7 @@ class BaseSettingGroup:
 		return
 
 	# ==================================================
-	# endregion Accesseurs
+	# endregion Getter/Setter
 	# ==================================================
 
 	# ==================================================
@@ -274,8 +286,9 @@ class BaseSettingGroup:
 		if isinstance(body_layout, QFormLayout):		# pragma: no cover (toujours vrai)
 			body_layout.setContentsMargins(0, 0, 0, 0)  # Aucune marge
 
+
 	# ==================================================
-	# region Parsing
+	# region IO
 	# ==================================================
 	##################################################
 	def to_dict(self) -> dict[str, Any]:
@@ -306,7 +319,7 @@ class BaseSettingGroup:
 	##################################################
 	def tostring(self, line_prefix: str = "") -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des paramètres.
+		Retourne une chaîne de caractères correspondant à la liste des settings.
 
 		:param line_prefix: Préfixe de chaque ligne (par exemple pour ajouter une indentation).
 		:return: Une description textuelle des paramètres.
