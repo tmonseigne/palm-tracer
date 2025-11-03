@@ -1,8 +1,7 @@
 """
 Fichier contenant la classe :class:`BaseSettingType` et ses sous-classes pour la gestion des paramètres d'interface utilisateur.
 
-Ce module définit la classe abstraite :class:`BaseSettingType`,
-qui sert de base pour la création de différents types de paramètres dans une interface utilisateur Qt.
+Ce module définit la classe abstraite :class:`BaseSettingType`, qui sert de base pour la création de différents types de paramètres dans une interface utilisateur Qt.
 Les sous-classes permettent de gérer des paramètres spécifiques tels que les entiers, les flottants et les listes déroulantes.
 Ces classes sont utilisées pour créer et configurer des widgets de paramètres dans une interface graphique.
 """
@@ -22,9 +21,9 @@ class BaseSettingType:
 	"""
 	Classe mère abstraite pour la gestion des paramètres dans l'interface utilisateur.
 
-	Cette classe représente un paramètre d'interface utilisateur avec un calque spécifique.
-	Elle est utilisée comme	base pour des paramètres plus spécifiques.
-	Chaque paramètre pourra hériter de cette classe pour définir son comportement et ses options spécifiques.
+	Cette classe représente un paramètre d'interface utilisateur avec un calque spécifique. Elle est utilisée comme
+	base pour des paramètres plus spécifiques. Chaque paramètre pourra hériter de cette classe pour définir son
+	comportement et ses options spécifiques.
 
 	Attributs :
 		- **label** (:class:`str`) : Nom du paramètre à afficher.
@@ -64,7 +63,7 @@ class BaseSettingType:
 
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -170,6 +169,10 @@ class BaseSettingType:
 		"""
 		self._signal.emit(value)  # Émission du signal.
 
-# ==================================================
+	def signal_blocked(self) -> SignalWrapper.BlockCtx:
+		"""Contexte de blocage des signaux de ce paramètre."""
+		return self._signal.blocked()
+
+	# ==================================================
 	# endregion Manipulation
 	# ==================================================
