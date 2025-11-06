@@ -23,10 +23,13 @@ class Localization(BaseSettingGroup):
 	Attributs :
 		- **Preview** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox>`) : Activation de la preview ou non (par défaut : `False`).
 		- **Threshold** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat>`) : Seuil de détection de la localisation en intensité (par défaut : `90`).
+		- **Auto Threshold** (:class:`Button <palm_tracer.Settings.Types.Button.Button>`) : Bouton pour calculer le seuil automatiquement.
+		- **ROI Shape** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Forme de la zone autour de la localisation (par défaut : `Circle`).
+		- **ROI Size** (:class:`SpinInt <palm_tracer.Settings.Types.SpinInt>`) : Taille de la zone autour de la localisation (par défaut : `7`).
 		- **Watershed** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox>`) : Activation ou désactivation du mode Watershed (par défaut : `True`).
-			- **Mode (Combo)** : Mode de calcul pour la localisation (par défaut : Gaussian Fit).
-			- **ROI Size (SpinInt)** : Taille du carré autour de la localisation (par défaut : 7).
-			- **Gaussian Fit (GaussianFit)** : Paramètres du Gaussian Fit.
+		- **Fit** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Mode de calcul d'ajustement pour la localisation (par défaut : `Nothing`).
+		- **Gaussian Fit** (:class:`GaussianFit <palm_tracer.Settings.Groups.GaussianFit.GaussianFit>`) : Paramètres du Gaussian Fit.
+		- **Spline Fit** (:class:`SplineFit <palm_tracer.Settings.Groups.SplineFit.SplineFit>`) : Paramètres du Spline Fit.
 	"""
 
 	label: str = "Localization"
@@ -84,7 +87,6 @@ class Localization(BaseSettingGroup):
 		if s["Fit"] == 0: return np.array([s["ROI Size"]], dtype=np.float64)
 		if s["Fit"] != 2: return np.array([s["ROI Size"], s["Gaussian Fit Sigma"], 2 * s["Gaussian Fit Sigma"], s["Gaussian Fit Theta"]], dtype=np.float64)
 		# Load Mat File
-		calib_file = s["Spline Fit File"]
 		try:
 			calib = open_calibration_mat(s["Spline Fit File"])
 			sx, sy, sz = calib["coeff"].shape[:3]
