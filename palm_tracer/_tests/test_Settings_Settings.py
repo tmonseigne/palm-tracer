@@ -7,7 +7,7 @@ from palm_tracer.Settings.Groups import *
 
 ###################################################
 def test_settings(make_napari_viewer):
-	"""Test basique de la classe (constructeur, getter, setter)"""
+	"""Vérifie la classe (constructeur, getter, setter)."""
 	settings = Settings()
 	settings.calibration["Pixel Size"].set_value(0.32)
 	dictionary = settings.to_dict()
@@ -20,7 +20,7 @@ def test_settings(make_napari_viewer):
 
 ###################################################
 def test_settings_group_getter(make_napari_viewer):
-	"""Test de récupération des différents groupes de settings"""
+	"""Vérifie la récupération des différents groupes de paramètres."""
 	settings = Settings()
 	s = settings.batch
 	assert isinstance(s, Batch), "Récupération du groupe incorrecte."
@@ -44,9 +44,10 @@ def test_settings_group_getter(make_napari_viewer):
 
 ###################################################
 def test_settings_signal(make_napari_viewer):
-	"""Test de Connexion d'un slot Python, blocage et émission."""
+	"""Vérifie Connexion d'un slot Python, blocage et émission."""
 	settings = Settings()
 
 	received: List[Any] = []
 	settings.connect(lambda v: received.append(v))
 	with settings.signal_blocked(): pass
+	settings.disconnect()

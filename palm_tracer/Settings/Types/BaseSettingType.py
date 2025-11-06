@@ -1,13 +1,14 @@
 """
 Fichier contenant la classe :class:`BaseSettingType` et ses sous-classes pour la gestion des paramètres d'interface utilisateur.
 
-Ce module définit la classe abstraite :class:`BaseSettingType`, qui sert de base pour la création de différents types de paramètres dans une interface utilisateur Qt.
+Ce module définit la classe abstraite :class:`BaseSettingType`,
+qui sert de base pour la création de différents types de paramètres dans une interface utilisateur Qt.
 Les sous-classes permettent de gérer des paramètres spécifiques tels que les entiers, les flottants et les listes déroulantes.
 Ces classes sont utilisées pour créer et configurer des widgets de paramètres dans une interface graphique.
 """
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable, Optional
 
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFormLayout, QLabel
@@ -21,9 +22,9 @@ class BaseSettingType:
 	"""
 	Classe mère abstraite pour la gestion des paramètres dans l'interface utilisateur.
 
-	Cette classe représente un paramètre d'interface utilisateur avec un calque spécifique. Elle est utilisée comme
-	base pour des paramètres plus spécifiques. Chaque paramètre pourra hériter de cette classe pour définir son
-	comportement et ses options spécifiques.
+	Cette classe représente un paramètre d'interface utilisateur avec un calque spécifique.
+	Elle est utilisée comme	base pour des paramètres plus spécifiques.
+	Chaque paramètre pourra hériter de cette classe pour définir son comportement et ses options spécifiques.
 
 	Attributs :
 		- **label** (:class:`str`) : Nom du paramètre à afficher.
@@ -61,9 +62,8 @@ class BaseSettingType:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -161,6 +161,16 @@ class BaseSettingType:
 		self._signal.connect(f)  # Connexion de la fonction fournie au signal.
 
 	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None) -> int:
+		"""
+		Déconnecte `f` si fourni, sinon **tous** les slots. Retourne le nombre de déconnecté.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		return self._signal.disconnect(f)
+
+	##################################################
 	def emit(self, value: Any = None):
 		"""
 		Émet le signal encapsulé.
@@ -172,7 +182,3 @@ class BaseSettingType:
 	def signal_blocked(self) -> SignalWrapper.BlockCtx:
 		"""Contexte de blocage des signaux de ce paramètre."""
 		return self._signal.blocked()
-
-	# ==================================================
-	# endregion Manipulation
-	# ==================================================

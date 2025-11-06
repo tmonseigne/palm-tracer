@@ -10,9 +10,9 @@ Ce fichier définit la classe :class:`.Settings`, utilisée pour gérer et enreg
 
 La classe :class:`.Settings` est conçue pour interagir directement avec l'interface utilisateur en facilitant le paramétrage de PALM Tracer.
 """
-from contextlib import AbstractContextManager, ExitStack, nullcontext
+from contextlib import AbstractContextManager, ExitStack
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, Callable, cast, Optional
 
 from palm_tracer.Settings.Groups import *
 
@@ -65,10 +65,21 @@ class Settings:
 		for _, setting in self._settings.items(): setting.connect(f)
 
 	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+		"""
+		Déconnecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		for _, setting in self._settings.items(): setting.disconnect(f)
+
+	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
 		"""
-		Blocage des signaux pour l’intégralité des paramètres.
-		Retourne un context manager utilisable avec `with ...:`.
+		Blocage des signaux pour l'intégralité des paramètres.
+
+		:return: Retourne un context manager utilisable avec ``with ...:``.
 		"""
 		# if not self._settings: return nullcontext() # On n'a pas de settings vide
 		# noinspection PyAbstractClass
@@ -80,9 +91,8 @@ class Settings:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -157,7 +167,7 @@ class Settings:
 	##################################################
 	def tostring(self) -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des settings.
+		Retourne une chaîne de caractères correspondant à la liste des paramètres.
 
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""
@@ -172,4 +182,3 @@ class Settings:
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
-

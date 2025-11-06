@@ -4,7 +4,7 @@ Fichier contenant la classe :class:`SignalWrapper`.
 Cette classe fournit une abstraction légère pour gérer des signaux dans une application basée sur Qt.
 Elle encapsule un objet `Signal` de PyQt/PySide et facilite la gestion des connexions et des émissions de signaux.
 """
-from typing import Any
+from typing import Any, Callable, Optional
 
 from qtpy.QtCore import QObject, Signal
 
@@ -34,6 +34,8 @@ class SignalWrapper(QObject):
 	"""Indique si une émission est en attente."""
 	_pending_value: Any = None				  # Dernière valeur reçue pendant le blocage.
 	"""Dernière valeur reçue pendant le blocage."""
+	_slots: list[Callable[[Any], None]] = []  # List des Fonctions ou slots connectés
+	"""List des Fonctions ou slots connectés."""
 
 	##################################################
 	def __init__(self):
@@ -48,6 +50,38 @@ class SignalWrapper(QObject):
 		:param f: Fonction ou slot à connecter.
 		"""
 		self._signal.connect(f)  # Connexion de la fonction fournie au signal.
+		self._slots.append(f)
+
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None) -> int:
+		"""
+		Déconnecte ``f`` si fourni, sinon **tous** les slots. Retourne le nombre de déconnectés.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		n = 0
+		if f is None:
+			# Déconnecte tous les signaux connus
+			for s in list(self._slots):
+				try:
+					self._signal.disconnect(s)
+					n += 1
+				except (TypeError, RuntimeError): pass  # Signal déjà déconnecté ou objet détruit : ignorer
+			self._slots.clear()
+			try: self._signal.disconnect()  # PySide/PyQt : coupe tout au cas où
+			except (TypeError, RuntimeError): pass
+			return n
+
+		# Déconnecte un slot précis
+		try:
+			self._signal.disconnect(f)
+			n = 1
+		except (TypeError, RuntimeError): n = 0
+
+		# Nettoie le registre
+		try: self._slots.remove(f)
+		except ValueError: pass
+		return n
 
 	##################################################
 	def emit(self, value: Any = None):
@@ -63,11 +97,12 @@ class SignalWrapper(QObject):
 		self._signal.emit(value)  # Émission du signal.
 
 	##################################################
-	# --- Gestion du blocage des signaux ---------------------------------------
+	# --- Gestion du blocage des signaux ---
 	class BlockCtx:
 		"""Contexte interne pour `with signal.blocked(): ...`."""
-		def __init__(self, owner: "SignalWrapper"):
-			self._o = owner
+
+		def __init__(self, owner: "SignalWrapper"): self._o = owner
+
 		def __enter__(self): self._o._block_begin()
 
 		def __exit__(self, exc_type, exc, tb): self._o._block_end()
