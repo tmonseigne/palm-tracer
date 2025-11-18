@@ -16,15 +16,16 @@ class GaussianFit(BaseSettingGroup):
 	Classe contenant les paramètres du Gaussian Fit :
 
 	Attributs :
+
 		- **Mode** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Méthode d'ajustement gaussien (par défaut : `Mode X, Y`).
-						- 0 : Mode X, Y (theta et sigma sont fixes)
-						- 1 : Mode X, Y, Sigma (theta est fixe, Sigma Non)
-						- 2 : Mode X, Y, SigmaX, SigmaY (theta n'est pas fixe, Sigma Si)
-						- 3 : Mode X, Y, SigmaX, SigmaY, Theta (theta et sigma ne sont pas fixes)
+
+			- `0` : `Mode X, Y` (theta et sigma sont fixes)
+			- `1` : `Mode X, Y, Sigma` (theta est fixe, Sigma Non)
+			- `2` : `Mode X, Y, SigmaX, SigmaY` (theta n'est pas fixe, Sigma Si)
+			- `3` : `Mode X, Y, SigmaX, SigmaY, Theta` (theta et sigma ne sont pas fixes)
+
 		- **Sigma** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Paramètre σ pour l'ajustement gaussien (par défaut : `1.0`).
-			- **Sigma Fixed (CheckBox)** : Indique si le paramètre σ est fixe ou non (par défaut : True).
 		- **Theta** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Paramètre θ pour l'ajustement gaussien (par défaut : `1.0`).
-			- **Theta Fixed (CheckBox)** : Indique si le paramètre θ est fixe ou non (par défaut : True).
 	"""
 
 	label: str = "Gaussian Fit"

@@ -6,3 +6,5 @@ Algorithmie
 
    arrays_indices
    auto_threshold
+   pipeline
+   fit

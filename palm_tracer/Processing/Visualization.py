@@ -225,7 +225,7 @@ def render_roi(image: np.ndarray, points: np.ndarray, roi_size: int, color: list
 
 
 ##################################################
-def plot_histogram(ax: plt.axes, data: np.ndarray, title: str, limit: bool = True, kde: bool = True, density: bool = True):
+def plot_histogram(ax: plt.Axes, data: np.ndarray, title: str, limit: bool = True, kde: bool = True, density: bool = True):
 	"""
 	Trace un histogramme des données avec Seaborn, et optionnellement une courbe kernel density estimation.
 
@@ -270,7 +270,7 @@ def plot_histogram(ax: plt.axes, data: np.ndarray, title: str, limit: bool = Tru
 
 
 ##################################################
-def plot_plane_violin(ax: plt.axes, data: np.ndarray, title: str):
+def plot_plane_violin(ax: plt.Axes, data: np.ndarray, title: str):
 	"""
 	Trace un graphique type violon pour les données en entrée .
 
