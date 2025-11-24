@@ -1,8 +1,9 @@
 """
 Module contenant les fonctions de traitement de PALM.
 
-.. todo:: Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments
-		  et filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
+.. todo::
+	Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments et
+	filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
 """
 
 import os
@@ -101,10 +102,15 @@ class PALMTracer:
 
 	##################################################
 	def reset_result(self):
-		"""Vide entièrement les DataFrame de résultat dans `_cp`."""
-		for key, value in self._df.items():
-			self._df[key] = pd.DataFrame()
+		"""Vide entièrement les DataFrame de résultat dans `_df`."""
+		for key in self._df: self._df[key] = pd.DataFrame()
 		self.visualization = None
+
+	##################################################
+	def reset_filtered(self):
+		"""Vide entièrement les DataFrames filtrés dans `_df`."""
+		for key in self._df:
+			if key.startswith("f_"): self._df[key] = pd.DataFrame()
 
 	# ==================================================
 	# endregion Initialisation
@@ -113,7 +119,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		""" Lance le process de PALM selon les éléments en paramètres. """
 
 		if not self.is_dll_valid():
 			print_warning("Process non effectué car DLL manquantes.")
@@ -126,9 +132,9 @@ class PALMTracer:
 			print_warning("Aucun fichier.")
 			return
 
-		# --- Parcours du batch ---
+		# Parcours du batch
 		for self._path, self._stack in zip(paths, stacks):
-			# Réinitialisation des DataFrames de résultats
+			# Reset result Dataframes
 			self.reset_result()
 
 			# Logger
@@ -218,7 +224,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galeries
+			# Lancement de la génération de Galleries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self.__gallery()
@@ -288,7 +294,7 @@ class PALMTracer:
 	##################################################
 	def __tracks_compute(self):
 		""" Lance le tracking à partir des settings passés en paramètres. """
-		df = self.tracks  # Récupère automatiquement le "bon" DataFrame (blinking et filtré ou non)
+		df = self.tracks  # Récupère automatiquement le "bon" dataframe (blinking et filtré ou non)
 		if df.empty:
 			self._logger.add("\tAucune donnée de tracking calculée, aucun calcul supplémentaire ne peut être effectué.")
 			return
@@ -320,11 +326,11 @@ class PALMTracer:
 		self.__filter_tracks_compute()
 
 	# ==================================================
-	# endregion Process
+	# endregion Basic Process
 	# ==================================================
 
 	# ==================================================
-	# region Visualisation
+	# region Visualization
 	# ==================================================
 	##################################################
 	def add_color_to_tracks(self, datas: pd.DataFrame, source: str) -> pd.DataFrame:
@@ -353,13 +359,13 @@ class PALMTracer:
 
 		# Récupération / calcul du Fit (1 ligne par Track) s'il manque
 		fit = self.tracks_compute["Fit"]
-		if fit.empty:  # .						Vide (non calculé)
+		if fit.empty:  # Vide (non calculé)
 			self._logger.add("\t\tCalcul sur les trajectoires à effectuer pour définir une couleur lors de la visualisation.")
 			if self.settings.tracks_compute["Fit"].get_value() == 0:  # On active le fit lineaire si aucun n'est sélectionné.
 				self.settings.tracks_compute["Fit"].set_value(1)
 			self.__tracks_compute()  # On lance le calcul
 			fit = self.tracks_compute["Fit"]  # On reaffecte le resultat
-		if fit.empty:  # .						Toujours vide (erreur de calcul ou autre, on prend le numéro des trajectoires par défaut).
+		if fit.empty:  # Toujours vide (erreur de calcul ou autre, on prend le numéro des trajectoires par défaut)
 			res = res.assign(Color=((res["Track"] - 1) % MAX_UI_16 + 1).astype("UInt16"))
 			return res
 
@@ -388,9 +394,6 @@ class PALMTracer:
 
 		return res
 
-	# ==================================================
-	# region Visualization
-	# ==================================================
 	##################################################
 	def __visualization_hr(self):
 		""" Lance la creation d'une visualisation haute résolution à partir des settings passés en paramètres. """
@@ -467,10 +470,6 @@ class PALMTracer:
 	# ==================================================
 
 	# ==================================================
-	# endregion Visualization
-	# ==================================================
-
-	# ==================================================
 	# region Filtering
 	# ==================================================
 	##################################################
@@ -501,7 +500,7 @@ class PALMTracer:
 	##################################################
 	def __filter_tracks_compute(self):
 		""" Filtre les fichiers de metrique. """
-		n_init = len(self._df["f_trc_MSD"])
+		n_init = len(self._df["trc_MSD"])
 		o_name = "f_trc" if self._df["blk"].empty else "f_blk"
 		self._df[o_name], self._df["f_trc_MSD"], self._df["f_trc_InstantD"], self._df["f_trc_Fit"] \
 			= self.filter_tracks_compute(self.tracks, self._df["trc_MSD"], self._df["trc_InstantD"], self._df["trc_Fit"])
@@ -529,6 +528,7 @@ class PALMTracer:
 		:return: :class:`DataFrame <pandas.DataFrame>` filtré.
 		"""
 		res = datas.copy()
+		if res.empty: return res
 		f = cast(Filtering, self.settings.filtering)
 		fg = cast(FilteringL, f["Gaussian Fit"])
 		filters = [[f["Plane"], "Plane"],
@@ -555,12 +555,13 @@ class PALMTracer:
 		:return: :class:`DataFrame <pandas.DataFrame>` filtré.
 		"""
 		res = datas.copy()
+		if res.empty: return res
 		f = cast(FilteringT, self.settings.filtering["Tracks"])
 		if isinstance(f["Length"], CheckRangeInt) and f["Length"].active:
 			limits = f["Length"].get_value()
 			counts = res.groupby("Track").size()  # Comptage par trajectoire
 			keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
-			res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
+			res = res[res["Track"].isin(keep_ids)]  # Filtrage (on garde l'ordre original)
 		return res
 
 	##################################################
@@ -571,7 +572,7 @@ class PALMTracer:
 
 		:param tracks: DataFrame de trajectoires
 		:param msd: DataFrame de calcul des MSD
-		:param instant_d: DataFrame de calcul de la diffusion instantanée
+		:param instant_d: DataFrame de calcul de la diffusion instantannée
 		:param fit: DataFrame de calcul de l'ajustement
 		:return: DataFrames filtrés.
 		"""
@@ -583,7 +584,7 @@ class PALMTracer:
 
 		f = cast(FilteringT, self.settings.filtering["Tracks"])
 
-		# ----- Base : tous les IDs présents dans la référence -----
+		# ===== Base : tous les IDs présents dans la référence =====
 		keep_ids: set = set(o_trc["Track"].unique().tolist())
 		# print(f"Base ID ({len(keep_ids)}) : {keep_ids}")
 		# ===== Filtre Longueur =====
@@ -598,7 +599,7 @@ class PALMTracer:
 		if isinstance(f["Instant D"], CheckRangeFloat) and f["Instant D"].active and not o_ind.empty:
 			limits_d = f["Instant D"].get_value()
 
-			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]  # .					 Restreindre aux trajectoires admissibles jusqu'ici
+			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]					   # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_ind.empty:
 				# colonnes de valeurs = toutes sauf 'Track'
 				val_cols = [c for c in o_ind.columns if c != "Track"]
@@ -619,12 +620,12 @@ class PALMTracer:
 		# for track_id, pct in zip(df["Track"], pct_out): print(f"Track {track_id}: {pct:.1f}% outside {limits}")
 
 		# print(f"ID After Instant D ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre sur Fit -----
+		# ===== Filtre sur Fit =====
 		if not o_fit.empty:
 			o_fit = o_fit[o_fit["Track"].isin(keep_ids)]  # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_fit.empty:
 				filters = [
-						# Quel que soit l'ajustement.
+						# Quelque soit le Fit
 						[f["D Coeff"], "D(0) (μm²/s)"],
 						# Fit Puissance
 						[f["Alpha"], "Alpha"],
@@ -640,13 +641,36 @@ class PALMTracer:
 				keep_ids &= set(o_fit["Track"].unique().tolist())
 
 		# print(f"ID After Fit ({len(keep_ids)}) : {keep_ids}")
-		# ----- Filtre final des trajectoires restantes -----
+		# ===== Filtre final des trajectoires restantes =====
 		if not o_trc.empty: o_trc = o_trc[o_trc["Track"].isin(keep_ids)]
 		if not o_msd.empty: o_msd = o_msd[o_msd["Track"].isin(keep_ids)]
 		if not o_ind.empty: o_ind = o_ind[o_ind["Track"].isin(keep_ids)]
 		if not o_fit.empty: o_fit = o_fit[o_fit["Track"].isin(keep_ids)]
 		return o_trc, o_msd, o_ind, o_fit
 
+	##################################################
+	def update_filtered(self):
+		"""Recalcul les filtres sur le dernier dataframe disponible pour chacun."""
+
+		self._suffix = datetime.now().strftime("%Y%d%m_%H%M%S")
+		loc = self.localizations
+		trc = self._df["trc"] if self._df["f_trc"].empty else self._df["f_trc"]
+		blk = self._df["blk"] if self._df["f_blk"].empty else self._df["f_blk"]
+		tc = self.tracks_compute
+
+		self._df["f_loc"] = self.filter_localizations(loc)
+		self._df["f_trc"] = self.filter_tracks(trc)
+		self._df["f_blk"] = self.filter_tracks(blk)
+
+		o_name = "f_trc" if self._df["blk"].empty else "f_blk"
+		self._df[o_name], self._df["f_trc_MSD"], self._df["f_trc_InstantD"], self._df["f_trc_Fit"] \
+			= self.filter_tracks_compute(self.tracks, tc["MSD"], tc["InstantD"], tc["Fit"])
+
+		if self.settings.filtering["Save"].get_value():
+			to_save = [["f_loc", "localizations_filtered"], ["f_trc", "tracking_filtered"], ["f_blk", "tracking_filtered_reconnected"],
+					   ["f_trc_MSD", "tracking_MSD_filtered"], ["f_trc_InstantD", "tracking_InstantD_filtered"], ["f_trc_Fit", "tracking_Fit_filtered"]]
+			for n in to_save:
+				if not self._df[n[0]].empty: self._df[n[0]].to_csv(f"{self._path}/{n[1]}-{self._suffix}.csv", index=False)
 # ==================================================
 	# endregion Filtering
 # ==================================================
