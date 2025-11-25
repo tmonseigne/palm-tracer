@@ -128,9 +128,9 @@ class GraphViewerWidget(QWidget):
 		main_layout.setContentsMargins(5, 5, 5, 5)
 		main_layout.setSpacing(5)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
-		left.setFrameShape(QFrame.StyledPanel)
+		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(280)
 		vbox = QVBoxLayout(left)
 		vbox.setContentsMargins(5, 5, 5, 5)
@@ -154,7 +154,7 @@ class GraphViewerWidget(QWidget):
 		self._btn_stack, self._btn_loc, self._btn_trc = QPushButton("Stack"), QPushButton("Localization"), QPushButton("Tracking")
 		for b in (self._btn_stack, self._btn_loc, self._btn_trc):
 			b.setCheckable(True)
-			b.setFocusPolicy(QtCore.Qt.NoFocus)  # évite le focus rectangle
+			b.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)  # évite le focus rectangle
 			h.addWidget(b)
 
 		# Groupe exclusif
@@ -223,7 +223,7 @@ class GraphViewerWidget(QWidget):
 		grid.addWidget(self._rb_density, 2, 0)
 		grid.addWidget(self._rb_count, 2, 1)
 
-		# Bloc Filtres
+		# Bloc Filtres (placeholder vide pour l'instant)
 		grp_filters = QGroupBox("Filters (comming soon)")
 		vbox_filters = QVBoxLayout(grp_filters)
 		vbox_filters.addWidget(QLabel("—"))
@@ -266,8 +266,9 @@ class GraphViewerWidget(QWidget):
 		self._btn_export.clicked.connect(self._on_export)
 
 	# ==================================================
-	# endregion Init
+	# endregion Initialisation
 	# ==================================================
+
 
 	# ==================================================
 	# region Callback
@@ -291,7 +292,7 @@ class GraphViewerWidget(QWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		# Remplir la ComboBox 'Source' en fonction du domaine
+		## Exemple: remplir ta combo 'Source' en fonction du domaine
 		self._cmb_src.blockSignals(True)
 		self._cmb_src.clear()
 		if btn_id == 0: self._cmb_src.addItems(["Intensity"])  # Stack
@@ -388,7 +389,7 @@ class GraphViewerWidget(QWidget):
 	##################################################
 	def _export_png_via_qt(self, path: str, scale: float = 1.0) -> bool:  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
 		"""
-		Exporte le graphique en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
+		Exporte en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
 
 		Limitations :
 			- Capture la zone visible (viewport) : pour une image plus grande, redimensionner temporairement le widget avant capture.
@@ -404,7 +405,7 @@ class GraphViewerWidget(QWidget):
 			if not pix.isNull():
 				if scale != 1.0:
 					size = pix.size() * scale
-					pix = pix.scaled(size, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation)
+					pix = pix.scaled(size, QtCore.Qt.AspectRatioMode.KeepAspectRatio, QtCore.Qt.TransformationMode.SmoothTransformation)
 				return pix.save(path, "PNG")
 		return False
 

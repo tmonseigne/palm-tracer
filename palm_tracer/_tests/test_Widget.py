@@ -4,9 +4,10 @@ from pathlib import Path
 from typing import cast
 
 import numpy as np
+import pandas as pd
 import pytest
 
-from palm_tracer import PALMTracerWidget
+from palm_tracer import PALMTracerWidget, Viewer3DWidget
 from palm_tracer._tests.Utils import is_headless_macos, is_not_dll_friendly
 from palm_tracer.Settings.Types import FileList
 from palm_tracer.UI.PALMTracerWidget import SETTINGS_FILE
@@ -25,9 +26,25 @@ POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X 
 def test_widget_creation(make_napari_viewer, capsys):
 	"""Test basique de création du widget."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)  # On supprime le fichier setting
-	viewer = make_napari_viewer()  # .		 Créer un viewer à l'aide de la fixture.
-	my_widget = PALMTracerWidget(viewer)  # .Créer notre widget, en passant par le viewer.
-	my_widget.prepare_teardown()  # .		 Préparation de la fermeture.
+	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
+	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
+	my_widget.prepare_teardown()								# Préparation de la fermeture.
+	viewer.close()
+	assert True
+
+
+##################################################
+@pytest.mark.skipif(is_headless_macos(), reason="Napari/VisPy causes segfault in headless macOS")
+def test_widget_on_load_setting(make_napari_viewer, capsys, monkeypatch, fake_getopenfilename):
+	"""Test remise à zéro des calques."""
+	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)  # On supprime le fichier setting
+	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
+	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
+
+	fake_getopenfilename(PALMTracerWidget, None)				# Simuler un "Cancel" sur le QFileDialog
+	my_widget._on_load_setting_btn()
+
+	my_widget.prepare_teardown()								# Préparation de la fermeture.
 	viewer.close()
 	assert True
 
@@ -67,7 +84,7 @@ def test_widget_get_actual_image(make_napari_viewer, capsys, qtbot):
 	qtbot.waitUntil(lambda: "Raw" in my_widget.viewer.layers, timeout=5000)					   # Attente : qu'il ai mis une image
 	assert my_widget._get_actual_image() is not None, "Aucune image récupéré."				   # Récupéraiton de l'image
 	assert my_widget._get_actual_image(-100) is None, "Une image hors limite a été récupéré."  # Récupération d'une image hors limite
-	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."  # .Récupération d'une image hors limite
+	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."   # Récupération d'une image hors limite
 	my_widget.prepare_teardown()															   # Préparation de la fermeture.
 	viewer.close()
 
@@ -92,7 +109,7 @@ def test_widget_add_detection_layers(make_napari_viewer, capsys, qtbot):
 	my_widget._add_detection_layers()
 	qtbot.waitUntil(lambda: "Points Present" in my_widget.viewer.layers, timeout=5000)
 
-	# Ajout avec des calques existants et un futur vide.
+	# Ajout avec des calques existants et un future vide.
 	my_widget._preview_locs = {"Past": POINTS, "Present": POINTS, "Future": None}
 	my_widget._add_detection_layers()
 	qtbot.waitUntil(lambda: not "Points Future" in my_widget.viewer.layers, timeout=5000)
@@ -161,7 +178,7 @@ def test_widget_auto_threshold(make_napari_viewer, capsys, qtbot):
 	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
 	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
 
-	my_widget._auto_threshold()  # .										   Appel de la méthode auto_threshold sans fichier dans le batch.
+	my_widget._auto_threshold()									# Appel de la méthode auto_threshold sans fichier dans le batch.
 
 	# Ajout d'une entrée
 	file_list = cast(FileList, my_widget.pt.settings.batch["Files"])
@@ -196,9 +213,9 @@ def test_widget_thread_process(make_napari_viewer, capsys, qtbot):
 	file_list.items = [f"{INPUT_DIR}/stack.tif"]
 	file_list.update_box()
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
-	my_widget._thread_process(my_widget.pt.process)  # .				Appel de la méthode process
+	my_widget._thread_process(my_widget.pt.process)					  # Appel de la méthode process
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
-	my_widget._thread_process(my_widget._auto_threshold)  # .			Appel de la méthode auto threshold mais impossible de l'executer dans ce contexte.
+	my_widget._thread_process(my_widget._auto_threshold)			  # Appel de la méthode auto threshold mais impossible de l'executer dans ce contexte.
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
 	my_widget.prepare_teardown()									  # Préparation de la fermeture.
 	viewer.close()
@@ -217,3 +234,34 @@ def test_widget_after_close(make_napari_viewer, capsys, qtbot):
 	my_widget._auto_threshold()
 	my_widget.prepare_teardown()
 	viewer.close()
+
+##################################################
+@pytest.mark.skipif(is_headless_macos(), reason="Napari/VisPy causes segfault in headless macOS")
+def test_viewer3d(make_napari_viewer, capsys, monkeypatch, fake_getopenfilename):
+	"""Test basique de création du widget."""
+	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)  # On supprime le fichier setting
+	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
+	my_widget = Viewer3DWidget(viewer)							# Créer notre widget, en passant par le viewer.
+
+	fake_getopenfilename(Viewer3DWidget, None)	# Simuler un "Cancel" sur le QFileDialog
+	my_widget.load_csv()
+
+	fake_getopenfilename(Viewer3DWidget, "file.csv")  # Simuler un fichier inexistant
+	my_widget.load_csv()
+
+	fake_getopenfilename(Viewer3DWidget, f"{INPUT_DIR}/bad_localizations.csv")
+	my_widget.load_csv()
+
+	fake_getopenfilename(Viewer3DWidget, f"{INPUT_DIR}/localizations.csv")
+	my_widget.load_csv()
+
+	my_widget.load_csv() # Pour recommencer avec un layer déjà actif
+
+	my_widget.outliers.set_value(True) # Suppression des outliers
+	my_widget.update_layer()
+
+	my_widget.data = pd.DataFrame()
+	my_widget.update_layer() # Mise à jour avec un dataframe vide
+
+	viewer.close()
+	assert True

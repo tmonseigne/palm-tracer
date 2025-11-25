@@ -311,8 +311,7 @@ class BaseSettingGroup:
 
 		# Suppression de la marge
 		body_layout = self._body.layout()  # .												   Récupérer le layout du widget _body
-		if isinstance(body_layout, QFormLayout):		# pragma: no cover (toujours vrai)
-			body_layout.setContentsMargins(0, 0, 0, 0)  # Aucune marge
+		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
 
 	# ==================================================
 	# region Parsing
