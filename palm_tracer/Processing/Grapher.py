@@ -60,7 +60,7 @@ class Grapher:
 		mu, sigma = float(np.mean(data)), float(np.std(data))
 		x, limits = self.__get_range(x, limit)
 
-		# Récupération du nombre de classes
+		# Récupération du nombre de bin
 		if bins is None: bins = self.__get_bins_number(x)
 
 		# Histogramme
@@ -68,7 +68,7 @@ class Grapher:
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)), opacity=0.75,
 						  name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# Courbes
+		# KDE
 		if kde and x.size > 1 and sigma > 0:
 			# grille régulière sur l'intervalle affiché
 			xk = np.linspace(limits[0], limits[1], 512)
@@ -87,7 +87,7 @@ class Grapher:
 			fig.add_trace(go.Scatter(x=xg, y=y, mode="lines", line=dict(dash="dash", color=_SEABORN_DEEP[2]),
 									 name="Gaussian", hoverinfo="skip", hovertemplate=None))
 
-		# Mu et Sigmas
+		# Sigmas
 		if show_sigma and x.size > 1 and sigma > 0:
 			fig.add_vline(x=mu, line_color=_SEABORN_DEEP[3], name="μ")  # μ
 			fig.add_vline(x=mu - sigma, line_color=_SEABORN_DEEP[4], line_dash="dot", name="μ - 1σ")  # .	-1σ
@@ -105,13 +105,15 @@ class Grapher:
 		return fig
 
 	##################################################
-	def scatter(self, data: np.ndarray, title: str, limit: bool = False) -> go.Figure:
+	def scatter(self, data: np.ndarray, title: str, limit: bool = False, xlabel: str = "", ylabel: str = "") -> go.Figure:
 		"""
 		Trace une courbe des données "façon" Seaborn avec Plotly.
 
 		:param data: Données sous forme de tableau numpy 1D ou 2D.
 		:param title: titre du graphe.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
+		:param xlabel: Label optionnel pour l'axe X. Si chaine vide, ne change rien.
+		:param ylabel: Label optionnel pour l'axe Y. Si chaine vide, ne change rien.
 		:return: ``go.Figure``
 		"""
 
@@ -136,13 +138,15 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		x, limits = self.__get_range(x, limit)
 
-		# Tracer une courbe de style "seaborn-like"
+		# faire une courbe style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Style "seaborn-like" + Espacement entre barres
 		fig.update_layout(title=title, template=_TEMPLATE, margin=_MARGIN,
-						  xaxis=dict(range=limits, zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH),
-						  yaxis=dict(zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH), hovermode="x", showlegend=False)
+						  xaxis=dict(range=limits, zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH, title=dict(text=xlabel)),
+						  yaxis=dict(zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH, title=dict(text=ylabel)),
+						  hovermode="x", showlegend=False)
+
 		return fig
 
 	# ==================================================
