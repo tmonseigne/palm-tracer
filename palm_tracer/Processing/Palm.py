@@ -130,10 +130,10 @@ class Palm:
 		Initialise les arguments necessaire au lancement de la DLL PALM externe pour la reconnexion du scintillement.
 
 		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçu de la DLL.
-		:param pixel_size: Calibration spatiale utile pour les calculs (en micromètre)
+		:param pixel_size: Calibration spatiale utile pour les calculs (en nanomètres)
 		:param mode: Mode de dispersion des points (0: immobile, 1: diffus, 2: linéaire).
 		:param max_duration: Durée maximale d'un scintillemnt.
-		:param max_speed: Vitesse maximale d'un point entre deux plans (en micromètre).
+		:param max_speed: Vitesse maximale d'un point entre deux plans (en nanomètres).
 		:return: Dictionnaire d'arguments pour la DLL (attention l'ordre doit être respecté).
 		"""
 		n = len(tracks)
@@ -325,7 +325,7 @@ class Palm:
 			res["MSD"] = parse_irregular_array(np.ctypeslib.as_array(args["o_msd"], shape=(n,)))
 			ncols = res["MSD"].shape[1]
 			if ncols != 0:
-				cols = [f"Lag {i}" for i in range(1, ncols)]
+				cols = [f"Step {i}" for i in range(1, ncols)]
 				res["MSD"].columns = ["Track"] + cols
 				# Track en entier nullable (préserve les NaN si présents)
 				if "Track" in res["MSD"]: res["MSD"]["Track"] = pd.to_numeric(res["MSD"]["Track"], errors="coerce").astype("Int64")
