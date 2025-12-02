@@ -101,7 +101,7 @@ class Grapher:
 		mu, sigma = float(np.mean(x)), float(np.std(x))
 		x, limits = self.__get_range(x, limit)
 
-		# Récupération du nombre de bin
+		# Récupération du nombre de classes
 		if bins is None: bins = self.__get_bins_number(x)
 
 		# Histogramme
@@ -109,7 +109,7 @@ class Grapher:
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)), opacity=0.75,
 						  name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if kde and x.size > 1 and sigma > 0:
 			# grille régulière sur l'intervalle affiché
 			xk = np.linspace(limits[0], limits[1], 512)
@@ -175,6 +175,7 @@ class Grapher:
 
 		fig = go.Figure()
 
+		# Aucune donnée valide
 		if x.size == 0:
 			fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS)
 			return fig
@@ -183,7 +184,7 @@ class Grapher:
 		_, limits = self.__get_range(y, limit)
 		mu, sigma = float(np.mean(y)), float(np.std(y))
 
-		# faire une courbe style "seaborn-like"
+		# Tracer une courbe de style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
