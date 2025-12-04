@@ -2,7 +2,7 @@
 Module contenant la classe :class:`PALMTracerWidget` pour l'interface principale de l'application.
 
 Ce module définit la classe :class:`.PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
-Elle contient des sections de paramètres organisées sous forme de layout,
+Elle contient des sections de paramètres organisées sous forme de calque,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
 
 .. todo::
@@ -22,12 +22,12 @@ from qtpy.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QPushButton, 
 
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Types import FileList
-from palm_tracer.Tools import open_json, open_tif, save_json
+from palm_tracer.Tools import open_json, open_tif, print_warning, save_json
 from palm_tracer.UI.GraphViewerWidget import GraphViewerWidget
 from palm_tracer.UI.Viewer3DWidget import create_viewer3d
 
-try: from napari.qt.threading import thread_worker, FunctionWorker				# chemin public, à préférer
-except ImportError:    from superqt.utils import thread_worker, FunctionWorker  # très rare fallback
+try: from napari.qt.threading import thread_worker, FunctionWorker  # .		   Chemin public, à préférer
+except ImportError: from superqt.utils import thread_worker, FunctionWorker  # Très rare fallback
 
 CONFIG_DIR = Path.home() / ".palm_tracer"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
@@ -76,7 +76,7 @@ class PALMTracerWidget(QWidget):
 		# -- Size policy / bornes --
 		self.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
 		self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-		self.setMinimumWidth(360)  # borne basse réaliste (à ajuster)
+		self.setMinimumWidth(360)  # Borne basse réaliste (à ajuster)
 		self.setMinimumHeight(220)
 
 		# Viewer Button
@@ -107,7 +107,7 @@ class PALMTracerWidget(QWidget):
 									   self.pt.settings.visualization_graph.widget, btn_graph, btn_3d]), "Visualization")
 		tabs.addTab(self.__create_tab([self.pt.settings.filtering.widget]), "Filtering")
 
-		# Layout principal
+		# Mise en page principale
 		self.layout().addWidget(tabs)
 
 		# Add Specific behaviour
@@ -158,8 +158,8 @@ class PALMTracerWidget(QWidget):
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
 		Le traitement est exécuté dans un thread séparé pour ne pas bloquer l'interface principale de l'application.
 
-		:param compute_func: La fonction à exécuter dans un thread séparé. Elle ne doit pas prendre de paramètres et ne retourne rien.
-		:param post_func: La fonction à exécuter après le thread. Elle ne doit pas prendre de paramètres et ne retourne rien.
+		:param compute_func: Fonction à exécuter dans un thread séparé. Elle ne doit pas prendre de paramètres et ne retourne rien.
+		:param post_func: Fonction à exécuter après le thread. Elle ne doit pas prendre de paramètres et ne retourne rien.
 		"""
 		if self._processing: return
 		if self.last_file == "": return
@@ -172,7 +172,7 @@ class PALMTracerWidget(QWidget):
 		w: FunctionWorker = cast(FunctionWorker, _run_background())
 		self._worker = w
 
-		# s'exécute dans le thread UI
+		# S'exécute dans le thread de l'interface
 		if post_func is not None: w.returned.connect(lambda _ok: (not self._tearing_down) and post_func())
 
 		def _finish(*_args: object) -> None:  # UI thread : fin propre
@@ -211,8 +211,8 @@ class PALMTracerWidget(QWidget):
 		if self._worker is not None:
 			try:
 				self._worker.quit()
-				FunctionWorker.await_workers(timeout_ms)  # attend jusqu'à 30s que tous les workers quittent
-			except (RuntimeError, AttributeError): pass   # Worker déjà terminé ou thread détruit
+				FunctionWorker.await_workers(timeout_ms)  # Attend jusqu'à 30s que tous les workers quittent
+			except (RuntimeError, AttributeError): pass  # .Worker déjà terminé ou thread détruit
 			self._worker = None
 
 		self._freeze_ui(False)  # Réactive l'UI si gelée
@@ -220,26 +220,23 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _freeze_ui(self, on: bool) -> None:
 		"""Gèle/réactive proprement l'UI sans casser la géométrie."""
-		self.setDisabled(on)			# au lieu de self.layout().setEnabled(False)
-		self.setUpdatesEnabled(not on)  # stoppe/reprend les repaints
+		self.setDisabled(on)  # .		  Au lieu de self.layout().setEnabled(False/True)
+		self.setUpdatesEnabled(not on)  # Stoppe/reprend les repaints
 		if on: QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
 		else:
 			try: QApplication.restoreOverrideCursor()
-			except RuntimeError: pass  # Aucun curseur à restaurer
+			except RuntimeError: pass  # .	Aucun curseur à restaurer
 
 	# ==================================================
 	# endregion Threading
 	# ==================================================
 
 	# ==================================================
-	# region Process
-	# ==================================================
-	# ==================================================
 	# region Fonctions de rappel des paramètres
 	# ==================================================
 	##################################################
 	def _load_setting(self, filename: Path):
-		"""Chargement d'un fichier de setting."""
+		"""Chargement d'un fichier de paramètres."""
 		if filename.exists():
 			try:
 				show_info(f"Chargement du fichier de configuration '{filename}'.")
@@ -282,7 +279,7 @@ class PALMTracerWidget(QWidget):
 
 		self.viewer.layers.clear()  # Nettoyez tous les layers existants dans le viewer
 
-		# Chargez le fichier TIF sélectionné comme un layer Raw dans le viewer
+		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
 			raw_data = open_tif(selected_file)
 			self.viewer.add_image(raw_data, name="Raw")
@@ -301,8 +298,12 @@ class PALMTracerWidget(QWidget):
 				}
 		for state, points in self._preview_locs.items():
 			if not self.pt.settings.localization["Preview"].get_value() or points is None or points.size == 0:
-				if f"Points {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"Points {state}"])
-				if f"ROI {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"ROI {state}"])
+				if f"Points {state}" in self.viewer.layers:
+					try: self.viewer.layers.remove(self.viewer.layers[f"Points {state}"])
+					except Exception as e: print_warning(F"erreur lors de la suppression de l'ancien calque : {e}")
+				if f"ROI {state}" in self.viewer.layers:
+					try: self.viewer.layers.remove(self.viewer.layers[f"ROI {state}"])
+					except Exception as e: print_warning(F"erreur lors de la suppression de l'ancien calque : {e}")
 				continue
 
 			args = state_args[state]
@@ -312,7 +313,7 @@ class PALMTracerWidget(QWidget):
 			if l_name in self.viewer.layers:
 				layer = self.viewer.layers[l_name]
 				layer.data = points  # Remplace tous les points
-				layer.size = 1		 # Remets les différents arguments en cas de nombre de points différents
+				layer.size = 1  # .	   Remets les différents arguments en cas de nombre de points différents
 				layer.border_color = args["color"]
 				layer.border_width = args["border"]
 				layer.face_color = args["face"]
@@ -324,8 +325,7 @@ class PALMTracerWidget(QWidget):
 			roi_size = self.pt.settings.localization["ROI Size"].get_value()
 			roi_shape = self.pt.settings.localization["ROI Shape"].get_value()
 			half_size = roi_size / 2
-			if roi_shape == 0:  # Ellipses
-				# Chaque ellipse = [[y_center, x_center], [y_radius, x_radius]]
+			if roi_shape == 0:  # Ellipses : [[y_center, x_center], [y_radius, x_radius]]
 				rois = np.array([[[float(y), float(x)], [float(half_size), float(half_size)]] for y, x in points], dtype=np.float32)
 				s_type = "ellipse"
 			else:  # Rectangles (coins opposés)
@@ -333,17 +333,18 @@ class PALMTracerWidget(QWidget):
 				s_type = "rectangle"
 
 			l_name = f"ROI {state}"
-			# Si le calque existe mais n'est pas du bon type, on le supprime
+			# Si le calque existe, mais n'est pas du bon type, on le supprime
 			if l_name in self.viewer.layers:
 				layer = self.viewer.layers[l_name]
 				# Cas particulier en cas de changement de formes.
 				# Il a du mal à mettre à jour, une suppression complete est necessaire bien que couteuse en temps
 				if layer.shape_type[0] != s_type:
-					self.viewer.layers.remove(self.viewer.layers[l_name])
+					try: self.viewer.layers.remove(self.viewer.layers[l_name])
+					except Exception as e: print_warning(f"Erreur lors de la suppression de l'ancien calque : {e}")
 					self.viewer.add_shapes(rois, shape_type=s_type, edge_color=args["color"], edge_width=args["edge"], face_color="transparent", name=l_name)
 				else:
-					layer.data = rois		   # Remplace toutes les formes
-					layer.shape_type = s_type  # Remets les différents arguments en cas de nombre de ROI différents
+					layer.data = rois  # .		 Remplace toutes les formes
+					layer.shape_type = s_type  # Remets les différents arguments en cas de nombre de ROIs différents
 					layer.edge_color = args["color"]
 					layer.edge_width = args["edge"]
 					layer.face_color = "transparent"
@@ -357,7 +358,7 @@ class PALMTracerWidget(QWidget):
 		Récupère l'image actuelle plus ou moins un temps indiqué en paramètres.
 
 		:param time: Différence de temps entre l'image actuellement affichée et celle désirée.
-		:return: l'image désirée (actuellement affichée si time = 0).
+		:return: L'image désirée (image actuellement affichée si time = 0).
 		"""
 		if self.last_file == "":
 			# show_warning("Aucun fichier en preview.")
@@ -365,9 +366,8 @@ class PALMTracerWidget(QWidget):
 		layer = self.viewer.layers["Raw"]					 # Récupération du layer Raw
 		plane_idx = self.viewer.dims.current_step[0] + time  # Récupération de l'index du plan actuellement affiché plus delta de temps
 		if plane_idx < 0 or plane_idx >= self.viewer.layers["Raw"].data.shape[0]: return None
-		plane = layer.data[plane_idx]			   # Récupération des données du plan affiché
-		return np.asarray(plane, dtype=np.uint16)  # Renvoie sous le format numpy
-
+		plane = layer.data[plane_idx]  # .					   Récupération des données du plan affiché
+		return np.asarray(plane, dtype=np.uint16)  # .		   Renvoie sous le format numpy
 	##################################################
 	def _on_change(self):
 		""" Mets à jour le fichier de setting et la preview à chaque changement de setting."""
@@ -395,8 +395,8 @@ class PALMTracerWidget(QWidget):
 		# Affichage console (les notifications posent problème en thread externe)
 		l_past, l_present, l_future = map(lambda x: len(x) if x is not None else 0,
 										  (self._preview_locs.get("Past"), self._preview_locs.get("Present"), self._preview_locs.get("Future")))
-		print(f"Preview des {l_past + l_present + l_future} points détectés "
-				  f"({l_present} sur l'image actuelle, {l_past} sur l'image précédente, {l_future} sur l'image suivante).")
+		print(f"Preview des {l_past + l_present + l_future} points détectés ({l_present} sur l'image actuelle, "
+			  f"{l_past} sur l'image précédente, {l_future} sur l'image suivante).")
 
 	##################################################
 	def _auto_threshold(self):
@@ -407,7 +407,7 @@ class PALMTracerWidget(QWidget):
 		threshold = self.pt.palm.auto_threshold(image, self.pt.settings.localization.get_fit_params())  # Calcul du seuil automatique
 		print(f"Auto Threshold : {threshold:.2f}")
 		# show_info(f"Auto Threshold : {threshold:.2f}") Durant les thread externe, dangereux de faire appel à l'interface
-		self.pt.settings.localization["Threshold"].set_value(threshold)  # Changement du seuil dans les settings
+		self.pt.settings.localization["Threshold"].set_value(threshold)  # .							  Changement du seuil dans les settings
 
 	##################################################
 	def _show_high_res_image(self):  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
@@ -445,11 +445,11 @@ class PALMTracerWidget(QWidget):
 
 	##################################################
 	def _open_graph_viewer(self):  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
-		"""Ouvre le visualisateur de graphiques s'il n'existe pas déjà."""
+		"""Ouvre la visionneuse de graphiques, s'il n'existe pas déjà."""
 		if self.viewer_graph is None:
 			w = GraphViewerWidget(self.pt)
 			w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-			# Quand le widget est détruit, remettre la réf à None
+			# Quand le widget est détruit, rémettre la réf à None.
 			w.destroyed.connect(lambda *_: setattr(self, "viewer_graph", None))
 			w.resize(1000, 600)
 			self.viewer_graph = w
@@ -460,7 +460,7 @@ class PALMTracerWidget(QWidget):
 		self.viewer_graph.activateWindow()
 
 	# ==================================================
-	# endregion Process
+	# endregion Extern Viewer
 	# ==================================================
 
 
@@ -468,8 +468,8 @@ class PALMTracerWidget(QWidget):
 if __name__ == "__main__":  # pragma: no cover
 	import napari
 
-	_viewer = napari.Viewer()											# Crée le viewer napari
-	_viewer.title = "PALMTracer"										# Modifier le titre de la fenêtre
-	_w = PALMTracerWidget(_viewer)										# Crée ton widget en lui passant le viewer
-	_viewer.window.add_dock_widget(_w, name="Viewer 3D", area="right")  # L'ajoute comme dock widget dans la fenêtre napari
-	napari.run()														# Lance la boucle Qt gérée par napari
+	_viewer = napari.Viewer()  # .										   Crée le viewer Napari
+	_viewer.title = "PALMTracer"  # .									   Modifier le titre de la fenêtre
+	_w = PALMTracerWidget(_viewer)  # .									   Crée ton widget en lui passant le viewer
+	_viewer.window.add_dock_widget(_w, name="Viewer 3D", area="right")  # L'ajoute comme dock widget dans la fenêtre Napari
+	napari.run()  # .													   Lance la boucle Qt gérée par Napari
