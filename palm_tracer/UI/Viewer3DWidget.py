@@ -18,6 +18,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QFileDialog, QFormLayout, QPushButton, QWidget
 
 from palm_tracer.Settings.Types import CheckBox, SpinFloat
+from palm_tracer.Tools import print_warning
 
 
 class Viewer3DWidget(QWidget):
@@ -104,7 +105,7 @@ class Viewer3DWidget(QWidget):
 		# Supprimer le calque précédent s'il existe, (le nombre de points peu changer)
 		if self.points_layer is not None:
 			try: self.viewer.layers.remove(self.points_layer)
-			except Exception as e: print(f"Erreur lors de la suppression de l'ancien layer : {e}")
+			except Exception as e: print_warning(F"erreur lors de la suppression de l'ancien layer : {e}")
 			self.points_layer = None
 		self.update_layer()
 
@@ -143,11 +144,9 @@ class Viewer3DWidget(QWidget):
 ##################################################
 def create_viewer3d() -> napari.Viewer:  # pragma: no cover
 	"""
-	Crée une nouvelle fenêtre napari 3D, sans menu,
-	et y ajoute le Viewer3DWidget docké à droite.
+	Crée une nouvelle fenêtre Napari 3D, sans menu, et y ajoute le Viewer3DWidget docké à droite.
 
-	Cette fonction NE lance PAS napari.run() : elle est faite
-	pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
+	Cette fonction NE lance PAS napari.run() : elle est faite pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
 	"""
 	viewer = napari.Viewer(ndisplay=3)  # .									 Crée le viewer 3D napari
 	viewer.title = "3D Viewer"  # .											 Modifier le titre de la fenêtre
