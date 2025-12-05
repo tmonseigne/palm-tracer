@@ -18,11 +18,11 @@ import numpy as np
 from napari import Viewer
 from napari.utils.notifications import show_error, show_info, show_warning
 from qtpy.QtCore import Qt
-from qtpy.QtWidgets import QApplication, QFileDialog, QPushButton, QSizePolicy, QTabWidget, QVBoxLayout, QWidget
+from qtpy.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QPushButton, QSizePolicy, QTabWidget, QVBoxLayout, QWidget
 
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Types import FileList
-from palm_tracer.Tools import open_json, open_tif, save_json
+from palm_tracer.Tools import open_json, open_tif, print_warning, save_json
 from palm_tracer.UI.GraphViewerWidget import GraphViewerWidget
 from palm_tracer.UI.Viewer3DWidget import create_viewer3d
 
@@ -86,9 +86,15 @@ class PALMTracerWidget(QWidget):
 		btn_graph.clicked.connect(self._open_graph_viewer)
 
 		# Load Setting Button
-		btn = QPushButton("Load Setting")
-		btn.clicked.connect(self._on_load_setting_btn)
-		self.layout().addWidget(btn)
+		btn_load = QPushButton("Load Setting")
+		btn_load.clicked.connect(self._on_load_setting_btn)
+		btn_reset = QPushButton("Reset Setting")
+		btn_reset.clicked.connect(self._on_reset_setting_btn)
+		setting_action_row = QHBoxLayout()
+		setting_action_row.addWidget(btn_load)
+		setting_action_row.addWidget(btn_reset)
+		self.layout().addLayout(setting_action_row)
+
 
 		self.layout().addWidget(self.pt.settings.batch.widget)
 		self.layout().addWidget(self.pt.settings.calibration.widget)
@@ -226,12 +232,6 @@ class PALMTracerWidget(QWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Settings Callback
-	# ==================================================
-	# ==================================================
-	# region Process
-	# ==================================================
-	# ==================================================
 	# region Fonctions de rappel des paramètres
 	# ==================================================
 	##################################################
@@ -249,10 +249,15 @@ class PALMTracerWidget(QWidget):
 				show_warning(f"Erreur lors du chargement du fichier '{filename}' : {e}")
 
 	##################################################
-	def _on_load_setting_btn(self):  # pragma: no cover pytest à du mal avec l'ouverture de boite de dialogue.
+	def _on_load_setting_btn(self):
 		"""Action lors d'un clic sur le bouton Load setting."""
 		filename, _ = self.filedialog.getOpenFileName(None, "Sélectionner un fichier de paramètres", ".", "Fichiers JSON (*.json)")
 		self._load_setting(Path(filename))
+
+	##################################################
+	def _on_reset_setting_btn(self):
+		"""Action lors d'un clic sur le bouton Reset setting."""
+		self.pt.settings.reset()
 
 	# ==================================================
 	# endregion Fonctions de rappel des paramètres
@@ -293,8 +298,12 @@ class PALMTracerWidget(QWidget):
 				}
 		for state, points in self._preview_locs.items():
 			if not self.pt.settings.localization["Preview"].get_value() or points is None or points.size == 0:
-				if f"Points {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"Points {state}"])
-				if f"ROI {state}" in self.viewer.layers: self.viewer.layers.remove(self.viewer.layers[f"ROI {state}"])
+				if f"Points {state}" in self.viewer.layers:
+					try: self.viewer.layers.remove(self.viewer.layers[f"Points {state}"])
+					except Exception as e: print_warning(F"erreur lors de la suppression de l'ancien calque : {e}")
+				if f"ROI {state}" in self.viewer.layers:
+					try: self.viewer.layers.remove(self.viewer.layers[f"ROI {state}"])
+					except Exception as e: print_warning(F"erreur lors de la suppression de l'ancien calque : {e}")
 				continue
 
 			args = state_args[state]
@@ -330,7 +339,8 @@ class PALMTracerWidget(QWidget):
 				# Cas particulier en cas de changement de formes.
 				# Il a du mal à mettre à jour, une suppression complete est necessaire bien que couteuse en temps
 				if layer.shape_type[0] != s_type:
-					self.viewer.layers.remove(self.viewer.layers[l_name])
+					try: self.viewer.layers.remove(self.viewer.layers[l_name])
+					except Exception as e: print_warning(f"Erreur lors de la suppression de l'ancien calque : {e}")
 					self.viewer.add_shapes(rois, shape_type=s_type, edge_color=args["color"], edge_width=args["edge"], face_color="transparent", name=l_name)
 				else:
 					layer.data = rois  # .		 Remplace toutes les formes
@@ -450,11 +460,6 @@ class PALMTracerWidget(QWidget):
 		self.viewer_graph.activateWindow()
 
 	# ==================================================
-	# endregion Process
-	# ==================================================
-
-
-	# ==================================================
 	# endregion Extern Viewer
 	# ==================================================
 
@@ -463,8 +468,8 @@ class PALMTracerWidget(QWidget):
 if __name__ == "__main__":  # pragma: no cover
 	import napari
 
-	viewer = napari.Viewer()										  # Crée le viewer napari
-	viewer.title = "PALMTracer"										  # Modifier le titre de la fenêtre
-	w = PALMTracerWidget(viewer)									  # Crée ton widget en lui passant le viewer
-	viewer.window.add_dock_widget(w, name="Viewer 3D", area="right")  # L'ajoute comme dock widget dans la fenêtre napari
-	napari.run()														# Lance la boucle Qt gérée par napari
+	_viewer = napari.Viewer()  # .										   Crée le viewer Napari
+	_viewer.title = "PALMTracer"  # .									   Modifier le titre de la fenêtre
+	_w = PALMTracerWidget(_viewer)  # .									   Crée ton widget en lui passant le viewer
+	_viewer.window.add_dock_widget(_w, name="Viewer 3D", area="right")  # L'ajoute comme dock widget dans la fenêtre Napari
+	napari.run()  # .													   Lance la boucle Qt gérée par Napari

@@ -60,8 +60,6 @@ class SignalWrapper(QObject):
 					n += 1
 				except (TypeError, RuntimeError): pass  # Signal déjà déconnecté ou objet détruit : ignorer
 			self._slots.clear()
-			try: self._signal.disconnect()  # PySide/PyQt : coupe tout au cas où
-			except (TypeError, RuntimeError): pass
 			return n
 
 		# Déconnecte un slot précis
