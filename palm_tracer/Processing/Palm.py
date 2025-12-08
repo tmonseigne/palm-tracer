@@ -46,6 +46,9 @@ class Palm:
 	# endregion Initialisation
 	# ==================================================
 
+	# ==================================================
+	# region Analyse des arguments
+	# ==================================================
 	##################################################
 	@staticmethod
 	def __get_auto_treshold_args(image: np.ndarray, height: int, width: int, fit_params: np.ndarray):
@@ -208,6 +211,36 @@ class Palm:
 				}
 
 	##################################################
+	@staticmethod
+	def __get_wavelett_args(stack: np.ndarray, height: int, width: int, planes: int, level: int):
+		"""
+		Initialise les arguments necessaire au lancement de la DLL PALM externe pour l'alignement.
+
+		:param stack: Pile d'images en entrée sous forme de tableau numpy 3D.
+		:param height: Hauteur des images.
+		:param width: Largeur des images.
+		:param planes: Nombre de plans.
+		:param level: Niveau d'ondelette en sortie.
+		:return: Dictionnaire d'arguments pour la DLL (attention l'ordre doit être respecté).
+		"""
+		out = np.zeros((planes, height, width), dtype=np.float64)
+		return {
+				"input":  stack.flatten().ctypes.data_as(ctypes.POINTER(ctypes.c_ushort)),  # Pile
+				"output": out.flatten().ctypes.data_as(ctypes.POINTER(ctypes.c_double)),    # Sortie
+				"height": ctypes.c_ulong(height),											# Hauteur (nombre de lignes)
+				"width":  ctypes.c_ulong(width),											# Largeur (nombre de colonnes)
+				"planes": ctypes.c_ulong(planes),											# Profondeur (nombre de plans)
+				"level":  ctypes.c_ulong(level)												# Upsampling
+				}
+
+	# ==================================================
+	# endregion Argument Parser
+	# ==================================================
+
+	# ==================================================
+	# region DLL Call
+	# ==================================================
+	##################################################
 	def localization(self, stack: np.ndarray, threshold: float, watershed: bool, fit: int, fit_params: np.ndarray,
 					 planes: Optional[list[int]] = None) -> pd.DataFrame:
 		"""
@@ -278,7 +311,7 @@ class Palm:
 		"""
 		Exécute l'algorithme de reconnexion des trajectoires sur celles déjà localisées.
 
-		:param pixel_size: Taille des pixels en micromètres.
+		:param pixel_size: Taille des pixels en nanomètres.
 		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçu de la DLL.
 		:param mode: Mode de dispersion des points (0: immobile, 1: diffus, 2: linéaire).
 		:param max_duration: Durée maximale d'un scintillemnt.
@@ -385,4 +418,21 @@ class Palm:
 		args = self.__get_align_args(stack, height, width, planes, factors, upsampling)
 		self._dll.Alignment(*args.values())
 		out = np.ctypeslib.as_array(args["output"], shape=(planes, height * upsampling, width * upsampling))
+		return out
+
+	##################################################
+	def wavelett(self, stack: np.ndarray, level: int = 2) -> np.ndarray:
+		"""
+		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
+
+		:param stack: Pile d'images en entrée sous forme de tableau NumPy (possibilité d'envoyer une image directement).
+		:param level: Niveau d'ondelette en sortie.
+		:return: Image décomposée.
+		"""
+		height, width = stack.shape[-2:]  # Récupère les deux dernières dimensions
+		planes = 1 if stack.ndim == 2 else stack.shape[0]
+
+		args = self.__get_wavelett_args(stack, height, width, planes, level)
+		self._dll.Wavelett(*args.values())
+		out = np.ctypeslib.as_array(args["output"], shape=(planes, height, width))
 		return out
