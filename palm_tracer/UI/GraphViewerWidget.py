@@ -246,7 +246,7 @@ class GraphViewerWidget(QWidget):
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
 		# Bloc Filtres
-		grp_filters = QGroupBox("Filters (comming soon)")
+		grp_filters = QGroupBox("Filters")
 		vbox_filters = QVBoxLayout(grp_filters)
 		# Intégration des Filtres
 		self._filters = Filtering()
