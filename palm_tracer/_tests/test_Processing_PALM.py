@@ -32,7 +32,6 @@ def test_palm_cpu_image():
 				print(f"Comparaison avec : '{path}'")
 				ref = pd.read_csv(path)
 				assert compare_points(localizations, ref), f"Test invalide pour les paramètres {plane}_{suffix}"
-	assert True
 
 
 ##################################################
@@ -56,7 +55,6 @@ def test_palm_cpu_stack():
 				print(f"Comparaison avec : '{path}'")
 				ref = pd.read_csv(path)
 				assert compare_points(localizations, ref, 0.001), f"Test invalide pour les paramètres {suffix}"
-	assert True
 
 
 ##################################################
@@ -103,7 +101,6 @@ def test_palm_cpu_stack_dll_check_quadrant():
 	if path.exists() and path.is_file():
 		ref = pd.read_csv(path)
 		assert compare_points(localizations, ref), "Test invalide pour la vérification des quadrants."
-	assert True
 
 
 ##################################################
@@ -222,13 +219,12 @@ def test_tracks_compute():
 		palm.tracks_compute(pd.DataFrame(), True, True, False, False, 1, 1, 1, np.array([18], dtype=np.float64))
 	else:
 		print_warning(f"Fichier de Tracking '{path}' indisponible.")
-	assert True
 
 
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_align():
-	"""Test basique pour la spline."""
+	"""Vérifie le comportement de l'alignement."""
 	palm = Palm()
 
 	# --- Lecture stack ---
@@ -269,7 +265,7 @@ def test_align():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_wavelett():
-	"""Test basique pour la spline."""
+	"""Vérifie le comportement de récupérer un plan d'ondelette."""
 	palm = Palm()
 
 	# --- Lecture stack ---

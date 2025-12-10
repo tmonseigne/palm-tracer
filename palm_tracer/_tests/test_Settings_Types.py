@@ -99,7 +99,6 @@ def test_spin_int(make_napari_viewer):
 	"""Test basique de la classe (constructeur, getter, setter)"""
 	setting = SpinInt("Test", 1, 0, 10, 1)
 	setting_base_test(setting, 5, 1)
-	assert True
 
 
 ###################################################
@@ -107,7 +106,6 @@ def test_spin_float(make_napari_viewer):
 	"""Test basique de la classe (constructeur, getter, setter)"""
 	setting = SpinFloat("Test", 1.0, 0.0, 10.0, 1.0)
 	setting_base_test(setting, 5.0, 1.0)
-	assert True
 
 
 ###################################################
@@ -115,7 +113,6 @@ def test_check_box(make_napari_viewer):
 	"""Test basique de la classe (constructeur, getter, setter)"""
 	setting = CheckBox("Test")
 	setting_base_test(setting, True, False)
-	assert True
 
 
 ###################################################
@@ -123,7 +120,6 @@ def test_combo(make_napari_viewer):
 	"""Test basique de la classe (constructeur, getter, setter)"""
 	setting = Combo("Test", 0, ["Choix 1", "Choix 2"])
 	setting_base_test(setting, 1, 0)
-	assert True
 
 
 ###################################################
@@ -143,7 +139,6 @@ def test_browse_file(make_napari_viewer, monkeypatch, fake_getopenfilename):
 	fake_getopenfilename(BrowseFile, f"{INPUT_DIR}/stack.tif")
 	setting.browse_file()
 	assert "stack.tif" in setting.get_value(), "Le setting devrait être '...stack.tif'"
-	assert True
 
 
 ###################################################
