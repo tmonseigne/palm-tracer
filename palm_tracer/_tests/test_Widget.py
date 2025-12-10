@@ -30,7 +30,6 @@ def test_widget_creation(make_napari_viewer, capsys):
 	my_widget = PALMTracerWidget(viewer)  # .Créer notre widget, en passant par le viewer.
 	my_widget.prepare_teardown()  # .		 Préparation de la fermeture.
 	viewer.close()
-	assert True
 
 
 ##################################################
@@ -46,7 +45,7 @@ def test_widget_on_load_setting(make_napari_viewer, capsys, monkeypatch, fake_ge
 
 	my_widget.prepare_teardown()  # Préparation de la fermeture.
 	viewer.close()
-	assert True
+
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
@@ -60,8 +59,6 @@ def test_widget_reset_setting(make_napari_viewer, capsys, monkeypatch, fake_geto
 
 	my_widget.prepare_teardown()  # Préparation de la fermeture.
 	viewer.close()
-	assert True
-
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
@@ -302,4 +299,3 @@ def test_viewer3d(make_napari_viewer, capsys, qtbot, monkeypatch, fake_getopenfi
 
 	try: viewer.close()
 	except Exception as e: pass
-	assert True

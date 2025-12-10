@@ -1,7 +1,5 @@
 """Teste les traitements PALM sur des jeux de données volumineux."""
 
-from pathlib import Path
-
 import pytest
 
 from palm_tracer._tests.Utils import *
