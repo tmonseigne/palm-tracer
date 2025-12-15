@@ -32,20 +32,19 @@ def qt_app():
 
 ##################################################
 @pytest.fixture
-def fake_getopenfilename(monkeypatch):
+def fake_qfiledialog(monkeypatch):
 	"""
-	Fixture générique pour simuler QFileDialog.getOpenFileName sur n'importe
-	quel module Qt qui a importé QFileDialog.
+	Fixture générique pour simuler QFileDialog.getOpenFileName et QFileDialog.getExistingDirectory sur n'importe quel module Qt qui a importé QFileDialog.
 
 	Usage dans un test :
 
 	import palm_tracer.GUI.AlignmentWidget as alignment_mod
 
-		fake_qfiledialog(alignment_mod, "/chemin/vers/stack.tif")
-		# -> le prochain appel à alignment_mod.QFileDialog.getOpenFileName(...)
-		#    renverra ("/chemin/vers/stack.tif", "TIFF images (*.tif *.tiff)")
+	fake_qfiledialog(alignment_mod, "/chemin/vers/stack.tif")
+	# ⇾ le prochain appel à alignment_mod.QFileDialog.getOpenFileName(...)
+	#    renverra ("/chemin/vers/stack.tif", "TIFF images (*.tif *.tiff)")
 
-		fake_qfiledialog(alignment_mod, None)
+	fake_qfiledialog(alignment_mod, None)
 	# ⇾ simule un "Cancel" (aucun fichier choisi)
 	"""
 
@@ -70,8 +69,13 @@ def fake_getopenfilename(monkeypatch):
 			if filename is None: return "", ""  # Cas où l'utilisateur clique sur "Annuler"
 			return filename, filter_str
 
-		# PATCH : on remplace la méthode getOpenFileName utilisée par ce module
+		def _fake_get_existing_directory(parent=None, caption="", directory="", *args, **kwargs):
+			if filename is None: return ""  # Cas où l'utilisateur clique sur "Annuler"
+			return filename
+
+		# PATCH : on remplace les méthodes de QFileDialog utilisées par ce module
 		monkeypatch.setattr(module.QFileDialog, "getOpenFileName", _fake_get_open_file_name)
+		monkeypatch.setattr(module.QFileDialog, "getExistingDirectory", _fake_get_existing_directory)
 
 	return _factory
 
