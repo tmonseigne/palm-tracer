@@ -8,3 +8,4 @@ Algorithmie
    auto_threshold
    pipeline
    fit
+   alignment
