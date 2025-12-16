@@ -22,7 +22,7 @@ from palm_tracer.Settings.Groups.VisualizationHR import HR_LOC_SOURCE, HR_TRC_SO
 from palm_tracer.Settings.Types import CheckRangeFloat, CheckRangeInt
 from palm_tracer.Tools import get_last_file, Logger, print_warning, save_json, save_tif
 from palm_tracer.Tools.FileIO import grayscale_to_color, open_json, save_png
-from palm_tracer.Tools.Utils import extract_suffix
+from palm_tracer.Tools.Utils import extract_suffix, get_timestamp_for_files
 
 MAX_UI_16 = np.iinfo(np.uint16).max
 
@@ -192,7 +192,7 @@ class PALMTracer:
 
 			# Logger
 			os.makedirs(self._path, exist_ok=True)
-			self._suffix = datetime.now().strftime("%Y%d%m_%H%M%S")
+			self._suffix = get_timestamp_for_files()
 			self._logger.open(f"{self._path}/log-{self._suffix}.log")
 			self._logger.add("Commencer le traitement.")
 			self._logger.add(f"Dossier de sortie : {self._path}")
@@ -356,7 +356,7 @@ class PALMTracer:
 			self._logger.add("\tAucune métrique de sélectionnée, aucun calcul supplémentaire ne peut être effectué.")
 			return
 
-		# Run command
+		# Run command (pixel size doit rester en micromètre cette fois, car toutes les mesures seront en micromètres carré)
 		res = self.palm.tracks_compute(df, s["MSD"], s["Instant Diffusion"], s["3D"], s["Log Scale"],
 									   sc["Pixel Size"], sc["Exposure"], s["Fit"], np.array([s["Fit Length"]], dtype=np.float64))
 		for key in res: self.df[key] = res[key]
