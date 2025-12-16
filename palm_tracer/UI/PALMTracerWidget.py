@@ -129,7 +129,7 @@ class PALMTracerWidget(QWidget):
 		btn_process = QPushButton("Start Processing")
 		btn_process.clicked.connect(lambda: self._thread_process(self.pt.process))
 		btn_load = QPushButton("Load Last Result")
-		btn_load.clicked.connect(self.pt.load)
+		btn_load.clicked.connect(lambda *_: self.pt.load())
 		btn_action_row = QHBoxLayout()
 		btn_action_row.addWidget(btn_process)
 		btn_action_row.addWidget(btn_load)
@@ -437,12 +437,14 @@ class PALMTracerWidget(QWidget):
 		"""Ouvre une instance Napari avec le Viewer Haute Résolution, si elle n'existe pas déjà."""
 		if self.viewer_hr is None:
 			self.viewer_hr = create_viewerhr(self.pt)
+			self._bind_viewer_lifecycle("viewer_hr")
 
 	##################################################
 	def _open_3d_viewer(self):  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
 		"""Ouvre une instance Napari avec le Viewer 3D, si elle n'existe pas déjà."""
 		if self.viewer_3d is None:
 			self.viewer_3d = create_viewer3d()
+			self._bind_viewer_lifecycle("viewer_3d")
 
 	##################################################
 	def _open_graph_viewer(self):  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
@@ -452,13 +454,22 @@ class PALMTracerWidget(QWidget):
 			w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
 			# Quand le widget est détruit, rémettre la réf à None.
 			w.destroyed.connect(lambda *_: setattr(self, "viewer_graph", None))
-			w.resize(1000, 600)
+			w.resize(1280, 720)
 			self.viewer_graph = w
 
 		# (re)montrer et mettre au premier plan
 		self.viewer_graph.show()
 		self.viewer_graph.raise_()
 		self.viewer_graph.activateWindow()
+
+	##################################################
+	def _bind_viewer_lifecycle(self, viewer_attr: str) -> None:
+		"""Connecte la destruction de la fenêtre Qt d'un viewer Napari à la remise à None."""
+		viewer = getattr(self, viewer_attr)
+		if viewer is None: return
+		qt_window = viewer.window._qt_window  # .							 QMainWindow
+		qt_window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)  # .		Garantit que "close" détruit vraiment la fenêtre.
+		qt_window.destroyed.connect(lambda *_: setattr(self, viewer_attr, None))  # Quand la fenêtre est détruite, on invalide le pointeur Python.
 
 	# ==================================================
 	# endregion Extern Viewer
