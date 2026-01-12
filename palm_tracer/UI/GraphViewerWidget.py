@@ -31,7 +31,12 @@ from qtpy.QtGui import QPixmap
 from qtpy.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout,
 							QLabel, QMessageBox, QPushButton, QRadioButton, QTextBrowser, QToolButton, QVBoxLayout, QWidget)
 
+from palm_tracer.PALMTracer import PALMTracer
+from palm_tracer.Processing import Grapher
 from palm_tracer.Settings.Groups import Filtering
+from palm_tracer.Settings.Types import FileList, SpinInt
+from palm_tracer.Tools import open_tif, print_error
+from palm_tracer.UI.Utils import add_setting_row, make_form, make_group, init_layout, STYLESHEET_GENERAL
 
 # Tentative d'import QtWebEngine (via qtpy)
 try:
@@ -42,12 +47,9 @@ except Exception:
 	QWebEngineView = None  # type: ignore
 	_HAS_WEBENGINE = False
 
-from palm_tracer.Tools import open_tif, print_error
-from palm_tracer.PALMTracer import PALMTracer
-from palm_tracer.Processing import Grapher
-from palm_tracer.Settings.Types import FileList, SpinInt
+COMMON_SPACE: int = 5
 
-FILE_STATUS = ["No", "Yes", "Yes (Filtered)", "Yes (Reconnected)", "Yes (Reconnected and Filtered)"]
+FILE_STATUS: list[str] = ["No", "Yes", "Yes (Filtered)", "Yes (Reconnected)", "Yes (Reconnected and Filtered)"]
 
 DATA_SRC: dict[str, list] = {
 		"stk": ["Intensity"],
@@ -130,20 +132,17 @@ class GraphViewerWidget(QWidget):
 		"""
 
 		main_layout = QHBoxLayout(self)
-		main_layout.setContentsMargins(5, 5, 5, 5)
-		main_layout.setSpacing(5)
+		init_layout(main_layout)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
 		vbox = QVBoxLayout(left)
-		vbox.setContentsMargins(5, 5, 5, 5)
-		vbox.setSpacing(5)
+		init_layout(vbox, COMMON_SPACE)
 
 		# --- Bloc Infos (lecture seule) ---
 		grp_infos = QGroupBox("Informations")
-		form = QFormLayout(grp_infos)
 
 		# Nom de fichier courant
 		self._lbl_filename = QLabel(self._file if self._file != "" else "No file")
@@ -151,25 +150,16 @@ class GraphViewerWidget(QWidget):
 		# Statut des différentes tables (localisation / tracking / MSD / D / fit)
 		self._status = {"loc": QLabel("No"), "trc": QLabel("No"), "MSD": QLabel("No"), "InD": QLabel("No"), "Fit": QLabel("No")}
 
-		form.addRow("File :", self._lbl_filename)
-		form.addRow("Localization :", self._status["loc"])
-		form.addRow("Tracking :", self._status["trc"])
-		form.addRow("MSD :", self._status["MSD"])
-		form.addRow("Instant D :", self._status["InD"])
-		form.addRow("Fit :", self._status["Fit"])
+		form = make_form(grp_infos, COMMON_SPACE)
+		add_setting_row(form, "File :", self._lbl_filename)
+		add_setting_row(form, "Localization :", self._status["loc"])
+		add_setting_row(form, "Tracking :", self._status["trc"])
+		add_setting_row(form, "MSD :", self._status["MSD"])
+		add_setting_row(form, "Instant D :", self._status["InD"])
+		add_setting_row(form, "Fit :", self._status["Fit"])
 
 		# --- Bloc Source (donnée) + Type de graphe ---
 		grp_source = QGroupBox("Source")
-
-		grp_source.setStyleSheet("""
-			QPushButton { border: 1px solid #c7c7c7; padding: 6px 12px; background: #f7f7f7; }
-			QPushButton + QPushButton { border-left: none; } /* fusion visuelle */
-			QPushButton:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
-			QPushButton:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
-			QPushButton:pressed { background: #e9eff7; border-color: #6aa0e8; }
-			QPushButton:checked	{ background: #e9eff7; border-color: #6aa0e8; }
-			QPushButton:disabled { color: #999; background: #fafafa; }
-		""")
 
 		h = QHBoxLayout()
 		h.setSpacing(0)
@@ -190,7 +180,7 @@ class GraphViewerWidget(QWidget):
 		self._btn_stack.setChecked(True)
 
 		# Combo box
-		form = QFormLayout(grp_source)
+		form = make_form(grp_source, COMMON_SPACE)
 		self._cmb_src = QComboBox()
 		form.addRow(h)
 		form.addRow("Source :", self._cmb_src)
@@ -205,7 +195,7 @@ class GraphViewerWidget(QWidget):
 				"Sigma":   QCheckBox("Show σ"),
 				"Gauss":   QCheckBox("Show Gaussian"),
 				"KDE":     QCheckBox("Show KDE"),
-				"Y Scale": QButtonGroup(self)
+				"Y Scale": QButtonGroup(None)
 				}
 
 		# Sélection du Step pour MSD (dans la partie source)
@@ -245,9 +235,8 @@ class GraphViewerWidget(QWidget):
 		grid.addWidget(self._rb_count, 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres
-		grp_filters = QGroupBox("Filters")
-		vbox_filters = QVBoxLayout(grp_filters)
+		# Bloc Filtres (placeholder vide pour l'instant)
+		grp_filters, vbox_filters = make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
 		self._filters.update_from_dict(self._pt.settings.filtering.to_dict())
@@ -291,6 +280,8 @@ class GraphViewerWidget(QWidget):
 
 		main_layout.addWidget(left)
 		main_layout.addWidget(self._web, stretch=1)
+
+		self.setStyleSheet(STYLESHEET_GENERAL)
 
 	##################################################
 	def _connect_signals(self):
@@ -341,7 +332,7 @@ class GraphViewerWidget(QWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		# Remplir la ComboBox 'Source' en fonction du domaine
+		## Exemple: remplir ta combo 'Source' en fonction du domaine
 		self._cmb_src.blockSignals(True)
 		self._cmb_src.clear()
 		if btn_id == 0: self._cmb_src.addItems(DATA_SRC["stk"])			  # Stack
@@ -403,7 +394,7 @@ class GraphViewerWidget(QWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Liaison avec PALMTracer
+	# region PALMTracer Link
 	# ==================================================
 	##################################################
 	def _get_status(self, loc_key: str, trc_key: str, tc_key: list[str]) -> dict[str, str]:
@@ -449,7 +440,7 @@ class GraphViewerWidget(QWidget):
 
 	##################################################
 	def _update_df(self):
-		"""Récupère les dataframes dans l'objet PALMTracer et mets à jour les status."""
+		"""Récupère les dataframes et met à jour les status."""
 		# Récupération des clés
 		loc_key = self._pt.get_localization_key()
 		trc_key = self._pt.get_tracks_key()
@@ -551,7 +542,7 @@ class GraphViewerWidget(QWidget):
 		src_type = self._cmb_src.currentText()
 		log_scale = self._display_settings["Log"].isChecked()
 
-		# Localizations
+		# Stack
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
@@ -614,7 +605,7 @@ class GraphViewerWidget(QWidget):
 	##################################################
 	def _export_png_via_qt(self, path: str, scale: float = 1.0) -> bool:  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
 		"""
-		Exporte le graphique en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
+		Exporte en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
 
 		Limitations :
 			- Capture la zone visible (viewport) : pour une image plus grande, redimensionner temporairement le widget avant capture.
