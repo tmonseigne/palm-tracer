@@ -1,4 +1,4 @@
-"""Teste l'encapsulation et l'utilisation de la DLL PALM."""
+""" Fichier des tests pour l'utilisation de la DLL CPU. """
 import pytest
 
 from palm_tracer._tests.Utils import *
@@ -106,7 +106,7 @@ def test_palm_cpu_stack_dll_check_quadrant():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_cpu_auto_threshold():
-	"""Vérifie l'auto-seuillage avec la DLL CPU."""
+	""" Test basique sur l'auto-seuillage avec la DLL CPU. """
 	palm = Palm()
 	image = open_tif(f"{INPUT_DIR}/stack.tif")
 	ref = [63.639888, 65.789447, 63.192296, 64.375352, 63.954150,
@@ -184,7 +184,7 @@ def test_tracks_compute():
 	path = Path(f"{INPUT_DIR}/{file}.csv")
 	if path.exists() and path.is_file():
 		t_input = pd.read_csv(path)
-		# Test avec ou sans les mises à jour de log et la 3D
+		# Test avec ou sans les mise à jour de log et la 3D
 		for p in [True, False]:
 			t_output = palm.tracks_compute(t_input, True, p, p, p, 1, 1, 1, np.array([4], dtype=np.float64))
 			for name in ["MSD", "InD", "Fit"]:
@@ -198,7 +198,7 @@ def test_tracks_compute():
 					# comparaison entre le dataframe t_output[name] et ref avec une toelrance de 1e-5 et ignore les Nan
 					np.testing.assert_allclose(t_output[name].to_numpy(float), ref.to_numpy(float), rtol=1e-5, atol=1e-5, equal_nan=True)
 
-		# Test sur différents modes d'ajustement.
+		# Test sur différents mode de fit
 		for mode in range(4):
 			t_output = palm.tracks_compute(t_input, False, False, False, False, 1, 1, mode, np.array([4], dtype=np.float64))
 			for name in ["MSD", "InD", "Fit"]:
@@ -214,7 +214,7 @@ def test_tracks_compute():
 
 		# Dernier True/False pour la couverture de code
 		palm.tracks_compute(t_input, False, True, False, False, 1, 1, 1, np.array([4], dtype=np.float64))
-		df = t_input.iloc[[0]].copy()  # Note : les doubles crochets → DataFrame, pas Series
+		df = t_input.iloc[[0]].copy()  # note les double crochets → DataFrame, pas Series
 		palm.tracks_compute(df, True, True, False, False, 1, 1, 1, np.array([18], dtype=np.float64))
 		palm.tracks_compute(pd.DataFrame(), True, True, False, False, 1, 1, 1, np.array([18], dtype=np.float64))
 	else:
@@ -224,7 +224,7 @@ def test_tracks_compute():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_align():
-	"""Vérifie le comportement de l'alignement."""
+	"""Test basique pour l'alignement."""
 	palm = Palm()
 
 	# --- Lecture stack ---
@@ -250,7 +250,7 @@ def test_align():
 
 	ref = np.stack([up2_nn(stack[z]) for z in range(stack.shape[0])], axis=0)
 	assert np.allclose(aligned[..., :-1, :-1], ref[..., :-1, :-1], atol=0, rtol=0), "Mode Upscale : le résultat doit être IDENTIQUE au stack d'origine."
-	# On supprime la dernière ligne et colonne, car 0 padding en cas de débord dans l'algo original.
+	# On supprime la derniere ligne et colonne car 0 padding en cas de débord dans l'algo original.
 
 	# --- Facteurs de test (transposition) ---
 	factors = np.zeros((2, 10), dtype=np.float64)
@@ -265,7 +265,7 @@ def test_align():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_wavelett():
-	"""Vérifie le comportement de récupérer un plan d'ondelette."""
+	"""Test basique pour récupérer un plan d'ondelette."""
 	palm = Palm()
 
 	# --- Lecture stack ---
@@ -276,6 +276,36 @@ def test_wavelett():
 		wavelett = palm.wavelett(stack, i)
 		if save_output: save_tif(wavelett, f"{OUTPUT_DIR}/{file}-wavelett-{i}.tif")
 		assert wavelett.shape == stack.shape, "Les dimensions doivent être identiques"
+
+
+##################################################
+@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
+@pytest.mark.xfail(reason="Calcul incorrect, en attente de correctif")
+def test_astigmatism_3d_calibration():
+	"""Test basique pour la calibration de l'astigatisme 3D."""
+	palm = Palm()
+
+	# --- Lecture d'un fichier de localisation ---
+	localizations = pd.read_csv(f"{INPUT_DIR}/astigmatism_3d_calibration.csv")
+	res = palm.astigmatism_3d_calibration(localizations.to_numpy(dtype=float, copy=True), 108)
+	ref = pd.read_csv(Path(f"{INPUT_DIR}/ref/astigmatism_3d_model.csv"), index_col=0)
+	assert np.allclose(res, ref, atol=0, rtol=0), f"Résultat incorrect.\nAttendu: \n\t{ref}\nObtenu : \n\t{res}"
+
+
+##################################################
+@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
+@pytest.mark.xfail(reason="Calcul incorrect, en attente de correctif")
+def test_astigmatism_3d_estimation():
+	"""Test basique pour l'estimation de l'astigmatisme 3D."""
+	palm = Palm()
+
+	# --- Lecture des fichiers ---
+	localizations = pd.read_csv(f"{INPUT_DIR}/astigmatism_3d_calibration.csv")
+	model = pd.read_csv(Path(f"{INPUT_DIR}/ref/astigmatism_3d_model.csv"), index_col=0)
+	res = palm.astigmatism_3d_estimation(localizations.to_numpy(dtype=float, copy=True)[:,:-1], 108,model.to_numpy(),50)
+	ref = localizations["Z"].to_numpy()
+	print(res)
+	assert np.allclose(res, ref, atol=0, rtol=0), f"Résultat incorrect.\nAttendu: {ref}\nObtenu : {res}"
 
 # ==================================================
 # endregion Appels de la DLL

@@ -63,9 +63,6 @@ class BaseSettingGroup:
 	"""Corps du groupe (encapsulé dans un QWidget pour avoir un Hide/Show disponible)"""
 
 	# ==================================================
-	# region Initialization
-	# ==================================================
-	# ==================================================
 	# region Initialisation
 	# ==================================================
 	##################################################
@@ -142,10 +139,7 @@ class BaseSettingGroup:
 
 	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour tout le groupe (récursif).
-		Retourne un context manager utilisable avec `with ...:`.
-		"""
+		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
 		if not self._settings: return nullcontext()
 
 		stack = ExitStack()
@@ -161,11 +155,7 @@ class BaseSettingGroup:
 	# ==================================================
 
 	# ==================================================
-	# endregion Initialization
-	# ==================================================
-
-	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -236,7 +226,7 @@ class BaseSettingGroup:
 		return
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	##################################################
@@ -247,7 +237,7 @@ class BaseSettingGroup:
 
 	##################################################
 	@staticmethod
-	def _find_form_row_of_widget(form: QFormLayout, w: QWidget) -> int:
+	def _find_form_row_of_widget(form: QFormLayout, w: QWidget) -> int:  # pragma: no cover (lié aux étrangetés de QT Python)
 		"""Retourne l'index de ligne contenant le widget `w`, ou -1 si absent."""
 		for r in range(form.rowCount()):
 			for role in (QFormLayout.ItemRole.LabelRole, QFormLayout.ItemRole.FieldRole, QFormLayout.ItemRole.SpanningRole):
@@ -329,7 +319,7 @@ class BaseSettingGroup:
 		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
 
 	# ==================================================
-	# region IO
+	# region Parsing
 	# ==================================================
 	##################################################
 	def to_dict(self) -> dict[str, Any]:
@@ -360,7 +350,7 @@ class BaseSettingGroup:
 	##################################################
 	def tostring(self, line_prefix: str = "") -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des settings.
+		Retourne une chaîne de caractères correspondant à la liste des paramètres.
 
 		:param line_prefix: Préfixe de chaque ligne (par exemple pour ajouter une indentation).
 		:return: Une description textuelle des paramètres.
