@@ -231,3 +231,17 @@ def test_estimate(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	shutil.rmtree(f"{INPUT_DIR}/backup", ignore_errors=True)
 
 	w.close()
+
+
+##################################################
+@pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
+def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
+	"""Test basique de vérification de lien entre les spins pixel size."""
+	assert False
+
+
+##################################################
+@pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
+def test_update_plot(qtbot, capsys):
+	"""Test basique de mises à jour du graphique."""
+	assert False
