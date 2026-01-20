@@ -26,7 +26,7 @@ from palm_tracer.Processing.Astigmatism3D import DLL_REQUIRED_COLS, MODEL_COLS, 
 from palm_tracer.Tools import print_error, print_success, print_warning
 from palm_tracer.UI.StandAloneWidget import StandAloneWidget
 
-_alignment_windows = []  # pour garder une référence globale, éviter le Garbage Collector
+_windows = []  # pour garder une référence globale, éviter le Garbage Collector
 
 
 class Astigmatism3DWidget(StandAloneWidget):
@@ -340,9 +340,6 @@ class Astigmatism3DWidget(StandAloneWidget):
 	# endregion UI
 	# ==================================================
 
-	##################################################
-	# Callbacks
-	##################################################
 	# ==================================================
 	# region Callbacks
 	# ==================================================
@@ -521,13 +518,8 @@ def open_astigmatism3d():  # pragma: no cover
 	widget = Astigmatism3DWidget()
 	widget.resize(500, 250)
 	widget.show()
-	_alignment_windows.append(widget)  # éviter que Python le détruise en le stockant
+	_windows.append(widget)  # éviter que Python le détruise en le stockant
 
-
-# Stub minimal pour napari (c'est moche il créé un widget vide, je prefere laisser sans rien avec un Warning)
-# stub = QWidget()
-# stub.hide()
-# return stub
 
 ##################################################
 if __name__ == "__main__":  # pragma: no cover

@@ -30,7 +30,7 @@ from palm_tracer.Processing import Palm
 from palm_tracer.Tools import open_tif, print_error, print_warning, save_tif
 from palm_tracer.UI.StandAloneWidget import StandAloneWidget
 
-_alignment_windows = []  # pour garder une référence globale, éviter le Garbage Collector
+_windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
 
 
 class AlignmentWidget(StandAloneWidget):
@@ -144,7 +144,7 @@ class AlignmentWidget(StandAloneWidget):
 
 	##################################################
 	def _connect_signals(self):
-		"""Connecte les signaux des boutons aux callbacks."""
+		"""Connecte les signaux aux callbacks."""
 		self._btn_load_tif_compute.clicked.connect(self._on_load_tif)
 		self._btn_compute_coeffs.clicked.connect(self._on_compute_coeffs)
 
@@ -156,9 +156,9 @@ class AlignmentWidget(StandAloneWidget):
 	# endregion Initialisation
 	# ==================================================
 
-	##################################################
-	# Callbacks : pour l'instant uniquement des print()
-	##################################################
+	# ==================================================
+	# region Fonctions de rappel
+	# ==================================================
 	def _on_load_tif(self):
 		"""Callback du bouton 'Load TIFF file'."""
 		# --- boîte de dialogue pour sélectionner un .tif ---
@@ -245,6 +245,10 @@ class AlignmentWidget(StandAloneWidget):
 			save_tif(aligned, self._output_filename)
 			print(f"File saved at {self._output_filename} (upscale={upscale}).")
 
+	# ==================================================
+	# endregion Callbacks
+	# ==================================================
+
 
 ##################################################
 def open_alignment():  # pragma: no cover
@@ -257,13 +261,12 @@ def open_alignment():  # pragma: no cover
 	widget = AlignmentWidget()
 	widget.resize(500, 250)
 	widget.show()
-	_alignment_windows.append(widget)  # éviter que Python le détruise en le stockant
-
-
+	_windows.append(widget)  # Conserve une référence pour éviter sa destruction par Python
 	# Stub minimal pour napari (c'est moche il créé un widget vide, je prefere laisser sans rien avec un Warning)
 	# stub = QWidget()
 	# stub.hide()
 	# return stub
+
 
 ##################################################
 if __name__ == "__main__":  # pragma: no cover
