@@ -1,4 +1,4 @@
-""" Fichier des tests pour l'utilisation de la DLL CPU. """
+"""Teste l'encapsulation et l'utilisation de la DLL PALM."""
 import pytest
 
 from palm_tracer._tests.Utils import *
@@ -14,7 +14,7 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la premi
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_palm_cpu_image():
-	"""Test sur le lancement de PALM sur une frame."""
+	"""Vérifie sur le lancement de PALM sur une frame."""
 	palm = Palm()
 	file = "stack"
 	stack = open_tif(f"{INPUT_DIR}/{file}.tif")
@@ -27,7 +27,7 @@ def test_palm_cpu_image():
 
 			assert len(localizations) > 0, "Aucune localisation trouvé"
 
-			path = Path(f"{INPUT_DIR}/ref/{file}-localizations-{plane}_{suffix}.csv")
+			path = REF_DIR / f"{file}-localizations-{plane}_{suffix}.csv"
 			if path.exists() and path.is_file():
 				print(f"Comparaison avec : '{path}'")
 				ref = pd.read_csv(path)
@@ -50,7 +50,7 @@ def test_palm_cpu_stack():
 
 			assert len(localizations) > 0, "Aucune localisation trouvé"
 
-			path = Path(f"{INPUT_DIR}/ref/{file}-localizations-{suffix}.csv")
+			path = REF_DIR / f"{file}-localizations-{suffix}.csv"
 			if path.exists() and path.is_file():
 				print(f"Comparaison avec : '{path}'")
 				ref = pd.read_csv(path)
@@ -69,7 +69,7 @@ def test_palm_cpu_stack_plane_selection():
 	localizations = palm.localization(stack, default_threshold, default_watershed, default_fit, get_fit_params(default_fit), [2, 3, 4, 5, 6])
 	if save_output: localizations.round(6).to_csv(f"{OUTPUT_DIR}/{file}-localizations-plane_select-{suffix}.csv", index=False)
 	assert len(localizations) > 0, "Aucune localisation trouvé"
-	path = Path(f"{INPUT_DIR}/ref/{file}-localizations-plane_select-{suffix}.csv")
+	path = REF_DIR / f"{file}-localizations-plane_select-{suffix}.csv"
 	if path.exists() and path.is_file():
 		print(f"Comparaison avec : '{path}'")
 		ref = pd.read_csv(path)
@@ -79,7 +79,7 @@ def test_palm_cpu_stack_plane_selection():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_palm_cpu_stack_dll_check_quadrant():
-	"""	Test sur le lancement de PALM sur une pile."""
+	"""Vérifie sur le lancement de PALM sur une pile."""
 	palm = Palm()
 	suffix = get_loc_suffix()
 	file = "stack_quadrant"
@@ -97,7 +97,7 @@ def test_palm_cpu_stack_dll_check_quadrant():
 	assert (localizations.loc[quadrant["Left"], 'X'] <= 128).all(), "Des éléments ont été trouvé dans la zone noire à gauche de l'image."
 	assert (localizations.loc[quadrant["Right"], 'X'] >= 128).all(), "Des éléments ont été trouvé dans la zone noire à droite de l'image."
 
-	path = Path(f"{INPUT_DIR}/ref/{file}-localizations-{suffix}.csv")
+	path = REF_DIR / f"{file}-localizations-{suffix}.csv"
 	if path.exists() and path.is_file():
 		ref = pd.read_csv(path)
 		assert compare_points(localizations, ref), "Test invalide pour la vérification des quadrants."
@@ -106,7 +106,7 @@ def test_palm_cpu_stack_dll_check_quadrant():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_cpu_auto_threshold():
-	""" Test basique sur l'auto-seuillage avec la DLL CPU. """
+	"""Vérifie l'auto-seuillage avec la DLL CPU."""
 	palm = Palm()
 	image = open_tif(f"{INPUT_DIR}/stack.tif")
 	ref = [63.639888, 65.789447, 63.192296, 64.375352, 63.954150,
@@ -128,7 +128,7 @@ def test_tracking():
 			suffix = get_loc_suffix(fit, watershed)
 			suffix_trc = suffix + "-" + get_trc_suffix()
 
-			path = Path(f"{INPUT_DIR}/ref/{file}-localizations-{suffix}.csv")
+			path = REF_DIR / f"{file}-localizations-{suffix}.csv"
 			if path.exists() and path.is_file():
 				localizations = pd.read_csv(path)
 				tracks = palm.tracking(localizations, max_distance, min_life, decrease, cost_birth)
@@ -136,7 +136,7 @@ def test_tracking():
 
 				assert len(tracks) > 0, "Aucun Tracking trouvé"
 
-				path = Path(f"{INPUT_DIR}/ref/{file}-tracking-{suffix_trc}.csv")
+				path = REF_DIR / f"{file}-tracking-{suffix_trc}.csv"
 				if path.exists() and path.is_file():
 					print(f"Comparaison avec : '{path}'")
 					ref = pd.read_csv(path)
@@ -163,7 +163,7 @@ def test_blinking_reconnection():
 
 			assert len(t_output) > 0, "Aucun Tracking trouvé"
 
-			ref_path = Path(f"{INPUT_DIR}/ref/{file}-blinking-{i}.csv")
+			ref_path = REF_DIR / f"{file}-blinking-{i}.csv"
 			if ref_path.exists() and ref_path.is_file():
 				print(f"Comparaison avec : '{ref_path}'")
 				ref = pd.read_csv(ref_path)
@@ -184,28 +184,28 @@ def test_tracks_compute():
 	path = Path(f"{INPUT_DIR}/{file}.csv")
 	if path.exists() and path.is_file():
 		t_input = pd.read_csv(path)
-		# Test avec ou sans les mise à jour de log et la 3D
+		# Test avec ou sans les mises à jour de log et la 3D
 		for p in [True, False]:
 			t_output = palm.tracks_compute(t_input, True, p, p, p, 1, 1, 1, np.array([4], dtype=np.float64))
 			for name in ["MSD", "InD", "Fit"]:
 				if t_output[name].empty: continue
 				if save_output: t_output[name].round(6).to_csv(f"{OUTPUT_DIR}/{file}-{name}-{p}.csv", index=False)
 
-				ref_path = Path(f"{INPUT_DIR}/ref/{file}-{name}-{p}.csv")
+				ref_path = REF_DIR / f"{file}-{name}-{p}.csv"
 				if ref_path.exists() and ref_path.is_file():
 					print(f"Comparaison avec : '{ref_path}'")
 					ref = pd.read_csv(ref_path)
 					# comparaison entre le dataframe t_output[name] et ref avec une toelrance de 1e-5 et ignore les Nan
 					np.testing.assert_allclose(t_output[name].to_numpy(float), ref.to_numpy(float), rtol=1e-5, atol=1e-5, equal_nan=True)
 
-		# Test sur différents mode de fit
+		# Test sur différents modes d'ajustement.
 		for mode in range(4):
 			t_output = palm.tracks_compute(t_input, False, False, False, False, 1, 1, mode, np.array([4], dtype=np.float64))
 			for name in ["MSD", "InD", "Fit"]:
 				if t_output[name].empty: continue
 				if save_output: t_output[name].round(6).to_csv(f"{OUTPUT_DIR}/{file}-{name}-{mode}.csv", index=False)
 
-				ref_path = Path(f"{INPUT_DIR}/ref/{file}-{name}-{mode}.csv")
+				ref_path = REF_DIR / f"{file}-{name}-{mode}.csv"
 				if ref_path.exists() and ref_path.is_file():
 					print(f"Comparaison avec : '{ref_path}'")
 					ref = pd.read_csv(ref_path)
@@ -214,7 +214,7 @@ def test_tracks_compute():
 
 		# Dernier True/False pour la couverture de code
 		palm.tracks_compute(t_input, False, True, False, False, 1, 1, 1, np.array([4], dtype=np.float64))
-		df = t_input.iloc[[0]].copy()  # note les double crochets → DataFrame, pas Series
+		df = t_input.iloc[[0]].copy()  # Note : les doubles crochets → DataFrame, pas Series
 		palm.tracks_compute(df, True, True, False, False, 1, 1, 1, np.array([18], dtype=np.float64))
 		palm.tracks_compute(pd.DataFrame(), True, True, False, False, 1, 1, 1, np.array([18], dtype=np.float64))
 	else:
@@ -224,7 +224,7 @@ def test_tracks_compute():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_align():
-	"""Test basique pour l'alignement."""
+	"""Vérifie le comportement de l'alignement."""
 	palm = Palm()
 
 	# --- Lecture stack ---
@@ -250,7 +250,7 @@ def test_align():
 
 	ref = np.stack([up2_nn(stack[z]) for z in range(stack.shape[0])], axis=0)
 	assert np.allclose(aligned[..., :-1, :-1], ref[..., :-1, :-1], atol=0, rtol=0), "Mode Upscale : le résultat doit être IDENTIQUE au stack d'origine."
-	# On supprime la derniere ligne et colonne car 0 padding en cas de débord dans l'algo original.
+	# On supprime la dernière ligne et colonne, car 0 padding en cas de débord dans l'algo original.
 
 	# --- Facteurs de test (transposition) ---
 	factors = np.zeros((2, 10), dtype=np.float64)
@@ -265,7 +265,7 @@ def test_align():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_wavelett():
-	"""Test basique pour récupérer un plan d'ondelette."""
+	"""Vérifie le comportement de récupérer un plan d'ondelette."""
 	palm = Palm()
 
 	# --- Lecture stack ---
@@ -282,13 +282,13 @@ def test_wavelett():
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 @pytest.mark.xfail(reason="Calcul incorrect, en attente de correctif très certainement les sigma sont dans une unité intermédiaire sur le fichier en entrée.")
 def test_astigmatism_3d_calibration():
-	"""Test basique pour la calibration de l'astigatisme 3D."""
+	"""Vérifie le comportement de la calibration de l'astigatisme 3D."""
 	palm = Palm()
 
 	# --- Lecture d'un fichier de localisation ---
-	localizations = pd.read_csv(f"{INPUT_DIR}/astigmatism_3d_calibration.csv")
+	localizations = pd.read_csv(INPUT_DIR / "astigmatism_3d_calibration.csv")
 	res = palm.astigmatism_3d_calibration(localizations.to_numpy(dtype=float, copy=True), 108)
-	ref = pd.read_csv(Path(f"{INPUT_DIR}/ref/astigmatism_3d_model.csv"), index_col=0)
+	ref = pd.read_csv(REF_DIR / f"astigmatism_3d_model.csv", index_col=0)
 	assert np.allclose(res, ref, atol=0.1, rtol=0), f"Résultat incorrect.\nAttendu: \n\t{ref}\nObtenu : \n\t{res}"
 
 
@@ -296,12 +296,12 @@ def test_astigmatism_3d_calibration():
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 @pytest.mark.xfail(reason="Calcul incorrect, en attente de correctif très certainement les sigma sont dans une unité intermédiaire sur le fichier en entrée.")
 def test_astigmatism_3d_estimation():
-	"""Test basique pour l'estimation de l'astigmatisme 3D."""
+	"""Vérifie le comportement de l'estimation de l'astigmatisme 3D."""
 	palm = Palm()
 
 	# --- Lecture des fichiers ---
-	localizations = pd.read_csv(f"{INPUT_DIR}/astigmatism_3d_calibration.csv")
-	model = pd.read_csv(Path(f"{INPUT_DIR}/ref/astigmatism_3d_model.csv"), index_col=0)
+	localizations = pd.read_csv(INPUT_DIR / "astigmatism_3d_calibration.csv")
+	model = pd.read_csv(REF_DIR / "astigmatism_3d_model.csv", index_col=0)
 	res = palm.astigmatism_3d_estimation(localizations.to_numpy(dtype=float, copy=True)[:, :-1], 108, model.to_numpy(), 500)
 	ref = localizations["Z"].to_numpy()
 
