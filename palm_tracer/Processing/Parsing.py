@@ -31,6 +31,18 @@ FILES_COLUMNS: dict[str, dict[str, list[str]]] = {
 				"columns": ["Track", "Length", "Total Intensity", "D(0) (μm²/s)", "MSD(0) (μm²)", "MSE(0)"],
 				"types":   ["Track", "Length"]
 				},
+		"Fit_1":                {
+				"columns": ["A (μm²/s)", "B (μm²)", "MSE"],
+				"types":   []
+				},
+		"Fit_2":                {
+				"columns": ["Alpha", "B (μm²)", "MSE", "Average Speed (Last-First)(μm/s)"],
+				"types":   []
+				},
+		"Fit_3":                {
+				"columns": ["A (μm²)", "B (s)", "C (μm²)", "MSE", "Confinement Radius (μm)"],
+				"types":   []
+				},
 		"Astigmatism 3D Model": {
 				"columns": ["Z0", "W", "C3", "C4", "A"],
 				"types":   []
@@ -139,8 +151,7 @@ def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 		- Les lignes n'ayant pas le même nombre de colonnes sont complétées par NaN.
 
 	:param data: Données 1D récupérées depuis la DLL PALM. Doit être indexable et de dimension 1.
-	:return: DataFrame où chaque ligne correspond à un bloc et les colonnes (Val_0, Val_1, ...) contiennent les valeurs du bloc, complétées par NaN si
-	nécessaire.
+	:return: DataFrame où chaque ligne correspond à un bloc et les colonnes contiennent les valeurs du bloc, complétées par NaN si nécessaire.
 	:raise ValueError: Entrée invalide (nombre de dimensions ou taille finale incorrecte).
 	"""
 	if data.ndim != 1:
@@ -223,10 +234,9 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", is_log: bool
 		else:
 			# les colonnes dépendent du fit
 			log_col = columns[2:]
-			if fit_mode == 1: log_col += ["A (μm²/s)", "B (μm²)", "MSE"]
-			elif fit_mode == 2: log_col += ["Alpha", "B (μm²)", "MSE", "Average Speed (Last-First)(μm/s)"]
-			elif fit_mode == 3: log_col += ["A (μm²)", "B (s)", "C (μm²)", "MSE", "Confinement Radius (μm)"]
-			else: raise ValueError(f"fit_mode doit être entre 1 et 3 : reçu {fit_mode}.")
+			if not 1 <= fit_mode <= 3:
+				raise ValueError(f"fit_mode doit être entre 1 et 3 : reçu {fit_mode}.")
+			log_col += FILES_COLUMNS[f"Fit_{fit_mode}"]["columns"]
 			res.columns = columns[:2] + log_col
 
 	if is_log and log_col: res = log10_dataframe(res, log_col)  # Mise à jour en fonction de la mise à l'échelle du Log.
