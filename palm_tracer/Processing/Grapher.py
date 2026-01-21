@@ -7,6 +7,8 @@ import numpy as np
 import plotly.graph_objects as go
 from scipy.stats import gaussian_kde
 
+from palm_tracer.Processing.Astigmatism3D import MODEL_COLS, MODEL_ROWS, sigma_model
+
 # Palette "deep" de seaborn (approx)
 _SEABORN_DEEP = ["#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974", "#64B5CD", "#FFD92F", "#E7298A", "#66A61E", "#E6AB02"]
 _TEMPLATE = "plotly_white"
@@ -61,7 +63,7 @@ class Grapher:
 		:return: ``go.Figure`` Figure avec l'annotation
 		"""
 		fig = go.Figure()
-		fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS)
+		fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS, margin=_MARGIN)
 		return fig
 
 	##################################################
@@ -90,12 +92,10 @@ class Grapher:
 		else: x = np.asarray(data).ravel()
 
 		x = x[np.isfinite(x)]
-		fig = go.Figure()
-
 		# Aucune donnée valide
-		if x.size == 0:
-			fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS)
-			return fig
+		if x.size == 0: return self.blank(title)
+
+		fig = go.Figure()
 
 		# Limite des données avec la règle des 3 Sigmas
 		mu, sigma = float(np.mean(x)), float(np.std(x))
@@ -173,12 +173,10 @@ class Grapher:
 			x, y = x[mask], y[mask]
 		else: raise ValueError("data doit être 1D ou 2D.")
 
-		fig = go.Figure()
-
 		# Aucune donnée valide
-		if x.size == 0:
-			fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS)
-			return fig
+		if x.size == 0: return self.blank(title)
+
+		fig = go.Figure()
 
 		# Limite des données avec la règle des 3 Sigmas
 		_, limits = self.__get_range(y, limit)
@@ -211,6 +209,46 @@ class Grapher:
 
 	# ==================================================
 	# endregion Statistic Figure
+	# ==================================================
+
+	# ==================================================
+	# region Misc Figure
+	# ==================================================
+	##################################################
+	def astigmatism3d_curve(self, title: str, model: np.ndarray, pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
+		"""
+
+		:param title: titre du graphe.
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
+		:param z_max: Valeur absolue maximale sur Z.
+		:param n_points: Nombre de points sur la courbe (résolution)
+		:return:
+		"""
+
+		if len(model) != len(MODEL_ROWS) or len(model[0]) != len(MODEL_COLS): return self.blank(title)
+
+		fig = go.Figure()
+
+		z = np.linspace(-z_max, z_max, n_points, dtype=np.float64)
+		sx = sigma_model(model[0], z, pixel_size, 1)
+		sy = sigma_model(model[1], z, pixel_size, 1)
+
+		fig.add_trace(go.Scatter(x=sx, y=sy, customdata=z,
+								 mode="markers", marker=dict(size=6, color=z, colorscale="Viridis", colorbar=dict(title="Z (nm)"), showscale=True),
+								 hovertemplate="σ(x:%{x:.3f}, y:%{y:.3f}) = %{customdata:.0f} nm<extra></extra>"))
+
+		fig.update_layout(title=title, template=_TEMPLATE, margin=_MARGIN,
+						  xaxis=dict(zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH, title=dict(text="Sigma X")),
+						  yaxis=dict(zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH, title=dict(text="Sigma Y")),
+						  hovermode="closest", showlegend=False)
+
+		# fig.update_xaxes(showspikes=True, spikemode="across", spikesnap="cursor", spikecolor="gray", spikethickness=1)
+		# fig.update_yaxes(showspikes=True, spikemode="across", spikesnap="cursor", spikecolor="gray", spikethickness=1)
+		return fig
+
+	# ==================================================
+	# endregion Misc Figure
 	# ==================================================
 
 	##################################################
