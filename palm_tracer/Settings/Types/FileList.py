@@ -142,7 +142,6 @@ class FileList(BaseSettingType):
 
 		# Créer un layout horizontal pour les boutons
 		button_layout = QHBoxLayout()
-		button_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)  # Définition de l'alignement du calque à gauche.
 		button_layout.addWidget(self.buttons["add"])
 		button_layout.addWidget(self.buttons["remove"])
 		button_layout.addWidget(self.buttons["clear"])
