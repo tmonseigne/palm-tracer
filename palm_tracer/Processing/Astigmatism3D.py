@@ -12,7 +12,8 @@ MODEL_ROWS = ["X", "Y"]
 # ==================================================
 ##################################################
 def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
-	"""Estime une position Z (en unités physiques) à partir d'indices de plans.
+	"""
+	Estime une position Z (en unités physiques) à partir d'indices de plans.
 
 	Les indices de plans sont supposés répartis linéairement entre ``z_min`` et ``z_max`` :
 	- ``min(planes)``  -> ``z_min``
@@ -33,12 +34,12 @@ def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
 
 ##################################################
 def z_from_step(n_planes: int, z_step: float, center: bool = True) -> np.ndarray:
-	"""Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
+	"""
+	Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
 
 	:param n_planes: Nombre total de plans. Doit être strictement positif.
 	:param z_step: Distance entre deux plans consécutifs (même unité que la sortie). Doit être strictement positive.
 	:param center: Si ``True``, centre la pile autour de 0. Sinon, démarre à 0.
-
 	:return: Tableau NumPy contenant les valeurs de Z estimées.
 	"""
 	# Indices centrés : impair ⇾ un plan à 0 ; pair ⇾ 0 entre les deux plans centraux.
@@ -57,7 +58,8 @@ def z_from_step(n_planes: int, z_step: float, center: bool = True) -> np.ndarray
 # ==================================================
 ##################################################
 def sigma_model(model: np.ndarray, z: np.ndarray, pixel_size: float, sampling: float = 1) -> np.ndarray:
-	"""Modèle astigmatique sigma(z).
+	"""
+	Modèle d'astigmatisme sigma(z).
 
 	:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z: Ensemble des Z à utiliser pour trouver le sigma en fonction du modèle.
@@ -108,7 +110,7 @@ def model_validity(dataset: np.ndarray, model: np.ndarray, pixel_size: float, sa
 
 	mae_x, mae_y = float(np.mean(np.abs(ex))), float(np.mean(np.abs(ey)))
 
-	# R² (sur sigma) : utile pour un score "qualité de fit"
+	# R² (sur sigma) : utile pour un score "qualité de l'ajustement"
 	def r2(y, yhat):
 		ss_res, ss_tot = np.sum((y - yhat) ** 2), np.sum((y - np.mean(y)) ** 2)
 		return float(1.0 - ss_res / ss_tot) if ss_tot > 0 else float("nan")
@@ -146,12 +148,10 @@ def model_projection_validity(dataset: np.ndarray, model: np.ndarray, z_max: flo
 
 	- P95_dist_px : 95e percentile de la distance à la courbe. Utile pour définir un seuil de rejet des estimations peu fiables.
 
-	:param dataset: Tableau (N, 3) contenant les colonnes [SigmaX, SigmaY, Z]
-	                (sigmas en pixels, Z dans des unités cohérentes avec le modèle).
+	:param dataset: Tableau (N, 3) contenant les colonnes [SigmaX, SigmaY, Z] (sigmas en pixels, Z dans des unités cohérentes avec le modèle).
 	:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z_max: Valeur maximale de Z (le modèle est évalué sur [-z_max, +z_max]).
-	:param n_curve: Nombre de points d'échantillonnage de la courbe modèle en Z.
-	                Doit être suffisamment grand pour éviter une quantification de Z.
+	:param n_curve: Nombre de points d'échantillonnage de la courbe modèle en Z. Doit être suffisamment grand pour éviter une quantification de Z.
 	:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 	:param sampling: Facteur d'échantillonnage (adimensionnel) utilisé dans le modèle
 	                 de sigma (généralement égal à 1).
