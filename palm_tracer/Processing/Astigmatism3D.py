@@ -2,10 +2,6 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-DLL_REQUIRED_COLS = ["Sigma X", "Sigma Y", "Z"]
-MODEL_COLS = ["Z0", "W", "C3", "C4", "A"]
-MODEL_ROWS = ["X", "Y"]
-
 
 # ==================================================
 # region Préparation des données
@@ -16,8 +12,8 @@ def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
 	Estime une position Z (en unités physiques) à partir d'indices de plans.
 
 	Les indices de plans sont supposés répartis linéairement entre ``z_min`` et ``z_max`` :
-	- ``min(planes)``  -> ``z_min``
-	- ``max(planes)``  -> ``z_max``
+		- ``min(planes)``  ⇾ ``z_min``
+		- ``max(planes)``  ⇾ ``z_max``
 		- valeurs intermédiaires interpolées linéairement.
 
 	:param planes: Tableau des indices de plans (entiers). Peut être de n'importe quelle forme.
@@ -112,6 +108,7 @@ def model_validity(dataset: np.ndarray, model: np.ndarray, pixel_size: float, sa
 
 	# R² (sur sigma) : utile pour un score "qualité de l'ajustement"
 	def r2(y, yhat):
+		"""Basic R2 Compute."""
 		ss_res, ss_tot = np.sum((y - yhat) ** 2), np.sum((y - np.mean(y)) ** 2)
 		return float(1.0 - ss_res / ss_tot) if ss_tot > 0 else float("nan")
 

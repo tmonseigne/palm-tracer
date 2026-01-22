@@ -14,7 +14,9 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from palm_tracer.Processing import make_gallery, Palm, plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image, render_tracks_image
+from palm_tracer.Processing import make_gallery, Palm
+from palm_tracer.Processing.Parsing import get_meta
+from palm_tracer.Processing.Visualization import plot_histogram, plot_plane_heatmap, plot_plane_violin, render_hr_image, render_tracks_image
 from palm_tracer.Settings import Settings
 from palm_tracer.Settings.Groups import Filtering, FilteringL, FilteringT
 from palm_tracer.Settings.Groups.VisualizationGraph import GRAPH_MODE, GRAPH_SOURCE
@@ -205,10 +207,8 @@ class PALMTracer:
 
 			# Save meta file (Création du DataFrame et sauvegarde en CSV)
 			depth, height, width = self._stack.shape
-			df = pd.DataFrame({"Height":                  [height], "Width": [width], "Plane Number": [depth],
-							   "Pixel Size (μm)":         [self.settings.calibration["Pixel Size"].get_value()],
-							   "Exposure Time (s/frame)": [self.settings.calibration["Exposure"].get_value()],
-							   "Intensity (photon/ADU)":  [self.settings.calibration["Intensity"].get_value()]})
+			df = get_meta([height, width, depth, self.settings.calibration["Pixel Size"].get_value(),
+								   self.settings.calibration["Exposure"].get_value(), self.settings.calibration["Intensity"].get_value()])
 			df.to_csv(f"{self._path}/meta-{self._suffix}.csv", index=False)
 			self._logger.add("Fichier Meta sauvegardé.")
 
