@@ -7,7 +7,8 @@ import numpy as np
 import plotly.graph_objects as go
 from scipy.stats import gaussian_kde
 
-from palm_tracer.Processing.Astigmatism3D import MODEL_COLS, MODEL_ROWS, sigma_model
+from palm_tracer.Processing.Astigmatism3D import sigma_model
+from palm_tracer.Processing.Parsing import SHAPE_MODEL
 
 # Palette "deep" de seaborn (approx)
 _SEABORN_DEEP = ["#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974", "#64B5CD", "#FFD92F", "#E7298A", "#66A61E", "#E6AB02"]
@@ -101,7 +102,7 @@ class Grapher:
 		mu, sigma = float(np.mean(x)), float(np.std(x))
 		x, limits = self.__get_range(x, limit)
 
-		# Récupération du nombre de classes
+		# Récupération du nombre de bin
 		if bins is None: bins = self.__get_bins_number(x)
 
 		# Histogramme
@@ -109,7 +110,7 @@ class Grapher:
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)), opacity=0.75,
 						  name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# Courbes
+		# KDE
 		if kde and x.size > 1 and sigma > 0:
 			# grille régulière sur l'intervalle affiché
 			xk = np.linspace(limits[0], limits[1], 512)
@@ -182,7 +183,7 @@ class Grapher:
 		_, limits = self.__get_range(y, limit)
 		mu, sigma = float(np.mean(y)), float(np.std(y))
 
-		# Tracer une courbe de style "seaborn-like"
+		# faire une courbe style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -219,14 +220,14 @@ class Grapher:
 		"""
 
 		:param title: titre du graphe.
-		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur absolue maximale sur Z.
 		:param n_points: Nombre de points sur la courbe (résolution)
 		:return:
 		"""
 
-		if len(model) != len(MODEL_ROWS) or len(model[0]) != len(MODEL_COLS): return self.blank(title)
+		if model.shape != SHAPE_MODEL: return self.blank(title)
 
 		fig = go.Figure()
 
