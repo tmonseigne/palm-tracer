@@ -16,7 +16,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QApplication, QFileDialog, QFormLayout, QHBoxLayout, QPushButton, QWidget
 
 from palm_tracer.PALMTracer import PALMTracer
-from palm_tracer.Processing import render_hr_image, render_tracks_image
+from palm_tracer.Processing.Visualization import render_hr_image, render_tracks_image
 from palm_tracer.Settings.Groups.VisualizationHR import HR_LOC_SOURCE, HR_TRC_SOURCE
 from palm_tracer.Settings.Types import Combo, SpinFloat, SpinInt
 from palm_tracer.Tools.FileIO import grayscale_to_color, save_png
