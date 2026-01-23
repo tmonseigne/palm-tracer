@@ -46,7 +46,7 @@ class Palm:
 	# ==================================================
 
 	# ==================================================
-	# region Argument Parser
+	# region Analyse des arguments
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -397,7 +397,7 @@ class Palm:
 		n = len(tracks) * N_TRC_CP_FIT
 
 		if is_msd: res["MSD"] = parse_result(np.ctypeslib.as_array(args["o_msd"], shape=(n,)), "MSD", is_log)
-		if is_ind: res["InD"] = parse_result(np.ctypeslib.as_array(args["o_ind"], shape=(n,)), "Instant diffusion", is_log)
+		if is_ind: res["InD"] = parse_result(np.ctypeslib.as_array(args["o_ind"], shape=(n,)), "Instant Diffusion", is_log)
 		if fit_mode != 0: res["Fit"] = parse_result(np.ctypeslib.as_array(args["o_fit"], shape=(n,)), "Fit", is_log, fit_mode)
 
 		# Restauration des identifiants de trajectoire
@@ -450,7 +450,7 @@ class Palm:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour calibrer un modèle d'astigmatisme permettant d'estimer une position axiale.
 
-		:param points: Ensemble des points necessaire à la calibration sous forme de tableau numpy 2D avec pour colonnes [Sigma X, Sigma Y, Z].
+		:param points: Ensemble des points nécessaire à la calibration sous forme de tableau NumPy 2D avec pour colonnes [Sigma X, Sigma Y, Z].
 		:param pixel_size: Taille des pixels en nanomètres.
 		:return: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
 		"""
@@ -464,7 +464,7 @@ class Palm:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour estimer une position axiale à partir d'un modèle.
 
-		:param points: Ensemble des points à estimer sous forme de tableau numpy 2D avec pour colonnes [sigma_x, sigma_y].
+		:param sigmas: Ensemble des points à estimer sous forme de tableau NumPy 2D avec pour colonnes [sigma_x, sigma_y].
 		:param pixel_size: Taille des pixels en nanomètres.
 		:param model: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
 		:param z_max: Distance absolue maximale sur Z par rapport à l'origine.
@@ -475,7 +475,3 @@ class Palm:
 		self._dll.Astigmatism3DEstimation(*args.values())
 		out = np.ctypeslib.as_array(args["output"], shape=(n,))
 		return out
-
-# ==================================================
-# endregion DLL Call
-# ==================================================
