@@ -4,8 +4,6 @@ import pytest
 from palm_tracer._tests.Utils import *
 from palm_tracer.Tools import FileIO
 
-os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la première fois, il n'existe pas)
-
 REF_DICT = {"First param":  [0, 1, 2],
 			"2nd param":    True,
 			"3rd param":    "True",
@@ -25,13 +23,13 @@ REF_STACK = np.stack((REF_GRADIENT, np.fliplr(REF_GRADIENT)), axis=0)  # Empilem
 
 ##################################################
 def test_save_json():
-	"""Vérifie la fonction save_json."""
+	""" Test de la fonction save_json. """
 	FileIO.save_json(f"{OUTPUT_DIR}/test_save_json.json", REF_DICT)
 
 
 ##################################################
 def test_open_json():
-	"""Vérifie la fonction open_json."""
+	""" Test de la fonction open_json. """
 	dictionary = FileIO.open_json(f"{OUTPUT_DIR}/test_save_json.json")
 	assert dictionary == REF_DICT, "Le dictionnaire devrait correspondre à la référence."
 
@@ -41,7 +39,7 @@ def test_open_json():
 # ==================================================
 ##################################################
 def test_open_json_bad_file():
-	"""Vérifie la fonction open_json avec un fichier inexistant."""
+	""" Test de la fonction open_json avec un fichier inexistant. """
 	with pytest.raises(OSError) as exception_info:
 		dictionary = FileIO.open_json("bad_filename.json")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
@@ -53,13 +51,13 @@ def test_open_json_bad_file():
 
 ##################################################
 def test_save_tif():
-	"""Vérifie la fonction save_tif."""
+	"""	Test de la fonction save_tif. """
 	FileIO.save_tif(REF_STACK, f"{OUTPUT_DIR}/test_save_stack.tif")
 
 
 ##################################################
 def test_save_tif_2d():
-	"""Vérifie la fonction save_tif avec une image 2D."""
+	""" Test de la fonction save_tif avec une image 2D. """
 	FileIO.save_tif(REF_GRADIENT, f"{OUTPUT_DIR}/test_save_stack_2D.tif")
 
 
@@ -68,7 +66,7 @@ def test_save_tif_2d():
 # ==================================================
 ##################################################
 def test_save_tif_bad_stack():
-	"""Vérifie la fonction save_tif avec une image 1D."""
+	""" Test de la fonction save_tif avec une image 1D. """
 	with pytest.raises(ValueError) as exception_info:
 		FileIO.save_tif(REF_GRADIENT[1, :], f"{OUTPUT_DIR}/test_save_stack_1D.tif")
 	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."
@@ -76,7 +74,7 @@ def test_save_tif_bad_stack():
 
 ##################################################
 def test_open_tif():
-	"""Vérifie la fonction open_tif."""
+	""" Test de la fonction open_tif. """
 	stack = FileIO.open_tif(f"{OUTPUT_DIR}/test_save_stack.tif")
 	assert np.allclose(REF_STACK, stack, atol=1), "L'échantillon devrait correspondre à la référence avec une tolérance d'erreur (passage en entier)."
 
@@ -113,7 +111,7 @@ def test_save_png_color():
 
 ##################################################
 def test_save_png_bad_sample():
-	"""Vérifie la fonction save_png avec un tableau 1D."""
+	""" Test de la fonction save_png avec un tableau 1D. """
 	with pytest.raises(ValueError) as exception_info:
 		FileIO.save_png(REF_GRADIENT[1, :], f"{OUTPUT_DIR}/test_save_bad.png")
 	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."
