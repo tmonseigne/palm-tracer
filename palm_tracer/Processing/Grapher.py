@@ -29,7 +29,7 @@ class Grapher:
 	# ==================================================
 	def get_fig(self, graph_type: str, data: Optional[np.ndarray] = None, title: str = "", xlabel: str = "", ylabel: str = "",
 				limit: bool = False, show_sigma: bool = False, kde: bool = False, gaussian: bool = False,
-				density: bool = True, bins: Optional[int] = None):
+				density: bool = True, bins: Optional[int] = None) -> go.Figure:
 		"""
 		Retourne le graphique selon le type choisi.
 
@@ -56,11 +56,11 @@ class Grapher:
 	# ==================================================
 	##################################################
 	@staticmethod
-	def blank(title: str):
+	def blank(title: str = "") -> go.Figure:
 		"""
 		Créé une figure vide avec une annotation standard au centre ``_BLANK_ANNOTATIONS``.
 
-		:param title: Titre de la figure
+		:param title: Titre de la figure.
 		:return: ``go.Figure`` Figure avec l'annotation
 		"""
 		fig = go.Figure()
@@ -68,21 +68,21 @@ class Grapher:
 		return fig
 
 	##################################################
-	def histogram(self, data: np.ndarray, title: str, xlabel: str = "", ylabel: str = "",
+	def histogram(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "",
 				  limit: bool = False, show_sigma: bool = False, kde: bool = False,
 				  gaussian: bool = False, density: bool = True, bins: Optional[int] = None) -> go.Figure:
 		"""
 		Trace un histogramme des données "façon" Seaborn avec Plotly et optionnellement une courbe kernel density estimation.
 
 		:param data: Données sous forme de tableau NumPy 1D/ND (aplati).
-		:param title: titre du graphe.
+		:param title: Titre du graphe.
 		:param xlabel: Label optionnel pour l'axe X. Si chaine vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si chaine vide, ne change rien.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
 		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:param kde: Si True, superpose la KDE gaussienne.
 		:param gaussian: Si True, superpose la gaussienne.
-		:param density: affiche l'histogramme en densité (True) ou en comptes (False).
+		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
 		:param bins: nbins explicite (sinon Sturges).
 		:return: ``go.Figure``
 		"""
@@ -102,7 +102,7 @@ class Grapher:
 		mu, sigma = float(np.mean(x)), float(np.std(x))
 		x, limits = self.__get_range(x, limit)
 
-		# Récupération du nombre de bin
+		# Récupération du nombre de classes
 		if bins is None: bins = self.__get_bins_number(x)
 
 		# Histogramme
@@ -110,7 +110,7 @@ class Grapher:
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)), opacity=0.75,
 						  name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if kde and x.size > 1 and sigma > 0:
 			# grille régulière sur l'intervalle affiché
 			xk = np.linspace(limits[0], limits[1], 512)
@@ -149,17 +149,18 @@ class Grapher:
 		return fig
 
 	##################################################
-	def scatter(self, data: np.ndarray, title: str, xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False) -> go.Figure:
+	def scatter(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False) -> go.Figure:
 		"""
 		Trace une courbe des données "façon" Seaborn avec Plotly.
 
-		:param data: Données sous forme de tableau numpy 1D ou 2D.
-		:param title: titre du graphe.
+		:param data: Données sous forme de tableau NumPy 1D ou 2D.
+		:param title: Titre du graphe.
 		:param xlabel: Label optionnel pour l'axe X. Si chaine vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si chaine vide, ne change rien.
-		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
+		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
 		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:return: ``go.Figure``
+		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendu (1D, 2D mais avec uniquement 2 lignes ou 2 colonnes)
 		"""
 
 		# Déterminer x,y
@@ -183,7 +184,7 @@ class Grapher:
 		_, limits = self.__get_range(y, limit)
 		mu, sigma = float(np.mean(y)), float(np.std(y))
 
-		# faire une courbe style "seaborn-like"
+		# Tracer une courbe de style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -216,18 +217,19 @@ class Grapher:
 	# region Misc Figure
 	# ==================================================
 	##################################################
-	def astigmatism3d_curve(self, title: str, model: np.ndarray, pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
+	def astigmatism3d_curve(self, model: np.ndarray, title: str = "", pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
 		"""
 
-		:param title: titre du graphe.
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur absolue maximale sur Z.
 		:param n_points: Nombre de points sur la courbe (résolution)
-		:return:
+		:return: :class:`go.Figure <plotly.graph_objects.Figure>`
+		:raises ValueError: Si les dimensions du modèle ne correspondent pas à ceux attendu (2x5)
 		"""
-
-		if model.shape != SHAPE_MODEL: return self.blank(title)
+		if model.shape != SHAPE_MODEL:
+			raise ValueError(f"Le modèle doit être de dimension {SHAPE_MODEL}.")
 
 		fig = go.Figure()
 
