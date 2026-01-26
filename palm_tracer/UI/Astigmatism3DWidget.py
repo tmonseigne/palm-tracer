@@ -39,13 +39,13 @@ class Astigmatism3DWidget(StandAloneWidget):
 	Ce widget fournit deux onglets :
 		- ``Compute Astigmatism Model`` :
 			- Bouton pour charger un fichier de localisation contenant au moins les colonnes Sigma X, Sigma Y, Z.
-			- Spin float pour la taille des pixel en micromètres (μm/px) avec 3 décimales.
+			- Spin float pour la taille des pixels en micromètres (μm/px) avec 3 décimales.
 			- Spin float pour la hauteur max sur Z (utilisé si le Z doit être calculé à partir des plans).
 			- Bouton pour lancer le calcul du modèle.
 
 		- ``Estimate Z`` :
 			- Bouton pour charger un fichier de localisation contenant au moins les colonnes Sigma X,Sigma Y.
-			- Spin float pour la taille des pixel en micromètres (μm) avec 3 décimales.
+			- Spin float pour la taille des pixels en micromètres (μm) avec 3 décimales.
 			- Spin float pour la hauteur max sur Z.
 			- Checkbox pour sauvegarder l'original dans un dossier backup.
 			- Bouton pour lancer l'estimation.
@@ -125,7 +125,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 
 		# --- Groupe Vérification de cohérence ---
 		self._sanity: list[dict[str, dict[str, QLabel | str]]] = [{
-				# Columns 1 title "Sigma Sanity Check"
+				# Titre de la colonne 1 "Sigma Sanity Check"
 				"rmse_x":     {"label": QLabel("RMSE x:"), "value": QLabel("     --"), "unit": QLabel("px"),
 							"tips":  "Root Mean Square Error on x (0 for a perfect model)."},
 				"rmse_y":     {"label": QLabel("RMSE y:"), "value": QLabel("     --"), "unit": QLabel("px"),
@@ -141,7 +141,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 				"r2_y":       {"label": QLabel("R² y:"), "value": QLabel("     --"), "unit": QLabel("%"),
 							"tips":  "Percent of variance explained on y (100 % for a perfect model)."}}, {
 
-				# Columns 2 title "Z Sanity Check"
+				# Titre de la colonne 2 "Z Sanity Check"
 				"rmse_z":      {"label": QLabel("RMSE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
 							  "tips":  "Root Mean Square Error on z (0 for a perfect model)."},
 				"mae_z":       {"label": QLabel("MAE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
@@ -163,7 +163,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 		tab_layout.addWidget(grp)
 		tab_layout.addStretch(1)
 
-		# ---------- Onglet 2 : Estimate Z ----------
+		# ---------- Onglet 2 : Compute Z ----------
 		tab_estimate, tab_layout = self._make_tab(self._tabs)
 		grp, grp_layout = self._make_group(tab_estimate, "Inputs")
 
@@ -284,7 +284,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 
 	##################################################
 	def _connect_signals(self):
-		"""Connecte les signaux des boutons aux callbacks."""
+		"""Connecte les signaux aux callbacks."""
 		self._btn_load_compute.clicked.connect(self._on_load_loc)
 		self._btn_compute.clicked.connect(self._on_compute)
 
@@ -292,7 +292,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 		self._btn_load_model_estimate.clicked.connect(self._on_load_model)
 		self._btn_estimate.clicked.connect(self._on_estimate)
 
-		# --- Lien entre les deux spin ---
+		# --- Lien entre les spins et les groupes de boutons ---
 		self._spin_px_compute.valueChanged.connect(lambda v: self._sync_spin(self._spin_px_estimate, v))
 		self._spin_px_estimate.valueChanged.connect(lambda v: self._sync_spin(self._spin_px_compute, v))
 		self._spin_z_compute.valueChanged.connect(lambda v: self._sync_spin(self._spin_z_estimate, v))
@@ -310,14 +310,15 @@ class Astigmatism3DWidget(StandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region UI
+	# region Interface utilisateur
 	# ==================================================
 	##################################################
 	def _update_sanity_values(self, points: np.ndarray, model: np.ndarray, pixel_size: float):
 		"""
-		Mise à jour de l'onglet Sanity Check
-		:param points: points du jeu de donnée.
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		Mise à jour de l'onglet Sanity Check.
+
+		:param points: Points du jeu de donnée.
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		"""
 		metrics = model_validity(points, model, pixel_size, 1)
@@ -339,8 +340,9 @@ class Astigmatism3DWidget(StandAloneWidget):
 			pixel_size = self._spin_px_compute.value() * 1000  # Passage en nanomètres
 			z_max = self._spin_z_estimate.value()
 			fig = self._grapher.astigmatism3d_curve(self._model.to_numpy(), title="Astigmatism model", pixel_size=pixel_size, z_max=z_max)
-			self._update_web_widget(self._web, fig)
-		except ValueError: pass
+		except ValueError:
+			fig = self._grapher.blank("Astigmatism model")
+		self._update_web_widget(self._web, fig)
 
 	# ==================================================
 	# endregion UI
@@ -357,7 +359,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 
 	##################################################
 	def _on_load_loc(self):
-		"""Callback du bouton 'Load Localization file (CSV)'."""
+		"""Charge les localisations et déclenche la calibration uniquement depuis l'onglet Compute Model."""
 		# --- boîte de dialogue pour sélectionner un .csv ---
 		filename, _ = QFileDialog.getOpenFileName(self, "Select Localization CSV file", "", "CSV files (*.csv)")
 
@@ -472,7 +474,7 @@ class Astigmatism3DWidget(StandAloneWidget):
 
 	##################################################
 	def _on_estimate(self):
-		"""Callback du bouton 'Estimate'."""
+		"""Estime Z avec le modèle sélectionné, puis réécrit les localisations après une sauvegarde facultative du CSV d'origine."""
 		# --- Vérifications ---
 		if self._loc.empty:
 			print_warning("Can't estimate without correct localization file loaded.")
