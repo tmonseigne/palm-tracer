@@ -3,7 +3,8 @@ from typing import cast
 
 import pytest
 
-from palm_tracer import PALMTracer, PALMTracerWidget, Viewer3DWidget, ViewerHRWidget
+from palm_tracer import PALMTracer
+from palm_tracer.UI import PALMTracerWidget, Viewer3DWidget, ViewerHRWidget
 from palm_tracer._tests.Utils import *
 from palm_tracer.Settings.Groups import TracksCompute
 from palm_tracer.Settings.Types import FileList
@@ -20,9 +21,9 @@ POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X 
 def test_widget_creation(make_napari_viewer, capsys):
 	"""Test basique de création du widget."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)  # On supprime le fichier setting
-	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
-	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
-	my_widget.prepare_teardown()								# Préparation de la fermeture.
+	viewer = make_napari_viewer()  # .		 Créer un viewer à l'aide de la fixture.
+	my_widget = PALMTracerWidget(viewer)  # .Créer notre widget, en passant par le viewer.
+	my_widget.prepare_teardown()  # .		 Préparation de la fermeture.
 	viewer.close()
 
 
@@ -91,7 +92,7 @@ def test_widget_get_actual_image(make_napari_viewer, capsys, qtbot):
 	qtbot.waitUntil(lambda: "Raw" in my_widget.viewer.layers, timeout=5000)					   # Attente : qu'il ai mis une image
 	assert my_widget._get_actual_image() is not None, "Aucune image récupéré."				   # Récupéraiton de l'image
 	assert my_widget._get_actual_image(-100) is None, "Une image hors limite a été récupéré."  # Récupération d'une image hors limite
-	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."   # Récupération d'une image hors limite
+	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."  # .Récupération d'une image hors limite
 
 	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
 		my_widget.prepare_teardown()  # Préparation de la fermeture.
@@ -119,7 +120,7 @@ def test_widget_add_detection_layers(make_napari_viewer, capsys, qtbot):
 	my_widget._add_detection_layers()
 	qtbot.waitUntil(lambda: "Points Present" in my_widget.viewer.layers, timeout=5000)
 
-	# Ajout avec des calques existants et un future vide.
+	# Ajout avec des calques existants et un futur vide.
 	my_widget._preview_locs = {"Past": POINTS, "Present": POINTS, "Future": None}
 	my_widget._add_detection_layers()
 	qtbot.waitUntil(lambda: not "Points Future" in my_widget.viewer.layers, timeout=5000)
@@ -190,7 +191,7 @@ def test_widget_auto_threshold(make_napari_viewer, capsys, qtbot):
 	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
 	my_widget = PALMTracerWidget(viewer)						# Créer notre widget, en passant par le viewer.
 
-	my_widget._auto_threshold()									# Appel de la méthode auto_threshold sans fichier dans le batch.
+	my_widget._auto_threshold()  # .										   Appel de la méthode auto_threshold sans fichier dans le batch.
 
 	# Ajout d'une entrée
 	file_list = cast(FileList, my_widget.pt.settings.batch["Files"])
@@ -227,9 +228,9 @@ def test_widget_thread_process(make_napari_viewer, capsys, qtbot):
 	file_list.items = [f"{INPUT_DIR}/stack.tif"]
 	file_list.update_box()
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
-	my_widget._thread_process(my_widget.pt.process)					  # Appel de la méthode process
+	my_widget._thread_process(my_widget.pt.process)  # .				Appel de la méthode process
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
-	my_widget._thread_process(my_widget._auto_threshold)			  # Appel de la méthode auto threshold mais impossible de l'executer dans ce contexte.
+	my_widget._thread_process(my_widget._auto_threshold)  # .			Appel de la méthode auto threshold mais impossible de l'executer dans ce contexte.
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
 
 	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
@@ -264,32 +265,32 @@ def test_viewer3d(make_napari_viewer, capsys, qtbot, monkeypatch, fake_qfiledial
 	viewer = make_napari_viewer()								# Créer un viewer à l'aide de la fixture.
 	my_widget = Viewer3DWidget(viewer)							# Créer notre widget, en passant par le viewer.
 
-	fake_qfiledialog(Viewer3DWidget, None)	# Simuler un "Cancel" sur le QFileDialog
+	fake_qfiledialog(Viewer3DWidget, None)  # .										 Simuler un "Cancel" sur le QFileDialog
 	my_widget.load_csv()
-	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # Attente : que le thread soit terminé
+	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # .			 Attente : que le thread soit terminé
 
-	fake_qfiledialog(Viewer3DWidget, "file.csv")  # Simuler un fichier inexistant
+	fake_qfiledialog(Viewer3DWidget, "file.csv")  # .								 Simuler un fichier inexistant
 	my_widget.load_csv()
-	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # Attente : que le thread soit terminé
+	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # .			 Attente : que le thread soit terminé
 
 	fake_qfiledialog(Viewer3DWidget, f"{INPUT_DIR}/bad_localizations.csv")
 	my_widget.load_csv()
-	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # Attente : que le thread soit terminé
+	qtbot.waitUntil(lambda: not my_widget.points_layer, timeout=5000)  # .			 Attente : que le thread soit terminé
 
 	fake_qfiledialog(Viewer3DWidget, f"{INPUT_DIR}/localizations.csv")
 	my_widget.load_csv()
-	qtbot.waitUntil(lambda: my_widget.points_layer is not None, timeout=5000)  # Attente : que le thread soit terminé
+	qtbot.waitUntil(lambda: my_widget.points_layer is not None, timeout=5000)  # .	 Attente : que le thread soit terminé
 	qtbot.waitUntil(lambda: "Points 3D" in my_widget.viewer.layers, timeout=5000)  # Attente : qu'il ait mis une image
 
-	my_widget.load_csv()  # Pour recommencer avec un layer déjà actif
-	qtbot.waitUntil(lambda: my_widget.points_layer is not None, timeout=5000)  # Attente : que le thread soit terminé
+	my_widget.load_csv()  # .														 Pour recommencer avec un calque déjà actif
+	qtbot.waitUntil(lambda: my_widget.points_layer is not None, timeout=5000)  # .	 Attente : que le thread soit terminé
 	qtbot.waitUntil(lambda: "Points 3D" in my_widget.viewer.layers, timeout=5000)  # Attente : qu'il ait mis une image
 
-	my_widget.outliers.set_value(True)  # Suppression des outliers
+	my_widget.outliers.set_value(True)  # .											 Suppression des outliers
 	my_widget.update_layer()
 
 	my_widget.data = pd.DataFrame()
-	my_widget.update_layer()  # Mise à jour avec un dataframe vide
+	my_widget.update_layer()  # .													 Mise à jour avec un dataframe vide
 
 	try: viewer.close()
 	except Exception as e: pass
@@ -307,19 +308,19 @@ def test_viewerhr_load(make_napari_viewer, capsys, qtbot, monkeypatch, fake_qfil
 	out, err = capsys.readouterr()
 	assert "Aucun fichier de paramètres valide à charger." in out
 
-	my_widget.save()  # Sauvegarde sans aucun élément de chargé
+	my_widget.save()  # .												  Sauvegarde sans aucun élément de chargé
 
-	fake_qfiledialog(ViewerHRWidget, None)  # Simuler un "Cancel" sur le QFileDialog
+	fake_qfiledialog(ViewerHRWidget, None)  # .							  Simuler un "Cancel" sur le QFileDialog
 	my_widget.load_folder()
 	out, err = capsys.readouterr()
 	assert "Aucun fichier de paramètres valide à charger." in out
 
-	fake_qfiledialog(ViewerHRWidget, "folder")  # Simuler un dossier inexistant
+	fake_qfiledialog(ViewerHRWidget, "folder")  # .						  Simuler un dossier inexistant
 	my_widget.load_folder()
 	out, err = capsys.readouterr()
 	assert "Le chemin de destination \"folder\" n'est pas valide." in out
 
-	fake_qfiledialog(ViewerHRWidget, INPUT_DIR)  # Simuler un dossier existant, mais sans fichier settings compatible.
+	fake_qfiledialog(ViewerHRWidget, INPUT_DIR)  # .					  Simuler un dossier existant, mais sans fichier settings compatible.
 	my_widget.load_folder()
 	out, err = capsys.readouterr()
 	assert "Aucune Pile de chargée." in out
@@ -329,7 +330,7 @@ def test_viewerhr_load(make_napari_viewer, capsys, qtbot, monkeypatch, fake_qfil
 	out, err = capsys.readouterr()
 	assert "Pile chargé avec succès (taille : (10, 128, 256))." in out
 
-	my_widget.load_folder()  # Pour recommencer sur un dossier existant
+	my_widget.load_folder()  # .										  Pour recommencer sur un dossier existant
 	out, err = capsys.readouterr()
 	assert "Pile chargé avec succès (taille : (10, 128, 256))." in out
 
