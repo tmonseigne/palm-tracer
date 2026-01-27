@@ -9,3 +9,4 @@ Algorithmie
    pipeline
    fit
    alignment
+   astig
