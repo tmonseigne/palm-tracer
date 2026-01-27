@@ -81,9 +81,12 @@ class FileMigrator:
 		:raises NotADirectoryError: Si ``folder`` n'est pas un dossier.
 		:raises ValueError: Si ``folder`` ne finit pas par .PT comme un dossier de sortie type de PALMTracer sur Metamorph.
 		"""
-		if not folder.exists(): raise FileNotFoundError(f"Input folder does not exist: {folder}")
-		if not folder.is_dir(): raise NotADirectoryError(f"Input path is not a directory: {folder}")
-		if folder.suffix.lower() != ".pt": raise ValueError(f"Input folder should be named like 'something.PT' (MetaMorph output): {folder}")
+		if not folder.exists():
+			raise FileNotFoundError(f"Input folder does not exist: {folder}")
+		if not folder.is_dir():
+			raise NotADirectoryError(f"Input path is not a directory: {folder}")
+		if folder.suffix.lower() != ".pt":
+			raise ValueError(f"Input folder should be named like 'something.PT' (MetaMorph output): {folder}")
 		self.input_folder = folder
 
 	##################################################
@@ -119,8 +122,7 @@ class FileMigrator:
 		Règle de nommage du dossier de sortie :
 		- si l'entrée est ``monfichierdebase.PT`` alors sortie ``monfichierdebase_PALM_Tracer``
 
-		.. warning::
-		   Cette méthode suppose que :meth:`open` et :meth:`analyze` ont déjà été appelées.
+		.. warning:: Cette méthode suppose que :meth:`open` et :meth:`analyze` ont déjà été appelées.
 
 		:raises RuntimeError: Si :attr:`input_folder` n'est pas défini.
 		"""
@@ -269,7 +271,7 @@ class FileMigrator:
 			file = self.files["MSD"][0]
 			data, header = self.open_old_irregular_file(file, skiprows=2)
 			data = data.iloc[:, 1:].copy()  # .																	Suppression de la colonne ROI
-			data.columns = ["Track"] + [f"{FILES_COLUMNS["MSD"]["columns"][1]} {i}" for i in range(1, data.shape[1])]
+			data.columns = ["Track"] + [f"{FILES_COLUMNS['MSD']['columns'][1]} {i}" for i in range(1, data.shape[1])]
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['MSD'].new}-{self.suffix}.csv", index=False)  # Enregistrement
 			print_success("MSD file migrated.")
 
@@ -293,24 +295,24 @@ class FileMigrator:
 			file = self.files["InD"][0]
 			data, header = self.open_old_irregular_file(file, skiprows=2)
 			data = data.iloc[:, 1:].copy()  # .																	Suppression de la colonne ROI
-			data.columns = ["Track"] + [f"{FILES_COLUMNS["Instant Diffusion"]["columns"][1]} {i}" for i in range(1, data.shape[1])]  # Renommage
+			data.columns = ["Track"] + [f"{FILES_COLUMNS['Instant Diffusion']['columns'][1]} {i}" for i in range(1, data.shape[1])]  # Renommage
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['InD'].new}-{self.suffix}.csv", index=False)  # Enregistrement
 			print_success("Instant Diffusion file migrated.")
 
 	##################################################
 	def migrate_tracks_fit(self):
 		"""
-		Migre le fichier de fit de trajectoires PALMTracer.
+		Migre le fichier d'ajustement de trajectoires PALMTracer.
 
 		Cette méthode :
 			- lit le fichier ``trcPALMTracer-Full-D.txt``
 			- neutralise la colonne ROI (remplacée par une valeur constante)
 			- corrige l'ordre des colonnes (ROI / Track)
-			- détecte automatiquement le mode de fit en fonction du nombre de colonnes
+			- détecte automatiquement le mode d'ajustement en fonction du nombre de colonnes
 			- applique les noms de colonnes appropriés à partir de ``FILES_COLUMNS``
 			- écrit le fichier CSV converti dans :attr:`output_folder`.
 
-		Le mode de fit est déterminé comme suit :
+		Le mode d'ajustement est déterminé comme suit :
 			- 9 colonnes  → Fit mode 1.
 			- 10 colonnes → Fit mode 2.
 			- 11 colonnes → Fit mode 3.
@@ -401,7 +403,7 @@ class FileMigrator:
 		# 2) Gestion de la ligne de titre si présente
 		start_idx = 0
 
-		# 3) Split des lignes data et détection largeur max
+		# 3) Séparation des lignes de données et détection largeur max
 		rows: list[list[str]] = []
 		max_cols = 0
 
@@ -476,7 +478,7 @@ class FileMigrator:
 			- ajoute les colonnes manquantes initialisées à 0
 			- retourne le DataFrame réordonné selon ``target_cols``.
 
-		:param data: DataFrame d'entrée issu du format PALMTracer.
+		:param data: DataFrame d'entrée issue du format PALMTracer.
 		:param target_cols: Liste ordonnée des colonnes attendues dans le format cible.
 		:return: :class:`DataFrame <pandas.DataFrame>` conforme au schéma cible.
 		"""
