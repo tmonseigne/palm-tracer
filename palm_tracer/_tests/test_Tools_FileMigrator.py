@@ -32,7 +32,7 @@ def test_open():
 # ==================================================
 ##################################################
 def test_update_meta(capsys):
-	"""Test basique de update_meta."""
+	"""Vérifie update_meta."""
 	m = FileMigrator()
 
 	ref = np.zeros(6) - 1
@@ -94,7 +94,7 @@ def test_open_old_irregular_file():
 
 ##################################################
 def test_column_migrator():
-	"""Test basique de column_migrator."""
+	"""Vérifie column_migrator."""
 	m = FileMigrator()
 	data = ["MSe", "MSE(Gauss)", "Angle(Rad)", "CentroidX", "Centroid Y", "Centroid Z (nm)", "SigmaX", "Sigma y",
 			"Intensity_0", "Intensity Offset", "Intensity", "IntegratedIntensity",
@@ -151,6 +151,6 @@ def test_migrate():
 	for ref_file in sorted((REF_DIR / "stack_PALM_Tracer").glob("*.csv")):
 		res_file = sorted(OUTPUT_FOLDER.glob(f"{ref_file.stem}-*.csv"))[0]
 		ref, res = pd.read_csv(ref_file), pd.read_csv(res_file)
-		ref, res = ref.apply(pd.to_numeric, errors="ignore"), res.apply(pd.to_numeric, errors="ignore")
+		ref, res = ref.apply(pd.to_numeric, errors="coerce"), res.apply(pd.to_numeric, errors="coerce")
 		pd.testing.assert_frame_equal(ref, res, check_dtype=False), f"Résultat incorrect.\nAttendu : {ref}\nObtenu : {res}"
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
