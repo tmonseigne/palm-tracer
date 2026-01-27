@@ -3,8 +3,6 @@ from palm_tracer._tests.Utils import *
 from palm_tracer.Processing import make_gallery
 from palm_tracer.Tools import open_tif, save_tif
 
-os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la première fois, il n'existe pas)
-
 
 ##################################################
 def test_make_gallery():
