@@ -131,7 +131,7 @@ class GraphViewerWidget(StandAloneWidget):
 		main_layout = QHBoxLayout(self)
 		self._init_layout(main_layout)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -232,7 +232,7 @@ class GraphViewerWidget(StandAloneWidget):
 		grid.addWidget(self._rb_count, 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres
+		# Bloc Filtres (placeholder vide pour l'instant)
 		grp_filters, vbox_filters = self._make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -325,7 +325,7 @@ class GraphViewerWidget(StandAloneWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		# Remplir la ComboBox 'Source' en fonction du domaine
+		## Exemple: remplir ta combo 'Source' en fonction du domaine
 		self._cmb_src.blockSignals(True)
 		self._cmb_src.clear()
 		if btn_id == 0: self._cmb_src.addItems(self.DATA_SRC["stk"])  # .	Stack
@@ -387,7 +387,7 @@ class GraphViewerWidget(StandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Liaison avec PALMTracer
+	# region PALMTracer Link
 	# ==================================================
 	##################################################
 	def _get_status(self, loc_key: str, trc_key: str, tc_key: list[str]) -> dict[str, str]:
@@ -433,7 +433,7 @@ class GraphViewerWidget(StandAloneWidget):
 
 	##################################################
 	def _update_df(self):
-		"""Récupère les dataframes dans l'objet PALMTracer et mets à jour les status."""
+		"""Récupère les dataframes et met à jour les status."""
 		# Récupération des clés
 		loc_key = self._pt.get_localization_key()
 		trc_key = self._pt.get_tracks_key()
@@ -528,14 +528,14 @@ class GraphViewerWidget(StandAloneWidget):
 		src_type = self._cmb_src.currentText()
 		log_scale = self._display_settings["Log"].isChecked()
 
-		# Localizations
+		# Stack
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
 			if self._filters["Plane"].active:
 				limits = self._filters["Plane"].get_value()
 				tmp = tmp[max(limits[0] - 1, 0):min(limits[1], int(tmp.shape[0])), ...]
-			return self.__log_data(tmp, log_scale), f"Stack {src_type}"
+			return self._log_data(tmp, log_scale), f"Stack {src_type}"
 
 		# Localizations
 		elif src_id == 1:
@@ -549,7 +549,7 @@ class GraphViewerWidget(StandAloneWidget):
 			else:
 				s = self._df["loc"].get(src_type)  # None si la colonne n'existe pas
 				if s is None: return np.empty(0), f"Localizations {src_type}"
-				return self.__log_data(s.to_numpy(dtype=float), log_scale), f"Localizations {src_type}"
+				return self._log_data(s.to_numpy(dtype=float), log_scale), f"Localizations {src_type}"
 
 		# Tracks
 		else:
@@ -565,26 +565,26 @@ class GraphViewerWidget(StandAloneWidget):
 				col = f"Step {step}"  # .																	  Récupération du nom de la colonne.
 				if not {"Track", col}.issubset(res.columns): return np.empty(0), f"Tracks MSD Step {step}"  # Vérification de présence des colonnes
 				track, values = res["Track"].astype(int).to_numpy(), res[col].astype(float).to_numpy()  # .	  Séparation track et valeur
-				res = np.column_stack((track, self.__log_data(values, log_scale)))							# Application du log sur les valeurs
+				res = np.column_stack((track, self._log_data(values, log_scale)))  # .						  Application du log sur les valeurs
 				return res[np.isfinite(res).all(axis=1)], f"Tracks MSD Step {step}"  # .					  Retour avec filtrage des Lignes NaN
 
 			elif src_type == "Instant Diffusion":
 				res = self._df["InD"].drop(columns=["Track"], errors="ignore").to_numpy().ravel()  # .		  Récupération des colonnes
-				res = self.__log_data(res, log_scale)														# Application du log sur les valeurs
+				res = self._log_data(res, log_scale)  # .													  Application du log sur les valeurs
 				return res[np.isfinite(res)], f"Tracks {src_type}"  # .										  Retour avec filtrage des Lignes NaN
 
 			else:
 				res = self._df["Fit"]
 				if not {"Track", src_type}.issubset(res.columns): return np.empty(0), f"Tracks {src_type}"  # Vérification de présence des colonnes
 				track, values = res["Track"].astype(int).to_numpy(), res[src_type].astype(float).to_numpy()  # Séparation track et valeur
-				res = np.column_stack((track, self.__log_data(values, log_scale)))							 # Application du log sur les valeurs
+				res = np.column_stack((track, self._log_data(values, log_scale)))  # .						  Application du log sur les valeurs
 				return res[np.isfinite(res).all(axis=1)], f"Tracks {src_type}"  # .							  Retour avec filtrage des Lignes NaN
 
 	##################################################
 	@staticmethod
-	def __log_data(data: np.ndarray, log: bool) -> np.ndarray:
+	def _log_data(data: np.ndarray, log: bool) -> np.ndarray:
 		"""
-		Application du log avec suppression du warning pour les valeurs <= 0 et remplacement par Nan de ces valeurs.
+		Application du log avec suppression du warning pour les valeurs ≤ 0 et remplacement par Nan de ces valeurs.
 
 		:param data: Données à transformer
 		:param log: Application du log ou non
@@ -595,7 +595,7 @@ class GraphViewerWidget(StandAloneWidget):
 	##################################################
 	def _export_png_via_qt(self, path: str, scale: float = 1.0) -> bool:  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
 		"""
-		Exporte le graphique en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
+		Exporte en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
 
 		Limitations :
 			- Capture la zone visible (viewport) : pour une image plus grande, redimensionner temporairement le widget avant capture.
