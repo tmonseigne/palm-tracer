@@ -100,17 +100,17 @@ class Grapher:
 
 		# Limite des données avec la règle des 3 Sigmas
 		mu, sigma = float(np.mean(x)), float(np.std(x))
-		x, limits = self.__get_range(x, limit)
+		x, limits = self._get_range(x, limit)
 
-		# Récupération du nombre de classes
-		if bins is None: bins = self.__get_bins_number(x)
+		# Récupération du nombre de bin
+		if bins is None: bins = self._get_bins_number(x)
 
 		# Histogramme
 		histnorm = "probability density" if density else None
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)), opacity=0.75,
 						  name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# Courbes
+		# KDE
 		if kde and x.size > 1 and sigma > 0:
 			# grille régulière sur l'intervalle affiché
 			xk = np.linspace(limits[0], limits[1], 512)
@@ -181,10 +181,10 @@ class Grapher:
 		fig = go.Figure()
 
 		# Limite des données avec la règle des 3 Sigmas
-		_, limits = self.__get_range(y, limit)
+		_, limits = self._get_range(y, limit)
 		mu, sigma = float(np.mean(y)), float(np.std(y))
 
-		# Tracer une courbe de style "seaborn-like"
+		# faire une courbe style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -220,7 +220,7 @@ class Grapher:
 	def astigmatism3d_curve(self, model: np.ndarray, title: str = "", pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
 		"""
 
-		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur absolue maximale sur Z.
@@ -256,7 +256,7 @@ class Grapher:
 
 	##################################################
 	@staticmethod
-	def __get_bins_number(data: np.ndarray, limits=(30, 300)) -> int:
+	def _get_bins_number(data: np.ndarray, limits=(30, 300)) -> int:
 		"""
 		Calcule un nombre de bin adaptatif pour un histogramme.
 
@@ -271,7 +271,7 @@ class Grapher:
 
 	##################################################
 	@staticmethod
-	def __get_range(data: np.ndarray, limit) -> tuple[np.ndarray, list[float]]:
+	def _get_range(data: np.ndarray, limit) -> tuple[np.ndarray, list[float]]:
 		"""
 		Calcule les limites du graphique avec la règle des 3 sigmas et ajuste le tableau si nécessaire.
 
@@ -281,8 +281,8 @@ class Grapher:
 		"""
 		mu, sigma = float(np.mean(data)), float(np.std(data))
 		if limit and sigma > 0:
-			limits = [mu - 3 * sigma, mu + 3 * sigma]  # .					   Limite théoriques des datas
-			data = data[(data >= limits[0]) & (data <= limits[1])]  # .		   Suppression des datas au dela des limites
+			limits = [mu - 3 * sigma, mu + 3 * sigma]  # .											 Limites théoriques des données
+			data = data[(data >= limits[0]) & (data <= limits[1])]  # .								 Suppression des données au-delà des limites
 			limits = [max(limits[0], min(data)), min(limits[1], max(data))]  # On resserre les limites autour des datas
 		else:
 			limits = [min(data), max(data)]
