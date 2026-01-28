@@ -1,6 +1,5 @@
 """
-Fichier contenant la classe :class:`CheckRangeInt` dérivée de :class:`.BaseSettingType`,
-qui permet la gestion d'un paramètre type intervalle de nombre flottant.
+Fichier contenant la classe :class:`CheckRangeInt` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type interval de nombre flottant.
 """
 
 from dataclasses import dataclass, field
@@ -38,8 +37,7 @@ class CheckRangeFloat(BaseSettingType):
 	value: list[float] = field(init=False, default_factory=lambda: [-1, 1])
 	"""Valeur actuelle du paramètre."""
 	precision: int = 2
-	"""Précision du paramètre."""
-
+	"""Precision du paramètre."""
 	_active: bool = field(init=False, default=False)
 	"""Indicateur d'activation du paramètre."""
 	_checkbox: QCheckBox = field(init=False)
@@ -101,6 +99,7 @@ class CheckRangeFloat(BaseSettingType):
 		self._checkbox = QCheckBox()
 		self._checkbox.setChecked(self._active)
 		self._checkbox.stateChanged.connect(self.toggle_active)
+		self._checkbox.stateChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
 
 		# Spin box
 		for i in range(2):
