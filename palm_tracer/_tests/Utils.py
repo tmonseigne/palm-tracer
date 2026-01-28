@@ -12,13 +12,13 @@ from palm_tracer.Tools import FileIO, print_error, print_success, print_warning
 INPUT_DIR = Path(__file__).parent / "input"
 REF_DIR = INPUT_DIR / "ref"
 OUTPUT_DIR = Path(__file__).parent / "output"
+os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la première fois, il n'existe pas)
 
 rng = np.random.default_rng(42)  # Initialisation du générateur avec une seed
 default_threshold, default_watershed, sigma, theta, roi = 103.6, True, 1.0, 0.0, 7
 max_distance, min_life, decrease, cost_birth = 5, 2, 10, 0.5
 default_fit = 4
 save_output = True
-os.makedirs(OUTPUT_DIR, exist_ok=True)  # Créer le dossier de sorties (la première fois, il n'existe pas)
 
 
 ##################################################
@@ -70,7 +70,7 @@ def get_trc_suffix() -> str:
 ##################################################
 def is_closed(a: float, b: float, tol: float = 1e-5) -> bool:
 	"""
-	Vérifie que deux valeurs flottantes sont proches avec une tolérance.
+	Vérifie que deux valeurs flottantes sont proche avec une tolérance.
 
 	:param a: Première valeur.
 	:param b: Seconde valeur.
@@ -89,7 +89,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 
 	Laisser par défaut les colonnes pour des fichiers de localisation issues de plan-tracer python.
 
-	Changer les colonnes à comparer si la localisation vient de Metamorph.
+	Changer les colonnes à comparer si la localisation viens de Metamorph.
 	        ["X", "Y", "Integrated Intensity", "Sigma X", "Sigma Y", "Theta", "MSE XY", "MSE Z", "Pair Distance"]
 
 	Changer les colonnes pour le Tracking
@@ -100,7 +100,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 	:param a: Premier DataFrame.
 	:param b: Second DataFrame.
 	:param tol: Tolérance pour la comparaison des valeurs numériques. Defaults to 1e-5.
-	:param group_cols: Colonne de regroupement (pour séparer les plans et les canaux par exemple).
+	:param group_cols: Colonne de regroupement (pour séparer les plan et les canaux par exemple).
 	:param compare_cols: Colonnes à comparer. Defaults toutes les colonnes de localisations.
 	:return: True si les fichiers sont similaires selon les critères définis, False sinon.
 	"""
@@ -129,7 +129,7 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		group_values = (group_values,) if isinstance(group_values, (int, float, str)) else group_values
 		# Construire un masque dynamique pour filtrer `b`
 		mask = (b[col] == val for col, val in zip(group_cols, group_values))
-		group_b = b.loc[pd.concat(mask, axis=1).all(axis=1)]  # Conserver les lignes où toutes les conditions sont vraies.
+		group_b = b.loc[pd.concat(mask, axis=1).all(axis=1)]  # Conserver les lignes où toutes les conditions sont vraies
 		group_a = group_a.reset_index(drop=True)
 		group_b = group_b.reset_index(drop=True)
 		if len(group_a) != len(group_b):
@@ -157,11 +157,11 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		matched_a = group_a.iloc[matched_a_indices].reset_index(drop=True)
 		matched_b = group_b.iloc[matched_b_indices].reset_index(drop=True)
 
-		# Parcours des lignes dans le premier DataFrame.
+		# Parcours des lignes dans a
 		for i, row_a in matched_a.iterrows():
 			row_b = matched_b.iloc[i]  # Récupération du point le plus proche
 
-			total_points += 1  # Un point est comparé donc incrementation du compteur
+			total_points += 1  # Un point est comparé donc incrémentaiton du compteur
 			diff = {}  # Dictionnaire de différence
 			exact_match = True  # Le point est identique
 
@@ -244,7 +244,7 @@ def get_light_json(data: dict) -> dict:
 	À utiliser pour avoir des snapshots très stables malgré de petites fioritures graphiques.
 	:param data: Json extrait sous forme d'un dictionnaire.
 	"""
-	# --- Suppression de certains champs ---
+	# --- Suppresison de certains champs ---
 	for trace in data.get("data", []): trace.pop("uid", None)  # UID
 
 	# Très souvent inutiles pour des tests de contenu
