@@ -71,11 +71,11 @@ class ViewerHRWidget(QWidget):
 		layout.addWidget(btn)
 
 		# Spinbox taille des points
-		self.size_spin = SpinFloat("Point Size", 1, 0.1, 10, 0.1, 1)
+		self.size_spin = SpinFloat("Point Size", 1, [0.1, 10], 0.1, 1)
 		layout.addRow(self.size_spin.layout)
 
 		# Spinbox facteur d'agrandissement
-		self.upscale_spin = SpinInt("Upscale Ratio", 4, 1, 100, 2)
+		self.upscale_spin = SpinInt("Upscale Ratio", 4, [1, 100], 2)
 		layout.addRow(self.upscale_spin.layout)
 
 		# Combo box pour la source
@@ -135,7 +135,7 @@ class ViewerHRWidget(QWidget):
 
 	##################################################
 	def generate(self):
-		"""Crée ou mets à jour le calque de points/trajectoires HR l'image de visualisation dans le viewer Napari."""
+		"""Crée ou met à jour le calque de points/trajectoires HR l'image de visualisation dans le viewer napari."""
 		path, stack, suffix = self._pt._path, self._pt._stack, self._pt._suffix
 		if not path or not Path(path).is_dir():
 			show_warning(f"Le chemin de destination \"{path}\" n'est pas valide.")
@@ -199,9 +199,11 @@ class ViewerHRWidget(QWidget):
 ##################################################
 def create_viewerhr(palmtracer: PALMTracer) -> napari.Viewer:  # pragma: no cover
 	"""
-	Crée une nouvelle fenêtre Napari HR, sans menu, et y ajoute le ViewerHRWidget docké à droite.
+	Crée une nouvelle fenêtre napari HR, sans menu,
+	et y ajoute le ViewerHRWidget docké à droite.
 
-	Cette fonction NE lance PAS napari.run() : elle est faite pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
+	Cette fonction NE lance PAS napari.run() : elle est faite
+	pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
 	"""
 	viewer = napari.Viewer(ndisplay=2)  # .									 Crée le viewer HR napari
 	viewer.title = "HR Viewer"  # .											 Modifier le titre de la fenêtre
@@ -217,8 +219,9 @@ def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:  # pragm
 	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > Viewer HR.
 
 	- Ignore le viewer courant.
-	- Crée une nouvelle fenêtre Napari HR dédiée.
-	- Retourne un QWidget stub (caché) juste pour satisfaire l'API "widget plugin" de Napari.
+	- Crée une nouvelle fenêtre napari HR dédiée.
+	- Retourne un QWidget stub (caché) juste pour satisfaire
+	  l'API "widget plugin" de napari.
 	"""
 	# Crée la nouvelle fenêtre HR
 	pt = PALMTracer()
