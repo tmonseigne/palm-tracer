@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from palm_tracer.Processing.Parsing import FILES_COLUMNS, get_meta, MODEL_ROWS, N_COL_META
-from palm_tracer.Tools.Utils import get_timestamp_for_files, print_success, print_warning
+from palm_tracer.Tools import FileIO, Ui
 
 
 ##################################################
@@ -81,12 +81,9 @@ class FileMigrator:
 		:raises NotADirectoryError: Si ``folder`` n'est pas un dossier.
 		:raises ValueError: Si ``folder`` ne finit pas par .PT comme un dossier de sortie type de PALMTracer sur Metamorph.
 		"""
-		if not folder.exists():
-			raise FileNotFoundError(f"Input folder does not exist: {folder}")
-		if not folder.is_dir():
-			raise NotADirectoryError(f"Input path is not a directory: {folder}")
-		if folder.suffix.lower() != ".pt":
-			raise ValueError(f"Input folder should be named like 'something.PT' (MetaMorph output): {folder}")
+		if not folder.exists(): raise FileNotFoundError(f"Input folder does not exist: {folder}")
+		if not folder.is_dir(): raise NotADirectoryError(f"Input path is not a directory: {folder}")
+		if folder.suffix.lower() != ".pt": raise ValueError(f"Input folder should be named like 'something.PT' (MetaMorph output): {folder}")
 		self.input_folder = folder
 
 	##################################################
@@ -122,7 +119,8 @@ class FileMigrator:
 		Règle de nommage du dossier de sortie :
 		- si l'entrée est ``monfichierdebase.PT`` alors sortie ``monfichierdebase_PALM_Tracer``
 
-		.. warning:: Cette méthode suppose que :meth:`open` et :meth:`analyze` ont déjà été appelées.
+		.. warning::
+		   Cette méthode suppose que :meth:`open` et :meth:`analyze` ont déjà été appelées.
 
 		:raises RuntimeError: Si :attr:`input_folder` n'est pas défini.
 		"""
@@ -137,7 +135,7 @@ class FileMigrator:
 		# Création du dossier de sortie
 		self.output_folder.mkdir(parents=True, exist_ok=True)
 
-		self.suffix = get_timestamp_for_files()  # Récupération d'un timestamp pour les fichiers
+		self.suffix = FileIO.get_timestamp_for_files()  # Récupération d'un timestamp pour les fichiers
 		self.migrate_localization()
 		self.migrate_tracks()
 		self.migrate_tracks_msd()
@@ -169,7 +167,7 @@ class FileMigrator:
 		ref = self.meta.loc[0, column]
 		if ref == -1: self.meta.loc[0, column] = v
 		elif ref != v:
-			print_warning(f"Warning that the '{column}' metadata differs between several files to be migrated ({ref} VS {v}). "
+			Ui.print_warning(f"Warning that the '{column}' metadata differs between several files to be migrated ({ref} VS {v}). "
 							 f"The first one ({ref}) will be retained.")
 
 	##################################################
@@ -186,7 +184,7 @@ class FileMigrator:
 
 		Le fichier de sortie est nommé : ``<new_name>-<timestamp>.csv`` où ``new_name`` correspond à ``FILES_LINK["loc"].new``.
 		"""
-		if len(self.files["loc"]) == 0: print_warning("No localization file in folder.")
+		if len(self.files["loc"]) == 0: Ui.print_warning("No localization file in folder.")
 		else:
 			file = self.files["loc"][0]
 			data, header = self.open_old_file(file, header=True, skiprows=2)
@@ -199,7 +197,7 @@ class FileMigrator:
 
 			data = self.dataframe_migrator(data, FILES_COLUMNS["Localization"]["columns"])
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['loc'].new}-{self.suffix}.csv", index=False)  # Enregistrement
-			print_success("Localization file migrated.")
+			Ui.print_success("Localization file migrated.")
 
 	##################################################
 	def migrate_tracks(self):
@@ -214,7 +212,7 @@ class FileMigrator:
 
 		Le fichier de sortie est nommé : ``<new_name>-<timestamp>.csv`` où ``new_name`` correspond à ``FILES_LINK["trc"].new``.
 		"""
-		if len(self.files["trc"]) == 0: print_warning("No tracking file in folder.")
+		if len(self.files["trc"]) == 0: Ui.print_warning("No tracking file in folder.")
 		else:
 			file = self.files["trc"][0]
 			data, header = self.open_old_file(file, header=True, skiprows=2)
@@ -227,7 +225,7 @@ class FileMigrator:
 
 			data = self.dataframe_migrator(data, FILES_COLUMNS["Tracking"]["columns"])
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['trc'].new}-{self.suffix}.csv", index=False)  # Enregistrement
-			print_success("Tracking file migrated.")
+			Ui.print_success("Tracking file migrated.")
 
 	##################################################
 	def migrate_astigmatism_3d_model(self):
@@ -242,14 +240,14 @@ class FileMigrator:
 
 		Le fichier de sortie est nommé : ``<new_name>-<timestamp>.csv`` où ``new_name`` correspond à ``FILES_LINK["A3D"].new``.
 		"""
-		if len(self.files["A3D"]) == 0: print_warning("No Astimagmatism 3D Model file in folder.")
+		if len(self.files["A3D"]) == 0: Ui.print_warning("No Astigmatism 3D Model file in folder.")
 		else:
 			file = self.files["A3D"][0]
 			data, header = self.open_old_file(file, header=False, skiprows=2)
 			data.columns = FILES_COLUMNS["Astigmatism 3D Model"]["columns"]
 			data.index = MODEL_ROWS
 			data.to_csv(self.output_folder / f"astigmatism_3d_model-{self.suffix}.csv")  # Enregistrement
-			print_success("Astimagmatism 3D Model file migrated.")
+			Ui.print_success("Astigmatism 3D Model file migrated.")
 
 	##################################################
 	def migrate_tracks_msd(self):
@@ -266,14 +264,14 @@ class FileMigrator:
 
 		Le fichier de sortie est nommé : ``<new_name>-<timestamp>.csv`` où ``new_name`` correspond à ``FILES_LINK["MSD"].new``.
 		"""
-		if len(self.files["MSD"]) == 0: print_warning("No MSD file in folder.")
+		if len(self.files["MSD"]) == 0: Ui.print_warning("No MSD file in folder.")
 		else:
 			file = self.files["MSD"][0]
 			data, header = self.open_old_irregular_file(file, skiprows=2)
 			data = data.iloc[:, 1:].copy()  # .																	Suppression de la colonne ROI
 			data.columns = ["Track"] + [f"{FILES_COLUMNS['MSD']['columns'][1]} {i}" for i in range(1, data.shape[1])]
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['MSD'].new}-{self.suffix}.csv", index=False)  # Enregistrement
-			print_success("MSD file migrated.")
+			Ui.print_success("MSD file migrated.")
 
 	##################################################
 	def migrate_tracks_instant_diffusion(self):
@@ -290,29 +288,29 @@ class FileMigrator:
 
 		Le fichier de sortie est nommé : ``<new_name>-<timestamp>.csv`` où ``new_name`` correspond à ``FILES_LINK["InD"].new``.
 		"""
-		if len(self.files["InD"]) == 0: print_warning("No Instant Diffusion file in folder.")
+		if len(self.files["InD"]) == 0: Ui.print_warning("No Instant Diffusion file in folder.")
 		else:
 			file = self.files["InD"][0]
 			data, header = self.open_old_irregular_file(file, skiprows=2)
 			data = data.iloc[:, 1:].copy()  # .																	Suppression de la colonne ROI
 			data.columns = ["Track"] + [f"{FILES_COLUMNS['Instant Diffusion']['columns'][1]} {i}" for i in range(1, data.shape[1])]  # Renommage
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['InD'].new}-{self.suffix}.csv", index=False)  # Enregistrement
-			print_success("Instant Diffusion file migrated.")
+			Ui.print_success("Instant Diffusion file migrated.")
 
 	##################################################
 	def migrate_tracks_fit(self):
 		"""
-		Migre le fichier d'ajustement de trajectoires PALMTracer.
+		Migre le fichier de fit de trajectoires PALMTracer.
 
 		Cette méthode :
 			- lit le fichier ``trcPALMTracer-Full-D.txt``
 			- neutralise la colonne ROI (remplacée par une valeur constante)
 			- corrige l'ordre des colonnes (ROI / Track)
-			- détecte automatiquement le mode d'ajustement en fonction du nombre de colonnes
+			- détecte automatiquement le mode de fit en fonction du nombre de colonnes
 			- applique les noms de colonnes appropriés à partir de ``FILES_COLUMNS``
 			- écrit le fichier CSV converti dans :attr:`output_folder`.
 
-		Le mode d'ajustement est déterminé comme suit :
+		Le mode de fit est déterminé comme suit :
 			- 9 colonnes  → Fit mode 1.
 			- 10 colonnes → Fit mode 2.
 			- 11 colonnes → Fit mode 3.
@@ -320,7 +318,7 @@ class FileMigrator:
 		.. warning::
 		   Toute incohérence sur le nombre de colonnes peut conduire à un mauvais mode de fit.
 		"""
-		if len(self.files["Fit"]) == 0: print_warning("No Fit file in folder.")
+		if len(self.files["Fit"]) == 0: Ui.print_warning("No Fit file in folder.")
 		else:
 			file = self.files["Fit"][0]
 			data, header = self.open_old_file(file, header=True, skiprows=3)
@@ -334,7 +332,7 @@ class FileMigrator:
 			cols += FILES_COLUMNS[f"Fit_{fit_mode}"]["columns"]
 			data.columns = cols  # .																			Remplacer les noms de colonnes
 			data.to_csv(self.output_folder / f"{self.FILES_LINK['Fit'].new}-{self.suffix}.csv", index=False)  # Enregistrement
-			print_success("Fit file migrated.")
+			Ui.print_success("Fit file migrated.")
 
 	# ==================================================
 	# endregion Migration des fichiers
@@ -403,7 +401,7 @@ class FileMigrator:
 		# 2) Gestion de la ligne de titre si présente
 		start_idx = 0
 
-		# 3) Séparation des lignes de données et détection largeur max
+		# 3) Split des lignes data et détection largeur max
 		rows: list[list[str]] = []
 		max_cols = 0
 
@@ -478,7 +476,7 @@ class FileMigrator:
 			- ajoute les colonnes manquantes initialisées à 0
 			- retourne le DataFrame réordonné selon ``target_cols``.
 
-		:param data: DataFrame d'entrée issue du format PALMTracer.
+		:param data: DataFrame d'entrée issu du format PALMTracer.
 		:param target_cols: Liste ordonnée des colonnes attendues dans le format cible.
 		:return: :class:`DataFrame <pandas.DataFrame>` conforme au schéma cible.
 		"""

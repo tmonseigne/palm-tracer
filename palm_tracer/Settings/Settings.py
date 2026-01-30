@@ -14,7 +14,16 @@ from contextlib import AbstractContextManager, ExitStack
 from dataclasses import dataclass, field
 from typing import Any, Callable, cast, Optional
 
-from palm_tracer.Settings.Groups import *
+from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
+from palm_tracer.Settings.Groups.Batch import Batch
+from palm_tracer.Settings.Groups.Calibration import Calibration
+from palm_tracer.Settings.Groups.Localization import Localization
+from palm_tracer.Settings.Groups.Tracking import Tracking
+from palm_tracer.Settings.Groups.TracksCompute import TracksCompute
+from palm_tracer.Settings.Groups.Gallery import Gallery
+from palm_tracer.Settings.Groups.VisualizationHR import VisualizationHR
+from palm_tracer.Settings.Groups.VisualizationGraph import VisualizationGraph
+from palm_tracer.Settings.Groups.Filtering import Filtering
 
 
 ##################################################
@@ -64,10 +73,6 @@ class Settings:
 		"""
 		for _, setting in self._settings.items(): setting.connect(f)
 
-	# ==================================================
-	# endregion Initialisation
-	# ==================================================
-
 	##################################################
 	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
 		"""
@@ -82,8 +87,7 @@ class Settings:
 	def signal_blocked(self) -> AbstractContextManager[Any]:
 		"""
 		Blocage des signaux pour l'intégralité des paramètres.
-
-		:return: Retourne un context manager utilisable avec ``with ...:``.
+		Retourne un context manager utilisable avec `with ...:`.
 		"""
 		# if not self._settings: return nullcontext() # On n'a pas de settings vide
 		# noinspection PyAbstractClass
@@ -91,9 +95,13 @@ class Settings:
 		for group in self._settings.values(): stack.enter_context(group.signal_blocked())
 		return stack
 
+	# ==================================================
+	# endregion Initialisation
+	# ==================================================
+
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -168,7 +176,7 @@ class Settings:
 	##################################################
 	def tostring(self) -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des paramètres.
+		Retourne une chaîne de caractères correspondant à la liste des settings.
 
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""
@@ -183,3 +191,4 @@ class Settings:
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
+

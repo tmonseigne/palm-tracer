@@ -32,6 +32,6 @@ class GaussianFit(BaseSettingGroup):
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
 			"Mode":  [Combo, ["Mode", 0, ["X, Y", "X, Y, Sigma", "X, Y, SigmaX, SigmaY", "X, Y, SigmaX, SigmaY, Theta"]]],
-			"Sigma": [SpinFloat, ["σ", 1.0, 0.0, 10.0, 0.1]],
-			"Theta": [SpinFloat, ["θ", 0.0, 0.0, 10.0, 0.1]],
+			"Sigma": [SpinFloat, ["σ", 1.0, [0.0, 10.0], 0.1]],
+			"Theta": [SpinFloat, ["θ", 0.0, [0.0, 10.0], 0.1]]
 			}

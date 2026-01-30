@@ -66,17 +66,17 @@ class Viewer3DWidget(QWidget):
 		layout.addWidget(btn)
 
 		# Spinbox taille des points
-		self.size_spin = SpinFloat("Point Size", 0.5, 0.1, 10, 0.1, 1)
+		self.size_spin = SpinFloat("Point Size", 0.5, [0.1, 10], 0.1, 1)
 		self.size_spin.connect(self.update_layer)
 		layout.addRow(self.size_spin.layout)
 
 		# Spinbox échelle Z
-		self.xy_scale_spin = SpinFloat("XY Scale", 1.0, 0.0, 1000, 1.0, 1)
+		self.xy_scale_spin = SpinFloat("XY Scale", 1.0, [0.0, 1000], 1.0, 1)
 		self.xy_scale_spin.connect(self.update_layer)
 		layout.addRow(self.xy_scale_spin.layout)
 
 		# Spinbox échelle Z
-		self.z_scale_spin = SpinFloat("Z Scale", 1.0, 0.0, 1000, 1.0, 1)
+		self.z_scale_spin = SpinFloat("Z Scale", 1.0, [0.0, 1000], 1.0, 1)
 		self.z_scale_spin.connect(self.update_layer)
 		layout.addRow(self.z_scale_spin.layout)
 
@@ -143,9 +143,11 @@ class Viewer3DWidget(QWidget):
 ##################################################
 def create_viewer3d() -> napari.Viewer:  # pragma: no cover
 	"""
-	Crée une nouvelle fenêtre Napari 3D, sans menu, et y ajoute le Viewer3DWidget docké à droite.
+	Crée une nouvelle fenêtre napari 3D, sans menu,
+	et y ajoute le Viewer3DWidget docké à droite.
 
-	Cette fonction NE lance PAS napari.run() : elle est faite pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
+	Cette fonction NE lance PAS napari.run() : elle est faite
+	pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
 	"""
 	viewer = napari.Viewer(ndisplay=3)  # .									 Crée le viewer 3D napari
 	viewer.title = "3D Viewer"  # .											 Modifier le titre de la fenêtre

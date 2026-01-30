@@ -1,6 +1,5 @@
 """
-Fichier contenant la classe :class:`Batch` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de Batch nécessaires à la configuration de PALM Tracer.
+Fichier contenant la classe :class:`Batch` dérivée de :class:`.BaseSettingGroup`, qui regroupe les paramètres de Batch nécessaires à la configuration de PALM Tracer.
 """
 
 import os
@@ -11,7 +10,7 @@ import numpy as np
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import Combo, FileList
-from palm_tracer.Tools import open_tif, print_warning
+from palm_tracer.Tools import FileIO, Ui
 
 
 ##################################################
@@ -59,9 +58,8 @@ class Batch(BaseSettingGroup):
 	##################################################
 	def get_stacks(self) -> list[np.ndarray]:
 		"""
-		Récupère la liste de piles en fonction des paramètres.
-
-		:return: Une liste de piles en fonction du Batch (une seule pile, un ensemble de piles concaténées ou un groupe de piles).
+		Récupère la liste de piles en fonction des paramètres
+		:return: Une liste de pile en fonction du Batch (une seule pile, un ensemble de piles concaténées ou un groupe de pile)
 		"""
 		res = list[np.ndarray]()
 		file_list = cast(FileList, self._settings["Files"])
@@ -69,14 +67,14 @@ class Batch(BaseSettingGroup):
 		mode = self._settings["Mode"].get_value()
 		if not files: return res  # .					   Aucun fichier dans le Batch
 		if mode == 0:  # .								   Mode Only One
-			res.append(open_tif(file_list.get_selected()))
+			res.append(FileIO.open_tif(file_list.get_selected()))
 		else:  # .										   Mode fichiers séparés ou concaténés
 			for file in files:
-				res.append(open_tif(file))
+				res.append(FileIO.open_tif(file))
 			if mode == 2:  # .							   Mode fichiers Concaténés
 				try:
 					res = [np.concatenate(res, axis=0)]  # On concatène la liste des fichiers
 				except ValueError as e:
-					print_warning(f"Error lors de la concatenation des piles (elles seront traité indépendamment):\nValueError: {e}")
+					Ui.print_warning(f"Error lors de la concatenation des piles (elles seront traité indépendamment):\nValueError: {e}")
 
 		return res

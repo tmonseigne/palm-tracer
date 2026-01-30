@@ -8,10 +8,10 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, cast, Optional, Union
 
 from qtpy import QT_API
-from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QCheckBox, QFormLayout, QLabel, QWidget
 
 from palm_tracer.Settings.Types import BaseSettingType
+from palm_tracer.Tools import Ui
 
 if QT_API.startswith("pyqt"):  # pragma: no cover - dépend de l'environnement
 	from qtpy import sip  # .		dispo quand le binding est PyQt
@@ -41,12 +41,13 @@ class BaseSettingGroup:
 		- **_body** (:class:`QWidget`) : Corps du groupe (encapsulé dans un QWidget pour avoir un Hide/Show disponible).
 	"""
 
-	_active: bool = field(init=False, default=False)
-	"""État du groupe (activé ou non)."""
 	label: str = field(init=False, default="Base Setting Group")
 	"""Nom du Groupe."""
 	setting_list = dict[str, list[Union["BaseSettingGroup", BaseSettingType, Any]]]()
 	"""Liste des settings du groupe."""
+
+	_active: bool = field(init=False, default=False)
+	"""État du groupe (activé ou non)."""
 	_inner_groups = list[str]()
 	"""Liste des sous-groupes de settings du groupe."""
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
@@ -65,9 +66,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	# ==================================================
-	# region Initialization
-	# ==================================================
 	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
@@ -85,8 +83,7 @@ class BaseSettingGroup:
 		"""Initialise l'interface utilisateur."""
 		# Base
 		self._widget = QWidget()
-		layout = QFormLayout(self._widget)
-		layout.setAlignment(Qt.AlignmentFlag.AlignTop)  # Définir l'alignement du calque en haut.
+		layout = Ui.make_form(self._widget)
 
 		# Title Row
 		self._title = QLabel(f"{self.label}")
@@ -101,10 +98,11 @@ class BaseSettingGroup:
 		# Settings part (must be managed by the derived class.)
 		self._body = QWidget()
 		body = QFormLayout(self._body)
-		body.setContentsMargins(20, 0, 0, 0)  # Léger décalage.
+		body.setContentsMargins(5, 0, 0, 0)  # Léger décalage.
 		for key, setting in self._settings.items():
 			if isinstance(setting, BaseSettingGroup): body.addRow(setting.widget)
-			else: body.addRow(setting.layout)
+			else: body.addRow(setting.label, setting.layout)
+
 		layout.addRow(self._body)
 
 		self._widget.setLayout(layout)
@@ -115,8 +113,12 @@ class BaseSettingGroup:
 	##################################################
 	def reset(self):
 		"""Remet les valeurs par défaut des paramètres."""
-		for _, setting in self._settings.items():
-			setting.reset()
+		for _, setting in self._settings.items(): setting.reset()
+
+	# ==================================================
+	# endregion Initialisation
+	# ==================================================
+
 
 	# ==================================================
 	# region Signals
@@ -142,7 +144,10 @@ class BaseSettingGroup:
 
 	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
+		"""
+		Blocage des signaux pour tout le groupe (récursif).
+		Retourne un context manager utilisable avec `with ...:`.
+		"""
 		if not self._settings: return nullcontext()
 
 		stack = ExitStack()
@@ -154,15 +159,7 @@ class BaseSettingGroup:
 	# ==================================================
 
 	# ==================================================
-	# endregion Initialization
-	# ==================================================
-
-	# ==================================================
-	# endregion Initialisation
-	# ==================================================
-
-	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -233,7 +230,7 @@ class BaseSettingGroup:
 		return
 
 	# ==================================================
-	# endregion Accesseurs
+	# endregion Getter/Setter
 	# ==================================================
 
 	##################################################
@@ -291,9 +288,6 @@ class BaseSettingGroup:
 			except RuntimeError: pass
 			self._checkbox = None
 
-			# Ajouter des espaces au nom du groupe pour conserver à minima l'alignement, oui et non à voir.
-			# self._title.setText(f"       {self.label}")
-
 	##################################################
 	def remove_header(self):
 		"""Active toujours le groupe et supprime la partie header de l'interface."""
@@ -326,6 +320,9 @@ class BaseSettingGroup:
 		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
 
 	# ==================================================
+	# region IO
+	# ==================================================
+	# ==================================================
 	# region Parsing
 	# ==================================================
 	##################################################
@@ -357,7 +354,7 @@ class BaseSettingGroup:
 	##################################################
 	def tostring(self, line_prefix: str = "") -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des paramètres.
+		Retourne une chaîne de caractères correspondant à la liste des settings.
 
 		:param line_prefix: Préfixe de chaque ligne (par exemple pour ajouter une indentation).
 		:return: Une description textuelle des paramètres.
@@ -377,5 +374,5 @@ class BaseSettingGroup:
 	# ==================================================
 
 	# ==================================================
-	# endregion IO
+	# endregion Parsing
 	# ==================================================

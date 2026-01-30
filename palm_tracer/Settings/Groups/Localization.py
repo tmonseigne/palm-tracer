@@ -36,10 +36,10 @@ class Localization(BaseSettingGroup):
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
 			"Preview":        [CheckBox, ["Preview", False]],
-			"Threshold":      [SpinFloat, ["Threshold", 90.0, 0.0, 1000, 1.0, 2]],
+			"Threshold":      [SpinFloat, ["Threshold", 90.0, [0.0, 1000], 1.0, 2]],
 			"Auto Threshold": [Button, ["Auto Threshold"]],
 			"ROI Shape":      [Combo, ["ROI Shape", 0, ["Circle", "Square"]]],
-			"ROI Size":       [SpinInt, ["ROI Size", 7, 3, 50, 1]],
+			"ROI Size":       [SpinInt, ["ROI Size", 7, [3, 50], 1]],
 			"Watershed":      [CheckBox, ["Watershed", True]],
 			"Fit":            [Combo, ["Fit", 0, ["Nothing", "Gaussian Fit", "Spline"]]],
 			"Gaussian Fit":   [GaussianFit, []],
@@ -78,7 +78,6 @@ class Localization(BaseSettingGroup):
 		if mode == 0: return 0  # .					Aucun ajustement
 		elif mode == 1: return 1 + gaussian_mode  # Ajustement Gaussien
 		else: return 5  # + spline_sensor 		  # Ajustement Spline
-		# else: return 5 + spline_sensor		  # Ajustement Spline
 
 	##################################################
 	def get_fit_params(self) -> np.ndarray:
