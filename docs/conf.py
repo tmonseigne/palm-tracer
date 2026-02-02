@@ -1,20 +1,17 @@
 """Configuration file for the Sphinx documentation builder."""
 
+# -- Gestion des fichiers à ajouter ------------------------------------------
+import shutil
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+
 from docutils import nodes
 from sphinx.writers.html5 import HTML5Translator
 
-
-# -- Gestion des fichiers à ajouter ------------------------------------------
-
-import os
-import shutil
-import sys
-
 # Ajout du chemin vers le dossier palm_tracer
-sys.path.insert(0, os.path.abspath("../"))
-sys.path.insert(0, os.path.abspath("../palm_tracer"))
+root = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(root), str(root / "palm_tracer")]
 
 # -- Project information -----------------------------------------------------
 
@@ -82,6 +79,7 @@ autodoc_default_options = {
 		"private-members":  True,
 		"undoc-members":    True,
 		"show-inheritance": True,
+		# "inherited-members": True, # A éviter sur l'ensemble de l'API pour les élément héritant de l'API QT...
 		}
 autodoc_member_order = "bysource"  # .		Évite le tri alphabétique
 add_module_names = False  # .				Évite le nom des modules parents au début des objets
@@ -91,15 +89,12 @@ todo_include_todos = True
 suppress_warnings = ["autosectionlabel.*"]
 
 
-
-# Spécifie les répertoires source et destination
-def copy_dir(source, dest):
-	# Copie les fichiers si le dossier source existe
-	if os.path.exists(source):
-		# Crée le dossier de destination s'il n'existe pas.
-		os.makedirs(dest, exist_ok=True)
-		# Copie récursivement les fichiers du dossier source vers le dossier de destination.
-		shutil.copytree(source, dest, dirs_exist_ok=True)
+def copy_dir(src: str | Path, dst: str | Path) -> None:
+	"""Copie récursivement un dossier source vers un dossier destination."""
+	src, dst = Path(src), Path(dst)
+	if not src.exists(): return  # .				 Copie les fichiers si le dossier source existe
+	dst.mkdir(parents=True, exist_ok=True)  # .		 Crée le dossier de destination s'il n'existe pas
+	shutil.copytree(src, dst, dirs_exist_ok=True)  # Copie récursivement les fichiers du dossier source vers le dossier de destination.
 
 
 copy_dir("reports", "_build/html/reports")

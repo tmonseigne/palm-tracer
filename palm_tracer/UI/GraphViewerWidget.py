@@ -19,7 +19,7 @@ Notes
 - Le calcul/formatage des figures est délégué à :class:`palm_tracer.Processing.Grapher`.
 """
 
-import os
+from pathlib import Path
 from typing import Any, cast, Optional
 
 import numpy as np
@@ -34,7 +34,7 @@ from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Processing import Grapher
 from palm_tracer.Settings.Groups import Filtering
 from palm_tracer.Settings.Types import FileList, SpinInt
-from palm_tracer.Tools import Ui, FileIO
+from palm_tracer.Tools import FileIO, Ui
 from palm_tracer.UI.BaseStandAloneWidget import BaseStandAloneWidget
 
 # Tentative d'import QtWebEngine (via qtpy)
@@ -468,7 +468,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 			try: self._stack = FileIO.open_tif(self._file)
 			except Exception as e: Ui.print_error(f"Error loading {self._file} in GraphViewer : {e}")
 
-		self._lbl_filename.setText(os.path.basename(self._file) if self._file != "" else "No File")
+		self._lbl_filename.setText(Path(self._file).name if self._file else "No File")
 		self._refresh_source_buttons()  # Applique has_loc/has_track
 		self._on_source_changed(0)  # .	  Change la source pour Stack
 
