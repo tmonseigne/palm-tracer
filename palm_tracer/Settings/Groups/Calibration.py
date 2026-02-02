@@ -19,13 +19,14 @@ class Calibration(BaseSettingGroup):
 		- **Pixel Size** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Taille d'un pixel en micromètre (par défaut : `0.160`).
 		- **Exposure** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Temps d'exposition en secondes par image (par défaut : `0.050`).
 		- **Intensity** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) :
-		  Intensité lumineuse en photons par Unités analogique-numériques (ADU) (par défaut : `0.0120`).
+		  Intensité lumineuse en photons par Unités analogique-numérique (ADU) (par défaut : `0.0120`).
 	"""
 
 	label: str = "Calibration"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"Pixel Size": [SpinFloat, ["Pixel Size (μm)", 0.160, [0.001, 1.0], 0.01, 3]],
-			"Exposure":   [SpinFloat, ["Exposure Time (s/frame)", 0.050, [0.001, 1.0], 0.01, 3]],
-			"Intensity":  [SpinFloat, ["Intensity (photon/ADU)", 0.0120, [0.0, 1.0], 0.001, 4]]
+			"Pixel Size": [SpinFloat, ["Pixel Size (μm)", "", 0.160, [0.001, 1.0], 0.01, 3]],
+			"Exposure":   [SpinFloat, ["Exposure Time (s/frame)", "", 0.050, [0.001, 1.0], 0.01, 3]],
+			"Intensity":  [SpinFloat, ["Intensity (photon/ADU)", "", 0.0120, [0.0, 1.0], 0.001, 4]]
 			}
+	"""Définition des paramètres du groupe et de leur configuration."""
