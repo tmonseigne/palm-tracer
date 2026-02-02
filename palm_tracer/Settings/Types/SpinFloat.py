@@ -37,9 +37,9 @@ class SpinFloat(BaseSettingType):
 	limits: list[float] = field(default_factory=lambda: [0.0, 100.0])
 	"""Valeurs limites du paramètre."""
 	step: float = 1.0
-	"""Pas à chaque appuie sur une des flèches du paramètre."""
+	"""Pas à chaque appui sur une des flèches du paramètre."""
 	precision: int = 2
-	"""Precision du paramètre."""
+	"""Précision du paramètre."""
 
 	_box: QDoubleSpinBox = field(init=False)
 
@@ -51,7 +51,6 @@ class SpinFloat(BaseSettingType):
 		super().initialize()  # .					 Appelle l'initialisation de la classe mère.
 		self._box = Ui.make_spin(None, decimals=self.precision, minimum=self.limits[0], maximum=self.limits[1], step=self.step, value=self.default)
 		self._box.valueChanged.connect(self.emit)  # Définition du comportement lors de la modification des valeurs
-		self.set_value(self.default)  # .			 Définition de la valeur.
 		self._layout.addWidget(self._box)  # .		 Ajout du champ de texte
 		self._layout.addStretch(1)  # .				 Pousse tout à gauche, espace vide à droite
 
@@ -60,7 +59,7 @@ class SpinFloat(BaseSettingType):
 	# ==================================================
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_value(self) -> float:

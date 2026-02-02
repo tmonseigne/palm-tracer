@@ -23,7 +23,7 @@ class TracksCompute(BaseSettingGroup):
 		- **Fit Length** (:class:`SpinInt <palm_tracer.Settings.Types.SpinInt.SpinInt>`) :
 		  Longueur de la fenêtre de calcul initiale des métriques génériques (par défaut : `4`).
 		- **3D** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox.CheckBox>`) :
-		  Utilisaiton ou non de la coordonnée Z dans les calculs (par défaut : `False`).
+		  Utilisation ou non de la coordonnée Z dans les calculs (par défaut : `False`).
 		- **Log Scale** (:class:`CheckBox <palm_tracer.Settings.Types.CheckBox.CheckBox>`) :
 		  Utilisation ou non d'une échelle logarithmique pour les résultats (par défaut : `False`).
 		- **Fit** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) :
@@ -32,12 +32,12 @@ class TracksCompute(BaseSettingGroup):
 
 	label: str = "Tracks Compute"
 	"""Libellé du groupe affiché dans l'interface."""
-	setting_list = {"MSD":               [CheckBox, ["MSD", False]],
-					"Instant Diffusion": [CheckBox, ["Instant Diffusion", False]],
-					"Fit Length":        [SpinInt, ["Fit Length", 4, [2, 1000], 1]],
-					"3D":                [CheckBox, ["3D", False]],
-					"Log Scale":         [CheckBox, ["Log Scale", False]],
-					"Fit":               [Combo, ["Fit", 0, ["None", "Linear", "Power", "Exponential"]]]}
+	setting_list = {"MSD":               [CheckBox, ["MSD", "", False]],
+					"Instant Diffusion": [CheckBox, ["Instant Diffusion", "", False]],
+					"Fit Length":        [SpinInt, ["Fit Length", "", 4, [2, 1000], 1]],
+					"3D":                [CheckBox, ["3D", "", False]],
+					"Log Scale":         [CheckBox, ["Log Scale", "", False]],
+					"Fit":               [Combo, ["Fit", "", 0, ["None", "Linear", "Power", "Exponential"]]]}
 
 #	##################################################
 #	def initialize_ui(self):
