@@ -32,6 +32,22 @@ class CheckBox(BaseSettingType):
 	_box: QCheckBox = field(init=False)
 
 	# ==================================================
+	# region Initialization
+	# ==================================================
+	##################################################
+	def initialize(self):
+		super().initialize()  # .					 Appelle l'initialisation de la classe mère.
+		self._box = QCheckBox()  # .				 Création de la boite.
+		self.set_value(self.default)  # .			 Définition de la valeur.
+		self._box.stateChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
+		self._layout.addWidget(self._box)  # .		 Ajout du champ de texte
+		self._layout.addStretch(1)  # .				 Pousse tout à gauche, espace vide à droite
+
+	# ==================================================
+	# endregion Initialization
+	# ==================================================
+
+	# ==================================================
 	# region Getter/Setter
 	# ==================================================
 	##################################################
@@ -50,6 +66,9 @@ class CheckBox(BaseSettingType):
 	# endregion Getter/Setter
 	# ==================================================
 
+	# ==================================================
+	# region  Parsing
+	# ==================================================
 	##################################################
 	def to_dict(self) -> dict[str, Any]:
 		return {"type": type(self).__name__, "label": self.label, "default": self.default, "value": self.value}
@@ -59,22 +78,3 @@ class CheckBox(BaseSettingType):
 		self.label = data.get("label", "")
 		self.default = data.get("default", False)
 		self.set_value(data.get("value", False))
-
-	# ==================================================
-	# region Initialization
-	# ==================================================
-	##################################################
-	def initialize(self):
-		super().initialize()					   # Appelle l'initialisation de la classe mère.
-		self._box = QCheckBox()					   # Création de la boite.
-		self.set_value(self.default)			   # Définition de la valeur.
-		self._box.stateChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
-		self._layout.addWidget(self._box)		   # Ajout du champ de texte
-		self._layout.addStretch(1)				   # pousse tout à gauche, espace vide à droite
-
-	# ==================================================
-	# endregion Initialization
-	# ==================================================
-
-	##################################################
-	def reset(self): self.set_value(self.default)

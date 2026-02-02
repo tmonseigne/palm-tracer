@@ -13,11 +13,11 @@ from qtpy.QtWidgets import QCheckBox, QFormLayout, QLabel, QWidget
 from palm_tracer.Settings.Types import BaseSettingType
 from palm_tracer.Tools import Ui
 
-if QT_API.startswith("pyqt"):  # pragma: no cover - dépend de l'environnement
+if QT_API.startswith("pyqt"):  # . 	pragma: no cover - dépend de l'environnement
 	from qtpy import sip  # .		dispo quand le binding est PyQt
 
 	_IS_PYQT = True
-else:						   # pragma: no cover - dépend de l'environnement
+else:  # .							pragma: no cover - dépend de l'environnement
 	import shiboken6  # .			dispo quand le binding est PySide6
 
 	_IS_PYQT = False
@@ -101,7 +101,7 @@ class BaseSettingGroup:
 		body.setContentsMargins(5, 0, 0, 0)  # Léger décalage.
 		for key, setting in self._settings.items():
 			if isinstance(setting, BaseSettingGroup): body.addRow(setting.widget)
-			else: body.addRow(setting.label, setting.layout)
+			else: setting.attach_to_form(body)
 
 		layout.addRow(self._body)
 
@@ -119,44 +119,6 @@ class BaseSettingGroup:
 	# endregion Initialisation
 	# ==================================================
 
-
-	# ==================================================
-	# region Signals
-	# ==================================================
-	##################################################
-	def connect(self, f: Any):
-		"""
-		Connecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à connecter.
-		"""
-		for _, setting in self._settings.items(): setting.connect(f)
-
-	##################################################
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
-		"""
-		Déconnecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à déconnecter.
-		:return: Nombre de slots déconnectés.
-		"""
-		for _, setting in self._settings.items(): setting.disconnect(f)
-
-	##################################################
-	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour tout le groupe (récursif).
-		Retourne un context manager utilisable avec `with ...:`.
-		"""
-		if not self._settings: return nullcontext()
-
-		stack = ExitStack()
-		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
-		return stack
-
-	# ==================================================
-	# endregion Signals
-	# ==================================================
 
 	# ==================================================
 	# region Getter/Setter
@@ -307,7 +269,7 @@ class BaseSettingGroup:
 		if self.is_valid(hdr) and self.is_valid(self._widget):
 			try:
 				layout = self._widget.layout()  # .		  Récupérer le layout principal (QFormLayout)
-				if isinstance(layout, QFormLayout):  # pragma: no cover (toujours vrai)
+				if isinstance(layout, QFormLayout):  # .  pragma: no cover (toujours vrai)
 					row = self._find_form_row_of_widget(layout, hdr)
 					if row >= 0: layout.removeRow(row)  # Suppression sûre
 				hdr.setParent(None)  # .									   Supprime la parenté
@@ -319,9 +281,6 @@ class BaseSettingGroup:
 		body_layout = self._body.layout()  # .												   Récupérer le layout du widget _body
 		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
 
-	# ==================================================
-	# region IO
-	# ==================================================
 	# ==================================================
 	# region Parsing
 	# ==================================================
@@ -376,3 +335,37 @@ class BaseSettingGroup:
 	# ==================================================
 	# endregion Parsing
 	# ==================================================
+
+	# ==================================================
+	# region Signals
+	# ==================================================
+	##################################################
+	def connect(self, f: Any):
+		"""
+		Connecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à connecter.
+		"""
+		for _, setting in self._settings.items(): setting.connect(f)
+
+	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+		"""
+		Déconnecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		for _, setting in self._settings.items(): setting.disconnect(f)
+
+	##################################################
+	def signal_blocked(self) -> AbstractContextManager[Any]:
+		"""
+		Blocage des signaux pour tout le groupe (récursif).
+		Retourne un context manager utilisable avec `with ...:`.
+		"""
+		if not self._settings: return nullcontext()
+
+		stack = ExitStack()
+		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
+		return stack

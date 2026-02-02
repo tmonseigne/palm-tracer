@@ -26,6 +26,23 @@ class Button(BaseSettingType):
 	_box: QPushButton = field(init=False)
 
 	# ==================================================
+	# region Initialization
+	# ==================================================
+	##################################################
+	def initialize(self):
+		super().initialize()  # .			   Appelle l'initialisation de la classe mère.
+		self._box = QPushButton(self.label)  # Création de la boite.
+		self._layout.addWidget(self._box)  # . Ajout du champ de texte
+
+	##################################################
+	def reset(self):
+		pass
+
+	# ==================================================
+	# endregion Initialization
+	# ==================================================
+
+	# ==================================================
 	# region Getter/Setter
 	# ==================================================
 	##################################################
@@ -55,21 +72,7 @@ class Button(BaseSettingType):
 	# ==================================================
 
 	# ==================================================
-	# region Initialization
+	# region  Callbacks
 	# ==================================================
-	##################################################
-	def initialize(self):
-		super().initialize()				 # Appelle l'initialisation de la classe mère.
-		self._box = QPushButton(self.label)  # Création de la boite.
-		self._layout.addWidget(self._box)	 # Ajout du champ de texte
-
-	##################################################
-	def reset(self):
-		pass
-
-	# ==================================================
-	# endregion Initialization
-	# ==================================================
-
 	##################################################
 	def connect(self, f: Any): self._box.clicked.connect(f)
