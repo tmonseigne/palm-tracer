@@ -35,6 +35,23 @@ class Combo(BaseSettingType):
 	_box: QComboBox = field(init=False)
 
 	# ==================================================
+	# region Initialization
+	# ==================================================
+	##################################################
+	def initialize(self):
+		super().initialize()  # .							Appelle l'initialisation de la classe mère.
+		self._box = QComboBox(None)  # 						Création de la boite.
+		self._box.addItems(self.items)  # .					Ajout des choix possibles.
+		self._box.currentIndexChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
+		self.set_value(self.default)  # .					Définition de la valeur.
+		self._layout.addWidget(self._box)  # .				Ajout du champ de texte
+		self._layout.addStretch(1)  # .						Pousse tout à gauche, espace vide à droite
+
+	# ==================================================
+	# endregion Initialization
+	# ==================================================
+
+	# ==================================================
 	# region Accesseurs
 	# ==================================================
 	##################################################
@@ -51,13 +68,6 @@ class Combo(BaseSettingType):
 	# endregion Accesseurs
 	# ==================================================
 
-
-	##################################################
-	def update_box(self, items: Optional[list[str]] = None):
-		"""Met à jour la ComboBox pour refléter la liste actuelle des options."""
-		self._box.clear()
-		if items is not None: self.items = items
-		self._box.addItems(self.items)
 
 	# ==================================================
 	# region Parsing
@@ -79,21 +89,11 @@ class Combo(BaseSettingType):
 	# ==================================================
 
 	# ==================================================
-	# region Initialization
+	# region  Callbacks
 	# ==================================================
 	##################################################
-	def initialize(self):
-		super().initialize()							  # Appelle l'initialisation de la classe mère.
-		self._box = QComboBox(None)  # 						Création de la boite.
-		self._box.addItems(self.items)  # .					Ajout des choix possibles.
-		self._box.currentIndexChanged.connect(self.emit)  # Ajout de la connexion lors d'un changement
-		self.set_value(self.default)  # .					Définition de la valeur.
-		self._layout.addWidget(self._box)  # .				Ajout du champ de texte
-		self._layout.addStretch(1)						  # pousse tout à gauche, espace vide à droite
-
-	# ==================================================
-	# endregion Initialization
-	# ==================================================
-
-	##################################################
-	def reset(self): self.set_value(self.default)
+	def update_box(self, items: Optional[list[str]] = None):
+		"""Met à jour la ComboBox pour refléter la liste actuelle des options."""
+		self._box.clear()
+		if items is not None: self.items = items
+		self._box.addItems(self.items)
