@@ -8,8 +8,8 @@ Fonctionnalités principales
 - Interface légère en PySide6/PyQt6 basée sur des :class:`QTabWidget`, :class:`QGroupBox` et :class:`QPushButton`.
 - Gestion simple des entrées (sélection de fichiers TIFF / TXT via :class:`QFileDialog`).
 - Chargement des images via :func:`palm_tracer.Tools.open_tif` et sauvegarde via :func:`palm_tracer.Tools.save_tif`.
-- Chargement des coefficients d’alignement sous forme d’un tableau NumPy de taille ``(2, 10)``.
-- Application de l’alignement via :meth:`Palm.align`, issue du module :mod:`palm_tracer.Processing`.
+- Chargement des coefficients d'alignement sous forme d'un tableau NumPy de taille ``(2, 10)``.
+- Application de l'alignement via :meth:`Palm.align`, issue du module :mod:`palm_tracer.Processing`.
 
 Notes
 -----
@@ -141,7 +141,7 @@ class AlignmentWidget(BaseStandAloneWidget):
 
 	##################################################
 	def _connect_signals(self):
-		"""Connecte les signaux des boutons aux callbacks."""
+		"""Connecte les signaux aux callbacks."""
 		self._btn_load_tif_compute.clicked.connect(self._on_load_tif)
 		self._btn_compute_coeffs.clicked.connect(self._on_compute_coeffs)
 
@@ -154,7 +154,7 @@ class AlignmentWidget(BaseStandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	def _on_load_tif(self):
 		"""Callback du bouton 'Load TIFF file'."""
@@ -250,12 +250,6 @@ def open_alignment():  # pragma: no cover
 	widget.resize(500, 250)
 	widget.show()
 	_windows.append(widget)  # Conserve une référence pour éviter sa destruction par Python
-
-
-	# Stub minimal pour napari (c'est moche il créé un widget vide, je prefere laisser sans rien avec un Warning)
-	# stub = QWidget()
-	# stub.hide()
-	# return stub
 
 
 ##################################################

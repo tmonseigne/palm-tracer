@@ -131,7 +131,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
-		# Colonne gauche
+		# --- Colonne gauche ---
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -232,7 +232,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		grid.addWidget(self._rb_count, 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres (placeholder vide pour l'instant)
+		# Bloc Filtres
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -325,7 +325,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		## Exemple: remplir ta combo 'Source' en fonction du domaine
+		# Remplir la ComboBox 'Source' en fonction du domaine
 		self._cmb_src.blockSignals(True)
 		self._cmb_src.clear()
 		if btn_id == 0: self._cmb_src.addItems(self.DATA_SRC["stk"])  # .	Stack
@@ -387,7 +387,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _get_status(self, loc_key: str, trc_key: str, tc_key: list[str]) -> dict[str, str]:
@@ -433,7 +433,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 	##################################################
 	def _update_df(self):
-		"""Récupère les dataframes et met à jour les status."""
+		"""Récupère les dataframes dans l'objet PALMTracer et mets à jour les status."""
 		# Récupération des clés
 		loc_key = self._pt.get_localization_key()
 		trc_key = self._pt.get_tracks_key()
@@ -528,7 +528,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		src_type = self._cmb_src.currentText()
 		log_scale = self._display_settings["Log"].isChecked()
 
-		# Stack
+		# Localizations
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
@@ -595,7 +595,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	##################################################
 	def _export_png_via_qt(self, path: str, scale: float = 1.0) -> bool:  # pragma: no cover pytest à du mal avec les ouvertures en série de fenêtres
 		"""
-		Exporte en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
+		Exporte le graphique en PNG via capture du widget QWebEngineView (fallback sans Kaleido).
 
 		Limitations :
 			- Capture la zone visible (viewport) : pour une image plus grande, redimensionner temporairement le widget avant capture.

@@ -46,7 +46,7 @@ class Palm:
 	# ==================================================
 
 	# ==================================================
-	# region Argument Parser
+	# region Analyse des arguments
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -297,7 +297,7 @@ class Palm:
 		n_planes = 1 if stack.ndim == 2 else stack.shape[0]
 
 		if planes is None: planes = list(range(n_planes))  # .							 Si aucune sélection, liste de tous les plans
-		else: planes = [p for p in planes if isinstance(p, int) and 0 <= p < n_planes]
+		else: planes = [p for p in planes if 0 <= p < n_planes]  # .					 Sinon, sélection des plans valides
 
 		# cut de l'image pour n'avoir que les plans voulu
 		new_n_planes = len(planes)
@@ -317,7 +317,7 @@ class Palm:
 
 		:param image: Image 2D sous forme de tableau NumPy.
 		:param fit_params: Paramètres du mode d'ajustement.
-		:return: Seuil calculé (écart type final).
+		:return: Seuil calculé (écart-type final).
 		"""
 		height, width = image.shape  # .										 Récupère les dimensions
 		args = self._get_auto_treshold_args(image, height, width, fit_params)  # Récupère les arguments pour la DLL
@@ -353,7 +353,7 @@ class Palm:
 		:param pixel_size: Taille des pixels en nanomètres.
 		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçu de la DLL.
 		:param mode: Mode de dispersion des points (0: immobile, 1: diffus, 2: linéaire).
-		:param max_duration: Durée maximale d'un scintillemnt.
+		:param max_duration: Durée maximale d'un scintillement.
 		:param max_speed: Vitesse maximale d'un point entre deux plans (en pixel).
 		:return: :class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées.
 		"""
@@ -450,7 +450,7 @@ class Palm:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour calibrer un modèle d'astigmatisme permettant d'estimer une position axiale.
 
-		:param points: Ensemble des points necessaire à la calibration sous forme de tableau numpy 2D avec pour colonnes [Sigma X, Sigma Y, Z].
+		:param points: Ensemble des points nécessaire à la calibration sous forme de tableau NumPy 2D avec pour colonnes [Sigma X, Sigma Y, Z].
 		:param pixel_size: Taille des pixels en nanomètres.
 		:return: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
 		"""
@@ -464,7 +464,7 @@ class Palm:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour estimer une position axiale à partir d'un modèle.
 
-		:param points: Ensemble des points à estimer sous forme de tableau numpy 2D avec pour colonnes [sigma_x, sigma_y].
+		:param sigmas: Ensemble des points à estimer sous forme de tableau NumPy 2D avec pour colonnes [sigma_x, sigma_y].
 		:param pixel_size: Taille des pixels en nanomètres.
 		:param model: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
 		:param z_max: Distance absolue maximale sur Z par rapport à l'origine.
@@ -475,7 +475,3 @@ class Palm:
 		self._dll.Astigmatism3DEstimation(*args.values())
 		out = np.ctypeslib.as_array(args["output"], shape=(n,))
 		return out
-
-	# ==================================================
-	# endregion DLL Call
-	# ==================================================

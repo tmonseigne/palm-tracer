@@ -160,7 +160,7 @@ def test_update_filtered(make_napari_viewer):
 	file_list.items = [f"{INPUT_DIR}/stack.tif"]
 	file_list.update_box()
 	pt.process()
-	pt.update_filtered()  # Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
+	pt.update_filtered()  # .			Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
 
 	# Un fichier meta + un localization + un tracking + un reconnecté = 4
 	# (1 à 3) * 3 fichiers de tableaux filtrés = entre 7 et 13 csv
@@ -207,7 +207,7 @@ def test_load(make_napari_viewer):
 	assert not pt.df["loc"].empty, "Le Dataframe de localization ne devrait pas être vide"
 	assert pt.df["f_loc"].empty, "Le Dataframe de localizations filtré devrait être vide."
 
-	# Un fichier meta + un localization
+	# Un fichier méta + un localization
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])
 
 
@@ -238,19 +238,19 @@ def test_process_nothing(make_napari_viewer):
 	pt.process()  # Test d'une visualisation sans données.
 	pt.settings.visualization_hr["Type"].set_value(1)
 	pt.process()
-	# Test d'un calcul sur trajectoires sans données.
+	# Test d'une analyse des trajectoires sans données.
 	pt.settings.gallery.active = False
 	pt.settings.visualization_hr.active = False
 	pt.settings.visualization_graph.active = False
 	pt.settings.tracks_compute.active = True
 	pt.process()
-	# Test d'un calcul de trajectoires sans données.
+	# Test d'une analyse des trajectoires sans données.
 	pt.settings.tracks_compute.active = False
 	pt.settings.tracking.active = True
 	pt.process()
 
-	n_process = 5  # Nombre de fois ou process à été lancé
-	# suivant le timestamp, il est fort problable que seul le dernier process conserve ses data mais le hasard du lancement fait que
+	n_process = 5  # Nombre de fois où process a été lancé.
+	# suivant le timestamp, il est fort problable que seul le dernier process conserve ses data, mais le hasard du lancement fait que
 	# chaque process peut démarrer avec une seconde de décallage et donc un timestamp différent.
 	check_output(OUTPUT_FOLDER, csv=[1, n_process], log=[1, n_process], json=[1, n_process])
 
@@ -267,7 +267,7 @@ def test_process_bad_dll(make_napari_viewer):
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_process_multiple_stack(make_napari_viewer):
-	""" Test pour le process avec plusieurs piles. """
+	"""Vérifie le process avec plusieurs piles."""
 	clean_output()
 	pt = PALMTracer()
 
@@ -447,14 +447,14 @@ def test_process_only_visualization_hr(make_napari_viewer):
 	pt.settings.visualization_hr["Source T"].set_value(0)
 	pt.process()
 
-	# Il a Ajouté un fichier tracking_Fit qu'il a du calculer et un tracking_hr_color, pour les images 8 Sources pour les loc, 5 pour les track
+	# Il a Ajouté un fichier tracking_Fit qu'il a dû calculer et un tracking_hr_color, pour les images 8 Sources pour les loc, 5 pour les trajectoires.
 	check_output(OUTPUT_FOLDER, csv=[5, 6], log=[1, 2], json=[1, 2], png=[13])
 
 
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_process_only_visualization_graph(make_napari_viewer):
-	""" Test pour le process de visualization de graph. """
+	"""Vérifie le process de visualization de graph."""
 	clean_output()
 	pt = PALMTracer()
 
@@ -495,7 +495,7 @@ def test_process_only_gallery(make_napari_viewer):
 	file_list.update_box()
 	pt.process()
 
-	# dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
+	# Dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
 	res, ref = FileIO.open_tif(str(list(OUTPUT_FOLDER.glob("*.tif"))[0])).shape, (1, 270, 270)
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], tif=[1])
@@ -504,7 +504,7 @@ def test_process_only_gallery(make_napari_viewer):
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_process_all(make_napari_viewer):
-	""" Test Basique pour le process complet. """
+	"""Test Basique pour le process complet."""
 	clean_output()
 	pt = PALMTracer()
 
@@ -592,7 +592,7 @@ def test_process_filter_all_localization(make_napari_viewer):
 	pt.settings.filtering["Localization"]["MSE XY"].active = True
 	pt.settings.filtering["Localization"]["MSE XY"].set_value([0.01, 10])  # 365/366 : 1 suppression(s)
 	# pt.settings.filtering["Localization"]["MSE Z"].active = True # La colonne est à -1 le filtre est forcément sur un nombre positif
-	# pt.settings.filtering["Localization"]["MSE Z"].set_value([0, 10])
+	# pt.settings.filtering["Localization"]["MSE Z"].value = [0, 10]
 	pt.process()
 	pt.settings.filtering["Save"].set_value(True)
 	pt.process()  # Second passage avec enregistrement
@@ -713,7 +713,7 @@ def test_process_filter_outside(make_napari_viewer):
 								   pd.DataFrame(data=[3], columns=["Track"]), pd.DataFrame(data=[4], columns=["Track"]))
 
 	o_trc, o_msd, o_ind, o_fit = res
-	assert len(o_trc) == 1  # Il a conservé son unique track même si elle n'est pas présente ailleurs. ce comportement est sensé être impossible à avoir.
+	assert len(o_trc) == 1  # Il a conservé son unique track même si elle n'est pas présente ailleurs. Ce comportement est censé être impossible à avoir.
 	assert o_msd.empty
 	assert o_ind.empty
 	assert o_fit.empty

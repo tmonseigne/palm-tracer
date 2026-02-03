@@ -119,9 +119,8 @@ class BaseSettingGroup:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -192,7 +191,7 @@ class BaseSettingGroup:
 		return
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	##################################################
@@ -268,18 +267,17 @@ class BaseSettingGroup:
 		# Suppression du header
 		if self.is_valid(hdr) and self.is_valid(self._widget):
 			try:
-				layout = self._widget.layout()  # .		  Récupérer le layout principal (QFormLayout)
-				if isinstance(layout, QFormLayout):  # .  pragma: no cover (toujours vrai)
-					row = self._find_form_row_of_widget(layout, hdr)
-					if row >= 0: layout.removeRow(row)  # Suppression sûre
+				layout = cast(QFormLayout, self._widget.layout())  # .		   Récupérer le layout principal (QFormLayout)
+				row = self._find_form_row_of_widget(layout, hdr)  # .		   Récupération de la ligne
+				if row >= 0: layout.removeRow(row)  # .						   Suppression sûre
 				hdr.setParent(None)  # .									   Supprime la parenté
 				hdr.deleteLater()  # .										   Détruire le titre
 			except RuntimeError: pass  # .									   Si déjà retirée
 			self._header = None
 
 		# Suppression de la marge
-		body_layout = self._body.layout()  # .												   Récupérer le layout du widget _body
-		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
+		body_layout = cast(QFormLayout, self._body.layout())  # .			   Récupérer le layout du widget _body
+		body_layout.setContentsMargins(0, 0, 0, 0)
 
 	# ==================================================
 	# region Parsing
@@ -313,7 +311,7 @@ class BaseSettingGroup:
 	##################################################
 	def tostring(self, line_prefix: str = "") -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des settings.
+		Retourne une chaîne de caractères correspondant à la liste des paramètres.
 
 		:param line_prefix: Préfixe de chaque ligne (par exemple pour ajouter une indentation).
 		:return: Une description textuelle des paramètres.
@@ -360,10 +358,7 @@ class BaseSettingGroup:
 
 	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour tout le groupe (récursif).
-		Retourne un context manager utilisable avec `with ...:`.
-		"""
+		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
 		if not self._settings: return nullcontext()
 
 		stack = ExitStack()
