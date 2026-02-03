@@ -75,7 +75,7 @@ class CheckRangeInt(BaseSettingType):
 	# ==================================================
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -177,3 +177,8 @@ class CheckRangeInt(BaseSettingType):
 		self.value[1] = value
 		if self.value[1] < self.value[0]:
 			self._box[0].setValue(self.value[1])  # Ajuste min si max est trop bas
+
+	##################################################
+	def update_limits(self, minimum: int | None = None, maximum: int | None = None):
+		"""Mets à jour le min et le max."""
+		for b in self._box: Ui.update_spin_limits(b, minimum, maximum)
