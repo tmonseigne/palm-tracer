@@ -24,7 +24,7 @@ DLL_PATH = Path(__file__).parent.parent / "DLL"
 
 
 # ==================================================
-# region File Management
+# region Gestion des fichiers
 # ==================================================
 ##################################################
 def add_extension(filename: str, extension: str) -> str:
@@ -144,7 +144,8 @@ def open_json(filename: str | Path) -> dict[str, Any]:
 	:return: Dictionnaire contenu dans le JSON.
 	"""
 	path = Path(filename)
-	if not path.is_file(): raise OSError(f'Le fichier "{path}" est introuvable.')
+	if not path.is_file():
+		raise OSError(f"Le fichier '{path}' est introuvable.")
 	return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -179,15 +180,14 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIF à ouvrir.
-	:return: Tableau 3D contenant les données TIF.
+	:param filename: Chemin du fichier TIFF à ouvrir.
+	:return: Tableau 3D contenant les données TIFF.
 
-	.. note::
-		Attention les données doivent rester telle quelle pour le transfert à la DLL.
-		Aucun cast en float ne doit être fait.
+	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
-	if not path.is_file(): raise OSError(f'Le fichier "{path}" est introuvable.')
+	if not path.is_file():
+		raise OSError(f'Le fichier "{path}" est introuvable.')
 	return tiff.imread(str(path))
 
 
@@ -207,9 +207,10 @@ def save_png(image: np.ndarray, filename: str | Path, normalization: bool = True
 
 	:param image: Tableau contenant l'image 2D.
 	:param filename: Nom du fichier TIF de sortie.
-	:param normalization: Normalize l'image avant enregistrement.
+	:param normalization: Normalise l'image avant enregistrement.
 	"""
-	if not (2 <= image.ndim <= 3): raise ValueError("L'image doit être en 2D (niveaux de gris) ou 3D (RGB).")
+	if not (2 <= image.ndim <= 3):
+		raise ValueError("L'image doit être en 2D (niveaux de gris) ou 3D (RGB).")
 	if normalization:
 		min_val, max_val = image.min(), image.max()
 		if max_val > min_val: image = ((image - min_val) / (max_val - min_val) * 255).astype(np.uint8)
@@ -268,7 +269,8 @@ def open_calibration_mat(filename: str | Path) -> dict[str, Any]:
 	:return: Dictionnaire contenant les éléments utiles.
 	"""
 	path = Path(filename)
-	if not path.is_file(): raise OSError(f'Le fichier de calibration "{path}" est introuvable.')
+	if not path.is_file():
+		raise OSError(f'Le fichier de calibration "{path}" est introuvable.')
 
 	calibration = io.loadmat(str(path))
 	cspline = calibration["SXY"]["cspline"][0, 0]  # .			   Élément cspline
