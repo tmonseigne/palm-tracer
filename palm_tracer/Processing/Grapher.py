@@ -100,10 +100,10 @@ class Grapher:
 
 		# Limite des données avec la règle des 3 Sigmas
 		mu, sigma = float(np.mean(x)), float(np.std(x))
-		x, limits = self.__get_range(x, limit)
+		x, limits = self._get_range(x, limit)
 
 		# Récupération du nombre de classes
-		if bins is None: bins = self.__get_bins_number(x)
+		if bins is None: bins = self._get_bins_number(x)
 
 		# Histogramme
 		histnorm = "probability density" if density else None
@@ -181,7 +181,7 @@ class Grapher:
 		fig = go.Figure()
 
 		# Limite des données avec la règle des 3 Sigmas
-		_, limits = self.__get_range(y, limit)
+		_, limits = self._get_range(y, limit)
 		mu, sigma = float(np.mean(y)), float(np.std(y))
 
 		# Tracer une courbe de style "seaborn-like"
@@ -256,7 +256,7 @@ class Grapher:
 
 	##################################################
 	@staticmethod
-	def __get_bins_number(data: np.ndarray, limits=(30, 300)) -> int:
+	def _get_bins_number(data: np.ndarray, limits=(30, 300)) -> int:
 		"""
 		Calcule un nombre de bin adaptatif pour un histogramme.
 
@@ -271,7 +271,7 @@ class Grapher:
 
 	##################################################
 	@staticmethod
-	def __get_range(data: np.ndarray, limit) -> tuple[np.ndarray, list[float]]:
+	def _get_range(data: np.ndarray, limit) -> tuple[np.ndarray, list[float]]:
 		"""
 		Calcule les limites du graphique avec la règle des 3 sigmas et ajuste le tableau si nécessaire.
 
@@ -281,8 +281,8 @@ class Grapher:
 		"""
 		mu, sigma = float(np.mean(data)), float(np.std(data))
 		if limit and sigma > 0:
-			limits = [mu - 3 * sigma, mu + 3 * sigma]  # .					   Limite théoriques des datas
-			data = data[(data >= limits[0]) & (data <= limits[1])]  # .		   Suppression des datas au dela des limites
+			limits = [mu - 3 * sigma, mu + 3 * sigma]  # .											 Limites théoriques des données
+			data = data[(data >= limits[0]) & (data <= limits[1])]  # .								 Suppression des données au-delà des limites
 			limits = [max(limits[0], min(data)), min(limits[1], max(data))]  # On resserre les limites autour des datas
 		else:
 			limits = [min(data), max(data)]
