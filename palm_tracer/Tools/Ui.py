@@ -183,7 +183,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 		if tips: lbl.setToolTip(tips)  # .							Tooltips collé au label
 
-		# Alignements : gauche | droite | gauche
+		# Alignements : gauche | droite | gauche (si une unité)
 		val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
 		layout.addWidget(lbl, row, 0)
@@ -278,30 +278,30 @@ def make_spin(parent: QWidget | None = None, minimum: int | float = 0, maximum: 
 
 	spin.setContentsMargins(0, 0, 0, 0)  # .											 Suppression des marges
 	spin.setAlignment(Qt.AlignmentFlag.AlignCenter)  # .								 Définir l'alignement au centre.
-	set_spinbox_width(spin)															   # Définition de la largeur maximale
+	set_spin_width(spin)  # .															 Définition de la largeur maximale
 	return spin
 
 
 ##################################################
-def set_spinbox_width(spinbox: QSpinBox | QDoubleSpinBox):
+def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 	"""
 	Ajuste la largeur du widget :class:`QSpinBox` (ou :class:`QDoubleSpinBox`) au nombre de caractères affichables.
 
-	:param spinbox:
+	:param spin:
 	"""
 	# ---- estimation du nombre de caractères ----
-	min_val, max_val = spinbox.minimum(), spinbox.maximum()
+	min_val, max_val = spin.minimum(), spin.maximum()
 	max_abs = max(abs(min_val), abs(max_val))
 	has_sign = min_val < 0
 	char_count = max(1, len(str(int(max_abs))))
 	if has_sign: char_count += 1
-	if isinstance(spinbox, QDoubleSpinBox): char_count += 1 + spinbox.decimals()  # "." + décimales
+	if isinstance(spin, QDoubleSpinBox): char_count += 1 + spin.decimals()  # "." + décimales
 
 	# ---- conversion caractères → pixels ----
-	metrics = QFontMetrics(spinbox.font())
-	# petite marge de confort (boutons up/down, padding) "−" est en général le caractère le plus long en cas de police non uniforme.
+	metrics = QFontMetrics(spin.font())
+	# Petite marge de confort (boutons up/down, padding) "−" est en général le caractère le plus long en cas de police non uniforme.
 	width_px = char_count * metrics.horizontalAdvance("−") + 50
-	spinbox.setFixedWidth(width_px)
+	spin.setFixedWidth(width_px)
 
 
 # ==================================================
@@ -327,6 +327,21 @@ def sync_spin(target: QDoubleSpinBox | QSpinBox, value: float | int):
 	target.blockSignals(True)
 	target.setValue(value)
 	target.blockSignals(False)
+
+
+def update_spin_limits(spin: QDoubleSpinBox | QSpinBox, minimum: float | int | None = None, maximum: float | int | None = None, ):
+	"""
+	Mets à jour les limites de la :class:`QSpinBox` (ou :class:`QDoubleSpinBox`).
+
+	.. note::
+        Qt ajuste automatiquement la valeur courante si elle sort du range.
+
+	:param spin:
+	:param minimum:
+	:param maximum:
+	"""
+	r0, r1 = spin.minimum() if minimum is None else minimum, spin.maximum() if maximum is None else maximum
+	spin.setRange(r0, r1)
 
 
 # ==================================================
