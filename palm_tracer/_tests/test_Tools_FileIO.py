@@ -61,7 +61,7 @@ def test_add_suffix():
 
 ##################################################
 def test_get_timestamp_for_files():
-	"""Test de la fonction get timestamp for files."""
+	"""Vérifie la fonction get timestamp for files."""
 	res = FileIO.get_timestamp_for_files(True)
 	print(f"Timestamp with hour : {res}")
 	res = FileIO.get_timestamp_for_files(False)
@@ -70,19 +70,19 @@ def test_get_timestamp_for_files():
 
 ##################################################
 def test_get_last_file():
-	"""Test de la fonction get_last_file."""
+	"""Vérifie la fonction get_last_file."""
 	res = FileIO.get_last_file(INPUT_DIR, "File", "alpha")
 	print(res)
 	assert res.endswith("File-03.txt"), "Fichier trouvé incorrect"
 	res = FileIO.get_last_file(INPUT_DIR, "File", "time")
-	# L'ordre de création des fichiers de test lors de la copie peut changer, on ne peut faire un vrai assert
-	# assert res.endswith("File-03.txt"), "Fichier trouvé incorrect"
+	# L'ordre de création des fichiers de test lors de la copie peut changer, on ne peut faire un vrai assert.
+	# Assert res.endswith("File-03.txt"), "Fichier trouvé incorrect."
 	print(res)
 
 
 ##################################################
 def test_extract_suffix():
-	"""Test de la fonction extract_suffix."""
+	"""Vérifie la fonction extract_suffix."""
 	res = FileIO.extract_suffix("")
 	assert res == "", f"Suffixe incorrect.\nAttendu : \"\"\tObtenu : {res}"
 
@@ -102,7 +102,7 @@ def test_extract_suffix():
 ##################################################
 @pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_load_dll():
-	"""Test de la fonction load_dll."""
+	"""Vérifie la fonction load_dll."""
 	res = FileIO.load_dll("File")
 	assert res is None, "La Dll n'existe pas, None devrait être retourné."
 	res = FileIO.load_dll("CPU")
@@ -115,13 +115,13 @@ def test_load_dll():
 
 ##################################################
 def test_save_json():
-	""" Test de la fonction save_json. """
+	"""Vérifie la fonction save_json."""
 	FileIO.save_json(f"{OUTPUT_DIR}/test_save_json.json", REF_DICT)
 
 
 ##################################################
 def test_open_json():
-	""" Test de la fonction open_json. """
+	"""Vérifie la fonction open_json."""
 	dictionary = FileIO.open_json(f"{OUTPUT_DIR}/test_save_json.json")
 	assert dictionary == REF_DICT, "Le dictionnaire devrait correspondre à la référence."
 
@@ -131,7 +131,7 @@ def test_open_json():
 # ==================================================
 ##################################################
 def test_open_json_bad_file():
-	""" Test de la fonction open_json avec un fichier inexistant. """
+	"""Vérifie la fonction open_json avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info:
 		dictionary = FileIO.open_json("bad_filename.json")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
@@ -143,13 +143,13 @@ def test_open_json_bad_file():
 
 ##################################################
 def test_save_tif():
-	"""	Test de la fonction save_tif. """
+	"""Vérifie la fonction save_tif."""
 	FileIO.save_tif(REF_STACK, f"{OUTPUT_DIR}/test_save_stack.tif")
 
 
 ##################################################
 def test_save_tif_2d():
-	""" Test de la fonction save_tif avec une image 2D. """
+	"""Vérifie la fonction save_tif avec une image 2D."""
 	FileIO.save_tif(REF_GRADIENT, f"{OUTPUT_DIR}/test_save_stack_2D.tif")
 
 
@@ -158,7 +158,7 @@ def test_save_tif_2d():
 # ==================================================
 ##################################################
 def test_save_tif_bad_stack():
-	""" Test de la fonction save_tif avec une image 1D. """
+	"""Vérifie la fonction save_tif avec une image 1D."""
 	with pytest.raises(ValueError) as exception_info:
 		FileIO.save_tif(REF_GRADIENT[1, :], f"{OUTPUT_DIR}/test_save_stack_1D.tif")
 	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."
@@ -166,7 +166,7 @@ def test_save_tif_bad_stack():
 
 ##################################################
 def test_open_tif():
-	""" Test de la fonction open_tif. """
+	"""Vérifie la fonction open_tif."""
 	stack = FileIO.open_tif(f"{OUTPUT_DIR}/test_save_stack.tif")
 	assert np.allclose(REF_STACK, stack, atol=1), "L'échantillon devrait correspondre à la référence avec une tolérance d'erreur (passage en entier)."
 
@@ -203,7 +203,7 @@ def test_save_png_color():
 
 ##################################################
 def test_save_png_bad_sample():
-	""" Test de la fonction save_png avec un tableau 1D. """
+	"""Vérifie la fonction save_png avec un tableau 1D."""
 	with pytest.raises(ValueError) as exception_info:
 		FileIO.save_png(REF_GRADIENT[1, :], f"{OUTPUT_DIR}/test_save_bad.png")
 	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."

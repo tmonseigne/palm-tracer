@@ -87,7 +87,8 @@ class Settings:
 	def signal_blocked(self) -> AbstractContextManager[Any]:
 		"""
 		Blocage des signaux pour l'intégralité des paramètres.
-		Retourne un context manager utilisable avec `with ...:`.
+
+		:return: Retourne un context manager utilisable avec ``with ...:``.
 		"""
 		# if not self._settings: return nullcontext() # On n'a pas de settings vide
 		# noinspection PyAbstractClass
@@ -99,9 +100,8 @@ class Settings:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -176,7 +176,7 @@ class Settings:
 	##################################################
 	def tostring(self) -> str:
 		"""
-		Retourne une chaîne de caractères correspondant à la liste des settings.
+		Retourne une chaîne de caractères correspondant à la liste des paramètres.
 
 		:return: Une description textuelle des paramètres de PALM Tracer.
 		"""

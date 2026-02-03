@@ -1,9 +1,8 @@
 """
 Module contenant les fonctions de traitement de PALM.
 
-.. todo::
-	Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments et
-	filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
+.. todo:: Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments
+		  et filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
 """
 
 from dataclasses import dataclass, field
@@ -71,7 +70,7 @@ class PALMTracer:
 
 	##################################################
 	def get_tracks_key(self) -> str:
-		"""Clé des trajectoires (filtrée si elle est non vide) et reconnecté si elle est non vide également. """
+		"""Clé des trajectoires (filtrées si le tableau est non vide) et reconnectées si le tableau est non vide également."""
 		if self.df["f_blk"].empty:
 			if self.df["blk"].empty:
 				if self.df["f_trc"].empty:
@@ -82,7 +81,7 @@ class PALMTracer:
 
 	##################################################
 	def get_tracks_compute_key(self) -> list[str]:
-		"""Clé des calculs sur trajectoires (filtrés si non vide). """
+		"""Clé des calculs sur trajectoires (filtrées si le tableau est non vide)."""
 		if self.df["f_MSD"].empty and self.df["f_InD"].empty and self.df["f_Fit"].empty:
 			return ["MSD", "InD", "Fit"]
 		return ["f_MSD", "f_InD", "f_Fit"]
@@ -128,7 +127,7 @@ class PALMTracer:
 			Ui.print_warning("Process non effectué car DLL manquantes.")
 			return
 
-		# Chargement des settings
+		# --- Chargement des paramètres ---
 		self._path = self.settings.batch.get_paths()[0] if path == "" else path  # Parsing du batch
 		settings_filename = FileIO.get_last_file(self._path, "settings")
 		self._suffix = FileIO.extract_suffix(settings_filename)
@@ -150,7 +149,7 @@ class PALMTracer:
 				  ["tracking_InstantD", "InD"], ["tracking_InstantD_filtered", "f_InD"],
 				  ["tracking_Fit", "Fit"], ["tracking_Fit_filtered", "f_Fit"]]
 
-		# Reset result Dataframes
+			# Reset result Dataframes
 		self.reset_result()
 		print(f"\tChargement des fichiers du dossier '{self._path}' avec le timestamp {self._suffix}.")
 		for p in params:
@@ -171,22 +170,22 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le process de PALM selon les éléments en paramètres."""
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process non effectué car DLL manquantes.")
 			return
 
-		# Parsing du batch
+		# --- Parsing du batch ---
 		paths = self.settings.batch.get_paths()
 		stacks = self.settings.batch.get_stacks()
 		if len(stacks) == 0:
 			Ui.print_warning("Aucun fichier.")
 			return
 
-		# Parcours du batch
+		# --- Parcours du batch ---
 		for self._path, self._stack in zip(paths, stacks):
-			# Reset result Dataframes
+			# Réinitialisation des DataFrames de résultats
 			self.reset_result()
 
 			# Logger
@@ -275,7 +274,7 @@ class PALMTracer:
 			else:
 				self._logger.add("Visualisation graphique désactivée.")
 
-			# Lancement de la génération de Galleries
+			# Lancement de la génération de Galeries
 			if self.settings.gallery.active:
 				self._logger.add("Génération de la galerie activée.")
 				self._gallery()
@@ -291,7 +290,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def _localization(self):
-		""" Lance la localisation à partir des settings passés en paramètres. """
+		"""Lance la localisation à partir des paramètres de l'interface."""
 		# Parse settings
 		s = self.settings.localization.get_settings()
 		filters = self.settings.filtering
@@ -326,7 +325,7 @@ class PALMTracer:
 		self.df["trc"].to_csv(f"{self._path}/tracking-{self._suffix}.csv", index=False)
 		self._filter_tracks("trc")
 
-		# La reconnexion ne peut se faire que lors d'un (re)calcul de trajectoire, donc il n'est pas séparer du process initial.
+		# La reconnexion ne peut se faire que lors d'un (re)calcul de trajectoire, donc il n'est pas séparé du process initial.
 		# Le but est d'éviter des erreurs de manipulations de reconnexions succesives instables.
 		if self.settings.tracking["Blinking Reconnection"].active:
 			self._logger.add("\tReconnexion des trajectoires après scintillement.")
@@ -343,7 +342,7 @@ class PALMTracer:
 	##################################################
 	def _tracks_compute(self):
 		"""Lance le tracking à partir des settings passés en paramètres."""
-		df = self.tracks  # Récupère automatiquement le "bon" dataframe (blinking et filtré ou non)
+		df = self.tracks  # Récupère automatiquement le "bon" DataFrame (blinking et filtré ou non)
 		if df.empty:
 			self._logger.add("\tAucune donnée de tracking calculée, aucun calcul supplémentaire ne peut être effectué.")
 			return
@@ -373,11 +372,11 @@ class PALMTracer:
 		self._filter_tracks_compute()
 
 	# ==================================================
-	# endregion Basic Process
+	# endregion Process
 	# ==================================================
 
 	# ==================================================
-	# region Visualization
+	# region Visualisation
 	# ==================================================
 	##################################################
 	def add_color_to_tracks(self, datas: pd.DataFrame, source: str) -> pd.DataFrame:
@@ -412,7 +411,7 @@ class PALMTracer:
 			if self.settings.tracks_compute["Fit"].get_value() == 0: self.settings.tracks_compute["Fit"].set_value(1)
 			self._tracks_compute()  # .			On lance le calcul
 			fit = self.tracks_compute["Fit"]  # On reaffecte le resultat
-		if fit.empty:  # .						Toujours vide (erreur de calcul ou autre, on prend le numéro des trajectoires par défaut)
+		if fit.empty:  # .						Toujours vide (erreur de calcul ou autre, on prend le numéro des trajectoires par défaut).
 			res = res.assign(Color=((res["Track"] - 1) % MAX_UI_16 + 1).astype("UInt16"))
 			return res
 
@@ -443,7 +442,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		""" Lance la creation d'une visualisation haute résolution à partir des settings passés en paramètres. """
+		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		# Parse settings
 		s = self.settings.visualization_hr.get_settings()
 
@@ -473,7 +472,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_graph(self):
-		""" Lance la creation d'une visualisation graphique à partir des settings passés en paramètres. """
+		"""Lance la creation d'une visualisation graphique à partir des paramètres passés en paramètres."""
 		if self.localizations.empty:
 			self._logger.add(f"\tAucune donnée de localisation pour la visualisation de graphiques.")
 			return
@@ -503,7 +502,7 @@ class PALMTracer:
 
 	##################################################
 	def _gallery(self):
-		""" Lance la génération d'une galerie à partir des settings passés en paramètres. """
+		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
 		s = self.settings.gallery.get_settings()
 		if self.localizations.empty:
 			self._logger.add(f"\tAucune donnée de localisation pour la génération d'une galerie.")
@@ -600,12 +599,12 @@ class PALMTracer:
 		"""
 		res = datas.copy()
 		if res.empty: return res
-		f = cast(FilteringT, self.settings.filtering["Tracks"])
-		if isinstance(f["Length"], CheckRangeInt) and f["Length"].active:
-			limits = f["Length"].get_value()
-			counts = res.groupby("Track").size()  # Comptage par trajectoire
+		f = cast(CheckRangeInt, cast(FilteringT, self.settings.filtering["Tracks"])["Length"])  # Linter passage
+		if f.active:
+			limits = f.get_value()
+			counts = res.groupby("Track").size()  # .								  Comptage par trajectoire
 			keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
-			res = res[res["Track"].isin(keep_ids)]  # Filtrage (on garde l'ordre original)
+			res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
 		return res
 
 	##################################################
@@ -616,7 +615,7 @@ class PALMTracer:
 
 		:param tracks: DataFrame de trajectoires
 		:param msd: DataFrame de calcul des MSD
-		:param instant_d: DataFrame de calcul de la diffusion instantannée
+		:param instant_d: DataFrame de calcul de la diffusion instantanée
 		:param fit: DataFrame de calcul de l'ajustement
 		:return: DataFrames filtrés.
 		"""
@@ -631,15 +630,17 @@ class PALMTracer:
 		# ----- Base : tous les IDs présents dans la référence -----
 		keep_ids: set = set(o_trc["Track"].unique().tolist())
 		# ----- Filtre Longueur -----
-		if isinstance(f["Length"], CheckRangeInt) and f["Length"].active:
-			limits_l = f["Length"].get_value()
+		f_tmp = cast(CheckRangeInt, f["Length"])
+		if f_tmp.active:
+			limits_l = f_tmp.get_value()
 			counts = o_trc.groupby("Track").size()
 			ok_len_ids = set(counts.index[(limits_l[0] <= counts) & (counts <= limits_l[1])].tolist())
 			keep_ids &= ok_len_ids  # intersection sur des sets d'IDs
 
 		# ----- Filtre sur Instant D -----
-		if isinstance(f["Instant D"], CheckRangeFloat) and f["Instant D"].active and not o_ind.empty:
-			limits_d = f["Instant D"].get_value()
+		f_tmp = cast(CheckRangeInt, f["Instant D"])
+		if f_tmp.active and not o_ind.empty:
+			limits_d = f_tmp.get_value()
 
 			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]  # .					 Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_ind.empty:
@@ -664,7 +665,7 @@ class PALMTracer:
 			o_fit = o_fit[o_fit["Track"].isin(keep_ids)]  # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_fit.empty:
 				filters = [
-						# Quelque soit le Fit
+						# Quel que soit l'ajustement.
 						[f["D Coeff"], "D(0) (μm²/s)"],
 						# Fit Puissance
 						[f["Alpha"], "Alpha"],
