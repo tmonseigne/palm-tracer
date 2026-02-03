@@ -22,7 +22,7 @@ from qtpy.QtGui import QFontMetrics
 from qtpy.QtWidgets import QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QSpinBox, QVBoxLayout, QWidget
 
 # ==================================================
-# region Constants
+# region Constantes
 # ==================================================
 # Style pour une ligne d'information
 STYLESHEET_INFO: str = "color: #666666; font-style: italic; padding: 2px;"
@@ -38,7 +38,7 @@ STYLESHEET_GENERAL: str = """
 			QPushButton:disabled { color: #999; background: #fafafa; }
 			"""
 
-# Configuration par défaut de l'interface Plotly opur les différents standalone.
+# Configuration par défaut de l'interface Plotly pour les différentes fenêtres autonomes.
 CONFIG_PLOTLY: dict[str, Any] = {
 		"responsive":             True,
 		"displayModeBar":         True,
@@ -47,16 +47,16 @@ CONFIG_PLOTLY: dict[str, Any] = {
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
 		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
 
-# Espace par défaut de l'interface (padding, marge...).
+# Espace par défaut de l'interface (espacement interne, marge...).
 COMMON_SPACE: int = 5
 
 
 # ==================================================
-# endregion Constants
+# endregion Constantes
 # ==================================================
 
 # ==================================================
-# region UI Build
+# region Construction de l'interface
 # ==================================================
 ##################################################
 def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0):
@@ -85,7 +85,7 @@ def init_layout(layout: QLayout, space: int = COMMON_SPACE, margin: int = COMMON
 	"""
 	Configure un layout avec des marges et un espacement uniformes.
 
-	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-layouts.
+	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-calques.
 
 	:param layout: Layout à configurer (ex: :class:`QVBoxLayout`, :class:`QGridLayout`, etc.).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
@@ -105,7 +105,7 @@ def make_tab(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: i
 
 	L'onglet est représenté par un :class:`QWidget` et contient un :class:`QVBoxLayout` configuré avec des marges et un espacement uniformes.
 
-	:param parent: Parent Qt du widget onglet (peut être ``None`` si défini plus tard).
+	:param parent: Parent Qt du widget onglet (peut-être ``None`` si définie plus tard).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``COMMON_SPACE``.
 
@@ -122,8 +122,8 @@ def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMO
 	"""
 	Crée un :class:`QGroupBox` avec un layout vertical configuré.
 
-	:param parent: Parent Qt du group box (peut être ``None`` si défini plus tard).
-	:param name: Titre affiché dans l'entête du group box.
+	:param parent: Parent Qt du group box (peut-être ``None`` si définie plus tard).
+	:param name: Titre affiché dans l'en-tête du group box.
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``COMMON_SPACE``.
 
@@ -141,12 +141,12 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- labels alignés à droite et centrés verticalement ;
+		- libellés alignés à gauche et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
 
-	:param parent: Parent Qt du layout (peut être ``None`` si défini plus tard).
+	:param parent: Parent Qt du layout (peut-être ``None`` si définie plus tard).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``COMMON_SPACE``.
 
@@ -170,8 +170,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements:
-		Dictionnaire décrivant les lignes à afficher.
+	:param elements: Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -195,7 +194,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 	layout.addWidget(title_lbl, 0, 0, 1, size)  # .					Titre
 	layout.addWidget(make_horizontal_separator(), 1, 0, 1, size)  # Séparateur horizontal
 
-	# Colonnes fixes : label | value | unit. On force la colonne "value" à s’étendre, pour garder l’alignement propre.
+	# Colonnes fixes : label | value | unit. On force la colonne "value" à s'étendre, pour garder l'alignement propre.
 	layout.setColumnStretch(0, 0)  # .								Libellé
 	layout.setColumnStretch(1, 1)  # .								Valeur (s'étire)
 	if size == 3:    layout.setColumnStretch(2, 0)  # .				Unité
@@ -241,7 +240,7 @@ def make_path_label(value: str = "", parent: QWidget | None = None) -> QLabel:
 
 
 ##################################################
-def update_path_label(lbl: QLabel, path: Path):
+def update_path_label(lbl: QLabel, path: str | Path):
 	"""
 	Met à jour un label de chemin avec un nouvel objet :class:`pathlib.Path`.
 
@@ -250,6 +249,7 @@ def update_path_label(lbl: QLabel, path: Path):
 	:param lbl: Label à mettre à jour.
 	:param path: Chemin à afficher.
 	"""
+	path = Path(path)
 	lbl.setText(path.name)
 	lbl.setToolTip(str(path))
 
@@ -286,7 +286,7 @@ def make_horizontal_separator(color: str = "#B0B0B0") -> QFrame:
 
 ##################################################
 def make_spin(parent: QWidget | None = None, minimum: int | float = 0, maximum: int | float = 1,
-			  step: int | float = 1, value: int | float = 0, decimals: int = 0, buttons: bool = True) -> QDoubleSpinBox | QSpinBox:
+			  step: int | float = 1, value: int | float = 0, decimals: int = 0, buttons: bool = True) -> QSpinBox | QDoubleSpinBox:
 	"""
 	Crée une :class:`QSpinBox` ou :class:`QDoubleSpinBox` configurée de manière compacte.
 
