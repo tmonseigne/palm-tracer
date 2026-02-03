@@ -18,13 +18,15 @@ class SplineFit(BaseSettingGroup):
 	Attributs :
 		- **Sensor** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Sélection du type de capteur (par défaut : `EMCCD`).
 		- **sCMOS Variance Map** (:class:`BrowseFile <palm_tracer.Settings.Types.BrowseFile.BrowseFile>`) : Fichier de calibration du capteur sCMOS.
-		- **Calibration File** (:class:`BrowseFile <palm_tracer.Settings.Types.BrowseFile>`) : Fichier de calibration de la PSF (calculé à partir de SMAP.
+		- **Calibration File** (:class:`BrowseFile <palm_tracer.Settings.Types.BrowseFile.BrowseFile>`) :
+		  Fichier de calibration de la PSF (calculé à partir de SMAP).
 	"""
 
 	label: str = "Spline Fit"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"Sensor":       [Combo, ["Sensor", 0, ["EMCCD", "sCMOS"]]],
-			"Variance Map": [BrowseFile, ["sCMOS Variance Map", ""]],
-			"File":         [BrowseFile, ["Calibration File", ""]],
+			"Sensor":       [Combo, ["Sensor", "", 0, ["EMCCD", "sCMOS"]]],
+			"Variance Map": [BrowseFile, ["sCMOS Variance Map", "", ""]],
+			"File":         [BrowseFile, ["Calibration File", "", ""]],
 			}
+	"""Définition des paramètres du groupe et de leur configuration."""

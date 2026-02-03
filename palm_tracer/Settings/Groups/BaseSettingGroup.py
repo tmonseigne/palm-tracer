@@ -8,16 +8,16 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, cast, Optional, Union
 
 from qtpy import QT_API
-from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QCheckBox, QFormLayout, QLabel, QWidget
 
 from palm_tracer.Settings.Types import BaseSettingType
+from palm_tracer.Tools import Ui
 
-if QT_API.startswith("pyqt"):  # pragma: no cover - dépend de l'environnement
+if QT_API.startswith("pyqt"):  # . 	pragma: no cover - dépend de l'environnement
 	from qtpy import sip  # .		dispo quand le binding est PyQt
 
 	_IS_PYQT = True
-else:						   # pragma: no cover - dépend de l'environnement
+else:  # .							pragma: no cover - dépend de l'environnement
 	import shiboken6  # .			dispo quand le binding est PySide6
 
 	_IS_PYQT = False
@@ -41,12 +41,13 @@ class BaseSettingGroup:
 		- **_body** (:class:`QWidget`) : Corps du groupe (encapsulé dans un QWidget pour avoir un Hide/Show disponible).
 	"""
 
-	_active: bool = field(init=False, default=False)
-	"""État du groupe (activé ou non)."""
 	label: str = field(init=False, default="Base Setting Group")
 	"""Nom du Groupe."""
 	setting_list = dict[str, list[Union["BaseSettingGroup", BaseSettingType, Any]]]()
 	"""Liste des settings du groupe."""
+
+	_active: bool = field(init=False, default=False)
+	"""État du groupe (activé ou non)."""
 	_inner_groups = list[str]()
 	"""Liste des sous-groupes de settings du groupe."""
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
@@ -65,9 +66,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	# ==================================================
-	# region Initialization
-	# ==================================================
 	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
@@ -85,8 +83,7 @@ class BaseSettingGroup:
 		"""Initialise l'interface utilisateur."""
 		# Base
 		self._widget = QWidget()
-		layout = QFormLayout(self._widget)
-		layout.setAlignment(Qt.AlignmentFlag.AlignTop)  # Définir l'alignement du calque en haut.
+		layout = Ui.make_form(self._widget)
 
 		# Title Row
 		self._title = QLabel(f"{self.label}")
@@ -101,10 +98,11 @@ class BaseSettingGroup:
 		# Settings part (must be managed by the derived class.)
 		self._body = QWidget()
 		body = QFormLayout(self._body)
-		body.setContentsMargins(20, 0, 0, 0)  # Léger décalage.
+		body.setContentsMargins(5, 0, 0, 0)  # Léger décalage.
 		for key, setting in self._settings.items():
 			if isinstance(setting, BaseSettingGroup): body.addRow(setting.widget)
-			else: body.addRow(setting.layout)
+			else: setting.attach_to_form(body)
+
 		layout.addRow(self._body)
 
 		self._widget.setLayout(layout)
@@ -115,47 +113,7 @@ class BaseSettingGroup:
 	##################################################
 	def reset(self):
 		"""Remet les valeurs par défaut des paramètres."""
-		for _, setting in self._settings.items():
-			setting.reset()
-
-	# ==================================================
-	# region Signals
-	# ==================================================
-	##################################################
-	def connect(self, f: Any):
-		"""
-		Connecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à connecter.
-		"""
-		for _, setting in self._settings.items(): setting.connect(f)
-
-	##################################################
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
-		"""
-		Déconnecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à déconnecter.
-		:return: Nombre de slots déconnectés.
-		"""
-		for _, setting in self._settings.items(): setting.disconnect(f)
-
-	##################################################
-	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
-		if not self._settings: return nullcontext()
-
-		stack = ExitStack()
-		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
-		return stack
-
-	# ==================================================
-	# endregion Signals
-	# ==================================================
-
-	# ==================================================
-	# endregion Initialization
-	# ==================================================
+		for _, setting in self._settings.items(): setting.reset()
 
 	# ==================================================
 	# endregion Initialisation
@@ -291,9 +249,6 @@ class BaseSettingGroup:
 			except RuntimeError: pass
 			self._checkbox = None
 
-			# Ajouter des espaces au nom du groupe pour conserver à minima l'alignement, oui et non à voir.
-			# self._title.setText(f"       {self.label}")
-
 	##################################################
 	def remove_header(self):
 		"""Active toujours le groupe et supprime la partie header de l'interface."""
@@ -312,18 +267,17 @@ class BaseSettingGroup:
 		# Suppression du header
 		if self.is_valid(hdr) and self.is_valid(self._widget):
 			try:
-				layout = self._widget.layout()  # .		  Récupérer le layout principal (QFormLayout)
-				if isinstance(layout, QFormLayout):  # pragma: no cover (toujours vrai)
-					row = self._find_form_row_of_widget(layout, hdr)
-					if row >= 0: layout.removeRow(row)  # Suppression sûre
+				layout = cast(QFormLayout, self._widget.layout())  # .		   Récupérer le layout principal (QFormLayout)
+				row = self._find_form_row_of_widget(layout, hdr)  # .		   Récupération de la ligne
+				if row >= 0: layout.removeRow(row)  # .						   Suppression sûre
 				hdr.setParent(None)  # .									   Supprime la parenté
 				hdr.deleteLater()  # .										   Détruire le titre
 			except RuntimeError: pass  # .									   Si déjà retirée
 			self._header = None
 
 		# Suppression de la marge
-		body_layout = self._body.layout()  # .												   Récupérer le layout du widget _body
-		if isinstance(body_layout, QFormLayout): body_layout.setContentsMargins(0, 0, 0, 0)  # pragma: no cover (toujours vrai, Aucune marge)
+		body_layout = cast(QFormLayout, self._body.layout())  # .			   Récupérer le layout du widget _body
+		body_layout.setContentsMargins(0, 0, 0, 0)
 
 	# ==================================================
 	# region Parsing
@@ -377,5 +331,36 @@ class BaseSettingGroup:
 	# ==================================================
 
 	# ==================================================
-	# endregion IO
+	# endregion Parsing
 	# ==================================================
+
+	# ==================================================
+	# region Signals
+	# ==================================================
+	##################################################
+	def connect(self, f: Any):
+		"""
+		Connecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à connecter.
+		"""
+		for _, setting in self._settings.items(): setting.connect(f)
+
+	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+		"""
+		Déconnecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		for _, setting in self._settings.items(): setting.disconnect(f)
+
+	##################################################
+	def signal_blocked(self) -> AbstractContextManager[Any]:
+		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
+		if not self._settings: return nullcontext()
+
+		stack = ExitStack()
+		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
+		return stack
