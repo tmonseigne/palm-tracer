@@ -6,6 +6,7 @@ Ce module regroupe diverses fonctions pour la gestion et la manipulation de fich
 
 import ctypes
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -24,7 +25,7 @@ DLL_PATH = Path(__file__).parent.parent / "DLL"
 
 
 # ==================================================
-# region File Management
+# region Gestion des fichiers
 # ==================================================
 ##################################################
 def add_extension(filename: str, extension: str) -> str:
@@ -107,11 +108,13 @@ def extract_suffix(filename: str | Path, separator: str = "-") -> str:
 ##################################################
 def load_dll(name: str) -> Optional[ctypes.CDLL]:
 	"""Charge une DLL, si elle existe."""
-	dll_filename = DLL_PATH / f"PALMTracer_{name}.dll"
+	ext = "dll" if sys.platform.startswith("win") else "dylib" if sys.platform == "darwin" else "so"
+	path = DLL_PATH / f"PALMTracer_{name}.{ext}"
+
 	try:
-		return ctypes.cdll.LoadLibrary(str(dll_filename.resolve()))
+		return ctypes.cdll.LoadLibrary(str(path.resolve()))  # Resolve permet d'assurer un chemin absolu et non relatif (pour des DLL ça peut être vital).
 	except OSError as e:
-		Ui.print_warning(f"Impossible de charger la DLL '{dll_filename}':\n\t{e}")
+		Ui.print_warning(f"Impossible de charger la DLL '{path.name}':\n\t{e}")
 		return None
 
 
@@ -180,15 +183,14 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIF à ouvrir.
-	:return: Tableau 3D contenant les données TIF.
+	:param filename: Chemin du fichier TIFF à ouvrir.
+	:return: Tableau 3D contenant les données TIFF.
 
-	.. note::
-		Attention les données doivent rester telle quelle pour le transfert à la DLL.
-		Aucun cast en float ne doit être fait.
+	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
-	if not path.is_file(): raise OSError(f'Le fichier "{path}" est introuvable.')
+	if not path.is_file():
+		raise OSError(f'Le fichier "{path}" est introuvable.')
 	res = tiff.imread(str(path))  # .									 Lecture sans modification du dtype
 	if not res.flags["C_CONTIGUOUS"]: res = np.ascontiguousarray(res)  # Garantit contiguïté sans copie si déjà C-contiguous
 	return res
@@ -210,9 +212,10 @@ def save_png(image: np.ndarray, filename: str | Path, normalization: bool = True
 
 	:param image: Tableau contenant l'image 2D.
 	:param filename: Nom du fichier TIF de sortie.
-	:param normalization: Normalize l'image avant enregistrement.
+	:param normalization: Normalise l'image avant enregistrement.
 	"""
-	if not (2 <= image.ndim <= 3): raise ValueError("L'image doit être en 2D (niveaux de gris) ou 3D (RGB).")
+	if not (2 <= image.ndim <= 3):
+		raise ValueError("L'image doit être en 2D (niveaux de gris) ou 3D (RGB).")
 	if normalization:
 		min_val, max_val = image.min(), image.max()
 		if max_val > min_val: image = ((image - min_val) / (max_val - min_val) * 255).astype(np.uint8)
@@ -271,7 +274,8 @@ def open_calibration_mat(filename: str | Path) -> dict[str, Any]:
 	:return: Dictionnaire contenant les éléments utiles.
 	"""
 	path = Path(filename)
-	if not path.is_file(): raise OSError(f'Le fichier de calibration "{path}" est introuvable.')
+	if not path.is_file():
+		raise OSError(f'Le fichier de calibration "{path}" est introuvable.')
 
 	calibration = io.loadmat(str(path))
 	cspline = calibration["SXY"]["cspline"][0, 0]  # .			   Élément cspline
