@@ -79,7 +79,7 @@ def test_widget_reset_layer(make_napari_viewer, capsys, qtbot):
 	assert "INFO: Loaded" in out
 	my_widget._reset_layer()  # .											   Remise à 0 des calques sans changement.
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
@@ -87,7 +87,6 @@ def test_widget_reset_layer(make_napari_viewer, capsys, qtbot):
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
-@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_widget_get_actual_image(make_napari_viewer, capsys, qtbot):
 	"""Test de récupération d'image."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)
@@ -100,7 +99,7 @@ def test_widget_get_actual_image(make_napari_viewer, capsys, qtbot):
 	assert my_widget._get_actual_image(-100) is None, "Une image hors limite a été récupéré."  # Récupération d'une image hors limite
 	assert my_widget._get_actual_image(100) is None, "Une image hors limite a été récupéré."  # .Récupération d'une image hors limite
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
@@ -144,7 +143,7 @@ def test_widget_add_detection_layers(make_napari_viewer, capsys, qtbot):
 	my_widget._add_preview_layers()
 	qtbot.waitUntil(lambda: "Points Future" in layers, timeout=5000)
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
@@ -152,7 +151,6 @@ def test_widget_add_detection_layers(make_napari_viewer, capsys, qtbot):
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
-@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_widget_preview(make_napari_viewer, capsys, qtbot):
 	"""Test click sur le bouton preview."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)
@@ -217,7 +215,7 @@ def test_widget_roi_filter_layer(make_napari_viewer, capsys, qtbot):
 	filter_y.active = False  # .									On désactive le filtre sur Y (l'image est à nouveau supprimé).
 	qtbot.waitUntil(lambda: l_name not in layers, timeout=5000)  # .Attente : Il supprime le calque.
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
@@ -225,7 +223,6 @@ def test_widget_roi_filter_layer(make_napari_viewer, capsys, qtbot):
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
-@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_widget_auto_threshold(make_napari_viewer, capsys, qtbot):
 	"""Test click sur le bouton auto_threshold."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)
@@ -250,7 +247,6 @@ def test_widget_auto_threshold(make_napari_viewer, capsys, qtbot):
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
-@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_widget_thread_process(make_napari_viewer, capsys, qtbot):
 	"""Test click sur le bouton process."""
 	if os.path.exists(SETTINGS_FILE): os.remove(SETTINGS_FILE)
@@ -273,7 +269,7 @@ def test_widget_thread_process(make_napari_viewer, capsys, qtbot):
 	my_widget._thread_process(my_widget._auto_threshold)  # .			Appel de la méthode auto threshold mais impossible de l'executer dans ce contexte.
 	qtbot.waitUntil(lambda: not my_widget._processing, timeout=5000)  # Attente : que le thread soit terminé
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
@@ -281,7 +277,6 @@ def test_widget_thread_process(make_napari_viewer, capsys, qtbot):
 
 ##################################################
 @pytest.mark.skipif(is_headless(), reason="Napari/VisPy/QT causes segfault in headless macOS and Unix.")
-@pytest.mark.skipif(is_not_dll_friendly(), reason="DLL uniquement sur Windows")
 def test_widget_after_close(make_napari_viewer, capsys, qtbot):
 	viewer = make_napari_viewer()
 	my_widget = PALMTracerWidget(viewer)
@@ -291,7 +286,7 @@ def test_widget_after_close(make_napari_viewer, capsys, qtbot):
 	my_widget._preview()
 	my_widget._auto_threshold()
 
-	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers on été touché.
+	try:  # Avec Napari sur les CI ça peut faire n'importe quoi à la fermeture si les layers ont été touché.
 		my_widget.prepare_teardown()
 		viewer.close()
 	except Exception as e: pass
