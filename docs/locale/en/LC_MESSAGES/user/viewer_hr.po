@@ -1,0 +1,252 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-23 14:43+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../user/viewer_hr.rst:2
+msgid "Visionneuse haute résolution"
+msgstr "High-resolution viewer"
+
+#: ../../user/viewer_hr.rst:7
+msgid "Lancement"
+msgstr "Launch"
+
+#: ../../user/viewer_hr.rst:9
+msgid "Dans l'onglet :guilabel:`Visualization` de PALM Tracer, cliquez sur :guilabel:`HR Viewer`. Vous pouvez aussi ouvrir la visionneuse depuis :menuselection:`Plugins --> PALM Tracer --> HR Viewer`."
+msgstr "In PALM Tracer's :guilabel:`Visualization` tab, click :guilabel:`HR Viewer`. You can also open it from :menuselection:`Plugins --> PALM Tracer --> HR Viewer`."
+
+#: ../../user/viewer_hr.rst:12
+msgid "Lancement de la visionneuse."
+msgstr "Launching the viewer."
+
+#: ../../user/viewer_hr.rst:18
+msgid "Bouton de lancement de la visionneuse"
+msgstr "Viewer launch button"
+
+#: ../../user/viewer_hr.rst:21
+msgid "Organisation de l'interface"
+msgstr "Interface organization"
+
+#: ../../user/viewer_hr.rst:23
+msgid "À gauche, sélectionnez les calques à afficher. :guilabel:`Visualization` contient l'image reconstruite. Au centre, zoomez, ajustez le contraste ou parcourez les plans avec le curseur de dimensions de Napari. À droite, :guilabel:`Information` indique les résultats chargés, :guilabel:`Source` configure la reconstruction et :guilabel:`Filters` règle la sélection."
+msgstr "On the left, choose which layers to show. :guilabel:`Visualization` contains the reconstructed image. In the center, zoom, adjust contrast or browse frames with the Napari dimension slider. On the right, :guilabel:`Information` shows the loaded results, :guilabel:`Source` configures the reconstruction, and :guilabel:`Filters` controls which results are included."
+
+#: ../../user/viewer_hr.rst:28
+msgid "Calques et points filtrés"
+msgstr "Layers and filtered points"
+
+#: ../../user/viewer_hr.rst:30
+msgid "En mode :guilabel:`2D` avec des localisations filtrées et des billes extraites, affichez :guilabel:`Points`, :guilabel:`Points Filtered` et :guilabel:`Beads`. Par défaut, les localisations retenues sont en vert, les localisations écartées en rouge et les billes fiduciaires en orange. Pour afficher les trajectoires, utilisez le calque :guilabel:`Tracks`."
+msgstr "In :guilabel:`2D` mode, after filtering localizations and extracting beads, show :guilabel:`Points`, :guilabel:`Points Filtered` and :guilabel:`Beads`. By default, retained localizations are green, excluded localizations are red, and fiducial beads are orange. To show tracks, use the :guilabel:`Tracks` layer."
+
+#: ../../user/viewer_hr.rst:39
+msgid "Capture du panneau des calques du HR Viewer à venir."
+msgstr "Screenshot of the HR Viewer layers panel to come."
+
+#: ../../user/viewer_hr.rst:44
+msgid "Panneau des calques"
+msgstr "Layers panel"
+
+#: ../../user/viewer_hr.rst:46
+msgid "Vue agrandie des localisations retenues, écartées et d'une bille fiduciaire à venir."
+msgstr "Close-up of retained and excluded localizations and a fiducial bead to come."
+
+#: ../../user/viewer_hr.rst:51
+msgid "Localisations retenues, localisations écartées et bille fiduciaire"
+msgstr "Retained localizations, excluded localizations and a fiducial bead"
+
+#: ../../user/viewer_hr.rst:54
+msgid "Ouvrir des résultats"
+msgstr "Open results"
+
+#: ../../user/viewer_hr.rst:56
+msgid "La visionneuse ouverte depuis PALM Tracer partage les résultats du widget principal. Vous pouvez aussi déposer une pile :file:`.tif`, :file:`.tiff` ou :file:`.stk` dans sa fenêtre pour charger les derniers résultats enregistrés pour cette pile."
+msgstr "When opened from PALM Tracer, the viewer shares the main widget's results. You can also drop a :file:`.tif`, :file:`.tiff` or :file:`.stk` stack into the viewer to load the latest results saved for that stack."
+
+#: ../../user/viewer_hr.rst:59
+msgid "Survolez les compteurs de :guilabel:`Information` pour consulter le détail du filtrage. :guilabel:`Open results folder` ouvre le dossier sur disque."
+msgstr "Hover over the :guilabel:`Information` counts to see the filtering details. :guilabel:`Open results folder` opens the folder on disk."
+
+#: ../../user/viewer_hr.rst:61
+msgid "Infobulle du compteur Localizations indiquant les pourcentages de localisations retenues et écartées."
+msgstr "Tooltip for the Localizations count showing the percentages of retained and excluded localizations."
+
+#: ../../user/viewer_hr.rst:67
+msgid "Détail du filtrage des localisations au survol"
+msgstr "Localization filtering details shown on hover"
+
+#: ../../user/viewer_hr.rst:70
+msgid "Choisir le rendu"
+msgstr "Choose a rendering mode"
+
+#: ../../user/viewer_hr.rst:72
+msgid "Dans le groupe :guilabel:`Source`, choisissez un mode dans :guilabel:`Dimension`. En :guilabel:`2D`, choisissez aussi :guilabel:`Localization` ou :guilabel:`Tracks`. La liste :guilabel:`Source` détermine la grandeur à représenter. Par exemple, :guilabel:`Count` compte les localisations par pixel du rendu et :guilabel:`Track ID` distingue les trajectoires par leur identifiant."
+msgstr "In the :guilabel:`Source` group, choose a :guilabel:`Dimension` mode. In :guilabel:`2D`, also select :guilabel:`Localization` or :guilabel:`Tracks`. The :guilabel:`Source` list determines what to render. For example, :guilabel:`Count` counts localizations per rendered pixel and :guilabel:`Track ID` distinguishes tracks by their identifier."
+
+#: ../../user/viewer_hr.rst:80
+msgid "Mode"
+msgstr ""
+
+#: ../../user/viewer_hr.rst:81
+msgid "Données"
+msgstr "Data"
+
+#: ../../user/viewer_hr.rst:82
+msgid "Résultat"
+msgstr "Output"
+
+#: ../../user/viewer_hr.rst:83 ../../user/viewer_hr.rst:108
+msgid ":guilabel:`2D`"
+msgstr ""
+
+#: ../../user/viewer_hr.rst:84
+msgid "Localisations ou trajectoires"
+msgstr "Localizations or tracks"
+
+#: ../../user/viewer_hr.rst:85
+msgid "Une image dans le plan XY."
+msgstr "An image in the XY plane."
+
+#: ../../user/viewer_hr.rst:86 ../../user/viewer_hr.rst:116
+msgid ":guilabel:`Z-Stack`"
+msgstr ""
+
+#: ../../user/viewer_hr.rst:87 ../../user/viewer_hr.rst:90
+msgid "Localisations avec Z"
+msgstr "Localizations with Z coordinates"
+
+#: ../../user/viewer_hr.rst:88
+msgid "Une pile de coupes en profondeur. :guilabel:`Z Step (nm)` fixe l'écart entre les plans."
+msgstr "A stack of slices at different depths. :guilabel:`Z Step (nm)` sets the spacing between slices."
+
+#: ../../user/viewer_hr.rst:89 ../../user/viewer_hr.rst:124
+msgid ":guilabel:`3D Rotation`"
+msgstr ""
+
+#: ../../user/viewer_hr.rst:91
+msgid "Une suite de projections d'un tour complet. :guilabel:`Axis` choisit l'axe et :guilabel:`Frames` le nombre d'images du tour."
+msgstr "A sequence of projections covering one full rotation. :guilabel:`Axis` selects the rotation axis and :guilabel:`Frames` sets the number of images per turn."
+
+#: ../../user/viewer_hr.rst:92 ../../user/viewer_hr.rst:132
+msgid ":guilabel:`Track Stack`"
+msgstr ""
+
+#: ../../user/viewer_hr.rst:93
+msgid "Trajectoires"
+msgstr "Tracks"
+
+#: ../../user/viewer_hr.rst:94
+msgid "Une animation par plan de l'acquisition. Réglez la tête et la traînée avec :guilabel:`Head Size`, :guilabel:`Tail Width` et :guilabel:`Tail Length`. :guilabel:`Raw in Background` montre l'image brute en fond."
+msgstr "A frame-by-frame animation of the acquisition. Set the head and tail using :guilabel:`Head Size`, :guilabel:`Tail Width` and :guilabel:`Tail Length`. :guilabel:`Raw in Background` displays the raw image behind the tracks."
+
+#: ../../user/viewer_hr.rst:96
+msgid "Les trois premiers rendus utilisent le même atome simulé avec :guilabel:`Gaussian Mode`. Le mode :guilabel:`Track Stack` suit une trajectoire simulée en spirale."
+msgstr "The first three renderings use the same simulated atom with :guilabel:`Gaussian Mode`. :guilabel:`Track Stack` follows a simulated spiral trajectory."
+
+#: ../../user/viewer_hr.rst:103
+msgid "Atome simulé en 2D. Les localisations forment des anneaux concentriques dans le plan XY."
+msgstr "Simulated atom in 2D. The localizations form concentric rings in the XY plane."
+
+#: ../../user/viewer_hr.rst:110
+msgid "Coupe centrale de l'atome simulé. Les anneaux extérieurs sont moins visibles que dans le rendu 2D."
+msgstr "Central slice of the simulated atom. The outer rings are less visible than in the 2D rendering."
+
+#: ../../user/viewer_hr.rst:118
+msgid "Projection oblique de l'atome simulé pendant la rotation."
+msgstr "Oblique projection of the simulated atom during rotation."
+
+#: ../../user/viewer_hr.rst:126
+msgid "Trajectoire en spirale avec une tête circulaire claire et une traînée qui s'estompe."
+msgstr "Spiral trajectory with a bright circular head and a fading tail."
+
+#: ../../user/viewer_hr.rst:135
+msgid "Trajectoires sur fond brut"
+msgstr "Tracks over the raw image"
+
+#: ../../user/viewer_hr.rst:137
+msgid "En mode :guilabel:`Track Stack`, activez :guilabel:`Raw in Background` pour superposer les trajectoires aux images d'origine. Choisissez une palette dans :guilabel:`Color Map` pour distinguer les trajectoires sur le fond, puis cliquez sur :guilabel:`Generate`."
+msgstr "In :guilabel:`Track Stack` mode, enable :guilabel:`Raw in Background` to overlay tracks on the original frames. Choose a :guilabel:`Color Map` that makes the tracks stand out against the background, then click :guilabel:`Generate`."
+
+#: ../../user/viewer_hr.rst:140
+msgid "Trajectoire rouge d’une particule dont le spot lumineux se détache sur un fond gris bruité et pixélisé."
+msgstr "A red particle trajectory with a bright spot against a noisy, pixelated gray background."
+
+#: ../../user/viewer_hr.rst:147
+msgid "Trajectoire HR d’une particule sur une acquisition SPT simulée de 32 × 32 pixels, agrandie 16 fois"
+msgstr "High-resolution trajectory of a particle over a simulated 32 × 32 pixel SPT acquisition, upscaled 16-fold"
+
+#: ../../user/viewer_hr.rst:150
+msgid "Réglages et filtrage"
+msgstr "Settings and filtering"
+
+#: ../../user/viewer_hr.rst:152
+msgid ":guilabel:`Upscaling ratio` règle le nombre de pixels du rendu par pixel d'acquisition sur chaque axe XY. :guilabel:`Auto Crop` resserre le cadrage autour du rendu."
+msgstr ":guilabel:`Upscaling ratio` sets the number of rendered pixels per acquisition pixel along each XY axis. :guilabel:`Auto Crop` tightens the framing around the reconstruction."
+
+#: ../../user/viewer_hr.rst:153
+msgid ":guilabel:`Intensity mode` choisit la combinaison des contributions superposées. Avec :guilabel:`Count`, elles sont toujours additionnées."
+msgstr ":guilabel:`Intensity mode` sets how overlapping contributions are combined. With :guilabel:`Count`, they are always added."
+
+#: ../../user/viewer_hr.rst:154
+msgid "Pour les localisations, :guilabel:`Gaussian Mode` représente chaque point par une gaussienne. Choisissez sa forme avec :guilabel:`Shape`."
+msgstr "For localizations, :guilabel:`Gaussian Mode` renders each point as a Gaussian. Use :guilabel:`Shape` to choose its shape."
+
+#: ../../user/viewer_hr.rst:155
+msgid "Après extraction de billes fiduciaires, :guilabel:`Remove Beads` les exclut du rendu et :guilabel:`Drift Correction` utilise leur mouvement pour corriger la dérive."
+msgstr "Once fiducial beads have been extracted, :guilabel:`Remove Beads` excludes them from the reconstruction and :guilabel:`Drift Correction` uses their motion to correct drift."
+
+#: ../../user/viewer_hr.rst:157
+msgid "Dans :guilabel:`Filters`, cochez les critères et cliquez sur :guilabel:`Update`."
+msgstr "In :guilabel:`Filters`, select the criteria and click :guilabel:`Update`."
+
+#: ../../user/viewer_hr.rst:159
+msgid "Pour limiter le rendu à une zone, dessinez-la sur le calque :guilabel:`ROI Filter`, puis cochez :guilabel:`ROI` et choisissez son numéro dans :guilabel:`Filters`. Après :guilabel:`Update`, le compteur :guilabel:`Localizations` indique combien de localisations restent dans la zone avec les autres filtres actifs. Le :ref:`manuel <manual_page>` détaille le filtrage par ROI."
+msgstr "To restrict the reconstruction to a region, draw it on the :guilabel:`ROI Filter` layer, then enable :guilabel:`ROI` and select its number in :guilabel:`Filters`. After clicking :guilabel:`Update`, the :guilabel:`Localizations` counter shows how many localizations remain within the region with the other filters active. The :ref:`manual <manual_page>` explains ROI filtering."
+
+#: ../../user/viewer_hr.rst:168
+msgid "Région rectangulaire tracée sur la reconstruction. Le compteur Localizations, le réglage ROI et le bouton Update sont encadrés."
+msgstr "Rectangle drawn over the reconstruction. The Localizations counter, ROI setting and Update button are outlined."
+
+#: ../../user/viewer_hr.rst:173
+msgid "ROI dessinée avant :guilabel:`Update` (6 688 755 localisations retenues)"
+msgstr "ROI drawn before clicking :guilabel:`Update` (6,688,755 localizations retained)"
+
+#: ../../user/viewer_hr.rst:175
+msgid "Reconstruction limitée à la région sélectionnée. Le compteur Localizations mis à jour est encadré."
+msgstr "Reconstruction restricted to the selected region. The updated Localizations counter is outlined."
+
+#: ../../user/viewer_hr.rst:180
+msgid "Rendu limité à la ROI après :guilabel:`Update` (173 859 localisations retenues)"
+msgstr "Reconstruction restricted to the ROI after clicking :guilabel:`Update` (173,859 localizations retained)"
+
+#: ../../user/viewer_hr.rst:183
+msgid "Génération et sauvegarde"
+msgstr "Generation and saving"
+
+#: ../../user/viewer_hr.rst:185
+msgid ":guilabel:`Generate` recalcule le rendu après un changement de réglage. Un changement des résultats chargés actualise aussi la vue."
+msgstr ":guilabel:`Generate` recomputes the rendering after a setting changes. A change in the loaded results also updates the view."
+
+#: ../../user/viewer_hr.rst:187
+msgid ":guilabel:`Save` enregistre la reconstruction recadrée dans le dossier des résultats, en PNG pour :guilabel:`2D` et en TIFF pour les piles et la rotation."
+msgstr ":guilabel:`Save` writes the cropped reconstruction to the results folder, in PNG for :guilabel:`2D` and in TIFF for stacks and rotation."
+
+#: ../../user/viewer_hr.rst:188
+msgid ":guilabel:`Screenshot` enregistre le canevas Napari en PNG, avec les calques visibles, la palette et le contraste courants."
+msgstr ":guilabel:`Screenshot` saves the Napari canvas as a PNG with the visible layers, current colormap and contrast."
+
+#: ../../user/viewer_hr.rst:190
+msgid "Si la reconstruction est vide, vérifiez dans :guilabel:`Information` que la pile et les résultats du type demandé sont chargés."
+msgstr "If the reconstruction is empty, check :guilabel:`Information` to make sure the stack and the requested result type are loaded."

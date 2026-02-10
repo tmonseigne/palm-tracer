@@ -1,0 +1,88 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-18 16:07+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../algorithm/pipeline.rst:2
+msgid "Pipeline des traitements"
+msgstr "Processing pipeline"
+
+#: ../../algorithm/pipeline.rst:6
+msgid ":guilabel:`Start Processing` lance les étapes ci-dessous selon les réglages du widget principal. Pour tester la localisation sur quelques plans, utilisez d'abord l'aperçu."
+msgstr ":guilabel:`Start Processing` runs the steps below according to the settings in the main widget. Use the preview first to check localization on a few frames."
+
+#: ../../algorithm/pipeline.rst:10
+msgid "Piles et dossier de résultats"
+msgstr "Stacks and results folder"
+
+#: ../../algorithm/pipeline.rst:12
+msgid ":guilabel:`Only one` traite la pile sélectionnée. :guilabel:`Each File separately` traite chaque pile indépendamment. :guilabel:`All in One` concatène les piles dans l'ordre de la liste. Leurs dimensions X et Y doivent correspondre."
+msgstr ":guilabel:`Only one` processes the selected stack. :guilabel:`Each File separately` processes each stack independently. :guilabel:`All in One` concatenates the stacks in list order. Their X and Y dimensions must match."
+
+#: ../../algorithm/pipeline.rst:15
+msgid "Le dossier de résultats porte le suffixe :file:`_PALM_Tracer` (par exemple :file:`stack_PALM_Tracer` pour :file:`stack.tif`). En mode :guilabel:`All in One`, le nom vient du premier fichier de la liste. Chaque traitement associe les sorties à un horodatage partagé par :file:`settings-<horodatage>.json`, :file:`meta-<horodatage>.csv` et :file:`log-<horodatage>.log`."
+msgstr "The results folder has the suffix :file:`_PALM_Tracer` (for example, :file:`stack_PALM_Tracer` for :file:`stack.tif`). In :guilabel:`All in One` mode, the folder is named after the first file in the list. Each run uses the same timestamp for its outputs and for :file:`settings-<timestamp>.json`, :file:`meta-<timestamp>.csv`, and :file:`log-<timestamp>.log`."
+
+#: ../../algorithm/pipeline.rst:21
+msgid "Ordre des calculs et du filtrage"
+msgstr "Processing and filtering order"
+
+#: ../../algorithm/pipeline.rst:23
+msgid "Schéma du pipeline, du chargement des piles aux visualisations, avec les filtres et les fichiers produits."
+msgstr "Pipeline diagram from stack loading to visualization, including filters and output files."
+
+#: ../../algorithm/pipeline.rst:30
+msgid "Les résultats réutilisables figurent au-dessus des calculs. Les fichiers produits figurent en dessous."
+msgstr "Reusable results appear above the processing steps. Output files appear below them."
+
+#: ../../algorithm/pipeline.rst:32
+msgid ":guilabel:`Localization` détecte et ajuste les émetteurs sur chaque plan. Lorsque l'estimation axiale est activée, elle renseigne également Z à partir du modèle d'astigmatisme. **Après la localisation**, le pipeline applique les filtres de localisation activés."
+msgstr ":guilabel:`Localization` detects and fits emitters in each frame. When axial estimation is enabled, it also estimates Z from the astigmatism model. **After localization**, the pipeline applies the enabled localization filters."
+
+#: ../../algorithm/pipeline.rst:34
+msgid ":guilabel:`Beads Extraction` extrait les trajectoires des billes fiduciaires à partir des localisations filtrées si leur tableau est non vide, et des localisations non filtrées dans les autres cas. Le fichier :file:`beads-<horodatage>.csv` sert à la correction de dérive et à l'exclusion des billes dans la reconstruction haute résolution."
+msgstr ":guilabel:`Beads Extraction` extracts fiducial bead tracks from filtered localizations when that table is nonempty and from unfiltered localizations otherwise. The :file:`beads-<timestamp>.csv` file is used to correct drift and exclude beads from the high-resolution reconstruction."
+
+#: ../../algorithm/pipeline.rst:37
+msgid ":guilabel:`Tracking` relie les localisations entre plans en privilégiant lui aussi le tableau filtré s'il est non vide. **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la longueur et le pourcentage de points dans la ROI."
+msgstr ":guilabel:`Tracking` links localizations across frames and also prefers the filtered table when it is nonempty. **After tracking**, the pipeline applies the enabled criteria for frames, track IDs, track length, and the percentage of points in the ROI."
+
+#: ../../algorithm/pipeline.rst:39
+msgid ":guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de longueur aurait écartés. **Après la reconnexion**, le pipeline applique les mêmes critères de filtrage aux trajectoires reconnectées."
+msgstr ":guilabel:`Blinking Reconnection` uses the **unfiltered tracking results**. This lets it link short segments that a length filter would have excluded. **After reconnection**, the pipeline applies the same filtering criteria to the reconnected tracks."
+
+#: ../../algorithm/pipeline.rst:41
+msgid ":guilabel:`Track Analysis` calcule le :term:`MSD <MSD (Mean Squared Displacement)>`, la :term:`diffusion instantanée <Diffusion instantanée>` ou un ajustement du mouvement. Elle cherche successivement un tableau non vide parmi les trajectoires reconnectées et filtrées, les trajectoires reconnectées, le suivi filtré, puis le suivi non filtré. **Après les analyses**, le pipeline applique les critères de filtrage des trajectoires et les filtres activés sur les mesures disponibles, puis conserve les mêmes identifiants de trajectoire dans les tableaux filtrés de suivi et d'analyse."
+msgstr ":guilabel:`Track Analysis` calculates :term:`MSD <MSD (Mean Squared Displacement)>`, :term:`instantaneous diffusion <Diffusion instantanée>`, or a motion fit. It takes the first nonempty table from filtered reconnected tracks, reconnected tracks, filtered tracking results, and unfiltered tracking results, in that order. **After analysis**, the pipeline applies the track filtering criteria and the enabled filters for the available measurements, then retains the same track IDs in the filtered tracking and analysis tables."
+
+#: ../../algorithm/pipeline.rst:46
+msgid ":guilabel:`Gallery`, :guilabel:`Graph` et :guilabel:`HR` génèrent les sorties activées dans :guilabel:`Visualization`."
+msgstr ":guilabel:`Gallery`, :guilabel:`Graph`, and :guilabel:`HR` generate the outputs enabled in :guilabel:`Visualization`."
+
+#: ../../algorithm/pipeline.rst:49
+msgid "Enregistrement des résultats filtrés"
+msgstr "Saving filtered results"
+
+#: ../../algorithm/pipeline.rst:51
+msgid "Les tableaux filtrés sont disponibles en mémoire. Pour les enregistrer en CSV pendant le traitement, cochez :guilabel:`Save filtered` dans :guilabel:`Filtering`. Seuls les tableaux filtrés non vides sont enregistrés, par exemple :file:`localizations_filtered-<horodatage>.csv` ou :file:`tracking_reconnected_filtered-<horodatage>.csv`. Pour la localisation, le suivi et la reconnexion, le filtrage doit avoir réduit le nombre de lignes. Après les analyses, l'écriture des résultats filtrés se déclenche si le nombre de lignes du tableau MSD change."
+msgstr "Filtered tables are available in memory. To save them as CSV files during processing, check :guilabel:`Save filtered` in :guilabel:`Filtering`. Only nonempty filtered tables are saved, for example :file:`localizations_filtered-<timestamp>.csv` or :file:`tracking_reconnected_filtered-<timestamp>.csv`. For localization, tracking, and reconnection, filtering must have reduced the row count. After track analysis, filtered results are written if the row count in the MSD table changes."
+
+#: ../../algorithm/pipeline.rst:58
+msgid "Réutilisation des résultats"
+msgstr "Reusing results"
+
+#: ../../algorithm/pipeline.rst:60
+msgid "Le pipeline peut reprendre les résultats du dernier traitement si les réglages et les étapes amont le permettent. Un calcul en amont invalide généralement la réutilisation en aval. L'extraction des billes peut réutiliser un résultat antérieur malgré cette invalidation. Le journal indique les étapes calculées, reprises ou ignorées. Les fichiers de résultats repris sont renommés avec le nouvel horodatage."
+msgstr "The pipeline can reuse results from the previous run if the settings and upstream steps allow it. An upstream calculation generally prevents reuse downstream. Bead extraction can still reuse an earlier result. The log lists the steps that were run, reused, or skipped. Reused result files are renamed with the new timestamp."

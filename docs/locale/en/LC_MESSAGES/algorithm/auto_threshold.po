@@ -1,0 +1,82 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-18 11:14+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../algorithm/auto_threshold.rst:2
+msgid "Seuillage automatique"
+msgstr "Automatic thresholding"
+
+#: ../../algorithm/auto_threshold.rst:6
+msgid "Dans :guilabel:`Localization`, :guilabel:`Auto Threshold` estime un :term:`seuil <Seuil (Threshold)>` sur le plan affiché et renseigne le champ :guilabel:`Threshold`. L'algorithme estime les fluctuations du fond à partir des intensités brutes en écartant les voisinages des émetteurs détectés. Le seuil ainsi obtenu s'applique aux coefficients d'ondelettes."
+msgstr "In :guilabel:`Localization`, :guilabel:`Auto Threshold` estimates a :term:`threshold <Seuil (Threshold)>` from the displayed frame and fills in :guilabel:`Threshold`. The algorithm estimates background fluctuations from raw intensities by excluding neighborhoods of detected emitters. The resulting threshold is applied to wavelet coefficients."
+
+#: ../../algorithm/auto_threshold.rst:11
+msgid "Initialisation"
+msgstr "Initialization"
+
+#: ../../algorithm/auto_threshold.rst:13
+msgid "Soit :math:`I(p)` l'intensité brute du pixel :math:`p`. Pour un ensemble non vide :math:`B` de pixels, la moyenne :math:`\\mu_B` et l'écart-type :math:`\\sigma_B` sont"
+msgstr "Let :math:`I(p)` be the raw intensity of pixel :math:`p`. For a nonempty set :math:`B` of pixels, the mean :math:`\\mu_B` and standard deviation :math:`\\sigma_B` are"
+
+#: ../../algorithm/auto_threshold.rst:16
+msgid "\\mu_B = \\frac{1}{|B|}\\sum_{p \\in B} I(p),\n"
+"\\qquad\n"
+"\\sigma_B = \\sqrt{\\frac{1}{|B|}\\sum_{p \\in B}\\bigl(I(p)-\\mu_B\\bigr)^2}."
+msgstr "\\mu_B = \\frac{1}{|B|}\\sum_{p \\in B} I(p),\n\\qquad\n\\sigma_B = \\sqrt{\\frac{1}{|B|}\\sum_{p \\in B}\\bigl(I(p)-\\mu_B\\bigr)^2}."
+
+#: ../../algorithm/auto_threshold.rst:22
+msgid "Au départ, :math:`B` contient tous les pixels du plan. L'écart-type :math:`\\sigma_B` donne le premier seuil :math:`T_0`."
+msgstr "Initially, :math:`B` contains all pixels in the frame. The standard deviation :math:`\\sigma_B` gives the initial threshold :math:`T_0`."
+
+#: ../../algorithm/auto_threshold.rst:25
+msgid "Détection et estimation du fond"
+msgstr "Detection and background estimation"
+
+#: ../../algorithm/auto_threshold.rst:27
+msgid "**Détecter avec le seuil courant.** La décomposition en ondelettes à trous lisse le plan à plusieurs échelles sans rééchantillonnage. Le deuxième plan de détail est la différence entre les deux premières approximations lissées. Le détecteur segmente les pixels dont le coefficient dans ce plan est strictement supérieur à :math:`T_k`. Le cœur CPU autorise la fusion des bassins du watershed et utilise les positions issues de la segmentation, sans ajustement de :term:`PSF <PSF (Point Spread Function)>`."
+msgstr "**Detect with the current threshold.** The à trous wavelet transform smooths the frame at multiple scales without resampling. The second detail plane is the difference between the first two smoothed approximations. The detector segments pixels whose coefficient in this plane exceeds :math:`T_k`. The CPU implementation allows watershed basins to merge and uses the positions from segmentation without :term:`PSF <PSF (Point Spread Function)>` fitting."
+
+#: ../../algorithm/auto_threshold.rst:31
+msgid "**Reconstruire le masque.** À chaque itération, le masque est remis à zéro. Pour chaque détection, on marque les pixels d'une fenêtre carrée centrée sur sa position et rognée aux bords de l'image. La demi-taille de la fenêtre vaut la moitié de :guilabel:`ROI Size`. Le masque est l'union de ces fenêtres."
+msgstr "**Rebuild the mask.** The mask is cleared at each iteration. For each detection, mark a square window centered on its position and clipped to the image boundaries. The window half-size is half of :guilabel:`ROI Size`. The mask is the union of these windows."
+
+#: ../../algorithm/auto_threshold.rst:34
+msgid "**Réestimer le seuil.** On prend pour :math:`B` les pixels hors masque. On recalcule :math:`\\sigma_B` à partir de leurs intensités brutes et on l'utilise comme seuil de l'itération suivante."
+msgstr "**Re-estimate the threshold.** Let :math:`B` contain the unmasked pixels. Recompute :math:`\\sigma_B` from their raw intensities and use it as the threshold for the next iteration."
+
+#: ../../algorithm/auto_threshold.rst:37
+msgid "Par exemple, pour quatre intensités de 98, 100, 102 et 150 :term:`ADU <ADU (Analog-to-Digital Unit)>`, l'écart-type initial vaut environ 21,70 ADU. Si le masque exclut la valeur 150, le recalcul sur les trois autres valeurs donne environ 1,63 ADU."
+msgstr "For example, four intensity values of 98, 100, 102, and 150 :term:`ADU <ADU (Analog-to-Digital Unit)>` give an initial standard deviation of about 21.70 ADU. If the mask excludes 150, recomputing the standard deviation of the other three values gives about 1.63 ADU."
+
+#: ../../algorithm/auto_threshold.rst:41
+msgid "Critères d'arrêt"
+msgstr "Stopping criteria"
+
+#: ../../algorithm/auto_threshold.rst:43
+msgid "Le cœur CPU effectue au plus cinq itérations. Il s'arrête et conserve le seuil courant si le masque couvre tout le plan ou si le nouveau seuil est pratiquement égal au précédent. Si la limite d'itérations est atteinte, il renvoie le dernier seuil mis à jour."
+msgstr "The CPU implementation runs at most five iterations. It stops and keeps the current threshold if the mask covers the entire frame or if the new threshold is nearly equal to the previous one. If the iteration limit is reached, it returns the last updated threshold."
+
+#: ../../algorithm/auto_threshold.rst:47
+msgid "Le résultat fournit un point de départ pour la détection. Vérifiez-le avec l'aperçu sur plusieurs plans représentatifs, en particulier si le fond ou la densité d'émetteurs varie au cours de l'acquisition."
+msgstr "The result is a starting point for detection. Check it with the preview on several representative frames, especially if the background or emitter density varies during the acquisition."
+
+#: ../../algorithm/auto_threshold.rst:51
+msgid "Exemple en Python"
+msgstr "Python example"
+
+#: ../../algorithm/auto_threshold.rst:53
+msgid ":py:meth:`~palm_tracer.Processing.Palm.Palm.auto_threshold` reçoit une image 2D et un tableau de paramètres. Le premier élément du tableau donne la taille de la fenêtre en pixels."
+msgstr ":py:meth:`~palm_tracer.Processing.Palm.Palm.auto_threshold` takes a 2D image and a parameter array. The first element of the array gives the window size in pixels."
