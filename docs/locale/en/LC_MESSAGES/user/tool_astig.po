@@ -1,0 +1,168 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-23 16:45+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../user/tool_astig.rst:2
+msgid "Outil d'astigmatisme 3D"
+msgstr "3D Astigmatism Tool"
+
+#: ../../user/tool_astig.rst:10
+msgid "L'outil **Astigmatism 3D Tool** calibre un modèle d':term:`astigmatisme <Astigmatisme 3D>` et estime la position axiale Z à partir des largeurs de la :term:`PSF <PSF (Point Spread Function)>` (:math:`\\sigma_x` et :math:`\\sigma_y`)."
+msgstr "The **Astigmatism 3D Tool** calibrates an :term:`astigmatism <Astigmatisme 3D>` model and estimates the axial position Z from the :term:`PSF <PSF (Point Spread Function)>` widths (:math:`\\sigma_x` and :math:`\\sigma_y`)."
+
+#: ../../user/tool_astig.rst:13
+msgid "Lancement"
+msgstr "Launch"
+
+#: ../../user/tool_astig.rst:15
+msgid "Dans Napari, ouvrez :menuselection:`Plugins --> PALM Tracer --> Astigmatism 3D Tool`."
+msgstr "In Napari, open :menuselection:`Plugins --> PALM Tracer --> Astigmatism 3D Tool`."
+
+#: ../../user/tool_astig.rst:18
+msgid "Organisation de l'interface"
+msgstr "Interface organization"
+
+#: ../../user/tool_astig.rst:20
+msgid "L'onglet :guilabel:`Compute Model` calibre le modèle et l'onglet :guilabel:`Compute Z` l'applique à un fichier de localisations."
+msgstr "The :guilabel:`Compute Model` tab calibrates the model. The :guilabel:`Compute Z` tab applies it to a localization file."
+
+#: ../../user/tool_astig.rst:24
+msgid "Faites un clic droit dans une zone libre du panneau de commandes et cochez :guilabel:`Always on top` pour garder la fenêtre au premier plan. Si le panneau est ancré dans Napari, détachez-le d'abord."
+msgstr "Right-click an empty area of the controls panel and check :guilabel:`Always on top` to keep the window above other windows. If the panel is docked in Napari, undock it first."
+
+#: ../../user/tool_astig.rst:32 ../../user/tool_astig.rst:37
+msgid "Onglet 1 : Calcul du modèle."
+msgstr "Tab 1: Model computation."
+
+#: ../../user/tool_astig.rst:39 ../../user/tool_astig.rst:44
+msgid "Onglet 2 : Estimation de la position axiale (Z)"
+msgstr "Tab 2: Axial position estimation (Z)"
+
+#: ../../user/tool_astig.rst:48
+msgid "Calcul du modèle"
+msgstr "Model computation"
+
+#: ../../user/tool_astig.rst:50
+msgid "Dans :guilabel:`Compute Model`, utilisez :guilabel:`Load Localization file (CSV)` pour ouvrir le fichier de calibration. Le fichier doit contenir les colonnes ``Sigma X``, ``Sigma Y`` et ``Z``. Renseignez :guilabel:`Pixel Size (µm/px)` et :guilabel:`Z Max (nm)`."
+msgstr "In :guilabel:`Compute Model`, use :guilabel:`Load Localization file (CSV)` to open the calibration file. The file must contain the ``Sigma X``, ``Sigma Y``, and ``Z`` columns. Enter :guilabel:`Pixel Size (µm/px)` and :guilabel:`Z Max (nm)`."
+
+#: ../../user/tool_astig.rst:53 ../../user/tool_astig.rst:59
+msgid "Affichage du chemin complet du fichier."
+msgstr "Display of the full file path."
+
+#: ../../user/tool_astig.rst:61
+msgid "Pour déduire Z de la colonne ``Plane``, activez :guilabel:`Get Z from plane` et renseignez le pas d'acquisition dans :guilabel:`Plane Interval (nm)`. Décochez cette option pour utiliser les valeurs de la colonne ``Z``. :guilabel:`Flip Z` permet d'inverser le signe de Z selon le sens du balayage, de haut en bas ou de bas en haut. :guilabel:`Center Z` place l'origine près du croisement des deux courbes de largeur. Activez :guilabel:`Only one bead` si la calibration ne comporte qu'une bille et que plusieurs points sont détectés sur certains plans."
+msgstr "To derive Z from the ``Plane`` column, enable :guilabel:`Get Z from plane` and enter the acquisition step in :guilabel:`Plane Interval (nm)`. Clear this option to use the values in the ``Z`` column. Use :guilabel:`Flip Z` to reverse the sign of Z according to the scan direction, from top to bottom or bottom to top. :guilabel:`Center Z` places the origin near the intersection of the two width curves. Enable :guilabel:`Only one bead` if the calibration contains one bead and some frames have multiple detections."
+
+#: ../../user/tool_astig.rst:67
+msgid "Le modèle est recalculé au chargement et lors des changements de paramètres. Il est enregistré dans :file:`astigmatism_3d_model.csv`, à côté du CSV de calibration. :guilabel:`Set as default model` l'enregistre aussi comme modèle par défaut dans le dossier de configuration de l'utilisateur."
+msgstr "The tool recalculates the model when you load the data or change the settings. It saves the model as :file:`astigmatism_3d_model.csv` alongside the calibration CSV. :guilabel:`Set as default model` also saves it as the default model in the user's configuration folder."
+
+#: ../../user/tool_astig.rst:72
+msgid "Graphiques et export"
+msgstr "Plots and export"
+
+#: ../../user/tool_astig.rst:74
+msgid "Choisissez une représentation du modèle dans :guilabel:`Graph Type`."
+msgstr "Choose how to display the model in :guilabel:`Graph Type`."
+
+#: ../../user/tool_astig.rst:81
+msgid "Cross, courbes des deux largeurs de PSF en fonction de Z"
+msgstr "Cross, the two PSF widths as functions of Z"
+
+#: ../../user/tool_astig.rst:86
+msgid ":guilabel:`Cross`"
+msgstr ":guilabel:`Cross`"
+
+#: ../../user/tool_astig.rst:88
+msgid "Slope, différence entre les deux largeurs de PSF en fonction de Z"
+msgstr "Slope, the difference between the two PSF widths as a function of Z"
+
+#: ../../user/tool_astig.rst:93
+msgid ":guilabel:`Slope`"
+msgstr ":guilabel:`Slope`"
+
+#: ../../user/tool_astig.rst:95
+msgid "Curve, largeur selon Y en fonction de la largeur selon X, colorée par Z"
+msgstr "Curve, Y width versus X width, colored by Z"
+
+#: ../../user/tool_astig.rst:100
+msgid ":guilabel:`Curve`"
+msgstr ":guilabel:`Curve`"
+
+#: ../../user/tool_astig.rst:102
+msgid ":guilabel:`Cross` montre :math:`\\sigma_x` et :math:`\\sigma_y` en fonction de Z. Les repères verticaux rouges en pointillés indiquent la position de leurs minima sur l'axe Z."
+msgstr ":guilabel:`Cross` shows :math:`\\sigma_x` and :math:`\\sigma_y` as functions of Z. The vertical dashed red lines mark the Z positions of their minima."
+
+#: ../../user/tool_astig.rst:103
+msgid ":guilabel:`Slope` montre la différence :math:`\\sigma_x - \\sigma_y` en fonction de Z."
+msgstr ":guilabel:`Slope` shows the difference :math:`\\sigma_x - \\sigma_y` as a function of Z."
+
+#: ../../user/tool_astig.rst:104
+msgid ":guilabel:`Curve` trace :math:`\\sigma_y` en fonction de :math:`\\sigma_x`. La couleur indique Z."
+msgstr ":guilabel:`Curve` plots :math:`\\sigma_y` against :math:`\\sigma_x`. The color indicates Z."
+
+#: ../../user/tool_astig.rst:106
+msgid "Les points de calibration se superposent au modèle dans les vues :guilabel:`Cross` et :guilabel:`Slope` lorsqu'ils sont disponibles."
+msgstr "The :guilabel:`Cross` and :guilabel:`Slope` views overlay calibration points on the model when those points are available."
+
+#: ../../user/tool_astig.rst:108
+msgid "Cliquez sur l'icône |camera| en haut à droite du graphique pour l'exporter rapidement en PNG."
+msgstr "Click the |camera| icon at the top right of the plot to quickly export it as a PNG."
+
+#: ../../user/tool_astig.rst:6
+msgid "Appareil photo"
+msgstr "Camera"
+
+#: ../../user/tool_astig.rst:110
+msgid "Icône d'export PNG en haut à droite du graphique."
+msgstr "PNG export icon at the top right of the plot."
+
+#: ../../user/tool_astig.rst:116
+msgid "Export de la figure en PNG."
+msgstr "Exporting the figure as a PNG."
+
+#: ../../user/tool_astig.rst:122
+msgid "Contrôle du modèle"
+msgstr "Model checks"
+
+#: ../../user/tool_astig.rst:124
+msgid "Après le calcul, :guilabel:`Sigma Sanity Check` résume l'ajustement des largeurs de PSF et :guilabel:`Z Sanity Check` présente les erreurs axiales et la distance à la courbe. La mesure :guilabel:`Astigmatism` donne l'écart axial entre les deux minima repérés dans :guilabel:`Cross`."
+msgstr "After calculation, :guilabel:`Sigma Sanity Check` summarizes the fit to the PSF widths. :guilabel:`Z Sanity Check` reports axial errors and distance to the curve. :guilabel:`Astigmatism` measures the axial separation between the two minima marked in :guilabel:`Cross`."
+
+#: ../../user/tool_astig.rst:128
+msgid "Survolez une métrique pour afficher sa définition."
+msgstr "Hover over a metric to see its definition."
+
+#: ../../user/tool_astig.rst:130 ../../user/tool_astig.rst:136
+msgid "Affichage des explications des métriques de sanity check."
+msgstr "Display of explanations for sanity check metrics."
+
+#: ../../user/tool_astig.rst:141
+msgid "Estimation de la position axiale (Z)"
+msgstr "Axial position estimation (Z)"
+
+#: ../../user/tool_astig.rst:143
+msgid "Dans :guilabel:`Compute Z`, utilisez :guilabel:`Load Localization file (CSV)` pour charger les localisations à traiter. Sélectionnez le modèle avec :guilabel:`Load Model file (CSV)` ou cochez :guilabel:`Use default model` pour utiliser le modèle enregistré par défaut. Vérifiez :guilabel:`Pixel Size (µm/px)` et :guilabel:`Z Max (nm)`, puis cliquez sur :guilabel:`Compute Z`."
+msgstr "In :guilabel:`Compute Z`, use :guilabel:`Load Localization file (CSV)` to load the localizations to process. Select the model with :guilabel:`Load Model file (CSV)` or check :guilabel:`Use default model` to use the saved default model. Check :guilabel:`Pixel Size (µm/px)` and :guilabel:`Z Max (nm)`, then click :guilabel:`Compute Z`."
+
+#: ../../user/tool_astig.rst:147
+msgid "Le calcul réécrit le CSV avec les colonnes ``Z`` et ``MSE Z`` mises à jour. Laissez :guilabel:`Save Backup` coché pour conserver une copie du CSV avant l'écriture dans un sous-dossier :file:`backup`."
+msgstr "The calculation rewrites the CSV with updated ``Z`` and ``MSE Z`` columns. Keep :guilabel:`Save Backup` checked to copy the original CSV to a :file:`backup` subfolder before it is rewritten."
+
+#: ../../user/tool_astig.rst:150 ../../user/tool_astig.rst:156
+msgid "Interface d'estimation de la position axiale (Z)."
+msgstr "Axial position estimation (Z) interface."

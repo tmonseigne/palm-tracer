@@ -1,0 +1,75 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Language: en\n"
+"Language-Team: English\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../user/tool_fm.rst:2
+msgid "Outil de migration de fichiers"
+msgstr "File migration tool"
+
+#: ../../user/tool_fm.rst:6
+msgid "Le **File Migrator Tool** convertit les résultats PALM Tracer de MetaMorph en fichiers CSV utilisables dans Napari."
+msgstr "The **File Migrator Tool** converts PALM Tracer results from MetaMorph into CSV files for use in Napari."
+
+#: ../../user/tool_fm.rst:8
+msgid "Dans Napari, ouvrez :menuselection:`Plugins --> PALM Tracer --> File Migrator Tool`."
+msgstr "In Napari, open :menuselection:`Plugins --> PALM Tracer --> File Migrator Tool`."
+
+#: ../../user/tool_fm.rst:12
+msgid "Faites un clic droit dans une zone libre du panneau de commandes et cochez :guilabel:`Always on top` pour garder la fenêtre au premier plan. Si le panneau est ancré dans Napari, détachez-le d'abord."
+msgstr "Right-click an empty area of the controls panel and check :guilabel:`Always on top` to keep the window above other windows. If the panel is docked in Napari, undock it first."
+
+#: ../../user/tool_fm.rst:15 ../../user/tool_fm.rst:21
+msgid "Interface de l'outil de migration de fichiers."
+msgstr "File migration tool interface."
+
+#: ../../user/tool_fm.rst:24
+msgid "Convertir un dossier de résultats"
+msgstr "Convert a results folder"
+
+#: ../../user/tool_fm.rst:26
+msgid "Sélectionnez un dossier MetaMorph se terminant par :file:`.PT` avec :guilabel:`Load folder` ou déposez-le dans la fenêtre."
+msgstr "Use :guilabel:`Load folder` to select a MetaMorph folder ending in :file:`.PT`, or drop the folder into the window."
+
+#: ../../user/tool_fm.rst:27
+msgid "Vérifiez la liste des fichiers détectés. La rubrique :guilabel:`Unused files` indique ceux qui sont ignorés."
+msgstr "Check the list of detected files. :guilabel:`Unused files` lists the files that are skipped."
+
+#: ../../user/tool_fm.rst:28
+msgid "Cliquez sur :guilabel:`Migrate`. Pour un dossier source :file:`mon_experience.PT`, les CSV sont écrits dans le dossier voisin :file:`mon_experience_PALM_Tracer`. Les fichiers d'origine sont conservés."
+msgstr "Click :guilabel:`Migrate`. For a source folder named :file:`mon_experience.PT`, the tool writes CSV files to the neighboring :file:`mon_experience_PALM_Tracer` folder. The original files are preserved."
+
+#: ../../user/tool_fm.rst:30
+msgid "Survolez le nom du dossier pour afficher son chemin complet."
+msgstr "Hover over the folder name to see its full path."
+
+#: ../../user/tool_fm.rst:32 ../../user/tool_fm.rst:38
+msgid "Affichage du chemin complet du dossier."
+msgstr "Displaying the full folder path."
+
+#: ../../user/tool_fm.rst:41
+msgid "Fichiers pris en charge"
+msgstr "Supported files"
+
+#: ../../user/tool_fm.rst:43
+msgid ":term:`Localisations <Localisation>` (:file:`locPALMTracer.txt`)"
+msgstr ":term:`Localizations <Localisation>` (:file:`locPALMTracer.txt`)"
+
+#: ../../user/tool_fm.rst:44
+msgid ":term:`Trajectoires <Trajectoire>` (:file:`trcPALMTracer.txt`)"
+msgstr ":term:`Tracks <Trajectoire>` (:file:`trcPALMTracer.txt`)"
+
+#: ../../user/tool_fm.rst:45
+msgid "Analyses des trajectoires (:file:`trcPALMTracer-Full-D.txt`, :file:`trcPALMTracer-Full-Dinst.txt`, :file:`trcPALMTracer-Full-MSD.txt`)"
+msgstr "Track analyses (:file:`trcPALMTracer-Full-D.txt`, :file:`trcPALMTracer-Full-Dinst.txt`, :file:`trcPALMTracer-Full-MSD.txt`)"
+
+#: ../../user/tool_fm.rst:46
+msgid "Modèle d':term:`astigmatisme 3D <Astigmatisme 3D>` (:file:`3DFit.txt`)"
+msgstr ":term:`3D astigmatism <Astigmatisme 3D>` model (:file:`3DFit.txt`)"
