@@ -50,8 +50,8 @@ python docs/tools/generate_doc.py
 ```
 
 The script refreshes the local test and monitoring reports when available and regenerates the API reference and class diagrams.
-It builds the French HTML in `docs/_build/html`.
-GitHub Actions uses `--ci` to include the downloaded reports.
+It builds the French and English HTML in `docs/_build/html` and `docs/_build/html/en`, respectively, then updates the English translation catalogs.
+GitHub Actions uses `--ci` to include the downloaded reports and keep the checked-in translation catalogs.
 
 ## License
 

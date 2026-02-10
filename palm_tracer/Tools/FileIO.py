@@ -34,6 +34,7 @@ def add_extension(filename: str, extension: str) -> str:
 
 	:param filename: Nom du fichier.
 	:param extension: Extension finale du fichier.
+	:return: Nom de fichier avec l'extension ajoutée.
 	"""
 	if not extension.startswith("."): extension = "." + extension  # S'assurer que l'extension commence par un point
 	if not filename.endswith(extension): filename += extension  # .	 Si le fichier n'a pas déjà l'extension, on l'ajoute
@@ -87,7 +88,7 @@ def get_last_file(path: str | Path, name: str, sort_mode: Literal["time", "alpha
 		else: files.sort(key=lambda p: p.name)  # .								   Trier les fichiers par ordre alphabétique.
 		return str(files[-1])  # .												   Retourner le dernier fichier de la liste (le plus récent)
 	except Exception as e:
-		print(f"Erreur lors de la recherche du fichier : {e}")
+		print(f"Error while searching for the file: {e}")
 		return ""
 
 
@@ -107,14 +108,19 @@ def extract_suffix(filename: str | Path, separator: str = "-") -> str:
 
 ##################################################
 def load_dll(name: str) -> Optional[ctypes.CDLL]:
-	"""Charge une DLL, si elle existe."""
+	"""
+	Charge une DLL, si elle existe.
+
+	:param name: Type de DLL (CPU, GPU).
+	:return: Objet Python stockant la DLL chargée.
+	"""
 	ext = "dll" if sys.platform.startswith("win") else "dylib" if sys.platform == "darwin" else "so"
 	path = DLL_PATH / f"PALMTracer_{name}.{ext}"
 
 	try:
 		return ctypes.cdll.LoadLibrary(str(path.resolve()))  # Resolve permet d'assurer un chemin absolu et non relatif (pour des DLL ça peut être vital).
 	except OSError as e:
-		Ui.print_warning(f"Impossible de charger la DLL '{path.name}':\n\t{e}")
+		Ui.print_warning(f"Unable to load the DLL '{path.name}':\n\t{e}")
 		return None
 
 
@@ -235,7 +241,7 @@ def grayscale_to_color(data: np.ndarray, color_map: str = "viridis") -> np.ndarr
 	:param data: Image 2D (H, W) uint16.
 	:param color_map: Nom de colormap Matplotlib.
 		Privilégier des cartes **perceptuellement uniformes** ('viridis', 'magma', 'plasma', 'inferno', 'cividis', 'turbo').
-		(liste des colormaps : https://matplotlib.org/stable/tutorials/colors/colormaps.html).
+		(`liste des colormaps <https://matplotlib.org/stable/tutorials/colors/colormaps.html>`_).
 	:return: Image RGB de forme (H, W, 3) en dtype uint8, compatible Pillow et Napari.
 	"""
 	# Récupération de la table de correspondance (LUT)
