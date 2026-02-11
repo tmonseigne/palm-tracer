@@ -533,7 +533,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
 			if self._filters["Plane"].active:
-				limits = self._filters["Plane"].get_value()
+				limits = self._filters["Plane"].value
 				tmp = tmp[max(limits[0] - 1, 0):min(limits[1], int(tmp.shape[0])), ...]
 			return self._log_data(tmp, log_scale), f"Stack {src_type}"
 
@@ -561,7 +561,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 			elif src_type == "MSD":
 				res = self._df["MSD"]
-				step = self._display_settings["MSD"].get_value()  # .										  Récupération du numéro du Step.
+				step = self._display_settings["MSD"].value  # .												  Récupération du numéro du Step.
 				col = f"Step {step}"  # .																	  Récupération du nom de la colonne.
 				if not {"Track", col}.issubset(res.columns): return np.empty(0), f"Tracks MSD Step {step}"  # Vérification de présence des colonnes
 				track, values = res["Track"].astype(int).to_numpy(), res[col].astype(float).to_numpy()  # .	  Séparation track et valeur
@@ -665,7 +665,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 			else:
 				# Pas d'extension reconnue ⇾ HTML par défaut
 				with open(path + ".html", "w", encoding="utf-8") as f: f.write(self._html or "")
-				path = path + ".html"
+				path += ".html"
 			QMessageBox.information(self, "Export", f"Export successful : {path}")
 		except Exception as e: QMessageBox.critical(self, "Export", f"Export failed : {e}")
 

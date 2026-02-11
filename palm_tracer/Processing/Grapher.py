@@ -42,8 +42,8 @@ class Grapher:
 		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:param kde: Si True, superpose la KDE gaussienne.
 		:param gaussian: Si True, superpose la gaussienne.
-		:param density: affiche l'histogramme en densité (True) ou en comptes (False).
-		:param bins: nbins explicite (sinon Sturges).
+		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
+		:param bins: Nombre de bins explicite (sinon Sturges).
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`
 		"""
 		if data is None: return self.blank(title)
@@ -61,7 +61,7 @@ class Grapher:
 		Créé une figure vide avec une annotation standard au centre ``_BLANK_ANNOTATIONS``.
 
 		:param title: Titre de la figure.
-		:return: ``go.Figure`` Figure avec l'annotation
+		:return: :class:`go.Figure <plotly.graph_objects.Figure>` Figure avec l'annotation.
 		"""
 		fig = go.Figure()
 		fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS, margin=_MARGIN)
@@ -83,8 +83,8 @@ class Grapher:
 		:param kde: Si True, superpose la KDE gaussienne.
 		:param gaussian: Si True, superpose la gaussienne.
 		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
-		:param bins: nbins explicite (sinon Sturges).
-		:return: ``go.Figure``
+		:param bins: Nombre de bins explicite (sinon Sturges).
+		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		"""
 		if data.ndim == 2:  # On considère la première ligne/colonne comme l'identifiant/compteur pour la valeur d'intérêt
 			if data.shape[0] == 2: _, x = data[0, :], data[1, :]  # .	 (2, N) -> lignes = (x, y)
@@ -159,8 +159,8 @@ class Grapher:
 		:param ylabel: Label optionnel pour l'axe Y. Si chaine vide, ne change rien.
 		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
 		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
-		:return: ``go.Figure``
-		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendu (1D, 2D mais avec uniquement 2 lignes ou 2 colonnes)
+		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
+		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendus (1D, 2D, mais avec uniquement 2 lignes ou 2 colonnes)
 		"""
 
 		# Déterminer x,y
@@ -217,7 +217,8 @@ class Grapher:
 	# region Misc Figure
 	# ==================================================
 	##################################################
-	def astigmatism3d_curve(self, model: np.ndarray, title: str = "", pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
+	@staticmethod
+	def astigmatism3d_curve(model: np.ndarray, title: str = "", pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
 		"""
 
 		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
@@ -226,7 +227,7 @@ class Grapher:
 		:param z_max: Valeur absolue maximale sur Z.
 		:param n_points: Nombre de points sur la courbe (résolution)
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`
-		:raises ValueError: Si les dimensions du modèle ne correspondent pas à ceux attendu (2x5)
+		:raises ValueError: Si les dimensions du modèle ne correspondent pas à celles attendues (2x5).
 		"""
 		if model.shape != SHAPE_MODEL:
 			raise ValueError(f"Le modèle doit être de dimension {SHAPE_MODEL}.")

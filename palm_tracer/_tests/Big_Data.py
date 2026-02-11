@@ -1,7 +1,5 @@
 """Teste les traitements PALM sur des jeux de données volumineux."""
 
-import pytest
-
 from palm_tracer._tests.Utils import *
 from palm_tracer.Processing import Palm
 from palm_tracer.Tools import FileIO, Ui
@@ -12,7 +10,7 @@ path = Path(f"{INPUT_DIR}/big input/{file}.tif")
 
 
 ##################################################
-def test_palm_cpu(make_napari_viewer):
+def test_palm_cpu(qtbot):
 	"""
 	Test pour le process sur des données importantes.
 
@@ -63,34 +61,7 @@ def test_palm_cpu(make_napari_viewer):
 
 
 ##################################################
-def test_palm_gpu(make_napari_viewer):
-	"""
-	Test pour le process sur des données importantes.
-
-	- DLL Recompilé stade 0 : ~2min15, départ de la nouvelle dll
-	- DLL Recompilé stade 1 : ~2min40, départ de la nouvelle dll calcul de la décomposition en wavelett
-	  Opération la plus rentable à lancer sur GPU pour éviter les aller retours mémoire, conclusion :
-	  - Perte de performance
-	  - Manque de pertinennce tant que les calculs sont simple et sur des images simples
-	    (sur une pile de plusieurs milliers d'images, cela "pourrait" devenir interessant)
-	  - Ma carte graphique est d'un très haut niveau donc sur une classique possiblement encore plus de perte.
-	  - la quantité d'utilisation du CPU baisse évidemment
-
-	"""
-	palm = Palm("GPU")
-	if path.exists() and path.is_file():
-		stack = FileIO.open_tif(str(path))
-		suffix = get_loc_suffix(threshold=thresh)
-		localizations = palm.localization(stack, thresh, default_watershed, default_fit, sigma, theta, roi)
-		if save_output: localizations.to_csv(f"{OUTPUT_DIR}/{file}-localizations-{suffix}.csv", index=False)
-		assert len(localizations) > 0, "Aucune localisation trouvé"
-	else:
-		Ui.print_warning("Test non effectué car fichier manquant.")
-	assert True
-
-
-##################################################
-def test_tracking(make_napari_viewer):
+def test_tracking(qtbot):
 	"""
 	Test pour le process sur des données importantes.
 

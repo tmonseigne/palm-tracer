@@ -1,13 +1,9 @@
 """Fichier des tests pour la classe PALMTracer"""
 import shutil
-from typing import cast
 
 import pytest
 
-from palm_tracer import PALMTracer
 from palm_tracer._tests.Utils import *
-from palm_tracer.Settings.Groups import TracksCompute
-from palm_tracer.Settings.Types import FileList
 from palm_tracer.Tools import FileIO
 
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
@@ -16,6 +12,7 @@ OUTPUT_FOLDER_2 = INPUT_DIR / "stack_quadrant_PALM_Tracer"
 
 ##################################################
 def clean_output():
+	"""Vide les dossiers de sorties."""
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	shutil.rmtree(OUTPUT_FOLDER_2, ignore_errors=True)
 
@@ -23,21 +20,23 @@ def clean_output():
 ##################################################
 def check_output(folder: Path, csv: Optional[list[int]] = None, log: Optional[list[int]] = None, json: Optional[list[int]] = None,
 				 tif: Optional[list[int]] = None, png: Optional[list[int]] = None, clean: bool = True):
+	"""Vérifie si la sortie correspond à ce qui est attendu."""
 	if not folder.is_dir(): pytest.fail("Dossier invalide.")
 
 	for ext, v in {"csv": csv, "log": log, "json": json, "tif": tif, "png": png}.items():
 		if v is None: continue
 		r = f"*.{ext}"
-		n = len(list(folder.glob(r)))
+		files = list(folder.glob(r))
+		n = len(files)
 		if len(v) == 1:
-			if n != v[0]: pytest.fail(f"Il devrait y avoir {v[0]} fichier(s) '{r}', trouvé(s) : {n}.")
-		elif not v[0] <= n <= v[1]: pytest.fail(f"Il devrait y avoir entre {v[0]} et {v[1]} fichiers '{r}', trouvé(s) : {n}.")
+			if n != v[0]: pytest.fail(f"Il devrait y avoir {v[0]} fichier(s) '{r}', trouvé(s) : {n} ({files}).")
+		elif not v[0] <= n <= v[1]: pytest.fail(f"Il devrait y avoir entre {v[0]} et {v[1]} fichiers '{r}', trouvé(s) : {n} ({files}).")
 
 	if clean: shutil.rmtree(folder, ignore_errors=True)
 
 
 ##################################################
-def test_getter_localization(make_napari_viewer):
+def test_getter_localization(qtbot):
 	"""Test pour le getter de la localisation."""
 	pt = PALMTracer()
 	df = pt.localizations
@@ -52,7 +51,7 @@ def test_getter_localization(make_napari_viewer):
 
 
 ##################################################
-def test_getter_tracks(make_napari_viewer):
+def test_getter_tracks(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	pt = PALMTracer()
 	df = pt.tracks
@@ -75,7 +74,7 @@ def test_getter_tracks(make_napari_viewer):
 
 
 ##################################################
-def test_getter_tracks_compute(make_napari_viewer):
+def test_getter_tracks_compute(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	pt = PALMTracer()
 	df = pt.tracks_compute
@@ -90,7 +89,7 @@ def test_getter_tracks_compute(make_napari_viewer):
 # region Initialisation
 # ==================================================
 ##################################################
-def test_reset_result(make_napari_viewer):
+def test_reset_result(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	pt = PALMTracer()
 
@@ -120,7 +119,7 @@ def test_reset_result(make_napari_viewer):
 # region Filtrage
 # ==================================================
 ##################################################
-def test_reset_filtered(make_napari_viewer):
+def test_reset_filtered(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	pt = PALMTracer()
 
@@ -144,20 +143,18 @@ def test_reset_filtered(make_napari_viewer):
 
 
 ##################################################
-def test_update_filtered(make_napari_viewer):
+def test_update_filtered(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	clean_output()
 	pt = PALMTracer()
 	pt.update_filtered()  # Tout est vide
-	pt.settings.filtering["Save"].set_value(True)
+	pt.settings.filtering["Save"].value = True
 	pt.update_filtered()  # Tout est vide, mais je demande à enregistrer
 
 	pt.settings.localization.active = True
 	pt.settings.tracking.active = True
 	pt.settings.tracking["Blinking Reconnection"].active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 	pt.update_filtered()  # .			Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
 
@@ -174,28 +171,26 @@ def test_update_filtered(make_napari_viewer):
 # region Process
 # ==================================================
 ##################################################
-def test_load_bad_dll(make_napari_viewer):
-	"""Test pour le process avec tout les élément à False et aucun fichier chargeable."""
+def test_load_bad_dll(qtbot):
+	"""Test pour le process avec tous les éléments à False et aucun fichier chargeable."""
 	pt = PALMTracer()
 	pt.palm._dll = None
 	pt.load("")
 
 
 ##################################################
-def test_load_nothing(make_napari_viewer):
-	"""Test pour le chargement avec fichier mais sans settings."""
+def test_load_nothing(qtbot):
+	"""Test pour le chargement avec fichier, mais sans settings."""
 	pt = PALMTracer()
 	pt.load("bad path")
 
 
 ##################################################
-def test_load(make_napari_viewer):
-	"""Test pour le chargement avec fichier mais sans settings."""
+def test_load(qtbot):
+	"""Test pour le chargement avec fichier, mais sans settings."""
 	clean_output()
 	pt = PALMTracer()
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.settings.localization.active = True
 	pt.process()
 	pt.load()
@@ -208,7 +203,7 @@ def test_load(make_napari_viewer):
 
 
 ##################################################
-def test_process_no_input(make_napari_viewer):
+def test_process_no_input(qtbot):
 	"""Test pour le process sans fichiers en entrée."""
 	clean_output()
 	pt = PALMTracer()
@@ -216,21 +211,19 @@ def test_process_no_input(make_napari_viewer):
 
 
 ##################################################
-def test_process_nothing(make_napari_viewer):
-	"""Test pour le process avec tout les élément à False et aucun fichier chargeable."""
+def test_process_nothing(qtbot):
+	"""Test pour le process avec tous les éléments à False et aucun fichier chargeable."""
 	clean_output()
 	pt = PALMTracer()
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 	# Test d'une visualisation sans données.
 	pt.settings.gallery.active = True
 	pt.settings.visualization_hr.active = True
 	pt.settings.visualization_graph.active = True
 	pt.process()  # Test d'une visualisation sans données.
-	pt.settings.visualization_hr["Type"].set_value(1)
+	pt.settings.visualization_hr["Type"].value = 1
 	pt.process()
 	# Test d'une analyse des trajectoires sans données.
 	pt.settings.gallery.active = False
@@ -250,23 +243,21 @@ def test_process_nothing(make_napari_viewer):
 
 
 ##################################################
-def test_process_bad_dll(make_napari_viewer):
-	"""Test pour le process avec tout les élément à False et aucun fichier chargeable."""
+def test_process_bad_dll(qtbot):
+	"""Test pour le process avec tous les éléments à False et aucun fichier chargeable."""
 	pt = PALMTracer()
 	pt.palm._dll = None
 	pt.process()
 
 
 ##################################################
-def test_process_multiple_stack(make_napari_viewer):
+def test_process_multiple_stack(qtbot):
 	"""Vérifie le process avec plusieurs piles."""
 	clean_output()
 	pt = PALMTracer()
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif", f"{INPUT_DIR}/stack_quadrant.tif"]
-	file_list.update_box()
-	pt.settings.batch["Mode"].set_value(1)
+	add_basic_file(pt, [f"{INPUT_DIR}/stack.tif", f"{INPUT_DIR}/stack_quadrant.tif"])
+	pt.settings.batch["Mode"].value = 1
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
@@ -274,14 +265,12 @@ def test_process_multiple_stack(make_napari_viewer):
 
 
 ##################################################
-def test_process_only_localization(make_napari_viewer):
+def test_process_only_localization(qtbot):
 	"""Test pour le process de localisation."""
 	clean_output()
 	pt = PALMTracer()
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.settings.localization.active = True
 	pt.process()
 
@@ -289,42 +278,37 @@ def test_process_only_localization(make_napari_viewer):
 
 
 ##################################################
-def test_process_only_localization_spline_bad(make_napari_viewer):
+def test_process_only_localization_spline_bad(qtbot):
 	"""Test pour le process de localisation."""
 	clean_output()
 	pt = PALMTracer()
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.settings.localization.active = True
-	pt.settings.localization["Fit"].set_value(2)
-	with pytest.raises(OSError) as exception_info:
-		pt.process()
+	pt.settings.localization["Fit"].value = 2
+	with pytest.raises(OSError) as exception_info: pt.process()
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
 
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])  # Il va créer le meta mais pas le fichier de localization
 
 
 ##################################################
-def test_process_only_localization_spline(make_napari_viewer):
+def test_process_only_localization_spline(qtbot):
 	"""Test pour le process de localisation."""
 	clean_output()
 	pt = PALMTracer()
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.settings.localization.active = True
-	pt.settings.localization["Fit"].set_value(2)
-	pt.settings.localization["Spline Fit"]["File"].set_value(f"{INPUT_DIR}/calibration.mat")
+	pt.settings.localization["Fit"].value = 2
+	pt.settings.localization["Spline Fit"]["File"].value = f"{INPUT_DIR}/calibration.mat"
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])
 
 
 ##################################################
-def test_process_only_tracking(make_napari_viewer):
+def test_process_only_tracking(qtbot):
 	"""Test pour le process de tracking."""
 	clean_output()
 	pt = PALMTracer()
@@ -336,9 +320,7 @@ def test_process_only_tracking(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	pt.settings.tracking.active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 
 	assert len(pt.localizations) == len(pt.tracks), "Nombre de points différents entre la localization et le tracking."
@@ -346,7 +328,7 @@ def test_process_only_tracking(make_napari_viewer):
 
 
 ##################################################
-def test_process_only_tracking_blinking(make_napari_viewer):
+def test_process_only_tracking_blinking(qtbot):
 	"""Test pour le process de tracking."""
 	clean_output()
 	pt = PALMTracer()
@@ -359,9 +341,7 @@ def test_process_only_tracking_blinking(make_napari_viewer):
 
 	pt.settings.tracking.active = True
 	pt.settings.tracking["Blinking Reconnection"].active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 
 	assert len(pt.localizations) == len(pt.tracks), "Nombre de points différents entre la localization et le tracking (reconnecté)."
@@ -369,7 +349,7 @@ def test_process_only_tracking_blinking(make_napari_viewer):
 
 
 ##################################################
-def test_process_only_tracks_compute(make_napari_viewer):
+def test_process_only_tracks_compute(qtbot):
 	"""Test pour le process de tracking."""
 	clean_output()
 	pt = PALMTracer()
@@ -380,32 +360,30 @@ def test_process_only_tracks_compute(make_napari_viewer):
 	dst = OUTPUT_FOLDER / f"tracking-{FileIO.get_timestamp_for_files()}.csv"
 	shutil.copy2(src, dst)
 
-	tc = cast(TracksCompute, pt.settings.tracks_compute)
+	tc = pt.settings.tracks_compute
 	tc.active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 
 	pt.process()
 
 	# Aucun fichier Ajouté juste meta et le tracking copié
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)
 
-	tc["MSD"].set_value(True)
+	tc["MSD"].value = True
 	pt.process()
 	# Ajout de fichier MSD (et peut être un meta, json et log)
 	check_output(OUTPUT_FOLDER, csv=[3, 4], log=[1, 2], json=[1, 2], clean=False)
 
-	tc["MSD"].set_value(False)
-	tc["Instant Diffusion"].set_value(True)
-	tc["Fit"].set_value(1)
+	tc["MSD"].value = False
+	tc["Instant Diffusion"].value = True
+	tc["Fit"].value = 1
 	pt.process()
 	# Ajout de fichier 2 ou 3 fichiers csv et 0 ou 1 fichiers meta, json et log
 	check_output(OUTPUT_FOLDER, csv=[5, 7], log=[1, 3], json=[1, 3])
 
 
 ##################################################
-def test_process_only_visualization_hr(make_napari_viewer):
+def test_process_only_visualization_hr(qtbot):
 	"""Test pour le process de visualization HR."""
 	clean_output()
 	pt = PALMTracer()
@@ -420,16 +398,14 @@ def test_process_only_visualization_hr(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	pt.settings.visualization_hr.active = True
-	pt.settings.visualization_hr["Source L"].set_value(0)
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	pt.settings.visualization_hr["Source L"].value = 0
+	add_basic_file(pt)
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[3], log=[1], json=[1], png=[8], clean=False)
 
-	pt.settings.visualization_hr["Type"].set_value(1)
-	pt.settings.visualization_hr["Source T"].set_value(0)
+	pt.settings.visualization_hr["Type"].value = 1
+	pt.settings.visualization_hr["Source T"].value = 0
 	pt.process()
 
 	# Il a Ajouté un fichier tracking_Fit qu'il a dû calculer et un tracking_hr_color, pour les images 8 Sources pour les loc, 5 pour les trajectoires.
@@ -437,7 +413,7 @@ def test_process_only_visualization_hr(make_napari_viewer):
 
 
 ##################################################
-def test_process_only_visualization_graph(make_napari_viewer):
+def test_process_only_visualization_graph(qtbot):
 	"""Vérifie le process de visualization de graph."""
 	clean_output()
 	pt = PALMTracer()
@@ -452,16 +428,14 @@ def test_process_only_visualization_graph(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	pt.settings.visualization_graph.active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[3], log=[1], json=[1], png=[18])
 
 
 ##################################################
-def test_process_only_gallery(make_napari_viewer):
+def test_process_only_gallery(qtbot):
 	"""Test pour le process de visualization HR."""
 	clean_output()
 	pt = PALMTracer()
@@ -473,9 +447,7 @@ def test_process_only_gallery(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	pt.settings.gallery.active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 
 	# Dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
@@ -485,26 +457,24 @@ def test_process_only_gallery(make_napari_viewer):
 
 
 ##################################################
-def test_process_all(make_napari_viewer):
-	"""Test Basique pour le process complet."""
+def test_process_all(qtbot):
+	"""Vérifie Basique pour le process complet."""
 	clean_output()
 	pt = PALMTracer()
 
 	pt.settings.localization.active = True
-	pt.settings.localization["Fit"].set_value(1)
-	pt.settings.localization["Gaussian Fit"]["Mode"].set_value(3)
+	pt.settings.localization["Fit"].value = 1
+	pt.settings.localization["Gaussian Fit"]["Mode"].value = 3
 	pt.settings.tracking.active = True
 	pt.settings.tracking["Blinking Reconnection"].active = True
 	pt.settings.tracks_compute.active = True
-	pt.settings.tracks_compute["MSD"].set_value(True)
-	pt.settings.tracks_compute["Instant Diffusion"].set_value(True)
-	pt.settings.tracks_compute["Fit"].set_value(1)
+	pt.settings.tracks_compute["MSD"].value = True
+	pt.settings.tracks_compute["Instant Diffusion"].value = True
+	pt.settings.tracks_compute["Fit"].value = 1
 	pt.settings.gallery.active = True
 	pt.settings.visualization_hr.active = True
 	pt.settings.visualization_graph.active = True
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[7], log=[1], json=[1], tif=[1], png=[19])
@@ -515,7 +485,7 @@ def test_process_all(make_napari_viewer):
 # ==================================================
 
 ##################################################
-def test_process_filter_plan(make_napari_viewer):
+def test_process_filter_plan(qtbot):
 	"""Test pour le filtrage des plans lors de l'exécution."""
 	clean_output()
 	pt = PALMTracer()
@@ -526,11 +496,9 @@ def test_process_filter_plan(make_napari_viewer):
 	dst = OUTPUT_FOLDER / f"localizations-{FileIO.get_timestamp_for_files()}.csv"
 	shutil.copy2(src, dst)
 
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 	pt.settings.filtering["Plane"].active = True
-	pt.settings.filtering["Plane"].set_value([2, 3])
+	pt.settings.filtering["Plane"].value = [2, 3]
 	pt.process()
 
 	assert pt.localizations["Plane"].isin([2, 3]).all(), "Le DataFrame contient des valeurs hors [2, 3] dans la colonne Plane."
@@ -541,7 +509,7 @@ def test_process_filter_plan(make_napari_viewer):
 
 
 ##################################################
-def test_process_filter_all_localization(make_napari_viewer):
+def test_process_filter_all_localization(qtbot):
 	"""Test pour le filtrage complet lors de l'exécution."""
 	clean_output()
 	pt = PALMTracer()
@@ -553,28 +521,26 @@ def test_process_filter_all_localization(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	# Ajout du fichier
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 
 	pt.settings.filtering["Plane"].active = True
-	pt.settings.filtering["Plane"].set_value([1, 9])  # Suppression du dernier plan uniquement 411/451 : 40 suppression(s)
+	pt.settings.filtering["Plane"].value = [1, 9]  # Suppression du dernier plan uniquement 411/451 : 40 suppression(s)
 	pt.settings.filtering["Localization"]["Intensity"].active = True
-	pt.settings.filtering["Localization"]["Intensity"].set_value([100, 20000])  # 391/411 : 20 suppression(s)
+	pt.settings.filtering["Localization"]["Intensity"].value = [100, 20000]  # 391/411 : 20 suppression(s)
 	pt.settings.filtering["Localization"]["Sigma X"].active = True
-	pt.settings.filtering["Localization"]["Sigma X"].set_value([0, 10])  # Aucune suppression
+	pt.settings.filtering["Localization"]["Sigma X"].value = [0, 10]  # Aucune suppression
 	pt.settings.filtering["Localization"]["Sigma Y"].active = True
-	pt.settings.filtering["Localization"]["Sigma Y"].set_value([0, 10])  # Aucune suppression
+	pt.settings.filtering["Localization"]["Sigma Y"].value = [0, 10]  # Aucune suppression
 	pt.settings.filtering["Localization"]["Circularity"].active = True  # Aucune suppression
 	pt.settings.filtering["Localization"]["Theta"].active = True
-	pt.settings.filtering["Localization"]["Theta"].set_value([-5, 5])  # 366/391 : 25 suppression(s)
+	pt.settings.filtering["Localization"]["Theta"].value = [-5, 5]  # 366/391 : 25 suppression(s)
 	pt.settings.filtering["Localization"]["Z"].active = True  # Aucune suppression
 	pt.settings.filtering["Localization"]["MSE XY"].active = True
-	pt.settings.filtering["Localization"]["MSE XY"].set_value([0.01, 10])  # 365/366 : 1 suppression(s)
+	pt.settings.filtering["Localization"]["MSE XY"].value = [0.01, 10]  # 365/366 : 1 suppression(s)
 	# pt.settings.filtering["Localization"]["MSE Z"].active = True # La colonne est à -1 le filtre est forcément sur un nombre positif
 	# pt.settings.filtering["Localization"]["MSE Z"].value = [0, 10]
 	pt.process()
-	pt.settings.filtering["Save"].set_value(True)
+	pt.settings.filtering["Save"].value = True
 	pt.process()  # Second passage avec enregistrement
 
 	# Le filtrage ne modifie plus le dataframe original qui garde constamment son statut "complet".
@@ -599,7 +565,7 @@ def test_process_filter_all_localization(make_napari_viewer):
 
 
 ##################################################
-def test_process_filter_all_tracking(make_napari_viewer):
+def test_process_filter_all_tracking(qtbot):
 	"""Test pour le filtrage complet lors de l'exécution."""
 	clean_output()
 	pt = PALMTracer()
@@ -611,9 +577,7 @@ def test_process_filter_all_tracking(make_napari_viewer):
 	shutil.copy2(src, dst)
 
 	# Ajout du fichier
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 
 	pt.process()
 	res, ref = len(pt.tracks), 222
@@ -621,8 +585,8 @@ def test_process_filter_all_tracking(make_napari_viewer):
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)
 
 	pt.settings.filtering["Tracks"]["Length"].active = True
-	pt.settings.filtering["Tracks"]["Length"].set_value([3, 10000])  # 52/222 : 170 suppression(s)
-	pt.settings.filtering["Save"].set_value(True)
+	pt.settings.filtering["Tracks"]["Length"].value = [3, 10000]  # 52/222 : 170 suppression(s)
+	pt.settings.filtering["Save"].value = True
 	pt.process()
 
 	res, ref = len(pt.tracks), 52
@@ -631,53 +595,51 @@ def test_process_filter_all_tracking(make_napari_viewer):
 
 
 ##################################################
-def test_process_filter_all_tracks_compute(make_napari_viewer):
+def test_process_filter_all_tracks_compute(qtbot):
 	"""Test pour le filtrage complet lors de l'exécution."""
 	clean_output()
 	pt = PALMTracer()
 
 	pt.settings.localization.active = True
-	pt.settings.localization["Gaussian Fit"]["Mode"].set_value(1)
+	pt.settings.localization["Gaussian Fit"]["Mode"].value = 1
 	pt.settings.tracking.active = True
 	pt.settings.tracking["Blinking Reconnection"].active = True
 
 	# Ajout du fichier
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.items = [f"{INPUT_DIR}/stack.tif"]
-	file_list.update_box()
+	add_basic_file(pt)
 
 	pt.settings.tracks_compute.active = True
-	pt.settings.tracks_compute["MSD"].set_value(True)
-	pt.settings.tracks_compute["Instant Diffusion"].set_value(True)
-	pt.settings.tracks_compute["Fit"].set_value(1)
-	pt.settings.tracks_compute["Fit Length"].set_value(2)
+	pt.settings.tracks_compute["MSD"].value = True
+	pt.settings.tracks_compute["Instant Diffusion"].value = True
+	pt.settings.tracks_compute["Fit"].value = 1
+	pt.settings.tracks_compute["Fit Length"].value = 2
 
 	pt.settings.filtering["Tracks"]["Length"].active = True
-	pt.settings.filtering["Tracks"]["Length"].set_value([3, 10000])
+	pt.settings.filtering["Tracks"]["Length"].value = [3, 10000]
 	pt.settings.filtering["Tracks"]["Instant D"].active = True
-	pt.settings.filtering["Tracks"]["Instant D"].set_value([0.01, 5])
+	pt.settings.filtering["Tracks"]["Instant D"].value = [0.01, 5]
 	pt.settings.filtering["Tracks"]["D Coeff"].active = True
-	pt.settings.filtering["Tracks"]["D Coeff"].set_value([1, 5])
+	pt.settings.filtering["Tracks"]["D Coeff"].value = [1, 5]
 	pt.settings.filtering["Tracks"]["Speed"].active = True
-	pt.settings.filtering["Tracks"]["Speed"].set_value([-10, 10])
+	pt.settings.filtering["Tracks"]["Speed"].value = [-10, 10]
 	pt.settings.filtering["Tracks"]["Alpha"].active = True
-	pt.settings.filtering["Tracks"]["Confinement"].set_value([-10, 10])
+	pt.settings.filtering["Tracks"]["Confinement"].value = [-10, 10]
 	pt.process()
-	pt.settings.filtering["Save"].set_value(True)
+	pt.settings.filtering["Save"].value = True
 	pt.process()
 
 	# Vérification manuelle à l'heure actuelle
 	assert len(pt.tracks) == 55, f"Il reste {len(pt.tracks)} points au lieu de 55 sur les trajectoires."
 	assert len(pt.tracks_compute["MSD"]) == 14, f"Il reste {len(pt.tracks_compute['MSD'])} trajectoires au lieu de 14."
 	# Filtre massif plus rien à la sortie
-	pt.settings.filtering["Tracks"]["Length"].set_value([42, 10000])
+	pt.settings.filtering["Tracks"]["Length"].value = [42, 10000]
 	pt.process()
 	assert len(pt.df["f_trc"]) == 0, f"Il reste {len(pt.tracks)} points au lieu de 0 sur les trajectoires."
 	assert len(pt.df["f_MSD"]) == 0, f"Il reste {len(pt.tracks_compute['MSD'])} trajectoires au lieu de 0."
 
 
 ##################################################
-def test_process_filter_outside(make_napari_viewer):
+def test_process_filter_outside(qtbot):
 	"""Test pour le filtrage hors exécution."""
 	clean_output()
 	pt = PALMTracer()
@@ -697,7 +659,7 @@ def test_process_filter_outside(make_napari_viewer):
 
 
 ##################################################
-def test_add_color(make_napari_viewer):
+def test_add_color(qtbot):
 	pt = PALMTracer()
 	file = "tracking2"
 	path = Path(f"{INPUT_DIR}/{file}.csv")
@@ -719,7 +681,7 @@ def test_add_color(make_napari_viewer):
 	pt.reset_result()
 	df.loc[df.index[-3:], "Track"] = 2
 	pt.df["trc"] = df
-	pt.settings.tracks_compute["Fit Length"].set_value(2)
+	pt.settings.tracks_compute["Fit Length"].value = 2
 
 	ref = [1, 1, 1, 65535, 65535, 65535]
 	res = pt.add_color_to_tracks(df, "Total Intensity")  # fit Compute
