@@ -48,7 +48,7 @@ class BaseStandAloneWidget(QWidget):
 		"""
 		# Zone droite : QWebEngineView avec Plotly
 		if _HAS_WEBENGINE: res = QWebEngineView(self)
-		else:  # pragma: no cover - Fallback affichant un message d'erreur explicite
+		else:  # pragma: no cover — Fallback affichant un message d'erreur explicite
 			res = QTextBrowser(self)
 			res.setText("<b>QtWebEngine unavailable</b><br>Install PyQtWebEngine for Plotly display.")
 		return res
@@ -65,7 +65,7 @@ class BaseStandAloneWidget(QWidget):
 		self._fig = fig
 		self._html = html
 		if _HAS_WEBENGINE and isinstance(web, QWebEngineView): web.setHtml(html)
-		else:  # pragma: no cover - Fallback affichant un message d'erreur explicite
+		else:  # pragma: no cover — Fallback affichant un message d'erreur explicite
 			web.setText("<b>QtWebEngine unavailable</b><br>Install PyQtWebEngine for Plotly display.")
 
 	##################################################

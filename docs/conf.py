@@ -24,7 +24,6 @@ language = "fr"
 
 extensions = [
 		"sphinx.ext.autodoc",
-		"sphinx.ext.autodoc.typehints",  # recommandé mais optionnel dans Sphinx 7+
 		"sphinx.ext.autosummary",
 		"sphinx.ext.autosectionlabel",
 		"sphinx.ext.intersphinx",
@@ -56,6 +55,7 @@ intersphinx_mapping = {
 		"napari":       ("https://napari.org/stable/", None),
 		"magicgui":     ("https://pyapp-kit.github.io/magicgui/", None),
 		"sphinx":       ("https://www.sphinx-doc.org/en/master/", None),
+		"plotly":       ("https://plotly.com/python-api-reference/", None),
 		}
 
 templates_path = ["_templates"]
@@ -73,18 +73,12 @@ html_context = {"allow_html_in_rst": True}
 
 # -- Automatisation ----------------------------------------------------------
 
-autosummary_generate = True
-autodoc_default_options = {
-		"members":          True,
-		"private-members":  True,
-		"undoc-members":    True,
-		"show-inheritance": True,
-		# "inherited-members": True, # A éviter sur l'ensemble de l'API pour les élément héritant de l'API QT...
-		}
+autosummary_generate = False  # .			Évite des arborescences trop profondes et des liens internes vers de nouvelles pages
 autodoc_member_order = "bysource"  # .		Évite le tri alphabétique
 add_module_names = False  # .				Évite le nom des modules parents au début des objets
-
+toc_object_entries_show_parents = "hide"  # Évite le nom des modules parents au début des objets dans l'arborescence
 todo_include_todos = True
+python_use_unqualified_type_names = True  # Évite le nom des modules parents au début des objets
 
 suppress_warnings = ["autosectionlabel.*"]
 
@@ -99,8 +93,6 @@ gettext_compact = False
 # Génération de la documentation avec les traductions
 # sphinx-build -b html -D language=fr docs docs/_build/html
 # sphinx-build -b html -D language=en docs docs/_build/html/en
-# subprocess.run(f"sphinx-build -b html -D language=fr docs docs/_build/html/", shell=True)  # lance la compilation de la doc.
-# subprocess.run(f"sphinx-build -b html -D language=en docs docs/_build/html/en", shell=True)  # lance la compilation de la doc.
 
 def copy_dir(src: str | Path, dst: str | Path) -> None:
 	"""Copie récursivement un dossier source vers un dossier destination."""
@@ -111,6 +103,7 @@ def copy_dir(src: str | Path, dst: str | Path) -> None:
 
 
 copy_dir("reports", "_build/html/reports")
+copy_dir("reports", "_build/html/en/reports")
 
 default_language_code = "fr"
 

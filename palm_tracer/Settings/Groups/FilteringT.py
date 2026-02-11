@@ -2,9 +2,7 @@
 Fichier contenant la classe :class:`Filtering` dérivée de :class:`.BaseSettingGroup`,
 qui regroupe les paramètres de filtrage du tracking nécessaires à la configuration de PALM Tracer.
 
-.. todo::
-	Vérifier l'ordre de grandeur et les valeurs par défaut des paramètres des filtres
-	dynamiquement, changer le max de la longueur
+.. todo:: Vérifier l'ordre de grandeur et les valeurs par défaut des paramètres des filtres. Dynamiquement, changer le max de la longueur
 """
 
 from dataclasses import dataclass
@@ -21,17 +19,17 @@ class FilteringT(BaseSettingGroup):
 
 	Attributs :
 		- **Length** (:class:`CheckRangeInt <palm_tracer.Settings.Types.CheckRangeInt.CheckRangeInt>`) :
-		  Interval de longueur sélectionnés (par défaut : `[1, 10000]`).
+		  Interval de longueur sélectionné (par défaut : `[1, 10000]`).
 		- **Instant D** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de diffusion instantannée sélectionnés (par défaut : `[-5, 5]`).
+		  Interval de diffusion instantanée sélectionné (par défaut : `[-5, 5]`).
 		- **D Coeff** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de direction sélectionnés (par défaut : `[-5, 5]`).
+		  Interval de direction sélectionné (par défaut : `[-5, 5]`).
 		- **Alpha** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de puissance sélectionnés (par défaut : `[-10, 10]`).
+		  Interval de puissance sélectionné (par défaut : `[-10, 10]`).
 		- **Speed** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de vitesse sélectionnés (par défaut : `[0, 1]`).
+		  Interval de vitesse sélectionné (par défaut : `[0, 1]`).
 		- **Confinement** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de confinement sélectionnés (par défaut : `[-10, 10]`).
+		  Interval de confinement sélectionné (par défaut : `[-10, 10]`).
 	"""
 
 	label: str = "Tracks"
@@ -46,4 +44,5 @@ class FilteringT(BaseSettingGroup):
 
 	##################################################
 	def deactivate_filters(self):
+		""" Désactive tous les filtres."""
 		for key in self.setting_list: self._settings[key].active = False
