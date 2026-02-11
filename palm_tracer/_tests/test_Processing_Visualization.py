@@ -14,6 +14,7 @@ POINTS = np.stack([rng.uniform(1, SIZE_X - 1, size=SIZE), rng.uniform(1, SIZE_Y 
 
 ##################################################
 def get_tracks_test() -> pd.DataFrame:
+	"""Dataset de trajectoires de test."""
 	t0 = pd.DataFrame({"Track": [0], "Plane": [0], "X": [SIZE_X * 0.25], "Y": [SIZE_Y * 0.25], "Color": [65000]})
 
 	n = 50
@@ -41,6 +42,7 @@ def test_normalize_data():
 	"""Test de la normalisation de données."""
 	data = np.array([])  # Cas 0 liste vide
 	res = normalize_data(data, scale=1)
+	assert np.array_equal(res, data), "Normalisation incorrecte"
 
 	data = np.array([-1, -1, -1])  # Cas 1 colonne uniforme
 	res = normalize_data(data, scale=1)

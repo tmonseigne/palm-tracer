@@ -208,7 +208,8 @@ class Astigmatism3DWidget(BaseStandAloneWidget):
 		main_layout.addWidget(self._web, stretch=1)
 
 	##################################################
-	def _init_sanity_check_layout(self, sanity: list[dict[str, dict[str, QLabel | str]]], titles: list[str]) -> QHBoxLayout:
+	@staticmethod
+	def _init_sanity_check_layout(sanity: list[dict[str, dict[str, QLabel | str]]], titles: list[str]) -> QHBoxLayout:
 		"""
 		Construit le layout du groupe "Sanity Check" avec 2 colonnes d'indicateurs.
 

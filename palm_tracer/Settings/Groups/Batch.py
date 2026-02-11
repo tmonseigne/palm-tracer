@@ -29,9 +29,10 @@ class Batch(BaseSettingGroup):
 	label: str = "Batch"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"Files": [FileList, ["Files", "", 0, []]],
+			"Files": [FileList, ["Files", ""]],
 			"Mode":  [Combo, ["Mode", "", 0, ["Only one", "Each File separately", "All in One"]]]
 			}
+	"""Définition des paramètres du groupe et de leur configuration."""
 
 	##################################################
 	def get_paths(self, suffix: str = "_PALM_Tracer") -> list[str]:
@@ -42,7 +43,7 @@ class Batch(BaseSettingGroup):
 		:return: Chemin complet du dossier généré.
 		"""
 		file_list = cast(FileList, self._settings["Files"])
-		mode = self._settings["Mode"].get_value()
+		mode = self._settings["Mode"].value
 
 		files = file_list.get_list().copy()
 		results: list[str] = []
@@ -66,7 +67,7 @@ class Batch(BaseSettingGroup):
 		res = list[np.ndarray]()
 		file_list = cast(FileList, self._settings["Files"])
 		files = file_list.get_list()
-		mode = self._settings["Mode"].get_value()
+		mode = self._settings["Mode"].value
 		if not files: return res  # .					   Aucun fichier dans le Batch
 		if mode == 0:  # .								   Mode Only One
 			res.append(FileIO.open_tif(file_list.get_selected()))

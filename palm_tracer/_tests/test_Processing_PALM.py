@@ -1,5 +1,4 @@
 """Teste l'encapsulation et l'utilisation de la DLL PALM."""
-import pytest
 
 from palm_tracer._tests.Utils import *
 from palm_tracer.Processing import Palm

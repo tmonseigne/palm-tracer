@@ -6,7 +6,7 @@ import seaborn as sns
 
 MAX_UI_16 = np.iinfo(np.uint16).max
 MAX_UI_8 = np.iinfo(np.uint8).max
-SCALE = MAX_UI_16 / 8  # Échelle cible de normalization (permet une résolution de superposition de points de 8 fois)
+SCALE = MAX_UI_16 // 8  # Échelle cible de normalization (permet une résolution de superposition de points de 8 fois)
 
 
 ##################################################
@@ -112,10 +112,10 @@ def render_tracks_image(width: int, height: int, ratio: int, tracks: pd.DataFram
 	"""
 
 	if ratio < 1: return np.zeros((height, width), dtype=np.uint16)
-	H, W = int(height * ratio), int(width * ratio)
-	if width < 1 or height < 1: return np.zeros((max(H, 1), max(W, 1)), dtype=np.uint16)
+	h, w = int(height * ratio), int(width * ratio)
+	if width < 1 or height < 1: return np.zeros((max(h, 1), max(w, 1)), dtype=np.uint16)
 
-	res = np.zeros((H, W), dtype=np.uint16)
+	res = np.zeros((h, w), dtype=np.uint16)
 	cols = {"Track", "Plane", "X", "Y", "Color"}
 	if not cols.issubset(tracks.columns):
 		# Rien à tracer si les colonnes ne sont pas toutes présentes
@@ -156,7 +156,7 @@ def render_tracks_image(width: int, height: int, ratio: int, tracks: pd.DataFram
 		sx, sy = 1 if x_0 < x_1 else -1, 1 if y_0 < y_1 else -1
 		err = dx + dy
 		while True:
-			if 0 <= x_0 < W and 0 <= y_0 < H:
+			if 0 <= x_0 < w and 0 <= y_0 < h:
 				# garde la valeur maximale pour conserver la luminosité (en cas de superposition de plusieurs trajectoires)
 				cur = res[y_0, x_0]
 				if c > cur: res[y_0, x_0] = c
@@ -297,7 +297,7 @@ def plot_plane_heatmap(ax: plt.Axes, data: np.ndarray, title: str, cmap="magma")
 	:param ax: Axe sur lequel tracer la heatmap.
 	:param data: Données sous forme de tableau numpy. La première colonne représente les plans, la deuxième, les valeurs.
 	:param title: Titre du graphique.
-	:param cmap: Color Map utilisé pour tracer la heatmap (liste des colormaps : https://matplotlib.org/stable/tutorials/colors/colormaps.html).
+	:param cmap: Color Map utilisé pour tracer la heatmap (`liste des colormaps <https://matplotlib.org/stable/tutorials/colors/colormaps.html>`_).
 	"""
 
 	if data.shape[0] == 0 or data.shape[1] < 2:    return

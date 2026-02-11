@@ -15,6 +15,13 @@ from palm_tracer.Tools import FileIO, Ui
 
 ##################################################
 class Link(NamedTuple):
+	"""
+	Structure permettant le lien entre nouvelle et ancienne nomenclature.
+
+	:param old: Ancien nom de fichier.
+	:param new: Nouveau nom de fichier.
+	"""
+
 	old: str
 	"""Ancien nom de colonne."""
 	new: str
@@ -319,8 +326,7 @@ class FileMigrator:
 			- 10 colonnes → Fit mode 2.
 			- 11 colonnes → Fit mode 3.
 
-		.. warning::
-		   Toute incohérence sur le nombre de colonnes peut conduire à un mauvais mode de fit.
+		.. warning:: Toute incohérence sur le nombre de colonnes peut conduire à un mauvais mode d'ajustement.
 		"""
 		if len(self.files["Fit"]) == 0: Ui.print_warning("No Fit file in folder.")
 		else:
@@ -422,7 +428,7 @@ class FileMigrator:
 		# 4) Rectangularisation (pad avec None)
 		rect_rows: list[list[str]] = []
 		for row in rows:
-			if len(row) < max_cols: row = row + [""] * (max_cols - len(row))
+			if len(row) < max_cols: row += [""] * (max_cols - len(row))
 			elif len(row) > max_cols: row = row[:max_cols]
 			rect_rows.append(row)
 
@@ -486,7 +492,7 @@ class FileMigrator:
 		:param target_cols: Liste ordonnée des colonnes attendues dans le format cible.
 		:return: :class:`DataFrame <pandas.DataFrame>` conforme au schéma cible.
 		"""
-		# Renommage robuste : on construit old_col -> new_col
+		# Renommage robuste : on construit old_col ⇾ new_col
 		rename_map: dict[str, str] = {}
 		for col in data.columns:
 			key = self.column_migrator(col)

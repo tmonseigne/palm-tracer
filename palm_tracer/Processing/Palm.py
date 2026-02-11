@@ -22,7 +22,7 @@ C_UINT, C_BOOL, C_DBL = ctypes.c_uint32, ctypes.c_bool, ctypes.c_double
 @dataclass
 class Palm:
 	"""Classe permettant d'utiliser la DLL externe PALM, exécuter les algorithmes de détection de points et les paramètres liés."""
-	_type: str = field(init=True, default="CPU")
+	_type: str = field(init=False, default="CPU")
 	"""Type de DLL, par défaut CPU, GPU également possible."""
 	_dll: ctypes.CDLL = field(init=False)
 	"""DLL chargée."""
@@ -239,9 +239,9 @@ class Palm:
 		"""
 		Exécute l'algorithme de calcul sur les trajectoires.
 
-		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçu de la DLL.
-		:param is_msd: Calcul MSD à effectuer si vrai.
-		:param is_ind: Calcul Instant Diffusion à effectuer si vrai.
+		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçues de la DLL.
+		:param is_msd: Calcul MSD.
+		:param is_ind: Calcul de la diffusion instantanée.
 		:param is_3d: Calcul sur la 3D.
 		:param is_log: Applique un logarithme sur le résultat.
 		:param pixel_size: Taille des pixels en micromètre.

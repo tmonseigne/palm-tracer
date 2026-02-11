@@ -132,7 +132,7 @@ def test_open_json():
 def test_open_json_bad_file():
 	"""Vérifie la fonction open_json avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info:
-		dictionary = FileIO.open_json("bad_filename.json")
+		_ = FileIO.open_json("bad_filename.json")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
 
 
@@ -173,8 +173,7 @@ def test_open_tif():
 ##################################################
 def test_open_tif_bad_file():
 	"""Test de la fonction open_tif avec un fichier inexistant."""
-	with pytest.raises(OSError) as exception_info:
-		stack = FileIO.open_tif("bad_filename.png")
+	with pytest.raises(OSError) as exception_info: _ = FileIO.open_tif("bad_filename.png")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
 
 
@@ -219,7 +218,7 @@ def test_save_png_bad_sample():
 def test_open_calibration_mat_bad_file():
 	"""Test de la fonction open_tif avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info:
-		calib = FileIO.open_calibration_mat("bad_filename.mat")
+		_ = FileIO.open_calibration_mat("bad_filename.mat")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
 
 
