@@ -24,6 +24,15 @@ def test_palm_dll_valid():
 # region Appels de la DLL
 # ==================================================
 ##################################################
+def test_palm_cpu_empty_result():
+	"""Test sur le lancement de PALM sur une noire."""
+	palm = Palm()
+	stack = np.zeros((10, 10, 10), dtype=np.uint16)
+	res = palm.localization(stack, default_threshold, default_watershed, default_fit, get_fit_params(default_fit))
+	assert res.empty
+
+
+##################################################
 def test_palm_cpu_image():
 	"""Test sur le lancement de PALM sur une frame."""
 	palm = Palm()
