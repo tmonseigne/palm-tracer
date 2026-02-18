@@ -1,8 +1,8 @@
-"""Fichier des tests pour l'utilisation de la DLL CPU."""
+"""Teste les traitements PALM sur des jeux de données volumineux."""
 
 from palm_tracer._tests.Utils import *
 from palm_tracer.Processing import Palm
-from palm_tracer.Processing.Drift import extract_beads
+from palm_tracer.Processing.Drift import apply_drift, extract_beads, get_drift
 from palm_tracer.Tools import FileIO, Ui
 
 # TRESH, FILE = 340.6, "Tubulin-A647-3D-stacks_1"
@@ -19,7 +19,7 @@ def test_palm_cpu(qtbot):
 	Test pour le process sur des données importantes.
 
 	- DLL Recompilé stade 0 : ~10min, utilisation de CPU inférieur à 4% (1 seul cœur), Memory Usage 4-5Giga. Passage à VS 2022
-	  l'augmentation de durée peut être du aux nombreux old method dnas la DLL non optimisé dans les compilateurs recents (malloc/free...)
+	  l'augmentation de durée peut être du aux nombreux old method dans la DLL non optimisé dans les compilateurs recents (malloc/free...)
 	- DLL Recompilé stade 1 : même temps Passage à C++20
 	- DLL Recompilé stade 2 : même temps suppression de commentaires e code (normal aucune influence) et arrangement des fichiers
 	- DLL Recompilé stade 3 : même temps passage a une seule fonction pour lancer le process.
@@ -99,8 +99,22 @@ def test_tracking(qtbot):
 
 
 ##################################################
-def test_beads():
-	"""Test Extraction des billes sur des données importantes."""
+def test_drift():
+	"""
+	Test Extraction des billes sur des données importantes.
+
+	2 billes temps : 49s
+	"""
 	localizations = pd.read_csv(LOC_PATH)
-	beads = extract_beads(localizations, max_distance, is_3d=False)
-	print(beads)
+	beads = extract_beads(localizations, 1, is_3d=False)
+	assert len(beads) > 0, "Aucune bille trouvé"
+	if save_output: beads.to_csv(f"{OUTPUT_DIR}/{FILE}-beads.csv", index=False)
+
+	# on ne va prendre qu'une bille pour éviter la moyenne et avoir à la fin un drift de 0 sur la bille sélectionné une fois corrigé.
+	beads = beads[beads["Bead"] == 1]
+	drift = get_drift(beads, False)
+	if save_output: drift.to_csv(f"{OUTPUT_DIR}/{FILE}-drift.csv", index=False)
+	corrected_beads = apply_drift(beads, drift, False)
+	if save_output: corrected_beads.to_csv(f"{OUTPUT_DIR}/{FILE}-corrected_beads.csv", index=False)
+	drift = get_drift(corrected_beads, False)
+	assert np.allclose(drift[["X", "Y", "Z"]].to_numpy(), 0)
