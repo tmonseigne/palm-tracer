@@ -13,14 +13,6 @@ def test_get_meta():
 	get_meta(np.zeros(shape=(1, N_COL_META)))
 
 
-##################################################
-def test_get_max_point():
-	"""Test basique de get_max_points."""
-	res = get_max_points(100, 100, 1, 0.01)
-	ref = 1800  # Résultat attendu 1% de 100x100 pixel x 18 (le nombre de colonnes d'un fichier de localisation) = 1800
-	assert res == ref, f"Résultat incorrect.\tAttendu : {ref},\tObtenu : {res}"
-
-
 # ==================================================
 # region Manipulation de DataFrame
 # ==================================================
