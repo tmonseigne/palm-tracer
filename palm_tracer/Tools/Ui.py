@@ -22,7 +22,7 @@ from qtpy.QtGui import QFontMetrics
 from qtpy.QtWidgets import QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QSpinBox, QVBoxLayout, QWidget
 
 # ==================================================
-# region Constantes
+# region Constants
 # ==================================================
 # Style pour une ligne d'information
 STYLESHEET_INFO: str = "color: #666666; font-style: italic; padding: 2px;"
@@ -38,7 +38,7 @@ STYLESHEET_GENERAL: str = """
 			QPushButton:disabled { color: #999; background: #fafafa; }
 			"""
 
-# Configuration par défaut de l'interface Plotly pour les différentes fenêtres autonomes.
+# Configuration par défaut de l'interface Plotly opur les différents standalone.
 CONFIG_PLOTLY: dict[str, Any] = {
 		"responsive":             True,
 		"displayModeBar":         True,
@@ -47,19 +47,19 @@ CONFIG_PLOTLY: dict[str, Any] = {
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
 		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
 
-# Espace par défaut de l'interface (espacement interne, marge...).
+# Espace par défaut de l'interface (padding, marge...).
 COMMON_SPACE: int = 5
 
 
 # ==================================================
-# endregion Constantes
+# endregion Constants
 # ==================================================
 
 # ==================================================
-# region Construction de l'interface
+# region UI Build
 # ==================================================
 ##################################################
-def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0):
+def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0, *, tooltip: str = ""):
 	"""
 	Ajoute une ligne de paramètre dans un :class:`QFormLayout`.
 
@@ -72,12 +72,15 @@ def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int =
 	:param widget: Widget à placer dans la colonne de droite (spinbox, checkbox, combobox, ...).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``0``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``0``.
+	:param tooltip: Tooltip à ajouter (si non vide).
 	"""
 	layout = QHBoxLayout()
 	init_layout(layout, space, margin)
 	layout.addWidget(widget)
 	layout.addStretch(1)  # Pousse tout à gauche, espace vide à droite
-	form.addRow(label, layout)
+	label_widget = QLabel(label)
+	label_widget.setToolTip(tooltip)
+	form.addRow(label_widget, layout)
 
 
 ##################################################
@@ -85,7 +88,7 @@ def init_layout(layout: QLayout, space: int = COMMON_SPACE, margin: int = COMMON
 	"""
 	Configure un layout avec des marges et un espacement uniformes.
 
-	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-calques.
+	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-layouts.
 
 	:param layout: Layout à configurer (ex: :class:`QVBoxLayout`, :class:`QGridLayout`, etc.).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
@@ -123,7 +126,7 @@ def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMO
 	Crée un :class:`QGroupBox` avec un layout vertical configuré.
 
 	:param parent: Parent Qt du group box (peut-être ``None`` si définie plus tard).
-	:param name: Titre affiché dans l'en-tête du group box.
+	:param name: Titre affiché dans l'entête du group box.
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``COMMON_SPACE``.
 
@@ -141,7 +144,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- libellés alignés à gauche et centrés verticalement ;
+		- labels alignés à droite et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
@@ -170,7 +173,8 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements: Dictionnaire décrivant les lignes à afficher.
+	:param elements:
+		Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -203,9 +207,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 	for key, item in elements.items():
 		lbl: QLabel = item["label"]
 		val: QLabel = item["value"]
-		tips: str = item.get("tips", "")
-
-		if tips: lbl.setToolTip(tips)  # .							Tooltips collé au label
+		lbl.setToolTip(item.get("tips", ""))  # .					Infobulle associée au libellé
 
 		# Alignements : gauche | droite | gauche (si une unité)
 		val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
