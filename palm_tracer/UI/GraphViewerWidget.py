@@ -168,7 +168,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
-		# Colonne gauche
+		# --- Colonne gauche ---
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -267,7 +267,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		grid.addWidget(self._display_settings["Count"], 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres (placeholder vide pour l'instant)
+		# Bloc Filtres
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -368,7 +368,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		## Exemple: remplir ta combo 'Source' en fonction du domaine
+		# Remplir la ComboBox 'Source' en fonction du domaine
 		if btn_id == 0: src = DATA_SRC["Stack"]  # .		Stack
 		elif btn_id == 1: src = DATA_SRC["Localization"]  # Localization
 		else: src = self._get_tracks_src()  # .			  Tracking
@@ -430,7 +430,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _add_stack(self):
@@ -598,7 +598,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	##################################################
 	def _get_plot_data_from_source(self, src_id, src, log_scale) -> tuple[np.ndarray, str]:
 		"""Récupère et prépare les données pour l'affichage."""
-		# Stack
+		# Localizations
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
@@ -747,6 +747,6 @@ if __name__ == "__main__":  # pragma: no cover
 	app = QApplication(sys.argv)
 	pt = PALMTracer()
 	w = GraphViewerWidget(pt)
-	w.resize(1000, 600)
+	w.resize(1280, 720)
 	w.show()
 	sys.exit(app.exec_())
