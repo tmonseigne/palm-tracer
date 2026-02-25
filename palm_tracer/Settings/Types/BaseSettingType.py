@@ -73,7 +73,7 @@ class BaseSettingType:
 	##################################################
 	def attach_to_form(self, form: QFormLayout):
 		"""
-		Enregistre le QFormLayout et la position dnas le formulaire pour permettre un show/hide propre.
+		Enregistre le QFormLayout et la position dans le formulaire pour permettre un show/hide propre.
 
 		:param form: :class:`QFormLayout` dans lequel va être inséré le paramètre.
 		"""
@@ -90,9 +90,8 @@ class BaseSettingType:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -205,7 +204,7 @@ class BaseSettingType:
 
 		Utilisé pour notifier les parties de l'application abonnées au signal.
 
-		:param value: Valeur à emettre
+		:param value: Valeur à émettre.
 		"""
 		self._signal.emit(value)  # Émission du signal.
 
