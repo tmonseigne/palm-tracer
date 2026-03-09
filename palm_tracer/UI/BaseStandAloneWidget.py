@@ -81,7 +81,7 @@ class BaseStandAloneWidget(QWidget):
 	##################################################
 	def _connect_web_widget(self):
 		"""Connecte les signaux des boutons aux callbacks."""
-		if _HAS_WEBENGINE and isinstance(self._web, QWebEngineView):  # pragma: no cover Vérification en cas d'UI defectueuse
+		if _HAS_WEBENGINE and isinstance(self._web, QWebEngineView):  # pragma: no cover — Vérification en cas d'UI defectueuse
 			profile = self._web.page().profile()
 			profile.downloadRequested.connect(self._on_download_requested)
 
@@ -118,7 +118,7 @@ class BaseStandAloneWidget(QWidget):
 		Export via Plotly.downloadImage (même mécanisme que le bouton caméra).
 		Requiert QtWebEngine + QWebEngineView.
 		"""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):  # pragma: no cover Vérification en cas d'UI defectueuse
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):  # pragma: no cover — Vérification en cas d'UI defectueuse
 			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		# Plotly va initier un téléchargement -> on capte le prochain downloadRequested
@@ -144,16 +144,17 @@ class BaseStandAloneWidget(QWidget):
 		Ouvre un dialogue et exporte la figure selon l'extension choisie.
 
 		Formats supportés :
-			- .html : enregistre l'HTML interactif (incluant PlotlyJS).
-			- .png  : exporte une image du rendu (fallback par capture Qt).
-			- .svg  : exporte une image du rendu (fallback par capture Qt).
-			- .pdf  : imprime via QWebEngineView.printToPdf (si QtWebEngine présent).
+			- .html : enregistre l'HTML interactif.
+			- .png  : exporte une image du rendu Plotly.
+			- .svg  : exporte une image vectorielle du rendu Plotly.
+			- .webp : exporte une image WebP du rendu Plotly.
+			- .pdf  : imprime via QWebEngineView.printToPdf.
 
 		Comportement :
 			- En l'absence de figure/HTML, avertit l'utilisateur.
 			- Sur échec d'écriture, affiche un message d'erreur.
 		"""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):  # pragma: no cover Vérification en cas d'UI defectueuse
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):  # pragma: no cover — Vérification en cas d'UI defectueuse
 			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		if self._fig is None or self._html is None:
