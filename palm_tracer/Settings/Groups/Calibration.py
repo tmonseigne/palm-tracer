@@ -30,3 +30,19 @@ class Calibration(BaseSettingGroup):
 			"Intensity":  [SpinFloat, ["Intensity (photon/ADU)", "", 0.0120, [0.0, 1.0], 0.001, 4]]
 			}
 	"""Définition des paramètres du groupe et de leur configuration."""
+
+
+##################################################
+if __name__ == "__main__":
+	import sys
+
+	from qtpy.QtWidgets import QApplication, QVBoxLayout, QWidget
+
+	app = QApplication(sys.argv)
+	w = QWidget()
+	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
+	group = Calibration()
+	group.active = True
+	w.layout().addWidget(group.widget)
+	w.show()
+	sys.exit(app.exec_())
