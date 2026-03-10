@@ -24,3 +24,19 @@ class Tracking(BaseSettingGroup):
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {"Max Distance": [SpinFloat, ["Max Distance (px)", "Maximum distance between two planes for a point.", 1.0, [0.0, 20.0], 1.0, 2]]}
 	"""Définition des paramètres du groupe et de leur configuration."""
+
+
+##################################################
+if __name__ == "__main__":
+	import sys
+
+	from qtpy.QtWidgets import QApplication, QVBoxLayout, QWidget
+
+	app = QApplication(sys.argv)
+	w = QWidget()
+	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
+	group = Tracking()
+	group.active = True
+	w.layout().addWidget(group.widget)
+	w.show()
+	sys.exit(app.exec_())

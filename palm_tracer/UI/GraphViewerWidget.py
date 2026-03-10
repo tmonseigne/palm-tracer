@@ -20,7 +20,7 @@ Notes
 """
 
 from pathlib import Path
-from typing import Any, cast, Optional
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -276,22 +276,11 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		self._filters["Localization"].hide()
 		self._filters["Tracks"].hide()
 
-		# Boutons de gestion des filtres
-		self._btn_reset_f = QPushButton("Reset")
-		self._btn_reset_f.setToolTip(TIPS["Reset"])
-		self._btn_update_f = QPushButton("Update")
-		self._btn_update_f.setToolTip(TIPS["Update"])
-		actions_row = QHBoxLayout()
-		actions_row.addStretch(1)
-		actions_row.addWidget(self._btn_reset_f)
-		actions_row.addWidget(self._btn_update_f)
-		vbox_filters.addLayout(actions_row)
-
 		# Actions
 		actions_row = QHBoxLayout()
 		self._btn_actualize = QPushButton("Actualize files")
 		self._btn_actualize.setToolTip(TIPS["Actualize"])
-		self._btn_export = QPushButton("Export…")
+		self._btn_export = QPushButton("Export figure")
 		self._btn_export.setToolTip(TIPS["Export"])
 		actions_row.addStretch(1)
 		actions_row.addWidget(self._btn_actualize)
@@ -330,8 +319,9 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		self._btn_export.clicked.connect(self._on_export)
 
 		# Filters
-		self._btn_reset_f.clicked.connect(self._reset_filtered)
-		self._btn_update_f.clicked.connect(self._update_filtered)
+		self._filters.buttons["reset"].clicked.connect(self._reset_filtered)
+		self._filters.buttons["update"].clicked.connect(self._update_filtered)
+		self._filters.buttons["save"].clicked.connect(self._pt.save_filtered)
 		self._filters.connect(self._update_plot)
 
 	# ==================================================
@@ -657,7 +647,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 
 ##################################################
-if __name__ == "__main__":  # pragma: no cover — Aucun appel de fichier lors des tests pour le code coverage
+if __name__ == "__main__":
 	import sys
 
 	app = QApplication(sys.argv)
