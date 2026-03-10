@@ -53,3 +53,18 @@ class TracksCompute(BaseSettingGroup):
 #			self._settings["Fit Length"].hide()
 #		else:
 #			self._settings["Fit Length"].show()
+
+
+##################################################
+if __name__ == "__main__":
+	import sys
+	from qtpy.QtWidgets import QApplication, QVBoxLayout, QWidget
+
+	app = QApplication(sys.argv)
+	w = QWidget()
+	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
+	group = TracksCompute()
+	group.active = True
+	w.layout().addWidget(group.widget)
+	w.show()
+	sys.exit(app.exec_())
