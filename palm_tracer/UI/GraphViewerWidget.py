@@ -62,8 +62,7 @@ DATA_SRC: dict[str, list] = {
 		"No Dual":      ["Localizations Count", "Length", "MSD"],
 		}
 
-TIPS = {
-		"File":         "Current stack.",
+TIPS = {"File":         "Current stack.",
 		"Localization": "Localizations on the current stack.",
 		"Tracking":     "Tracking on the current stack.",
 		"MSD":          "Mean Square Displacement of tracks on the current stack.",
@@ -164,7 +163,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -263,7 +262,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		grid.addWidget(self._display_settings["Count"], 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres
+		# Bloc Filtres (placeholder vide pour l'instant)
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -361,7 +360,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
 		"""
-		# Remplir la ComboBox 'Source' en fonction du domaine
+		## Exemple: remplir ta combo 'Source' en fonction du domaine
 		if btn_id == 0: src = DATA_SRC["Stack"]  # .		Stack
 		elif btn_id == 1: src = DATA_SRC["Localization"]  # Localization
 		else: src = self._get_tracks_src()  # .			  Tracking
@@ -423,7 +422,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Liaison avec PALMTracer
+	# region PALMTracer Link
 	# ==================================================
 	##################################################
 	def _add_stack(self):
@@ -591,7 +590,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	##################################################
 	def _get_plot_data_from_source(self, src_id, src, log_scale) -> tuple[np.ndarray, str]:
 		"""Récupère et prépare les données pour l'affichage."""
-		# Localizations
+		# Stack
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
@@ -657,7 +656,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 
 
 ##################################################
-if __name__ == "__main__":  # pragma: no cover — Aucun appel de fichier lors des tests pour le code coverage
+if __name__ == "__main__":
 	import sys
 
 	app = QApplication(sys.argv)
