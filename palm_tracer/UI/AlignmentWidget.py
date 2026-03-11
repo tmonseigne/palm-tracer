@@ -28,12 +28,11 @@ from qtpy.QtWidgets import QApplication, QFileDialog, QPushButton, QSpinBox, QTa
 from palm_tracer.Processing import Palm
 from palm_tracer.Tools import Ui
 from palm_tracer.Tools.FileIO import open_tif, save_tif
-from palm_tracer.UI.BaseStandAloneWidget import BaseStandAloneWidget
 
 _windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
 
 
-class AlignmentWidget(BaseStandAloneWidget):
+class AlignmentWidget(QWidget):
 	"""
 	Widget minimaliste pour la gestion de l'alignement entre acquisitions.
 
@@ -68,6 +67,7 @@ class AlignmentWidget(BaseStandAloneWidget):
 
 		self._init_ui()
 		self._connect_signals()
+		self.setStyleSheet(Ui.STYLESHEET_GENERAL)  # On applique un style général
 
 	##################################################
 	def _init_ui(self):
