@@ -35,15 +35,6 @@ from palm_tracer.Settings.Types import CheckBox, Combo, FileList, SpinInt
 from palm_tracer.Tools import FileIO, Ui
 from palm_tracer.UI.BaseStandAloneWidget import BaseStandAloneWidget
 
-# Tentative d'import QtWebEngine (via qtpy)
-try:
-	from qtpy.QtWebEngineWidgets import QWebEngineView  # type: ignore
-
-	_HAS_WEBENGINE = True
-except Exception:
-	QWebEngineView = None  # type: ignore
-	_HAS_WEBENGINE = False
-
 # ==================================================
 # region Constantes
 # ==================================================
@@ -164,7 +155,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -263,7 +254,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 		grid.addWidget(self._display_settings["Count"], 2, 1)
 		grid.addWidget(self._display_settings["Log"], 3, 0)
 
-		# Bloc Filtres
+		# Bloc Filtres (placeholder vide pour l'instant)
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -413,7 +404,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Liaison avec PALMTracer
+	# region PALMTracer Link
 	# ==================================================
 	##################################################
 	def _add_stack(self):
@@ -581,7 +572,7 @@ class GraphViewerWidget(BaseStandAloneWidget):
 	##################################################
 	def _get_plot_data_from_source(self, src_id, src, log_scale) -> tuple[np.ndarray, str]:
 		"""Récupère et prépare les données pour l'affichage."""
-		# Localizations
+		# Stack
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
