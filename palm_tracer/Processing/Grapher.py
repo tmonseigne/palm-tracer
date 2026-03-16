@@ -26,33 +26,6 @@ class Grapher:
 	"""Créateur de graphiques avec Plotly."""
 
 	# ==================================================
-	# region Statistic Figure
-	# ==================================================
-	def get_fig(self, graph_type: str, data: Optional[np.ndarray] = None, title: str = "", xlabel: str = "", ylabel: str = "",
-				limit: bool = False, show_sigma: bool = False, kde: bool = False, gaussian: bool = False,
-				density: bool = True, bins: Optional[int] = None) -> go.Figure:
-		"""
-		Retourne le graphique selon le type choisi.
-
-		:param graph_type: Type de Graphique.
-		:param data: Données sous forme de tableau numpy 2D/1D/ND.
-		:param title: Titre du graphe.
-		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
-		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
-		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
-		:param kde: Si True, superpose la KDE gaussienne.
-		:param gaussian: Si True, superpose la gaussienne.
-		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
-		:param bins: Nombre de bins explicite (sinon Sturges).
-		:return: :class:`go.Figure <plotly.graph_objects.Figure>`
-		"""
-		if data is None: return self.blank(title)
-		if graph_type == "histogram": return self.histogram(data, title, xlabel, ylabel, limit, show_sigma, kde, gaussian, density, bins)
-		elif graph_type == "scatter": return self.scatter(data, title, xlabel, ylabel, limit, show_sigma)
-		else: return self.blank(title)
-
-	# ==================================================
 	# region Figures statistiques
 	# ==================================================
 	##################################################
@@ -71,11 +44,11 @@ class Grapher:
 	##################################################
 	def histogram(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "",
 				  limit: bool = False, show_sigma: bool = False, kde: bool = False,
-				  gaussian: bool = False, density: bool = True, bins: Optional[int] = None, cumulative: bool = False) -> go.Figure:
+				  gaussian: bool = False, density: bool = True, cumulative: bool = False, bins: Optional[int] = None) -> go.Figure:
 		"""
 		Trace un histogramme des données "façon" Seaborn avec Plotly et optionnellement une courbe kernel density estimation.
 
-		:param data: Données sous forme de tableau numpy 1D/ND (aplati).
+		:param data: Données sous forme de tableau NumPy 1D/ND (aplati).
 		:param title: Titre du graphe.
 		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
@@ -103,17 +76,16 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		x, limits, mu, sigma = self._get_range(x, limit)
 
-		# Récupération du nombre de bin
+		# Récupération du nombre de classes
 		if bins is None: bins = self._get_bins_number(x)
 		bin_width = (limits[1] - limits[0]) / max(int(bins), 1)
-		print(bin_width)
 
 		# Histogramme
 		histnorm = "probability density" if density else None
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if x.size > 1 and sigma > 0:
 			x_grid = np.linspace(limits[0], limits[1], MESH_SIZE)  # Grille régulière sur l'intervalle affiché
 
@@ -124,7 +96,7 @@ class Grapher:
 				fig.add_trace(go.Scatter(x=x_grid, y=y, mode="lines", line=dict(dash="dash", color=_SEABORN_DEEP[1]),
 										 name="KDE", hoverinfo="skip", hovertemplate=None))
 
-			# Gaussian
+			# Gaussienne
 			if gaussian:
 				y_pdf = (1.0 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x_grid - mu) / sigma) ** 2)
 				y = self._scale_curve(x_grid, y_pdf, x.size, bin_width, density, cumulative)
@@ -177,7 +149,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		_, limits, mu, sigma = self._get_range(y, limit)
 
-		# faire une courbe style "seaborn-like"
+		# Tracer une courbe de style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -267,9 +239,6 @@ class Grapher:
 	# endregion Figures statistiques
 	# ==================================================
 
-	# ==================================================
-	# endregion Statistic Figure
-	# ==================================================
 
 	# ==================================================
 	# region Misc Figure
@@ -278,7 +247,7 @@ class Grapher:
 	def astigmatism3d_curve(self, model: np.ndarray, title: str = "", pixel_size: float = 160, z_max: float = 500, n_points: int = 5000) -> go.Figure:
 		"""
 
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur absolue maximale sur Z.
@@ -286,7 +255,8 @@ class Grapher:
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`
 		:raises ValueError: Si les dimensions du modèle ne correspondent pas à celles attendues (2x5).
 		"""
-		if model.shape != SHAPE_MODEL: raise ValueError(f"Le modèle doit être de dimension {SHAPE_MODEL}.")
+		if model.shape != SHAPE_MODEL:
+			raise ValueError(f"Le modèle doit être de dimension {SHAPE_MODEL}.")
 
 		fig = go.Figure()
 
