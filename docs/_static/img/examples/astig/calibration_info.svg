@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="246.487" viewBox="0 0 300 246.487" role="img" aria-labelledby="title">
+  <title id="title">Information — astig_bead</title>
+  <defs>
+    <linearGradient id="clear-red" x2="0" y2="1">
+      <stop stop-color="#df6167"/>
+      <stop offset="1" stop-color="#9b3339"/>
+    </linearGradient>
+    <g id="clear">
+      <path d="M5 3.5C6 7 11 15 15 19M17.5 4C13 8 6.5 15 3 19" fill="none" stroke="#15161b"
+            stroke-width="5.2" stroke-linecap="round" transform="translate(0 1)"/>
+      <path d="M5 3.5C6 7 11 15 15 19M17.5 4C13 8 6.5 15 3 19" fill="none" stroke="url(#clear-red)"
+            stroke-width="3.3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="300" height="246.487" fill="#23242b"/>
+  <g transform="translate(4.5945946 4.5945946) scale(0.54054054)">
+  <rect x="10.75" y="21.75" width="516.5" height="406.5" rx="6.25" fill="none" stroke="#2e333e" stroke-width="1.5"/>
+  <rect x="24" y="10" width="117" height="17" fill="#23242b"/>
+  <rect x="21" y="379" width="496" height="39" rx="2.5" fill="#424a54"/>
+
+  <g fill="#f0f1f2" font-family="Segoe UI Semilight, Segoe UI, sans-serif" font-weight="350" font-size="19.5">
+    <text x="32" y="25">Information</text>
+
+    <g id="file">
+      <text x="26" y="53">File:</text>
+      <text x="224.5" y="53">astig_bead</text>
+    </g>
+    <g id="localizations">
+      <text x="26" y="91">Localizations:</text>
+      <text x="224.5" y="91">101</text>
+      <use href="#clear" x="489" y="70"/>
+    </g>
+    <g id="beads">
+      <text x="26" y="130">Beads:</text>
+      <text x="224.5" y="130">0</text>
+      <use href="#clear" x="489" y="109"/>
+    </g>
+    <g id="tracks">
+      <text x="26" y="169">Tracks:</text>
+      <text x="224.5" y="169">0</text>
+      <use href="#clear" x="489" y="148"/>
+    </g>
+    <g id="tracks-reconnected">
+      <text x="26" y="208">Tracks Reconnected:</text>
+      <text x="224.5" y="208">0</text>
+      <use href="#clear" x="489" y="187"/>
+    </g>
+    <g id="msd">
+      <text x="26" y="247">MSD:</text>
+      <text x="224.5" y="247">0</text>
+      <use href="#clear" x="489" y="226"/>
+    </g>
+    <g id="instant-d">
+      <text x="26" y="286">Instant D:</text>
+      <text x="224.5" y="286">0</text>
+      <use href="#clear" x="489" y="265"/>
+    </g>
+    <g id="instant-v">
+      <text x="26" y="325">Instant V:</text>
+      <text x="224.5" y="325">0</text>
+      <use href="#clear" x="489" y="304"/>
+    </g>
+    <g id="msd-fit">
+      <text x="26" y="364">MSD Fit:</text>
+      <text x="224.5" y="364">0</text>
+      <use href="#clear" x="489" y="343"/>
+    </g>
+
+    <text x="269" y="407" text-anchor="middle">Open results folder</text>
+  </g>
+  </g>
+</svg>
