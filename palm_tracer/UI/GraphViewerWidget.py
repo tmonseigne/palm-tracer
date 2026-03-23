@@ -116,7 +116,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# region Initialisation
 	# ==================================================
 	##################################################
-	def __init__(self, palmtracer: PALMTracer):
+	def __init__(self, palmtracer: PALMTracer | None = None):
 		"""
 		Initialise le widget (UI, connexions, état initial) et lie PALMTracer.
 
@@ -125,7 +125,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		super().__init__()
 		self.setWindowTitle("Graph Viewer")
 		# Initialisation des membres
-		self._pt = palmtracer
+		self._pt = PALMTracer() if palmtracer is None else palmtracer
 		self._file: str = ""
 		self._density: bool = False
 
@@ -156,7 +156,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
-		# --- Colonne gauche ---
+		# Colonne gauche
 		left = QFrame(self)
 		left.setFrameShape(QFrame.Shape.StyledPanel)
 		left.setMinimumWidth(300)
@@ -258,7 +258,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		grid.addWidget(self._display_settings["Cumul"], 3, 0)
 		grid.addWidget(self._display_settings["Log"], 3, 1)
 
-		# Bloc Filtres
+		# Bloc Filtres (placeholder vide pour l'instant)
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
 		# Intégration des Filtres
 		self._filters = Filtering()
@@ -411,7 +411,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Liaison avec PALMTracer
+	# region PALMTracer Link
 	# ==================================================
 	##################################################
 	def _add_stack(self):
@@ -591,7 +591,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 	##################################################
 	def _get_plot_data_from_source(self, src_id, src, log_scale) -> tuple[np.ndarray, str]:
 		"""Récupère et prépare les données pour l'affichage."""
-		# Localizations
+		# Stack
 		if src_id == 0:
 			tmp = self._stack
 			# Filtrage par PLan, si sélectionné
@@ -661,8 +661,7 @@ if __name__ == "__main__":
 	import sys
 
 	app = QApplication(sys.argv)
-	pt = PALMTracer()
-	w = GraphViewerWidget(pt)
+	w = GraphViewerWidget()
 	w.resize(1280, 720)
 	w.show()
 	sys.exit(app.exec_())
