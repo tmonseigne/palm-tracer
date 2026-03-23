@@ -22,7 +22,7 @@ from qtpy.QtGui import QFontMetrics
 from qtpy.QtWidgets import QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QSpinBox, QVBoxLayout, QWidget
 
 # ==================================================
-# region Constantes
+# region Constants
 # ==================================================
 # Style pour une ligne d'information
 STYLESHEET_INFO: str = "color: #666666; font-style: italic; padding: 2px;"
@@ -38,7 +38,7 @@ STYLESHEET_GENERAL: str = """
 			QPushButton:disabled { color: #999; background: #fafafa; }
 			"""
 
-# Configuration par défaut de l'interface Plotly pour les différentes fenêtres autonomes.
+# Configuration par défaut de l'interface Plotly opur les différents standalone.
 CONFIG_PLOTLY: dict[str, Any] = {
 		"responsive":             True,
 		"displayModeBar":         True,
@@ -47,16 +47,16 @@ CONFIG_PLOTLY: dict[str, Any] = {
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
 		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
 
-# Espace par défaut de l'interface (espacement interne, marge...).
+# Espace par défaut de l'interface (padding, marge...).
 COMMON_SPACE: int = 5
 
 
 # ==================================================
-# endregion Constantes
+# endregion Constants
 # ==================================================
 
 # ==================================================
-# region Construction de l'interface
+# region UI Build
 # ==================================================
 ##################################################
 def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0, *, tooltip: str = ""):
@@ -88,7 +88,7 @@ def init_layout(layout: QLayout, space: int = COMMON_SPACE, margin: int = COMMON
 	"""
 	Configure un layout avec des marges et un espacement uniformes.
 
-	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-calques.
+	Cette fonction applique des marges identiques sur les 4 côtés et un espacement identique entre widgets / sous-layouts.
 
 	:param layout: Layout à configurer (ex: :class:`QVBoxLayout`, :class:`QGridLayout`, etc.).
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
@@ -126,7 +126,7 @@ def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMO
 	Crée un :class:`QGroupBox` avec un layout vertical configuré.
 
 	:param parent: Parent Qt du group box (peut-être ``None`` si définie plus tard).
-	:param name: Titre affiché dans l'en-tête du group box.
+	:param name: Titre affiché dans l'entête du group box.
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``COMMON_SPACE``.
 
@@ -144,7 +144,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- libellés alignés à gauche et centrés verticalement ;
+		- labels alignés à droite et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
@@ -173,7 +173,8 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements: Dictionnaire décrivant les lignes à afficher.
+	:param elements:
+		Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -222,6 +223,33 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 		row += 1
 
 	return layout
+
+
+##################################################
+def make_file_info_group(space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> tuple[QGroupBox, dict[str, QLabel]]:
+	"""
+	Construit un groupe d'information pour le listing des fichiers calculés.
+
+	Le groupe est composée de : un titre, la liste des fichiers et leurs status.
+	:return: Le :class:`QGroupBox` configuré ainsi que le lien vers les QLabel de status des fichiers.
+	"""
+	grp = QGroupBox("Informations")
+	tips = {"File":         "Current stack.",
+			"Localization": "Localizations on the current stack.",
+			"Beads":        "Beads on the current stack.",
+			"Tracking":     "Tracking on the current stack.",
+			"MSD":          "Mean Square Displacement of tracks on the current stack.",
+			"Instant D":    "Instant Diffusion of tracks on the current stack.",
+			"Fit":          "Fit of tracks on the current stack."}
+
+	# Statut des différentes tables (localisation / tracking / MSD / D / fit)
+	status = {"File":         QLabel("No file"),
+			  "Localization": QLabel("No"), "Beads": QLabel("No"), "Tracking": QLabel("No"),
+			  "MSD":          QLabel("No"), "Instant D": QLabel("No"), "Fit": QLabel("No")}
+
+	form = make_form(grp, space, margin)
+	for key, value in status.items(): add_setting_row(form, f"{key}: ", value, tooltip=tips[key])
+	return grp, status
 
 
 ##################################################
