@@ -22,14 +22,16 @@ class BlinkingReconnection(BaseSettingGroup):
 		- **Mode** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Méthode de déplacement du point (par défaut : `Immobile`).
 		- **Max Duration** (:class:`SpinInt <palm_tracer.Settings.Types.SpinInt.SpinInt>`) :
 		  Durée maximale du scintillement en nombre de plans (par défaut : `1`).
-		- **Max Speed** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Vitesse maximale du point en μm/plan (par défaut : `1.0`).
+		- **Max Distance** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) :
+		  Distance maximale en pixel entre deux plans (par défaut : `1.0`) synchronisé avec le paramètre Max Distance du Tracking.
 	"""
 
 	label: str = "Blinking Reconnection"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {"Mode":         [Combo, ["Mode", "Expected type of movement of points.", 0, ["Immobile", "Diffuse", "Linear"]]],
 					"Max Duration": [SpinInt, ["Max Duration (plane)", "Maximum blinking duration in number of planes", 1, [1, 1000], 1]],
-					"Max Speed":    [SpinFloat, ["Max Speed (μm/plane)", "Maximum velocity of the point in μm/plane", 1.0, [0.0, 1000.0], 1.0, 2]]}
+					"Max Distance": [SpinFloat, ["Max Distance (px)", "Maximum distance between two planes for a point.", 1.0, [0.0, 20.0], 1.0, 2]]}
+	"""Définition des paramètres du groupe et de leur configuration."""
 
 
 ##################################################
