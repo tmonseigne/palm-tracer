@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="221.923" viewBox="0 0 300 221.923" role="img" aria-labelledby="title">
+  <title id="title">Batch / Calibration</title>
+  <defs>
+    <path id="checkmark" d="m6 13 5 5 10-10" fill="none" stroke="#f0f1f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="chevron" d="m0 0h19l-9.5 12z" fill="#929ba3"/>
+  </defs>
+  <rect width="300" height="221.923" fill="#23242b"/>
+  <g transform="translate(4.61538462 4.61538462) scale(0.538461538)">
+  <g font-family="Segoe UI Semilight, Segoe UI, sans-serif" font-weight="350" font-size="19.5" fill="#f0f1f2">
+    <rect x="10.75" y="19.75" width="518.5" height="187.5" rx="7" fill="none" stroke="#2e333e" stroke-width="1.5"/>
+    <rect x="23" y="7" width="65" height="20" rx="0" fill="#23242b"/>
+    <text x="31" y="24" fill="#f0f1f2">Batch</text>
+    <rect x="10.75" y="231.75" width="518.5" height="152.5" rx="7" fill="none" stroke="#2e333e" stroke-width="1.5"/>
+    <rect x="23" y="219" width="107" height="20" rx="0" fill="#23242b"/>
+    <text x="31" y="236" fill="#f0f1f2">Calibration</text>
+    <text x="30" y="78" fill="#f0f1f2">Files</text>
+    <rect x="96.0" y="52" width="131.67" height="38" rx="3" fill="#424a54"/>
+    <text x="161.83499999999998" y="77.5" fill="#f0f1f2" text-anchor="middle">Add</text>
+    <rect x="234.67" y="52" width="131.67" height="38" rx="3" fill="#424a54"/>
+    <text x="300.505" y="77.5" fill="#f0f1f2" text-anchor="middle">Remove</text>
+    <rect x="373.33" y="52" width="131.67" height="38" rx="3" fill="#424a54"/>
+    <text x="439.16499999999996" y="77.5" fill="#f0f1f2" text-anchor="middle">Clear</text>
+    <rect x="96" y="98" width="417" height="38" rx="3" fill="#424a54"/>
+    <text x="107" y="124" fill="#f0f1f2">astig_bead.tif</text>
+    <use href="#chevron" x="484" y="112"/>
+    <text x="30" y="180" fill="#f0f1f2">Mode</text>
+    <rect x="96" y="154" width="235" height="38" rx="3" fill="#424a54"/>
+    <text x="107" y="180" fill="#f0f1f2">Only one</text>
+    <use href="#chevron" x="302" y="168"/>
+    <text x="30" y="275" fill="#f0f1f2">Pixel Size (nm)</text>
+    <rect x="245" y="251" width="165" height="34" rx="3" fill="#424a54"/>
+    <text x="327.5" y="275" fill="#f0f1f2" text-anchor="middle">160</text>
+    <text x="260" y="274" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="395" y="274" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="30" y="318" fill="#f0f1f2">Time Step (s/plane)</text>
+    <rect x="245" y="294" width="165" height="34" rx="3" fill="#424a54"/>
+    <text x="327.5" y="318" fill="#f0f1f2" text-anchor="middle">0.050</text>
+    <text x="260" y="317" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="395" y="317" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="30" y="361" fill="#f0f1f2">Intensity (photon/ADU)</text>
+    <rect x="245" y="337" width="165" height="34" rx="3" fill="#424a54"/>
+    <text x="327.5" y="361" fill="#f0f1f2" text-anchor="middle">0.0120</text>
+    <text x="260" y="360" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="395" y="360" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+  </g>
+  </g>
+</svg>
