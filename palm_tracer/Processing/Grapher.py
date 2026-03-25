@@ -53,10 +53,10 @@ class Grapher:
 		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
+		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
 		:param kde: Si True, superpose la KDE gaussienne.
 		:param gaussian: Si True, superpose la gaussienne.
-		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
+		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
 		:param bins: Nombre de bins explicite (sinon Sturges).
 		:param cumulative: Si True, affiche l'histogramme cumulé ainsi que les courbes KDE / gaussienne en version cumulée.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
@@ -124,7 +124,7 @@ class Grapher:
 		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
+		:param show_sigma: Si ``True``, superpose la moyenne, ±1,±2,±3 sigmas.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendus (1D, 2D, mais avec uniquement 2 lignes ou 2 colonnes)
 		"""
@@ -172,7 +172,7 @@ class Grapher:
 		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
+		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
 		:param kde: Si True, superpose la KDE gaussienne 2D.
 		:param gaussian: Si True, superpose la gaussienne 2D.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
@@ -279,6 +279,9 @@ class Grapher:
 	# endregion Misc Figure
 	# ==================================================
 
+	# ==================================================
+	# region Tools
+	# ==================================================
 	##################################################
 	@staticmethod
 	def _get_bins_number(data: np.ndarray, limits=(30, 300)) -> int:
@@ -323,7 +326,7 @@ class Grapher:
 		:param y_pdf: Densité (PDF) à convertir.
 		:param n: Nombre de bins.
 		:param bin_width: Largeur d'une bin.
-		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
+		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
 		:param cumulative: Si True, calcule la version cumulée de la courbe.
 		:return: Courbe prête à être affichée.
 		"""
