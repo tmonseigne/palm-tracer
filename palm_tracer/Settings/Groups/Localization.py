@@ -38,7 +38,7 @@ class Localization(BaseSettingGroup):
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
 			"Preview":        [CheckBox, ["Preview", "", False]],
-			"Threshold":      [SpinFloat, ["Threshold", "", 90.0, [0.0, 1000], 1.0, 2]],
+			"Threshold":      [SpinFloat, ["Threshold", "", 90.0, [10.0, 10000], 5.0, 2]],
 			"Auto Threshold": [Button, ["Auto Threshold", ""]],
 			"ROI Shape":      [Combo, ["ROI Shape", "", 0, ["Circle", "Square"]]],
 			"ROI Size":       [SpinInt, ["ROI Size", "", 7, [3, 50], 1]],
