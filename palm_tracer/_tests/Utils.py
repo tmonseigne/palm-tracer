@@ -1,6 +1,5 @@
 """Fichier de fonctions et constantes utiles pour les tests."""
 import os
-import platform
 import re
 from pathlib import Path
 from typing import Any, cast, Optional
@@ -26,12 +25,6 @@ default_threshold, default_watershed, default_sigma, default_theta, default_roi 
 max_distance, min_life, decrease, cost_birth = 5, 2, 10, 0.5
 default_fit = 4
 save_output = True
-
-
-##################################################
-def is_headless():
-	"""Fixture pour éviter les crash sur le Ci Unix et macOS."""
-	return platform.system() in ("Linux", "Darwin") and IS_CI
 
 
 ##################################################
@@ -193,11 +186,11 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		matched_a = group_a.iloc[matched_a_indices].reset_index(drop=True)
 		matched_b = group_b.iloc[matched_b_indices].reset_index(drop=True)
 
-		# Parcours des lignes dans le premier dataframe.
+		# Parcours des lignes dans le premier DataFrame.
 		for i, row_a in matched_a.iterrows():
 			row_b = matched_b.iloc[i]  # Récupération du point le plus proche
 
-			total_points += 1  # Un point est comparé donc incrémentaiton du compteur
+			total_points += 1  # Un point est comparé donc incrementation du compteur
 			diff = {}  # Dictionnaire de différence
 			exact_match = True  # Le point est identique
 
@@ -280,7 +273,7 @@ def get_light_json(data: dict) -> dict:
 	À utiliser pour avoir des snapshots très stables malgré de petites fioritures graphiques.
 	:param data: Json extrait sous forme d'un dictionnaire.
 	"""
-	# --- Suppresison de certains champs ---
+	# --- Suppression de certains champs ---
 	for trace in data.get("data", []): trace.pop("uid", None)  # UID
 
 	# Très souvent inutiles pour des tests de contenu
