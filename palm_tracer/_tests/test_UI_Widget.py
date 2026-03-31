@@ -15,7 +15,6 @@ SIZE = int(SIZE_X * np.sqrt(SIZE_Y))
 POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X - 1, size=SIZE)], axis=1)
 
 
-
 ##################################################
 def test_widget_creation(make_napari_viewer, patched_napari_viewer):
 	"""Test basique de création du widget."""
