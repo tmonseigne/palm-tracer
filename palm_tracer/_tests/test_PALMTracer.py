@@ -53,8 +53,7 @@ def check_output(folder: Path, csv: Optional[list[int]] = None, log: Optional[li
 ##################################################
 def check_capsys(capsys, n_lines: int, steps: list[tuple[bool, int]]):
 	"""
-	Vérifie dans le capsys les éléments activé ou non et la correspondance du nombre de lignes.
-
+	Vérifie dans le capsys les éléments activé ou non et la correspondance du nombre de lignes
 	:param capsys:
 	:param n_lines:
 	:param steps:
@@ -102,7 +101,7 @@ def test_reset_result(qtbot, capsys, pt):
 # ==================================================
 
 # ==================================================
-# region Accesseurs
+# region Getter / Setter
 # ==================================================
 ##################################################
 def test_getter_localization(qtbot, pt):
@@ -172,13 +171,13 @@ def test_getter_tracks_compute(qtbot, pt):
 
 ##################################################
 def test_get_status(qtbot, pt):
-	# État initial
+	# Etat initial
 	ref = {"Localization": FILE_STATUS[0], "Beads": FILE_STATUS[0], "Tracking": FILE_STATUS[0],
 		   "MSD":          FILE_STATUS[0], "Instant D": FILE_STATUS[0], "Fit": FILE_STATUS[0]}
 	res = pt.get_status()
 	for key in res: assert res[key] == ref[key], f"Status incorrect.\nAttendu : {ref}\nObtenu : {res}"
 
-	# Intégralité des DataFrames remplis
+	# Intégralité des dataframes remplis
 	pt.df["loc"] = pd.DataFrame([1, 1])
 	pt.df["dft"] = pd.DataFrame([1, 2])
 	pt.df["bds"] = pd.DataFrame([1, 3])
@@ -288,7 +287,7 @@ def test_load(qtbot, capsys, pt):
 	assert not pt.df["loc"].empty, "Le Dataframe de localization ne devrait pas être vide"
 	assert pt.df["f_loc"].empty, "Le Dataframe de localizations filtré devrait être vide."
 
-	# Un fichier méta + un localization
+	# Un fichier meta + un localization
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])
 
 	lines = get_lines_output(capsys)
@@ -340,7 +339,7 @@ def test_process_nothing(qtbot, capsys, pt):
 	pt.process()
 	check_capsys(capsys, 24, [(False, 5), (False, 7), (False, 9), (False, 11), (False, 12), (True, 16), (True, 18), (True, 20)])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul sur trajectoires sans données.
 	pt.settings.gallery.active = False
 	pt.settings.visualization_hr.active = False
 	pt.settings.visualization_graph.active = False
@@ -354,7 +353,7 @@ def test_process_nothing(qtbot, capsys, pt):
 	pt.process()
 	check_capsys(capsys, 22, [(False, 5), (False, 7), (False, 9), (True, 11), (False, 13), (False, 17), (False, 18), (False, 19)])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul de trajectoires sans données.
 	pt.settings.blinking.active = False
 	pt.settings.tracking.active = True
 	pt.process()
@@ -384,7 +383,7 @@ def test_process_bad_dll(qtbot, capsys, pt):
 
 ##################################################
 def test_process_multiple_stack(qtbot, capsys, pt):
-	"""Vérifie le process avec plusieurs piles."""
+	"""Test pour le process avec plusieurs piles."""
 	clean_output()
 
 	add_basic_file(pt, [f"{INPUT_DIR}/stack.tif", f"{INPUT_DIR}/stack_quadrant.tif"])
@@ -603,7 +602,7 @@ def test_process_only_visualization_hr(qtbot, capsys, pt):
 
 ##################################################
 def test_process_only_visualization_graph(qtbot, capsys, pt):
-	"""Vérifie le process de visualization de graph."""
+	"""Test pour le process de visualization de graph."""
 	clean_output()
 
 	# Ajout des fichiers de localisation et tracking
@@ -638,7 +637,7 @@ def test_process_only_gallery(qtbot, capsys, pt):
 	add_basic_file(pt)
 	pt.process()
 
-	# Dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
+	# dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
 	res, ref = FileIO.open_tif(str(list(OUTPUT_FOLDER.glob("*.tif"))[0])).shape, (1, 270, 270)
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], tif=[1])
@@ -667,7 +666,7 @@ def test_process_all(qtbot, capsys, pt):
 	pt.process()
 
 	check_output(OUTPUT_FOLDER, csv=[7], log=[1], json=[1], tif=[1], png=[19])
-	check_capsys(capsys, 48, [(True, 5), (True, 7), (True, 9), (True, 11), (True, 13), (True, 21), (True, 23), (True, 44)])
+	check_capsys(capsys, 49, [(True, 5), (True, 8), (True, 10), (True, 12), (True, 14), (True, 22), (True, 24), (True, 45)])
 
 
 # ==================================================
@@ -675,14 +674,11 @@ def test_process_all(qtbot, capsys, pt):
 # ==================================================
 
 # ==================================================
-# region Filtering
-# ==================================================
-# ==================================================
 # region Filtrage
 # ==================================================
 ##################################################
 def test_reset_filtered(qtbot, capsys, pt):
-	"""Vérifie la suppréssion des tableaux filtrés."""
+	"""Test pour la suppréssion des tableaux filtrés."""
 
 	pt.df["loc"] = pd.DataFrame([1, 1])
 	pt.df["dft"] = pd.DataFrame([1, 2])
@@ -720,7 +716,7 @@ def test_update_filtered(qtbot, capsys, pt):
 
 	add_basic_file(pt)
 	pt.process()
-	pt.update_filtered()  # .			Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
+	pt.update_filtered()  # Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])  # Il n'a rien enregistré, car les filtres n'ont pas fait de changement.
 
 
@@ -742,7 +738,7 @@ def test_save_filtered(qtbot, capsys, pt):
 	pt.df["loc"] = pd.read_csv(INPUT_DIR / "ref" / "stack-localizations-103.6_True_4_1.0_0.0_7.csv")
 	pt.settings.filtering["Plane"].active = True
 	pt.settings.filtering["Plane"].value = [2, 3]
-	pt.update_filtered()  # .				Il va recalculer les filtres.
+	pt.update_filtered()  # Il va recalculer les filtres.
 	check_output(OUTPUT_FOLDER, csv=[1])  # Il a enregistré la version filtrée.
 
 
@@ -798,10 +794,10 @@ def test_filter_all_localization(qtbot, capsys, pt):
 	pt.settings.filtering["Localization"]["Sigma Y"].value = [0, 10]  # Aucune suppression
 	pt.settings.filtering["Localization"]["Circularity"].active = True  # Aucune suppression
 	pt.settings.filtering["Localization"]["Theta"].active = True
-	pt.settings.filtering["Localization"]["Theta"].value = [-5, 5]  # 366/391 : 25 suppression(s)
+	pt.settings.filtering["Localization"]["Theta"].value = [-60, 60]  # 346/391 : 45 suppression(s)
 	pt.settings.filtering["Localization"]["Z"].active = True  # Aucune suppression
 	pt.settings.filtering["Localization"]["MSE XY"].active = True
-	pt.settings.filtering["Localization"]["MSE XY"].value = [0.01, 10]  # 365/366 : 1 suppression(s)
+	pt.settings.filtering["Localization"]["MSE XY"].value = [0.05, 10]  # 345/366 : 1 suppression(s)
 	# pt.settings.filtering["Localization"]["MSE Z"].active = True # La colonne est à -1 le filtre est forcément sur un nombre positif
 	# pt.settings.filtering["Localization"]["MSE Z"].value = [0, 10]
 	pt.process()
@@ -819,7 +815,7 @@ def test_filter_all_localization(qtbot, capsys, pt):
 	for r in ref:
 		assert loc[r[0]].between(r[1], r[2]).all(), f"Le DataFrame contient des valeurs hors [{r[1]}:{r[2]}] dans la colonne {r[0]}."
 
-	res, ref = len(loc), 365
+	res, ref = len(loc), 345
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 
 	# La colonne est à -1 le filtre est forcément sur un nombre positif donc il va vider le dataframe
@@ -931,9 +927,6 @@ def test_filter_outside(qtbot, capsys, pt):
 	assert o_fit.empty
 
 
-# ==================================================
-# endregion Filtrage
-# ==================================================
 
 ##################################################
 def test_add_color(qtbot, capsys, pt):
