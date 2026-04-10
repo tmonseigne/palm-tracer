@@ -56,7 +56,7 @@ FILES_COLUMNS: dict[str, dict[str, list[str]]] = {
 COLS_FOR_TRACKING = ["Id", "X", "Y", "Z", "Intensity", "Surface"]
 MODEL_ROWS = ["X", "Y"]
 
-# Dimensions utiles fréquemment
+# Dimensions utiles fréquement
 N_COL_META = len(FILES_COLUMNS["Meta"]["columns"])  # .									  Nombre de paramètres pour les métadonnées (6).
 N_COL_TRC = len(FILES_COLUMNS["Tracking"]["columns"])  # .								  Nombre de paramètres pour le tracking (8).
 N_COL_LOC = len(FILES_COLUMNS["Localization"]["columns"])  # .							  Nombre de paramètres pour le tracking (18).
@@ -70,14 +70,14 @@ SHAPE_MODEL = (len(MODEL_ROWS), len(FILES_COLUMNS["Astigmatism 3D Model"]["colum
 def apply_dataframe_type(data: pd.DataFrame, columns: list[str], numeric_type: str = "int32"):
 	"""
 	Force les colonnes en paramètres à adopter un type numérique.
-	Vérifie la présence des colonnes avant la transformation pour éviter les problèmes et préserve les NaN s'ils sont présents.
+	Vérfie la présence des colonnes avant la transformation pour éviter les problèmes et préserve les NaN s'ils sont présents.
 
 	:param data: DataFrame à modifier.
 	:param columns: Colonnes à modifier.
 	:param numeric_type: Type à adopter.
 	"""
 	for key in columns:
-		# Vérification en cas de DataFrame vide et conversion en entier nullable (préserve les NaN si présents)
+		# Vérification en cas de Dataframe Vide et conversion en entier nullable (préserve les NaN si présents)
 		if key in data.columns: data[key] = pd.to_numeric(data[key], errors="coerce").astype(numeric_type)
 
 
@@ -108,11 +108,10 @@ def rearrange_dataframe_columns(data: pd.DataFrame, columns: list[str], remainin
 ##################################################
 def log10_dataframe(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 	"""
-	Applique un log en base 10 sur certaines colonnes du DataFrame (remplace par Nan les valeurs inférieures ou égales à 0).
-
-	:param data: DataFrame à modifier.
-	:param columns: Colonnes à modifier.
-	:return: DataFrame avec les colonnes ayant été modifiées.
+	Applique un log en base 10 sur certaines colonnes du dataframe (remplace par Nan les valeurs inférieures ou égales à 0).
+	:param data: Dataframe à modifier
+	:param columns: Colonnes à modifier
+	:return: Dataframe avec les colonnes ayant été modifiées.
 	"""
 	with np.errstate(divide='ignore', invalid='ignore'):
 		logged = np.where(data[columns] > 0, np.log10(data[columns]), np.nan)  # Remplace log(x<=0) par NaN pour éviter les -inf/erreurs
@@ -121,28 +120,60 @@ def log10_dataframe(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 
 
 # ==================================================
+# region Gestion des angles
+# ==================================================
+##################################################
+def degrees_to_radians(angle_deg: np.ndarray | pd.Series | float | list) -> np.ndarray:
+	"""
+	Convertit des angles en degrés vers des radians.
+
+	.. math::
+		\\theta_{rad} = \\theta_{deg} \\times \\frac{\\pi}{180}
+
+	:param angle_deg: Angle(s) en degrés (scalaire, array NumPy ou Series pandas).
+	:return: Angle(s) en radians.
+	"""
+	return np.asarray(angle_deg) * (np.pi / 180.0)
+
+
+##################################################
+def radians_to_degrees(angle_rad: np.ndarray | pd.Series | float | list) -> np.ndarray:
+	"""
+	Convertit des angles en radians vers des degrés.
+
+	.. math::
+		\\theta_{deg} = \\theta_{rad} \\times \\frac{180}{\\pi}
+
+	:param angle_rad: Angle(s) en radians (scalaire, array NumPy ou Series pandas).
+	:return: Angle(s) en degrés.
+	"""
+	return np.asarray(angle_rad) * (180.0 / np.pi)
+
+
+# ==================================================
+# endregion Gestion des angles
+# ==================================================
+
+# ==================================================
 # endregion Manipulation de DataFrame
 # ==================================================
 
 # ==================================================
-# region Analyse
+# region Parsing
 # ==================================================
 ##################################################
 def get_meta(data: list | np.ndarray) -> pd.DataFrame:
-	"""
-	Créer le DataFrame pour les informations meta (dimensions du fichier et calibration).
-
-	:param data: Liste des informations en entrée.
-	:return: :class:`DataFrame <pandas.DataFrame>` contenant les métadonnées.
-	:raises ValueError: Si le nombre d'éléments ne correspond au nombre attendu pour le fichier méta.
+	"""Créer le Dataframe pour les informations meta (dimensions du fichier et calibration).
+	:param data: Liste des informations en entrée
+	:return: :class:`DataFrame <pandas.DataFrame>` contenant les métadonnées
+	:raises ValueError: Si le nombre d'éléments ne correspond au nombre attendu pour le fichier meta.
 	"""
 	columns, types = FILES_COLUMNS["Meta"]["columns"], FILES_COLUMNS["Meta"]["types"]
 
-	arr = np.asarray(data).reshape(1, -1)  # .				 Aplatit vers (N,) puis force (1, N)
-	if arr.shape[1] != len(columns):
-		raise ValueError(f"Le nombre d'éléments ne correspond pas : {arr.shape[1]} reçus, {len(columns)} attendus.")
+	arr = np.asarray(data).reshape(1, -1)  # Aplatit vers (N,) puis force (1, N)
+	if arr.shape[1] != len(columns): raise ValueError(f"Le nombre d'éléments ne correspond pas : {arr.shape[1]} reçus, {len(columns)} attendus.")
 
-	res = pd.DataFrame(arr, columns=columns, dtype=np.float32)  # Transformation en DataFrame
+	res = pd.DataFrame(arr, columns=columns, dtype=np.float32)  # Transformation en Dataframe
 	apply_dataframe_type(res, types)  # Conversion en entier nullable (préserve les NaN si présents)
 	return res
 
@@ -190,8 +221,8 @@ def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 		rows.append(np.asarray(data[i:i + l]))
 		i += l  # passer au bloc suivant
 
-	# Construction du DataFrame avec remplissage par NaN
-	if not rows: return pd.DataFrame()  # Aucun bloc valide avant un L<=0 ou tableau vide
+	# Construction du DataFrame avec padding NaN
+	if not rows: return pd.DataFrame()  # aucun bloc valide avant un L<=0 ou tableau vide
 
 	max_len = max(len(r) for r in rows)
 	out = np.full((len(rows), max_len), np.nan, dtype=float)
@@ -213,7 +244,7 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", is_log: bool
 		- On le transforme en DataFrame avec les colonnes définies par ``SEGMENTS``.
 		- On supprime les lignes remplies de 0 et de -1. Un test sur les colonnes X ou Y strictement positif suffit (le SigmaX et SigmaY peuvent être à 0).
 
-	Pour les analyses des trajectoires, on a un tableau 1D représentant un tableau 2D irrégulier
+	Pour les calculs sur trajectoire, on a un tableau 1D représentant un tableau 2D irrégulier
 	(avec un nombre de colonnes non constant (:func:`parse_irregular_array`).
 
 	:param data: Données en entrée récupérées depuis la DLL PALM.
@@ -232,8 +263,8 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", is_log: bool
 		# Manipulation du tableau 1D.
 		size = (data.size // n_columns) * n_columns  # .					Récupération de la taille correcte si non multiple de N_SEGMENT
 		data = data[:size].reshape(-1, n_columns)  # .						Passage en tableau 2D
-		data = data[data[:, columns.index("X")] > 0]  # .					Filtrage sur les X inférieurs ou égal à 0 en amont.
-		res = pd.DataFrame(data, columns=columns)  # .						Transformation en DataFrame
+		data = data[data[:, columns.index("X")] > 0]  # Filtrage sur les X inférieurs ou égal à 0 en amont.
+		res = pd.DataFrame(data, columns=columns)  # .	Transformation en Dataframe
 	elif file_type == "Astigmatism 3D Model":
 		res = pd.DataFrame(data, columns=columns, index=MODEL_ROWS)
 	else:
@@ -244,7 +275,7 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", is_log: bool
 			log_col = [f"{columns[1]} {i}" for i in range(1, ncols)]
 			res.columns = [columns[0]] + log_col
 		else:
-			# Les colonnes dépendent de l'ajustement.
+			# les colonnes dépendent de l'ajustement.
 			log_col = columns[2:]
 			if not 1 <= fit_mode <= 3:
 				raise ValueError(f"fit_mode doit être entre 1 et 3 : reçu {fit_mode}.")
