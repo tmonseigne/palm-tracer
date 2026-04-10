@@ -62,7 +62,7 @@ class PALMTracer:
 			"MSD": "tracking_MSD", "f_MSD": "tracking_MSD_filtered",
 			"InD": "tracking_InstantD", "f_InD": "tracking_InstantD_filtered",
 			"Fit": "tracking_Fit", "f_Fit": "tracking_Fit_filtered"})
-	"""Alias entre les noms de fichiers et les clé dans le dictionnaire de dataframes."""
+	"""Alias entre les noms de fichiers et les clés dans le dictionnaire de DataFrames."""
 
 	# ==================================================
 	# region Initialisation
@@ -93,13 +93,12 @@ class PALMTracer:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter / Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_localization_key(self) -> str:
-		"""Clé des localisations (filtrée si elle est non vide) et corrigé si elle est non vide également"""
+		"""Clé des localisations (filtrées si le tableau est non vide) et corrigées si le tableau est non vide également."""
 		if self.df["f_dft"].empty:
 			if self.df["dft"].empty:
 				if self.df["f_loc"].empty:
@@ -110,7 +109,7 @@ class PALMTracer:
 
 	##################################################
 	def get_tracks_key(self) -> str:
-		"""Clé des trajectoires (filtrée si elle est non vide) et reconnectée si elle est non vide également."""
+		"""Clé des trajectoires (filtrées si le tableau est non vide) et reconnectées si le tableau est non vide également."""
 		if self.df["f_blk"].empty:
 			if self.df["blk"].empty:
 				if self.df["f_trc"].empty:
@@ -121,7 +120,7 @@ class PALMTracer:
 
 	##################################################
 	def get_tracks_compute_key(self) -> list[str]:
-		"""Clé des calculs sur trajectoires (filtrés si non vide)."""
+		"""Clé des calculs sur trajectoires (filtrées si le tableau est non vide)."""
 		if self.df["f_MSD"].empty and self.df["f_InD"].empty and self.df["f_Fit"].empty:
 			return ["MSD", "InD", "Fit"]
 		return ["f_MSD", "f_InD", "f_Fit"]
@@ -130,7 +129,7 @@ class PALMTracer:
 	def get_status(self) -> dict[str, str]:
 		"""
 		Retourne un dictionnaire décrivant le statut des tableaux actuellement chargés dans ``self._df``
-		pour les différentes catégories de données (Localisation, Trajectoires, MSD, Diffusion instantanée, Fit).
+		pour les différentes catégories de données (Localisations, Trajectoires, MSD, Diffusion instantanée, Fit).
 
 		Cette méthode analyse chaque tableau pour savoir s'il correspond :
 			- à un tableau standard,
@@ -202,7 +201,7 @@ class PALMTracer:
 	##################################################
 	@property
 	def tracks_compute(self) -> dict[str, pd.DataFrame]:
-		"""Getter du trio de :class:`DataFrame <pandas.DataFrame>` des calculs sur trajectoires (filtrés si non vide)."""
+		"""Getter du trio de :class:`DataFrame <pandas.DataFrame>` des calculs sur trajectoires (filtrées si le tableau est non vide)."""
 		keys = self.get_tracks_compute_key()
 		return {"MSD": self.df[keys[0]], "InD": self.df[keys[1]], "Fit": self.df[keys[2]]}
 
@@ -280,7 +279,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le process de PALM selon les éléments en paramètres."""
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process not completed due to missing DLLs.")
@@ -295,7 +294,7 @@ class PALMTracer:
 
 		# --- Parcours du batch ---
 		for self._path, self._stack in zip(paths, stacks):
-			# Reset result Dataframes
+			# Réinitialisation des DataFrames de résultats
 			self.reset_result()
 
 			# Logger
@@ -335,7 +334,7 @@ class PALMTracer:
 				self._visualization_graph()
 			else: self._logger.add("Graphical visualization disabled.")
 
-			# Lancement de la génération de Galleries
+			# Lancement de la génération de Galeries
 			if self.settings.gallery.active:
 				self._logger.add("Gallery generation enabled.")
 				self._gallery()
@@ -410,7 +409,7 @@ class PALMTracer:
 
 	##################################################
 	def _beads_extraction(self):
-		"""Lance la correction du drift à partir des paramètres de l'interface."""
+		"""Extrait les billes des localisations."""
 		df = self.localizations  # Récupère automatiquement le "bon" dataframe (filtré ou non)
 		if "Integrated Intensity" in df.columns: df = df[df["Integrated Intensity"] > 0]  # Suppression des éléments où l'ajustement a échoué.
 		if df.empty:
@@ -443,8 +442,8 @@ class PALMTracer:
 
 	##################################################
 	def _blinking_reconnection(self):
-		"""Lance le tracking à partir des paramètres de l'interface."""
-		df = self.df["trc"]  # Récupère le dataframe du suivi
+		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
+		df = self.df["trc"]  # Récupère le DataFrame du suivi
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
 			return
@@ -459,7 +458,7 @@ class PALMTracer:
 	##################################################
 	def _tracks_compute(self):
 		"""Lance les calculs sur les trajectoires à partir des paramètres de l'interface."""
-		df = self.tracks  # Récupère automatiquement le "bon" dataframe (blinking et filtré ou non)
+		df = self.tracks  # Récupère automatiquement le "bon" DataFrame (blinking et filtré ou non)
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
 			return
@@ -488,6 +487,9 @@ class PALMTracer:
 
 
 	# ==================================================
+	# region Filtering
+	# ==================================================
+	# ==================================================
 	# region Filtrage
 	# ==================================================
 	##################################################
@@ -500,9 +502,9 @@ class PALMTracer:
 	##################################################
 	def update_filtered(self, last: bool = True):
 		"""
-		Recalcul les filtres sur le dernier dataframe disponible pour chacun si last est sélectionné, sinon sur l'original.
+		Recalcule les filtres sur le dernier DataFrame disponible pour chacun si last est sélectionné, sinon sur l'original.
 
-		:param last: Utilise les dernières version des dataframes si `True`, sinon les données brutes serotn utilisées.
+		:param last: Utilise les dernières versions des DataFrames si ``True``, sinon les données brutes seront utilisées.
 		"""
 		df = {}
 		for key in ["loc", "dft", "trc", "blk", "MSD", "InD", "Fit"]:
@@ -525,7 +527,7 @@ class PALMTracer:
 
 	##################################################
 	def save_filtered(self):
-		"""Enregistre tous les fichiers filtrés s'ils ne sont pas vide."""
+		"""Enregistre tous les fichiers filtrés s'ils ne sont pas vides."""
 		self._suffix = FileIO.get_timestamp_for_files()
 		for key, fname in self.KEYS_TO_FILE.items():
 			# Il s'agit d'un filtre, il n'est pas vide et il a une taille différente de l'original
@@ -578,7 +580,6 @@ class PALMTracer:
 		for filt, col in filters:
 			if isinstance(filt, CheckRangeFloat | CheckRangeInt) and filt.active:
 				limits = filt.value
-				if col == "Theta": limits = Parsing.degrees_to_radians(limits)
 				res = res[res[col].between(limits[0], limits[1])]  # Bornes incluses
 		return res
 
@@ -680,9 +681,12 @@ class PALMTracer:
 		if not o_fit.empty: o_fit = o_fit[o_fit["Track"].isin(keep_ids)]
 		return o_trc, o_msd, o_ind, o_fit
 
+	# ==================================================
+	# endregion Filtrage
+	# ==================================================
 
 	# ==================================================
-	# region Visualization
+	# region Visualisation
 	# ==================================================
 	##################################################
 	def add_color_to_tracks(self, datas: pd.DataFrame, source: str) -> pd.DataFrame:
@@ -748,7 +752,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		"""Lance la creation d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
+		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		# Parse settings
 		s = self.settings.visualization_hr.settings
 
@@ -808,7 +812,7 @@ class PALMTracer:
 
 	##################################################
 	def _gallery(self):
-		"""Lance la génération d'une galerie à partir des paramètres passés en paramètres."""
+		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
 		s = self.settings.gallery.settings
 		if self.localizations.empty:
 			self._logger.add("\tNo localization data for gallery generation.")
