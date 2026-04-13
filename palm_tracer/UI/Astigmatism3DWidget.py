@@ -14,7 +14,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from qtpy.QtWidgets import QApplication, QCheckBox, QDoubleSpinBox, QFileDialog, QHBoxLayout, QLabel, QPushButton, QSpinBox, QTabWidget, QWidget
+from qtpy.QtWidgets import QApplication, QCheckBox, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSpinBox, QTabWidget, QWidget
 
 from palm_tracer.Processing import Palm
 from palm_tracer.Processing.Astigmatism3D import model_projection_validity, model_validity, remove_multi_beads
@@ -50,6 +50,8 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	GRAPH_TITLE: str = "Astigmatism model"
 	"""Titre du graphique d'astigmatisme."""
+	GRAPH_TYPE: list["str"] = ["Curve", "Cross", "Slope"]
+	"""Modes d'affichage disponibles pour le graphique d'astigmatisme."""
 
 	# ==================================================
 	# region Initialisation
@@ -123,15 +125,23 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		grp_layout.addWidget(self._lbl_compute)
 		grp_layout.addLayout(form)
 
+		# Bloc Type de graphe
+		grp_type = QGroupBox("Graph Type")
+		h, self._btg_type_compute, self._btn_type_compute = Ui.make_exclusive_btn_group(self.GRAPH_TYPE, 0)
+		form = Ui.make_form(grp_type)
+		form.addRow(h)
+
+		# Bouton compute
 		self._btn_compute = QPushButton("Compute model", tab_compute)
 		self._btn_compute.setToolTip("Start calculating model coefficients from the localization file.")
 
 		tab_layout.addWidget(grp)
+		tab_layout.addWidget(grp_type)
 		tab_layout.addWidget(self._btn_compute)
 
 		# --- Groupe Vérification de cohérence ---
 		self._sanity: list[dict[str, dict[str, QLabel | str]]] = [{
-				# Titre de la colonne 1 "Sigma Sanity Check"
+				# Columns 1 title "Sigma Sanity Check"
 				"rmse_x":     {"label": QLabel("RMSE x:"), "value": QLabel("     --"), "unit": QLabel("px"),
 							"tips":  "Root Mean Square Error on x (0 for a perfect model)."},
 				"rmse_y":     {"label": QLabel("RMSE y:"), "value": QLabel("     --"), "unit": QLabel("px"),
@@ -147,7 +157,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 				"r2_y":       {"label": QLabel("R² y:"), "value": QLabel("     --"), "unit": QLabel("%"),
 							"tips":  "Percent of variance explained on y (100 % for a perfect model)."}}, {
 
-				# Titre de la colonne 2 "Z Sanity Check"
+				# Columns 2 title "Z Sanity Check"
 				"rmse_z":      {"label": QLabel("RMSE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
 							  "tips":  "Root Mean Square Error on z (0 for a perfect model)."},
 				"mae_z":       {"label": QLabel("MAE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
@@ -169,7 +179,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		tab_layout.addWidget(grp)
 		tab_layout.addStretch(1)
 
-		# ---------- Onglet 2 : Compute Z ----------
+		# ---------- Onglet 2 : Estimate Z ----------
 		tab_estimate, tab_layout = Ui.make_tab(self._tabs)
 		grp, grp_layout = Ui.make_group(tab_estimate, "Inputs")
 
@@ -203,10 +213,17 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		grp_layout.addWidget(self._lbl_model_estimate)
 		grp_layout.addLayout(form)
 
+		# Bloc Type de graphe
+		grp_type = QGroupBox("Graph Type")
+		h, self._btg_type_estimate, self._btn_type_estimate = Ui.make_exclusive_btn_group(self.GRAPH_TYPE, 0)
+		form = Ui.make_form(grp_type)
+		form.addRow(h)
+
 		self._btn_estimate = QPushButton("Estimate Z", tab_estimate)
 		self._btn_estimate.setToolTip("Estimate Z for all points in localizaation file with the loaded model.")
 
 		tab_layout.addWidget(grp)
+		tab_layout.addWidget(grp_type)
 		tab_layout.addWidget(self._btn_estimate)
 		tab_layout.addStretch(1)
 
@@ -252,31 +269,34 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		self._btn_load_model_estimate.clicked.connect(self._on_load_model)
 		self._btn_estimate.clicked.connect(self._on_estimate)
 
-		# --- Lien entre les spins et les groupes de boutons ---
+		# --- Lien entre les spins et les groueps de bouttons ---
 		self._spin_px_compute.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_px_estimate, v))
 		self._spin_px_estimate.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_px_compute, v))
 		self._spin_z_compute.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_z_estimate, v))
 		self._spin_z_estimate.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_z_compute, v))
+		self._btg_type_compute.idClicked.connect(lambda i: Ui.sync_button_group(self._btg_type_estimate, i))
+		self._btg_type_estimate.idClicked.connect(lambda i: Ui.sync_button_group(self._btg_type_compute, i))
 
 		# --- Mise à jour de l'affichage de la courbe ---
 		self._spin_px_compute.valueChanged.connect(self._update_plot)
 		self._spin_px_estimate.valueChanged.connect(self._update_plot)
 		self._spin_z_estimate.valueChanged.connect(self._update_plot)
+		self._btg_type_compute.idClicked.connect(self._update_plot)
+		self._btg_type_estimate.idClicked.connect(self._update_plot)
 
 	# ==================================================
 	# endregion Initialisation
 	# ==================================================
 
 	# ==================================================
-	# region Interface utilisateur
+	# region UI
 	# ==================================================
 	##################################################
 	def _update_sanity_values(self, points: np.ndarray, model: np.ndarray, pixel_size: float):
 		"""
-		Mise à jour de l'onglet Sanity Check.
-
+		Mise à jour de l'onglet Sanity Check
 		:param points: Points du jeu de donnée.
-		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		"""
 		metrics = model_validity(points, model, pixel_size, 1)
@@ -297,7 +317,12 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		try:
 			pixel_size = self._spin_px_compute.value() * 1000  # Passage en nanomètres
 			z_max = self._spin_z_estimate.value()
-			self._fig = self._grapher.astigmatism3d_curve(self._model.to_numpy(), title=self.GRAPH_TITLE, pixel_size=pixel_size, z_max=z_max)
+			data = None if self._loc.empty or self._loc["Z"].nunique() <= 1 else self._loc[DLL_REQUIRED_COLS].to_numpy()
+			mode = self._btg_type_compute.checkedId()
+			if mode == 1: mode = "cross"
+			elif mode == 2: mode = "slope"
+			else: mode = "curve"
+			self._fig = self._grapher.astigmatism3d(self._model.to_numpy(), data, title=self.GRAPH_TITLE, pixel_size=pixel_size, z_max=z_max, mode=mode)
 		except ValueError:
 			self._fig = self._grapher.blank(self.GRAPH_TITLE)
 		self._update_web_widget()
@@ -345,7 +370,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_load_loc(self):
-		"""Charge les localisations et déclenche la calibration uniquement depuis l'onglet Compute Model."""
+		"""Callback du bouton 'Load Localization file (CSV)'."""
 		# --- boîte de dialogue pour sélectionner un .csv ---
 		filename, _ = QFileDialog.getOpenFileName(self, "Select Localization CSV file", "", "CSV files (*.csv)")
 
@@ -445,7 +470,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		# --- Suppression des artefacts ou autres billes ---
 		if self._check_only_one.isChecked(): work = remove_multi_beads(work)
 
-		# --- Préparation des données ---
+		# --- Préparation des data ---
 		beads: list[np.ndarray] = []
 		if "Bead" in work.columns:  # Une ou plusieurs billes identifiées
 			for _, df in work.groupby("Bead", sort=True): beads.append(df.loc[:, DLL_REQUIRED_COLS].to_numpy(dtype=float, copy=True))
@@ -479,7 +504,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_estimate(self):
-		"""Estime Z avec le modèle sélectionné, puis réécrit les localisations après une sauvegarde facultative du CSV d'origine."""
+		"""Callback du bouton 'Estimate'."""
 		# --- Vérifications ---
 		if self._loc.empty:
 			Ui.print_warning("Can't estimate without correct localization file loaded.")
