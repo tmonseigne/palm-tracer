@@ -244,7 +244,6 @@ class PALMTracerWidget(QWidget):
 		# show_info("Thread Process done.")
 		self._processing = False
 		self._freeze_ui(False)
-		show_info("Thread Process done.")
 
 	##################################################
 	def _freeze_ui(self, on: bool) -> None:
