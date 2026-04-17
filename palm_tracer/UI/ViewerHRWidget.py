@@ -241,7 +241,7 @@ class ViewerHRWidget(QWidget):
 	# ==================================================
 
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _add_stack(self):
@@ -309,6 +309,8 @@ class ViewerHRWidget(QWidget):
 				return data
 			# Application de la correction de drift
 			drift = Drift.get_drift(beads, is_3d=False)
+			smooth = Drift.median_filter_centered(drift[["X", "Y", "Z"]].to_numpy())
+			drift[["X", "Y", "Z"]] = smooth
 			return Drift.remove_drift(data, drift, is_3d=False)
 		return data
 
@@ -371,11 +373,9 @@ class ViewerHRWidget(QWidget):
 ##################################################
 def create_viewerhr(palmtracer: PALMTracer | None = None) -> napari.Viewer:  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
 	"""
-	Crée une nouvelle fenêtre Napari HR, sans menu,
-	et y ajoute le ViewerHRWidget docké à droite.
+	Crée une nouvelle fenêtre Napari HR, sans menu, et y ajoute le ViewerHRWidget docké à droite.
 
-	Cette fonction NE lance PAS napari.run() : elle est faite
-	pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
+	Cette fonction NE lance PAS napari.run() : elle est faite pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
 	"""
 	if palmtracer is None: palmtracer = PALMTracer()
 	viewer = napari.Viewer(ndisplay=2)  # .									 Crée le viewer HR napari
@@ -393,8 +393,7 @@ def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:  # pragm
 
 	- Ignore le viewer courant.
 	- Crée une nouvelle fenêtre Napari HR dédiée.
-	- Retourne un QWidget stub (caché) juste pour satisfaire
-	  l'API "widget plugin" de Napari.
+	- Retourne un QWidget stub (caché) juste pour satisfaire l'API "widget plugin" de Napari.
 	"""
 	# Crée la nouvelle fenêtre HR
 	create_viewerhr()
