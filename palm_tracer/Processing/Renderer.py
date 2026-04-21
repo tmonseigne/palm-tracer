@@ -73,7 +73,9 @@ class Renderer:
 			sx, sy, theta = loc[:, 3] * self._ratio, loc[:, 4] * self._ratio, Parsing.degrees_to_radians(loc[:, 5])
 			if gaussian["Shape"] == 0:  # .						  Taille fixe isotrope
 				theta.fill(0)
-				sx = sy = gaussian["Size"] * self._ratio
+				s = gaussian["Size"] * self._ratio
+				sx.fill(s)
+				sy.fill(s)
 			elif gaussian["Shape"] == 1:  # .					  Isotrope (theta = 0, sigma = moyenne des deux axes)
 				theta.fill(0)
 				s = (sx + sy) / 2
@@ -125,7 +127,7 @@ class Renderer:
 		# Pour chaque trajectoire, couleur unique
 		for g in range(len(split_idx) - 1):
 			start, end = split_idx[g], split_idx[g + 1]
-			# if end - start == 0: continue impossible, on vérifie en amont les dataframe vide pouvant provoquer ce cas
+			# if end - start == 0: continue impossible, on vérifie en amont les DataFrames vides pouvant provoquer ce cas
 
 			if end - start == 1: self.draw_line(res, x[start], y[start], x[start], y[start], colors[start])  # Tracer les points isolés
 			else:  # Tracer les segments successifs
@@ -192,7 +194,7 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un tableau numpy contenant les numéros, plans et coordonnées des trajectoires
+		Construit un DataFrame contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
 		ainsi qu'une valeur scalaire associée à utiliser comme intensité/couleur.
 
 		Le tableau retourné est de forme ``(N, 5)`` et contient, dans l'ordre : ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
