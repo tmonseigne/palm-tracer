@@ -158,6 +158,28 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mo
 
 
 ##################################################
+def test_crop(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
+	"""Test basique de création du widget."""
+	res = OUTPUT_DIR / "HR.png"
+	res.unlink(missing_ok=True)  # .		Suppression du fichier de résultat s'il existe.
+
+	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
+	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+
+	res = w._crop()  # .					Crop à True, image noire
+	assert res == np.zeros((1, 1), dtype=np.uint16)
+
+	w.visualization = np.zeros((10, 10), dtype=np.uint16)
+	w.visualization[2:4, 6:] = 1
+	ref = w.visualization[:-1, 1:].copy()  # Le crop avec une marge de 5 va très peu recadrer
+	assert np.allclose(w._crop(), ref)  # .	Crop à True, avec un carré à 1 et une marge (par défaut) de 5
+	assert np.allclose(w._crop(0), 1)  # .	Crop à True, avec aucune marge
+
+	w._auto_crop.value = False
+	w._crop()  # .							Crop à False
+
+
+##################################################
 def test_generate_bad(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
 	"""Test basique de création du widget."""
 	viewer = make_napari_viewer()  # .Créer un viewer à l'aide de la fixture.
