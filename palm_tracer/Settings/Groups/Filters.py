@@ -46,6 +46,18 @@ class Filters(BaseSettingGroup):
 	"""Boutons d'action Reset, Update, Save (:class:`dict[str, QPushButton]`)."""
 
 	##################################################
+	@property
+	def localization(self) -> FiltersL:
+		"""Groupe de paramètres liés aux filtres sur la localization (:class:`~palm_tracer.Settings.Groups.FiltersL.FiltersL`)."""
+		return cast(FiltersL, self._settings["Localization"])
+
+	##################################################
+	@property
+	def tracking(self) -> FiltersT:
+		"""Groupe de paramètres liés aux filtres sur le suivi (:class:`~palm_tracer.Settings.Groups.FiltersT.FiltersT`)."""
+		return cast(FiltersT, self._settings["Tracks"])
+
+	##################################################
 	def initialize_ui(self):
 		super().initialize_ui()
 		self.remove_header()
