@@ -6,7 +6,9 @@ Ce module regroupe diverses fonctions pour la gestion et la manipulation de fich
 
 import ctypes
 import json
+import os
 import re
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -26,7 +28,7 @@ DLL_PATH = Path(__file__).parent.parent / "DLL"
 
 
 # ==================================================
-# region Gestion des fichiers
+# region File Management
 # ==================================================
 ##################################################
 def add_extension(filename: str, extension: str) -> str:
@@ -105,6 +107,17 @@ def extract_suffix(filename: str | Path, separator: str = "-") -> str:
 	stem = Path(filename).stem
 	parts = stem.rsplit(separator, 1)
 	return parts[1] if len(parts) == 2 else ""
+
+
+##################################################
+def reuse_file(src: str | Path, dst: str | Path):
+	"""
+	Crée un lien dur ou copie si impossible.
+	:param src: Fichier à dupliquer
+	:param dst: Fichier de sortie
+	"""
+	try: os.link(src, dst)  # .				  Ultra rapide
+	except OSError: shutil.copy2(src, dst)  # Fallback safe
 
 
 ##################################################
@@ -196,7 +209,7 @@ def open_json(filename: str | Path) -> dict[str, Any]:
 # region Entrées-sorties TIFF
 # ==================================================
 ##################################################
-def save_tif(stack: np.ndarray, filename: str):
+def save_tif(stack: np.ndarray, filename: str | Path):
 	"""
 	Sauvegarde un tableau 3D (ou 2D converti en 3D) dans un fichier TIF multi-frame avec tifffile.
 
@@ -218,10 +231,12 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIFF à ouvrir.
-	:return: Tableau 3D contenant les données TIFF.
+	:param filename: Chemin du fichier TIF à ouvrir.
+	:return: Tableau 3D contenant les données TIF.
 
-	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
+	.. note::
+		Attention les données doivent rester telle quelle pour le transfert à la DLL.
+		Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
 	if not path.is_file():
