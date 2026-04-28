@@ -2,7 +2,7 @@
 Module contenant la classe :class:`PALMTracerWidget` pour l'interface principale de l'application.
 
 Ce module définit la classe :class:`.PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
-Elle contient des sections de paramètres organisées sous forme de calque,
+Elle contient des sections de paramètres organisées sous forme de layout,
 permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
 
 .. todo::
@@ -59,7 +59,7 @@ class PALMTracerWidget(QWidget):
 		self.viewer_hr: Optional[Viewer] = None
 		self.viewer_3d: Optional[Viewer] = None
 		self.viewer_graph: Optional[GraphViewerWidget] = None
-		# ----- Threads -----
+		# ----- Threading -----
 		self._processing = False  # .					 Permets d'éviter les clics multiples.
 		self._worker: Optional[FunctionWorker] = None  # Worker Napari en cours
 		# ----- Objets -----
@@ -81,7 +81,7 @@ class PALMTracerWidget(QWidget):
 		# -- Size policy / bornes --
 		self.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
 		self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-		self.setMinimumWidth(360)  # Borne basse réaliste (à ajuster)
+		self.setMinimumWidth(360)  # borne basse réaliste (à ajuster)
 		self.setMinimumHeight(220)
 
 		# Viewer Button
@@ -110,9 +110,9 @@ class PALMTracerWidget(QWidget):
 									  # self.pt.settings.visualization_hr.widget,
 									  # self.pt.settings.visualization_graph.widget,
 									  self.btn_viewer_gr, self.btn_viewer_hr, self.btn_viewer_3d]), "Visualization")
-		tabs.addTab(self._create_tab([self.pt.settings.filtering.widget]), "Filtering")
+		tabs.addTab(self._create_tab([self.pt.settings.filters.widget]), "Filtering")
 
-		# Mise en page principale
+		# Layout principal
 		self.layout().addWidget(tabs)
 
 		# Launch/Load Button
@@ -142,7 +142,7 @@ class PALMTracerWidget(QWidget):
 		self.pt.settings.localization["Auto Threshold"].connect(self._auto_threshold)  # Calcul automatique du Seuil
 		self.pt.settings.connect(self._on_change_setting)  # .							 Connexion à chaque changement de paramètres
 
-		filters = self.pt.settings.filtering["Localization"]
+		filters = self.pt.settings.filters["Localization"]
 		filters["X"].connect(self._add_roi_filter_layer)  # .							 Mise à jour de la ROI dans l'affichage.
 		filters["Y"].connect(self._add_roi_filter_layer)  # .							 Mise à jour de la ROI dans l'affichage.
 
@@ -201,7 +201,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
-		Démarre un traitement long dans un thread séparé et met à jour l'interface.
+		Démarre un traitement long dans un thread séparé et mets à jour l'interface.
 
 		Cette méthode désactive l'interface utilisateur (UI) et change le curseur en "attente" pendant l'exécution de la fonction passée en paramètre.
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
@@ -221,7 +221,7 @@ class PALMTracerWidget(QWidget):
 		w: FunctionWorker = cast(FunctionWorker, _run_background())
 		self._worker = w
 
-		# S'exécute dans le thread de l'interface
+		# s'exécute dans le thread UI
 		if post_func is not None: w.returned.connect(lambda _ok: post_func())
 
 		def _finish(*_args: object) -> None:  # UI thread : fin propre
@@ -235,7 +235,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _process_done(self):
 		"""
-		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
+		Finalise un traitement en réactivant l'interface et mets à jour l'affichage.
 
 		Cette méthode est appelée lorsque le traitement est terminé.
 		Elle réactive l'interface utilisateur (UI), restaure le curseur et effectue les mises à jour nécessaires sur l'interface principale.
@@ -265,7 +265,7 @@ class PALMTracerWidget(QWidget):
 	# ==================================================
 	##################################################
 	def _load_setting(self, filename: Path):
-		"""Chargement d'un fichier de paramètres."""
+		"""Chargement d'un fichier de setting."""
 		if filename.exists():
 			try:
 				# Bloque les signaux, agrège les multiples .emit() potentiels :
@@ -274,7 +274,7 @@ class PALMTracerWidget(QWidget):
 					show_info(f"Loading the setting file '{filename}'.")
 					self.pt.settings.update_from_compact_dict(cfg)  # self.pt.settings.update_from_dict(cfg) si l'on veut un setting complet
 					self.pt.settings.localization["Preview"].value = False
-					self.pt.settings.filtering.deactivate_filters()
+					self.pt.settings.filters.deactivate_filters()
 			except Exception as e:
 				show_warning(f"Error loading file '{filename}': {e}")
 
@@ -291,7 +291,7 @@ class PALMTracerWidget(QWidget):
 
 	##################################################
 	def _on_change_setting(self):
-		"""Met à jour le fichier de paramètres général."""
+		"""Mets à jour le fichier de setting général et la preview à chaque changement de setting."""
 		# Save settings
 		save_json(str(SETTINGS_FILE), self.pt.settings.to_compact_dict())  # self.settings.to_dict() si l'on veut un setting complet
 		self._thread_process(self._preview, self._add_preview_layers)
@@ -315,7 +315,7 @@ class PALMTracerWidget(QWidget):
 	def _reset_layer(self):
 		"""Lors de la mise à jour du batch, le fichier en preview dans Napari est mis à jour."""
 		self.pt.settings.localization["Preview"].value = False
-		self.pt.settings.filtering.deactivate_filters()
+		self.pt.settings.filters.deactivate_filters()
 		selected_file = cast(FileList, self.pt.settings.batch["Files"]).get_selected()
 		if not selected_file:
 			self.last_file = ""
@@ -327,12 +327,12 @@ class PALMTracerWidget(QWidget):
 
 		self.viewer.layers.clear()  # Nettoyez tous les layers existants dans le viewer
 
-		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
+		# Chargez le fichier TIF sélectionné comme un layer Raw dans le viewer
 		try:
 			raw_data = open_tif(selected_file)
 			self.viewer.add_image(raw_data, name="Raw")
 			show_info(f"Loaded {selected_file} into Napari viewer.")
-			filters = self.pt.settings.filtering
+			filters = self.pt.settings.filters
 			# Update Max
 			z, y, x = raw_data.shape
 			filters.update_limits(x, y, z)
@@ -401,7 +401,7 @@ class PALMTracerWidget(QWidget):
 		# Suppression du calque "ROI Filter" s'il existe
 		l_name = "ROI Filter"
 
-		filter_loc = self.pt.settings.filtering["Localization"]
+		filter_loc = self.pt.settings.filters["Localization"]
 		is_xf, is_yf = filter_loc["X"].active, filter_loc["Y"].active
 
 		if not is_xf and not is_yf:  # .												  Aucun filtre -> rien à afficher
