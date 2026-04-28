@@ -14,11 +14,11 @@ def group_base_test(group: BaseSettingGroup, names: list[str],
 	"""
 	Tests de base pour un groupe de paramètres.
 
-	:param group: Groupe de paramètres.
-	:param names: Nom des paramètres du groupe.
-	:param first_type: Type du premier paramètre.
-	:param change: Changement du premier paramètre.
-	:param default: Valeur par défaut du premier paramètre.
+	:param group: Groupe de paramètres
+	:param names: Nom des paramètres du groupe
+	:param first_type: Type du premier paramètre
+	:param change: Changement du premier paramètre
+	:param default: Valeur par défaut du premier paramètre
 	"""
 
 	group.toggle_active(0)
@@ -56,7 +56,7 @@ def group_base_test(group: BaseSettingGroup, names: list[str],
 
 ###################################################
 def test_base_group(qtbot):
-	"""Vérifie la classe abstraite."""
+	"""Test basique de la classe abstraite"""
 	group = BaseSettingGroup()
 	group.value = None
 	assert group.value is None, "Get Value ne doit rien retourné pour la classe mère."
@@ -72,14 +72,14 @@ def test_base_group(qtbot):
 
 ###################################################
 def test_batch(qtbot):
-	"""Vérifie la classe Batch (constructeur, getter, setter)."""
+	"""Test basique de la classe Batch (constructeur, getter, setter)"""
 	batch = Batch()
 	group_base_test(batch, ["Files", "Mode"], FileList, -1, -1)
 
 
 ###################################################
 def test_batch_get_path(qtbot):
-	"""Vérifie le get_paths de la classe Batch."""
+	"""Test du get_path de la classe Batch"""
 	batch = Batch()
 
 	path = batch.get_paths()
@@ -112,7 +112,7 @@ def test_batch_get_path(qtbot):
 
 ###################################################
 def test_batch_get_stacks(qtbot):
-	"""Vérifie le get_stacks de la classe Batch."""
+	"""Test du get_path de la classe Batch"""
 	batch = Batch()
 	stacks = batch.get_stacks()
 	assert len(stacks) == 0, "Nombre de pile invalide"
@@ -144,7 +144,7 @@ def test_batch_get_stacks(qtbot):
 
 ###################################################
 def test_calibration(qtbot):
-	"""Vérifie la classe Calibration (constructeur, getter, setter)."""
+	"""Test basique de la classe Calibration (constructeur, getter, setter)"""
 	group_base_test(Calibration(), ["Pixel Size", "Exposure", "Intensity"], SpinFloat, 0.32, 0.16)
 
 
@@ -170,7 +170,7 @@ def test_localization(qtbot):
 
 ###################################################
 def test_gaussian_fit(qtbot):
-	"""Vérifie la classe GaussianFit (constructeur, getter, setter)."""
+	"""Test basique de la classe GaussianFit (constructeur, getter, setter)"""
 	grp = GaussianFit()
 	group_base_test(grp, ["Mode", "Sigma", "Theta", "Z", "Z max", "Model"], Combo, 2, 0)
 	assert grp["Z"].box.isHidden()
@@ -189,31 +189,31 @@ def test_gaussian_fit(qtbot):
 
 ###################################################
 def test_spline_fit(qtbot):
-	"""Vérifie la classe SplineFit (constructeur, getter, setter)."""
+	"""Test basique de la classe SplineFit (constructeur, getter, setter)"""
 	group_base_test(SplineFit(), ["Sensor", "Variance Map", "File"], Combo, 1, 0)
 
 
 ###################################################
 def test_beads(qtbot):
-	"""Vérifie la classe BeadsExtraction (constructeur, getter, setter)."""
+	"""Test basique de la classe BeadsExtraction (constructeur, getter, setter)"""
 	group_base_test(BeadsExtraction(), ["Max Distance", "3D"], SpinFloat, 2, 1)
 
 
 ###################################################
 def test_tracking(qtbot):
-	"""Vérifie la classe Tracking (constructeur, getter, setter)."""
+	"""Test basique de la classe Tracking (constructeur, getter, setter)"""
 	group_base_test(Tracking(), ["Max Distance"], SpinFloat, 2, 1)
 
 
 ###################################################
 def test_tracks_blinking_reconnection(qtbot):
-	"""Vérifie la classe BlinkingReconnection (constructeur, getter, setter)."""
+	"""Test basique de la classe BlinkingReconnection (constructeur, getter, setter)"""
 	group_base_test(BlinkingReconnection(), ["Mode", "Max Duration", "Max Distance"], Combo, 1, 0)
 
 
 ###################################################
 def test_tracks_computes(qtbot):
-	"""Vérifie la classe TracksCompute (constructeur, getter, setter)."""
+	"""Test basique de la classe TracksCompute (constructeur, getter, setter)"""
 	group_base_test(TracksCompute(), ["MSD", "Instant Diffusion", "Fit Length", "3D", "Log Scale", "Fit"], CheckBox, True, False)
 
 
@@ -241,9 +241,9 @@ def test_visualization_graph(qtbot):
 
 ###################################################
 def test_filtering(qtbot):
-	"""Test basique de la classe Filtering (constructeur, getter, setter)"""
-	g = Filtering()
-	print("FilteringL id:", id(g["Localization"]))
+	"""Test basique de la classe Filters (constructeur, getter, setter)"""
+	g = Filters()
+	print("FiltersL id:", id(g["Localization"]))
 	print("X id:", id(g["Localization"]["X"]))
 	print("limits id", id(g["Localization"]["X"].limits))
 	group_base_test(g, ["Save", "Plane", "Localization", "Tracks"], CheckBox, True, False)
@@ -253,9 +253,9 @@ def test_filtering(qtbot):
 
 ###################################################
 def test_filtering_l(qtbot):
-	"""Test basique de la classe FilteringL (constructeur, getter, setter)"""
-	g = FilteringL()
-	print("FilteringL id:", id(g))
+	"""Test basique de la classe FiltersL (constructeur, getter, setter)"""
+	g = FiltersL()
+	print("FiltersL id:", id(g))
 	print("X id:", id(g["X"]))
 	print("limits id", id(g["X"].limits))
 	group_base_test(g, ["X", "Y", "Z", "Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta", "MSE XY", "MSE Z"], CheckRangeInt, [2, 9], [0, 100000])
@@ -264,7 +264,7 @@ def test_filtering_l(qtbot):
 
 ###################################################
 def test_filtering_t(qtbot):
-	"""Test basique de la classe FilteringT (constructeur, getter, setter)"""
-	g = FilteringT()
+	"""Test basique de la classe FiltersT (constructeur, getter, setter)"""
+	g = FiltersT()
 	group_base_test(g, ["Length", "Instant D", "D Coeff", "Alpha", "Speed", "Confinement"], CheckRangeInt, [2, 3], [1, 10000])
 	g.deactivate_filters()

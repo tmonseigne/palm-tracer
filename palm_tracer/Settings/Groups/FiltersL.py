@@ -1,5 +1,5 @@
 """
-Fichier contenant la classe :class:`FilteringL` dérivée de :class:`.BaseSettingGroup`,
+Fichier contenant la classe :class:`FiltersL` dérivée de :class:`.BaseSettingGroup`,
 qui regroupe les paramètres de filtrage de l'ajustement gaussien nécessaires à la configuration de PALM Tracer.
 """
 
@@ -11,30 +11,31 @@ from palm_tracer.Settings.Types import CheckRangeFloat, CheckRangeInt
 
 ##################################################
 @dataclass
-class FilteringL(BaseSettingGroup):
+class FiltersL(BaseSettingGroup):
 	"""
 	Classe contenant les paramètres du filtrage pour la localisation :
 
 	Attributs :
 		- **Intensity** (:class:`CheckRangeInt <palm_tracer.Settings.Types.CheckRangeInt.CheckRangeInt>`) :
-		  Interval d'intensités sélectionnées (par défaut : `[1,10000000]`).
+		  Intervalle d'intensités sélectionnées (par défaut : `[1,10000000]`).
 		- **Sigma X** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de Sigma X sélectionné (par défaut : `[0.0, 10.0]`).
+		  Intervalle de Sigma X sélectionné (par défaut : `[0.0, 10.0]`).
 		- **Sigma Y** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de Sigma Y sélectionné (par défaut : `[0.0, 10.0]`).
+		  Intervalle de Sigma Y sélectionné (par défaut : `[0.0, 10.0]`).
 		- **Circularity** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de Circularités sélectionné (par défaut : `[0.0, 1.0]`).
+		  Intervalle de Circularités sélectionné (par défaut : `[0.0, 1.0]`).
 		- **Theta** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de Theta sélectionné (par défaut : `[-90, 90]`).
+		  Intervalle de Theta sélectionné (par défaut : `[-90, 90]`).
 		- **Z** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de Z sélectionné (par défaut : `[-5, 5]`).
+		  Intervalle de Z sélectionné (par défaut : `[-5, 5]`).
 		- **MSE XY** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de MSE XY sélectionné (par défaut : `[0.0, 1.0]`).
+		  Intervalle de MSE XY sélectionné (par défaut : `[0.0, 1.0]`).
 		- **MSE Z** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Interval de MSE Z sélectionné (par défaut : `[0.0, 1.0]`).
+		  Intervalle de MSE Z sélectionné (par défaut : `[0.0, 1.0]`).
 	"""
 
 	label: str = "Localization"
+	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
 			"X":           [CheckRangeInt, ["X", "", [0, 100000], [0, 100000]]],
 			"Y":           [CheckRangeInt, ["Y", "", [0, 100000], [0, 100000]]],
@@ -48,21 +49,22 @@ class FilteringL(BaseSettingGroup):
 			"MSE Z":       [CheckRangeFloat, ["MSE Z", "", [0, 1], [0, 1]]]
 			}
 
-	##################################################
+	# --------------------------------------------------
 	def deactivate_filters(self):
-		""" Désactive tous les filtres."""
+		"""Désactive tous les filtres."""
 		for key in self.setting_list: self._settings[key].active = False
 
 
 ##################################################
 if __name__ == "__main__":
 	import sys
+
 	from qtpy.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()
-	lay = QVBoxLayout(w)  # crée et assigne le layout au widget
-	group = FilteringL()
+	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
+	group = FiltersL()
 	group.active = True
 	w.layout().addWidget(group.widget)
 	w.show()
