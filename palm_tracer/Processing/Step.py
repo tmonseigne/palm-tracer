@@ -8,10 +8,9 @@ import pandas as pd
 from palm_tracer.Settings.Groups import BaseSettingGroup
 
 ##################################################
-FuncNone: TypeAlias = Callable[[], None]  # Fonction sans argument qui ne retourne rien
-FuncSingle: TypeAlias = Callable[[pd.DataFrame], pd.DataFrame]  # Fonction avec un dataframe et qui en retourne un.
-FuncTracksCompute: TypeAlias = Callable[  # Fonction spécifique au tracks compute
-	[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame],]
+FilterSingle: TypeAlias = Callable[[pd.DataFrame], pd.DataFrame]  # Fonction avec un DataFrame et qui en retourne un.
+FilterTracksCompute: TypeAlias = Callable[  # Fonction spécifique au tracks compute
+	[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]]
 
 
 ##################################################
@@ -22,8 +21,10 @@ class Step:
 	"""Nom du groupe de paramètres lié."""
 	keys: list[str]
 	"""Liste des clés du/des DataFrame(s) dans le dictionnaire."""
-	process_func: FuncNone  # Fonction sans argument qui ne retourne rien
-	filter_func: FuncNone | FuncSingle | FuncTracksCompute
+	process_func: Callable[[], None]  # Fonction sans argument qui ne retourne rien
+	"""Fonction de traitement de cette étape."""
+	filter_func: Callable
+	"""Fonction de filtre de cette étape."""
 	allow_dirty: bool = False
 	"""Autorise la réutilisation d'ancien traitement malgré un pipeline contenant un calcul (cas des billes)."""
 	apply_filter: bool = True
@@ -33,11 +34,11 @@ class Step:
 ##################################################
 class StepAction(Enum):
 	"""Actions possibles pour une étape du pipeline."""
-	Compute = auto()  # Calcul réel
+	Compute = auto()
 	"""Calcul réel."""
-	Reuse = auto()  # .	Réutilisation d'un résultat existant
+	Reuse = auto()
 	"""Réutilisation d'un résultat existant."""
-	Skip = auto()  # .	Ignoré (pas actif ou impossible)
+	Skip = auto()
 	"""Ignoré (pas actif ou impossible)."""
 
 
