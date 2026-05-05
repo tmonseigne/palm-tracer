@@ -1,4 +1,5 @@
-"""Fichier des tests pour la lecture/écriture des fichiers."""
+"""Teste les fonctions de lecture, d'écriture et de gestion des fichiers."""
+
 import ctypes
 import shutil
 
@@ -31,7 +32,7 @@ REF_STACK = np.stack((REF_GRADIENT, np.fliplr(REF_GRADIENT)), axis=0)  # Empilem
 # ==================================================
 ##################################################
 def test_add_extension():
-	"""Test de la fonction add extension."""
+	"""Vérifie la fonction add extension."""
 	filename = "filename.extension"
 
 	res = FileIO.add_extension(filename, "new")
@@ -52,7 +53,7 @@ def test_add_extension():
 
 ##################################################
 def test_add_suffix():
-	"""Test de la fonction add extension."""
+	"""Vérifie la fonction add extension."""
 	filename = "filename.extension"
 	suffix = "_suffix"
 	res = FileIO.add_suffix(filename, suffix)
@@ -193,12 +194,18 @@ def test_open_tif():
 	stack = FileIO.open_tif(f"{OUTPUT_DIR}/test_save_stack.tif")
 	assert np.allclose(REF_STACK, stack, atol=1), "L'échantillon devrait correspondre à la référence avec une tolérance d'erreur (passage en entier)."
 
+	stack = FileIO.open_tif(f"{INPUT_DIR}/stack2D.tif")
+	assert stack.shape == (1, 128, 128)
+
 
 ##################################################
 def test_open_tif_bad_file():
-	"""Test de la fonction open_tif avec un fichier inexistant."""
+	"""Vérifie la fonction open_tif avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info: _ = FileIO.open_tif("bad_filename.png")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
+
+	with pytest.raises(ValueError) as exception_info: _ = FileIO.open_tif(f"{INPUT_DIR}/stack4D.tif")
+	assert exception_info.type == ValueError, "L'erreur relevé n'est pas correcte."
 
 
 # ==================================================
@@ -210,7 +217,7 @@ def test_open_tif_bad_file():
 # ==================================================
 ##################################################
 def test_save_png():
-	"""Test de la fonction save_png."""
+	"""Vérifie la fonction save_png."""
 	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save.png")
 	FileIO.save_png(REF_GRADIENT, f"{OUTPUT_DIR}/test_save_no_normalization.png", False)
 	FileIO.save_png(np.zeros_like(REF_GRADIENT), f"{OUTPUT_DIR}/test_save_black.png")
@@ -218,7 +225,7 @@ def test_save_png():
 
 ##################################################
 def test_save_png_color():
-	"""Test de la fonction save_png."""
+	"""Vérifie la fonction save_png."""
 	img = (REF_GRADIENT * MAX_UI_16 / MAX_UI_8).astype(np.uint16)  # Passage en uint 16
 	FileIO.save_png(FileIO.grayscale_to_color(img), f"{OUTPUT_DIR}/test_save_color.png", normalization=False)
 
@@ -240,7 +247,7 @@ def test_save_png_bad_sample():
 # ==================================================
 ##################################################
 def test_open_calibration_mat_bad_file():
-	"""Test de la fonction open_tif avec un fichier inexistant."""
+	"""Vérifie la fonction open_tif avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info:
 		_ = FileIO.open_calibration_mat("bad_filename.mat")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
@@ -248,7 +255,7 @@ def test_open_calibration_mat_bad_file():
 
 ##################################################
 def test_open_calibration_mat():
-	"""Test de la fonction open_tif avec un fichier inexistant."""
+	"""Vérifie la fonction open_tif avec un fichier inexistant."""
 	calib = FileIO.open_calibration_mat(f"{INPUT_DIR}/calibration.mat")
 	res, ref = calib["coeff"].shape, (14, 14, 6, 64)
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
