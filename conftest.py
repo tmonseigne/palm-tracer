@@ -14,14 +14,12 @@ from napari._vispy.canvas import VispyCanvas
 from pytest_metadata.plugin import metadata_key
 from qtpy.QtWidgets import QApplication
 
-from palm_tracer.Tools import Ui
+from palm_tracer.Tools import Monitoring, Ui
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_OPENGL"] = "software"
 os.environ["NAPARI_GUI_BACKEND"] = "none"
 os.environ["VISPY_USE_APP"] = "mock"
-
-from palm_tracer._tests.Monitoring import Monitoring
 
 all_tests_monitoring = Monitoring()
 
@@ -155,8 +153,8 @@ def patched_napari_viewer(monkeypatch, qtbot):
 		except Exception: pass
 
 	# 3) GC pour aider les weakrefs / destructions tardives
-		try: gc.collect()
-		except Exception: pass
+	# try: gc.collect()
+	# except Exception: pass
 
 	# --- nettoyage avant test
 	_cleanup()
@@ -186,8 +184,13 @@ def patched_napari_viewer(monkeypatch, qtbot):
 
 
 # ==================================================
+# endregion Fixture
+# ==================================================
+
+# ==================================================
 # region Hooks pytest
 # ==================================================
+##################################################
 def _is_qt_or_napari_test(item) -> bool:
 	"""Indique si le test utilise Qt ou Napari."""
 	if item is None: return False
@@ -195,18 +198,13 @@ def _is_qt_or_napari_test(item) -> bool:
 	keywords = set(item.keywords)
 	nodeid = str(getattr(item, "nodeid", "")).lower()
 
-	return bool({"qtbot", "patched_napari_viewer"} & fixture_names
+	return bool({"qtbot", "patched_napari_viewer", "fake_napari_layers"} & fixture_names
 				or {"qt", "napari"} & keywords
 				or "napari" in nodeid or "qt" in nodeid or "gui" in nodeid)
 
 
 ##################################################
 def cpu_infos() -> str:
-	"""
-	Collecte les informations relatives au processeur.
-
-	:return: Informations disponibles sur le processeur.
-	"""
 	info = cpuinfo.get_cpu_info()
 	res = info.get("brand_raw") or info.get("processor", "Unknown Processor")
 
@@ -227,13 +225,6 @@ def cpu_infos() -> str:
 
 ##################################################
 def add_to_json(path, datas_name, datas):
-	"""
-	Ajoute des données à un fichier JSON.
-
-	:param path: Chemin du fichier JSON.
-	:param datas_name: Clé des données à ajouter.
-	:param datas: Données à ajouter.
-	"""
 	try:
 		with open(path) as f: data = json.load(f)
 		data[datas_name] = datas
@@ -243,14 +234,8 @@ def add_to_json(path, datas_name, datas):
 
 ##################################################
 # Fonction pour configurer les métadonnées du rapport
-# --------------------------------------------------
 @pytest.hookimpl
 def pytest_metadata(metadata):
-	"""
-	Complète les métadonnées du rapport Pytest.
-
-	:param metadata: Métadonnées du rapport Pytest.
-	"""
 	metadata["System"] = platform.system()
 	metadata["Platform"] = platform.platform()
 	metadata["CPU"] = cpu_infos()
@@ -258,7 +243,7 @@ def pytest_metadata(metadata):
 
 	## Ajout de la carte graphique si disponible
 	try:
-		from pynvml import nvmlDeviceGetCount, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlDeviceGetName, nvmlInit, nvmlShutdown
+		from pynvml import nvmlInit, nvmlShutdown, nvmlDeviceGetHandleByIndex, nvmlDeviceGetName, nvmlDeviceGetMemoryInfo, nvmlDeviceGetCount
 
 		nvmlInit()
 		count = nvmlDeviceGetCount()
@@ -278,11 +263,6 @@ def pytest_metadata(metadata):
 ##################################################
 @pytest.hookimpl(tryfirst=True)
 def pytest_sessionstart(session):
-	"""
-	Initialise les mesures au démarrage de la session Pytest.
-
-	:param session: Session Pytest.
-	"""
 	global all_tests_monitoring
 	all_tests_monitoring.start(0.1)
 
@@ -290,12 +270,6 @@ def pytest_sessionstart(session):
 ##################################################
 @pytest.hookimpl(tryfirst=True)
 def pytest_sessionfinish(session, exitstatus):
-	"""
-	Finalise et enregistre les mesures de la session Pytest.
-
-	:param session: Session Pytest.
-	:param exitstatus: Code de sortie de la session Pytest.
-	"""
 	global all_tests_monitoring
 	all_tests_monitoring.stop()
 	for ext in ["html", "json", "txt"]:
