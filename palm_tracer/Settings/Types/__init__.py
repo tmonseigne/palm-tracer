@@ -6,8 +6,8 @@ Ce sous-package gère les différents types de paramètres.
 - :class:`.BaseSettingTypes` : Classe principale pour la gestion des paramètres ajustables.
 - :class:`.BrowseFile` : Classe pour un paramètre spécifique de type recherche de fichier.
 - :class:`.CheckBox` : Classe pour un paramètre spécifique de type case à cocher.
-- :class:`.CheckRangeFloat` : Classe pour un paramètre spécifique de type intervalle de nombre réel à activer ou non.
-- :class:`.CheckRangeInt` : Classe pour un paramètre spécifique de type intervalle de nombre entier à activer ou non.
+- :class:`.CheckRangeFloat` : Classe pour un paramètre spécifique de type interval de nombre réel à activer ou non.
+- :class:`.CheckRangeInt` : Classe pour un paramètre spécifique de type interval de nombre entier à activer ou non.
 - :class:`.Combo` : Classe pour un paramètre spécifique de type liste déroulante.
 - :class:`.FileList` : Classe pour un paramètre spécifique de type liste de fichier.
 - :class:`.SpinFloat` : Classe pour un paramètre spécifique de type nombre réel.
@@ -22,6 +22,7 @@ from typing import Any
 
 # Importation explicite des classes pour qu'elles soient accessibles directement
 from .BaseSettingType import BaseSettingType
+from .BaseUI import BaseUI
 from .BrowseFile import BrowseFile
 from .Button import Button
 from .CheckBox import CheckBox
@@ -36,7 +37,7 @@ from .SpinInt import SpinInt
 
 def create_setting_from_dict(data: dict[str, Any]) -> "BaseSettingType":
 	"""Créé un setting en fonction d'un dictionnaire en entrée."""
-	if not "type" in data: raise ValueError("Le dictionnaire ne contient pas la clé 'type'.")
+	if "type" not in data: raise ValueError("Le dictionnaire ne contient pas la clé 'type'.")
 	if data["type"] == "BrowseFile": return BrowseFile.from_dict(data)
 	elif data["type"] == "Button": return Button.from_dict(data)
 	elif data["type"] == "CheckBox": return CheckBox.from_dict(data)
@@ -51,6 +52,6 @@ def create_setting_from_dict(data: dict[str, Any]) -> "BaseSettingType":
 
 # Définir la liste des symboles exportés
 __all__ = ["create_setting_from_dict",
-		   "BaseSettingType", "SignalWrapper",
+		   "BaseSettingType", "BaseUI", "SignalWrapper",
 		   "BrowseFile", "Button", "CheckBox", "Combo", "FileList", "SpinFloat", "SpinInt",
 		   "CheckRangeFloat", "CheckRangeInt"]
