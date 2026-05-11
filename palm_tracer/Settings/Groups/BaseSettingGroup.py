@@ -52,7 +52,7 @@ class BaseSettingGroup:
 	"""Corps du groupe encapsulé dans un QWidget pour avoir un Hide/Show disponible (:class:`QWidget`)."""
 
 	# ==================================================
-	# region Initialisation
+	# region Initialization
 	# ==================================================
 	##################################################
 	def __post_init__(self):
@@ -106,11 +106,11 @@ class BaseSettingGroup:
 		for _, setting in self._settings.items(): setting.reset()
 
 	# ==================================================
-	# endregion Initialisation
+	# endregion Initialization
 	# ==================================================
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -182,7 +182,7 @@ class BaseSettingGroup:
 		return iter(self._settings)
 
 	# ==================================================
-	# endregion Accesseurs
+	# endregion Getter/Setter
 	# ==================================================
 
 	##################################################
@@ -351,7 +351,7 @@ class BaseSettingGroup:
 		for _, setting in self._settings.items(): setting.connect(f)
 
 	##################################################
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+	def disconnect(self, f: Optional[Any] = None):
 		"""
 		Déconnecte une fonction ou un slot à tous les éléments du groupe.
 
@@ -362,7 +362,10 @@ class BaseSettingGroup:
 
 	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
+		"""
+		Blocage des signaux pour tout le groupe (récursif).
+		Retourne un context manager utilisable avec `with ...:`.
+		"""
 		if not self._settings: return nullcontext()
 
 		stack = ExitStack()
