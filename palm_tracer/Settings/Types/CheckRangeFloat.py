@@ -164,27 +164,20 @@ class CheckRangeFloat(BaseSettingType):
 	# ==================================================
 
 	# ==================================================
-	# region Parsing
+	# region Sérialisation
 	# ==================================================
 	##################################################
-	def to_dict(self) -> dict[str, Any]:
-		return {"type":  type(self).__name__, "label": self.label, "default": self.default, "active": self._active,
-				"limit": self.limits, "step": self.step, "precision": self.precision, "value": self._value}
+	def to_compact_dict(self) -> dict[str, Any]: return {"value": self.value, "limits": self.limits}
 
 	##################################################
-	def update_from_dict(self, data: dict[str, Any]):
-		# Mise à jour des membres
-		self.label = data.get("label", "")
-		self.default = data.get("default", False)
-		self.active = data.get("active", False)
-		self.limits = data.get("limits", [-1.0, 1.0])
-		self.step = data.get("step", 0.1)
-		self.precision = data.get("precision", 2)
-		self.value = data.get("value", self.default)
+	def update_from_compact_dict(self, data: dict[str, Any]):
+		self.limits = data["limits"]  # Récupération des limites avant de mettre à jour la valeur
+		self.value = data["value"]
 
 	# ==================================================
-	# endregion Parsing
+	# endregion Sérialisation
 	# ==================================================
+
 
 	# ==================================================
 	# region Callbacks
@@ -215,8 +208,8 @@ if __name__ == "__main__":
 	app = QApplication(sys.argv)
 	w = QWidget()
 	form = QFormLayout(w)  # Crée et affecte la mise en page au widget
-	spin = CheckRangeFloat("Test", "tooltip")
-	spin.get_ui("default").attach_to_form(form)
-	spin.get_ui("second").attach_to_form(form)
+	setting = CheckRangeFloat("Test", "tooltip")
+	setting.get_ui("default").attach_to_form(form)
+	setting.get_ui("second").attach_to_form(form)
 	w.show()
 	sys.exit(app.exec_())
