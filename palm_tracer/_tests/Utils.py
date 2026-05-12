@@ -1,4 +1,6 @@
 """Fichier de fonctions et constantes utiles pour les tests."""
+from __future__ import annotations
+
 import os
 import re
 from pathlib import Path
@@ -49,7 +51,7 @@ def get_lines_output(capsys) -> list[str]:
 def add_basic_file(pt: PALMTracer, files: Optional[list[str]] = None):
 	"""Mise à jour basique de la liste des fichiers."""
 	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.update_box([str(INPUT_DIR / "stack.tif")] if files is None else files)
+	file_list.items = [str(INPUT_DIR / "stack.tif")] if files is None else files
 
 
 ##################################################
@@ -186,11 +188,11 @@ def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
 		matched_a = group_a.iloc[matched_a_indices].reset_index(drop=True)
 		matched_b = group_b.iloc[matched_b_indices].reset_index(drop=True)
 
-		# Parcours des lignes dans le premier DataFrame.
+		# Parcours des lignes dans le premier dataframe.
 		for i, row_a in matched_a.iterrows():
 			row_b = matched_b.iloc[i]  # Récupération du point le plus proche
 
-			total_points += 1  # Un point est comparé donc incrementation du compteur
+			total_points += 1  # Un point est comparé donc incrémentaiton du compteur
 			diff = {}  # Dictionnaire de différence
 			exact_match = True  # Le point est identique
 
@@ -273,7 +275,7 @@ def get_light_json(data: dict) -> dict:
 	À utiliser pour avoir des snapshots très stables malgré de petites fioritures graphiques.
 	:param data: Json extrait sous forme d'un dictionnaire.
 	"""
-	# --- Suppression de certains champs ---
+	# --- Suppresison de certains champs ---
 	for trace in data.get("data", []): trace.pop("uid", None)  # UID
 
 	# Très souvent inutiles pour des tests de contenu

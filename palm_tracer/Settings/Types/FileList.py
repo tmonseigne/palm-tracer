@@ -24,9 +24,9 @@ class FileList(BaseSettingType):
 	:param tooltip: Description détaillée en overlay.
 	"""
 
-	default: int = field(init=False, default=0)
+	default: int = field(init=False, default=-1)
 	"""Valeur (position dans la liste) par défaut du paramètre (:class:`int`)."""
-	_value: int = field(init=False, default=0)
+	_value: int = field(init=False, default=-1)
 	"""Valeur (position dans la liste) actuelle du paramètre (:class:`int`)."""
 
 	_items: list[str] = field(init=False, default_factory=lambda: [])
@@ -37,7 +37,7 @@ class FileList(BaseSettingType):
 		self.clear_files()
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:
@@ -107,9 +107,10 @@ class FileList(BaseSettingType):
 			with QSignalBlocker(b):
 				b.clear()
 				b.addItems(self._items)
+		self.value = 0
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -130,14 +131,13 @@ class FileList(BaseSettingType):
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 
 	##################################################
 	def add_file(self):
-		"""Ajoute un fichier à la liste via un :class:`QFileDialog`."""
+		"""Ajoute des fichiers à la liste via un :class:`QFileDialog`."""
 		# Déterminer le répertoire initial pour la boîte de dialogue
 		initial_dir = (self._items[-1] if self._items else ".")  # Utiliser le dernier fichier ou le répertoire courant
 		path, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier", initial_dir, "Tous les fichiers (*)")
@@ -160,13 +160,14 @@ class FileList(BaseSettingType):
 		"""Vide la liste des fichiers."""
 		self._items.clear()
 		self.items = None
+		self.value = -1
 		self.emit()
 
 
 ##################################################
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
+	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout
 
 	app = QApplication(sys.argv)
 	w = QWidget()
