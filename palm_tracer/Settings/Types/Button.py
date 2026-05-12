@@ -42,7 +42,7 @@ class Button(BaseSettingType):
 ##################################################
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout
+	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
 
 	app = QApplication(sys.argv)
 	w = QWidget()
