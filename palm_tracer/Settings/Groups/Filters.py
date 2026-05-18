@@ -43,7 +43,6 @@ class Filters(BaseSettingGroup):
 			"Tracks":       [FiltersT, []]
 			}
 	mode: int = 2
-	_inner_groups = ["Localization", "Tracks"]
 	buttons: dict[str, dict[str, QPushButton]] = field(init=False, default_factory=lambda: dict[str, dict[str, QPushButton]]())
 	"""Dictionnaire des Boutons d'action Reset, Update, Save (:class:`dict[str, QPushButton]`) pour chaque UI."""
 
@@ -102,11 +101,11 @@ class Filters(BaseSettingGroup):
 	##################################################
 	def connect_button(self, f: Any, ui_name: str = "default", name: str = "reset"):
 		"""
-		Connecte un boutton directement et non le setting en lui-même.
+		Connecte un bouton directement et non le paramètre en lui-même.
 
 		:param f: Fonction ou slot à connecter.
 		:param ui_name: Nom de l'interface à connecter.
-		:param name: Nom du boutton dnas l'interface
+		:param name: Nom du bouton dans l'interface.
 		"""
 		if ui_name in self.buttons and name in self.buttons[ui_name]:
 			self.buttons[ui_name][name].clicked.connect(f)
