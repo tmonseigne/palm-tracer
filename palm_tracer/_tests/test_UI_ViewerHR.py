@@ -11,38 +11,27 @@ INPUT_FILE = INPUT_DIR / "stack.tif"
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 
 
-##################################################
-def get_pt():
-	"""Instance basique de PALMTracer pour chaque test."""
-	pt = PALMTracer()
-	file_list = cast(FileList, pt.settings.batch["Files"])
-	file_list.update_box([f"{INPUT_DIR / 'stack.tif'}"])
-	pt.df["loc"] = pd.read_csv(INPUT_DIR / "localizations.csv")
-	pt.df["f_loc"] = pt.df["loc"].copy()
-	pt.df["trc"] = pd.read_csv(INPUT_DIR / "tracking.csv")
-	pt.df["f_trc"] = pt.df["trc"].copy()
-	pt.df["blk"] = pt.df["trc"].copy()
-	pt.df["f_blk"] = pt.df["trc"].copy()
-	pt.df["MSD"] = pd.read_csv(INPUT_DIR / "tracking_MSD.csv")
-	pt.df["InD"] = pd.read_csv(INPUT_DIR / "tracking_InstantD.csv")
-	pt.df["Fit"] = pd.read_csv(INPUT_DIR / "tracking_Fit.csv")
-	return pt
-
-
+# ==================================================
+# region Initialisation
+# ==================================================
 ##################################################
 def test_widget_creation(make_napari_viewer, patched_napari_viewer, capsys):
 	"""Test basique de création du widget."""
-	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
+
+# ==================================================
+# endregion Initialisation
+# ==================================================
 
 ##################################################
 def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique du widget."""
-	viewer = make_napari_viewer()  # .Créer un viewer à l'aide de la fixture.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
-	w = ViewerHRWidget(viewer, pt)  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, pt)  # .				Créer notre widget, en passant par le viewer.
 
 	fake_qfiledialog(FileList, f"{INPUT_DIR / 'stack.tif'}")
 	qtbot.mouseClick(w._btn_add_stack, Qt.MouseButton.LeftButton)
@@ -54,7 +43,7 @@ def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mon
 def test_change_source(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique du widget."""
 	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
 	assert w._cmb_src.items[0] == "Count"
 
@@ -68,8 +57,8 @@ def test_change_source(make_napari_viewer, patched_napari_viewer, qtbot, capsys,
 ##################################################
 def test_actualize(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 	"""Test basique du widget."""
-	viewer = make_napari_viewer()  # .			Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, PALMTracer())  # Créer notre widget, en passant par le viewer.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
+	w = ViewerHRWidget(viewer, PALMTracer())  # .	Créer notre widget, en passant par le viewer.
 
 	qtbot.mouseClick(w._btn_actualize, Qt.MouseButton.LeftButton)
 
@@ -82,7 +71,7 @@ def test_reset_filtered(make_napari_viewer, patched_napari_viewer, qtbot, capsys
 	"""Test basique de création du widget."""
 
 	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
 	assert w._status["Localization"].text() == "Yes (Filtered)", "Status Incorrect."
 	qtbot.mouseClick(w._filters.buttons["reset"], Qt.MouseButton.LeftButton)
@@ -94,7 +83,7 @@ def test_update_filtered(make_napari_viewer, patched_napari_viewer, qtbot, capsy
 	"""Test basique de création du widget."""
 
 	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
 	qtbot.mouseClick(w._filters.buttons["reset"], Qt.MouseButton.LeftButton)
 	assert w._status["Localization"].text() == "Yes", "Status Incorrect."  # .			On n'a pas de tableaux filtrés
@@ -119,8 +108,8 @@ def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 	res = OUTPUT_DIR / "HR.png"
 	res.unlink(missing_ok=True)  # .		Suppression du fichier de résultat s'il existe.
 
-	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # .	Créer notre widget, en passant par le viewer.
 
 	w._filename = ""
 	qtbot.mouseClick(w._btn_save, Qt.MouseButton.LeftButton)  # Il ne fait rien si pas de nom de fichier.
@@ -135,7 +124,7 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mo
 	"""Test basique de création du widget."""
 	res = OUTPUT_DIR / "HR.png"
 	res.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
-	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	fake_napari_layers(viewer)
 
 	# --- Mock screenshot ---
@@ -145,7 +134,7 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mo
 
 	monkeypatch.setattr(type(viewer), "screenshot", _fake_screenshot, raising=True)
 
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # .	Créer notre widget, en passant par le viewer.
 
 	w._screenshot_filename = ""
 	qtbot.mouseClick(w._btn_screenshot, Qt.MouseButton.LeftButton)  # Il ne fait rien si pas de nom de fichier.
@@ -164,7 +153,7 @@ def test_crop(make_napari_viewer, patched_napari_viewer):
 	res.unlink(missing_ok=True)  # .		Suppression du fichier de résultat s'il existe.
 
 	viewer = make_napari_viewer()  # .		Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
 	res = w._crop()  # .					Crop à True, image noire
 	assert res == np.zeros((1, 1), dtype=np.uint16)
@@ -179,17 +168,20 @@ def test_crop(make_napari_viewer, patched_napari_viewer):
 	w._crop()  # .							Crop à False
 
 
+# ==================================================
+# region Dessin
+# ==================================================
 ##################################################
 def test_generate_bad(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
 	"""Test basique de création du widget."""
-	viewer = make_napari_viewer()  # .Créer un viewer à l'aide de la fixture.
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
-	w = ViewerHRWidget(viewer, pt)  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, pt)  # .				Créer notre widget, en passant par le viewer.
 
 	fake_napari_layers(viewer)
 
-	# palm tracer n'est pas initialisé
+	# PALMTracer n'est pas initialisé
 	qtbot.mouseClick(w._btn_generate, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
 	assert "WARNING: No stack processed loaded." in lines[0]
@@ -200,13 +192,13 @@ def test_generate_bad(make_napari_viewer, patched_napari_viewer, qtbot, capsys, 
 	lines = get_lines_output(capsys)
 	assert "No valid settings file to load." in lines[0]
 
-	# Idem aucune pile de chargée (car il n'a pas eu de process précédent)
+	# Idem aucune pile de chargée, car il n'a pas eu de process précédent.
 	qtbot.mouseClick(w._btn_generate, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
 	assert "WARNING: No stack processed loaded." in lines[0]
 
 	# Un process, mais aucun tableau d'exploitable.
-	w._pt.process()  # Process Vide pour créer le dossier et un setting de base
+	w._pt.process()  # Process Vide pour créer le dossier et un paramètre de base
 	_ = get_lines_output(capsys)
 	qtbot.mouseClick(w._btn_generate, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
@@ -226,7 +218,7 @@ def test_generate(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monk
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
 	add_basic_file(pt)
-	pt.process()  # Process Vide pour créer le dossier et un setting de base
+	pt.process()  # Process Vide pour créer le dossier et un paramètre de base
 	shutil.copy2(INPUT_DIR / "localizations.csv", INPUT_DIR / "stack_PALM_Tracer" / f"localizations-{pt._timestamp}.csv")
 	shutil.copy2(INPUT_DIR / "tracking.csv", INPUT_DIR / "stack_PALM_Tracer" / f"tracking-{pt._timestamp}.csv")
 	shutil.copy2(INPUT_DIR / "beads.csv", INPUT_DIR / "stack_PALM_Tracer" / f"beads-{pt._timestamp}.csv")
@@ -277,7 +269,9 @@ def test_generate(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monk
 	qtbot.mouseClick(w._btn_src["Tracks"], Qt.MouseButton.LeftButton)
 	qtbot.mouseClick(w._btn_generate, Qt.MouseButton.LeftButton)
 
-
+# ==================================================
+# endregion Dessin
+# ==================================================
 ##################################################
 def test_generate_drift(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
 	"""Test basique de création du widget."""
