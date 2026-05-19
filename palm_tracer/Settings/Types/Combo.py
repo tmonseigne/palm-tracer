@@ -34,7 +34,7 @@ class Combo(BaseSettingType):
 	"""Choix de la liste déroulante (:class:`list[str]`)."""
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:
@@ -94,13 +94,14 @@ class Combo(BaseSettingType):
 			with QSignalBlocker(b):
 				b.clear()
 				b.addItems(self._items)
+		self.value = 0
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
-	# region Parsing
+	# region Sérialisation
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:

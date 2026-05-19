@@ -30,7 +30,7 @@ class CheckBox(BaseSettingType):
 	"""Valeur actuelle du paramètre (:class:`bool`)."""
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:
@@ -41,7 +41,7 @@ class CheckBox(BaseSettingType):
 		ui.set_tooltip(self.tooltip)  # .			   Ajout du Tooltip
 
 		box.setChecked(self._value)
-		box.stateChanged.connect(self.set_value_from_ui)  # Connecte le changement de valeur pour que les autres UI se mettent à jour
+		box.toggled.connect(self.set_value_from_ui)  # Connecte le changement de valeur pour que les autres UI se mettent à jour
 
 		ui.layout.addWidget(box)  # .				   Ajout du champ de texte.
 		ui.layout.addStretch(1)  # .				   Pousse tout à gauche, espace vide à droite.
