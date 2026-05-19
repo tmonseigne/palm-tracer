@@ -9,7 +9,7 @@ from palm_tracer.Settings.Groups import *
 
 ###################################################
 def test_settings(qtbot, capsys):
-	"""Test basique de la classe (constructeur, getter, setter)"""
+	"""Vérifie la classe (constructeur, getter, setter)."""
 	settings = Settings()
 	settings.calibration["Pixel Size"].value = 0.32
 
@@ -24,12 +24,12 @@ def test_settings(qtbot, capsys):
 
 	print(settings)
 	lines = get_lines_output(capsys)
-	assert len(lines) == 102
+	assert len(lines) == 112
 
 
 ###################################################
 def test_settings_group_getter(qtbot):
-	"""Test de récupération des différents groupes de settings"""
+	"""Vérifie la récupération des différents groupes de paramètres."""
 	settings = Settings()
 	s = settings.batch
 	assert isinstance(s, Batch), "Récupération du groupe incorrecte."
@@ -49,15 +49,15 @@ def test_settings_group_getter(qtbot):
 	assert isinstance(s, Gallery), "Récupération du groupe incorrecte."
 	s = settings.graph
 	assert isinstance(s, Graph), "Récupération du groupe incorrecte."
-	s = settings.visualization_hr
-	assert isinstance(s, VisualizationHR), "Récupération du groupe incorrecte."
+	s = settings.hr
+	assert isinstance(s, HR), "Récupération du groupe incorrecte."
 	s = settings.filters
 	assert isinstance(s, Filters), "Récupération du groupe incorrecte."
 
 
 ###################################################
 def test_settings_signal(qtbot):
-	"""Test de Connexion d'un slot Python, blocage et émission."""
+	"""Vérifie Connexion d'un slot Python, blocage et émission."""
 	settings = Settings()
 
 	received: List[Any] = []
