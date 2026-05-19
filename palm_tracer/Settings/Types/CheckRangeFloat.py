@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, cast
 
-from qtpy.QtCore import QSignalBlocker, Qt
+from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel, QSpinBox
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
@@ -63,7 +63,7 @@ class CheckRangeFloat(BaseSettingType):
 		ui.set_tooltip(self.tooltip)  # .			   Ajoute l'infobulle
 
 		checkbox.setChecked(self.active)
-		checkbox.stateChanged.connect(self.set_active)  # Connecte le changement de valeur pour que les autres UI se mettent à jour
+		checkbox.toggled.connect(self.set_active)  # . Connecte le changement de valeur pour que les autres UI se mettent à jour
 		spin_min.setKeyboardTracking(False)  # .	   Empêche la mise à jour à chaque appui sur une touche (attend la fin de l'édition)
 		spin_min.valueChanged.connect(self.set_min)  # Connecte le changement de valeur pour que les autres UI se mettent à jour
 		spin_max.setKeyboardTracking(False)  # .	   Empêche la mise à jour à chaque appui sur une touche (attend la fin de l'édition)
