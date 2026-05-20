@@ -1,16 +1,18 @@
 """Fichier des tests pour le widget."""
 import shutil
 
-import pytest
 from qtpy.QtCore import Qt
 
 from palm_tracer._tests.Utils import *
-from palm_tracer.UI.FileMigratorWidget import FileMigratorWidget  # classe
+from palm_tracer.UI.FileMigratorWidget import FileMigratorWidget  # Classe
 
 INPUT_FOLDER = INPUT_DIR / "stack.PT"
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 
 
+# ==================================================
+# region Initialisation
+# ==================================================
 ##################################################
 def test_widget_creation(qtbot):
 	"""Test basique de création du widget."""
@@ -22,6 +24,13 @@ def test_widget_creation(qtbot):
 	w.close()
 
 
+# ==================================================
+# endregion Initialisation
+# ==================================================
+
+# ==================================================
+# region Fonctions de rappel
+# ==================================================
 ##################################################
 def test_bad_load(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
@@ -70,3 +79,7 @@ def test_mirgate(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 
 	w.close()
+
+# ==================================================
+# endregion Fonctions de rappel
+# ==================================================
