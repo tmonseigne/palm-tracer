@@ -5,7 +5,7 @@ from qtpy.QtCore import Qt
 
 from palm_tracer._tests.Utils import *
 from palm_tracer._tests.Utils import _FakeDownload
-from palm_tracer.UI.Astigmatism3DWidget import Astigmatism3DWidget  # classe
+from palm_tracer.UI.Astigmatism3DWidget import Astigmatism3DWidget  # Classe
 
 LOC_FILE = INPUT_DIR / "astigmatism_3d_calibration.csv"
 MODEL_FILE = "astigmatism_3d_model.csv"
@@ -24,6 +24,9 @@ def test_widget_creation(qtbot):
 	w.close()
 
 
+# ==================================================
+# region Fonctions de rappel
+# ==================================================
 ##################################################
 def test_bad_load_loc(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
@@ -95,7 +98,7 @@ def test_bad_load_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	lines = get_lines_output(capsys)
 	assert "No model file selected." in lines[0]  # On vérifie juste que le warning attendu est bien passé par print_warning
 
-	# Bad Coef Input
+	# Bad Coeffs Input
 	fake_qfiledialog(Astigmatism3DWidget, "nofile.txt")
 	qtbot.mouseClick(w._btn_load_model_estimate, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
@@ -190,6 +193,7 @@ def test_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -227,7 +231,7 @@ def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
 	assert not w._loc.empty
 
-	w._loc.loc[w._loc["Bead"] == 2, "Z"] *= 3  # la deuxieme bille à une amplitude 3 fois supérieure (pour avoir une moyenne de 2z sur les 2 billes)
+	w._loc.loc[w._loc["Bead"] == 2, "Z"] *= 3  # La deuxième bille a une amplitude 3 fois supérieure (pour avoir une moyenne de 2 × z sur les 2 billes).
 
 	# Lancement du calcul
 	w._spin_px_compute.setValue(0.2)
@@ -237,7 +241,7 @@ def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert "Model saved successfully." in lines[-1]
 
 	ref = pd.read_csv(REF_DIR / f"astigmatism_3d_model_centered.csv", index_col=0)
-	# Il n'y a que 2 colonnes ou l'amplitude sur Z à eu une influence Z0 et W.
+	# Il n'y a que 2 colonnes ou l'amplitude sur Z a eu une influence : Z0 et W.
 	ref["Z0"] *= 2
 	ref["W"] *= 2
 	assert np.allclose(w._model, ref, atol=0.1, rtol=0), f"Résultat incorrect.\nAttendu : \n\t{ref}\nObtenu : \n\t{w._model}"
@@ -259,6 +263,7 @@ def test_compute_remove_bead_col(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -293,6 +298,7 @@ def test_compute_remove_multi(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -302,7 +308,7 @@ def test_compute_remove_multi(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w._loc["Plane"] = range(1, len(w._loc) + 1)
 	w._loc["X"] = 5
 	w._loc["Y"] = 5
-	w._loc.loc[4:6, "Plane"] = 3  # même plan pour ceux là
+	w._loc.loc[4:6, "Plane"] = 3  # Même plan pour ceux-là
 	w._loc.loc[4:6, "X"] = 3  # Mais x différent
 
 	# Lancement du calcul
@@ -330,6 +336,7 @@ def test_compute_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -375,6 +382,7 @@ def test_compute_center_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -553,6 +561,10 @@ def test_estimate_backup(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w.close()
 
 
+# ==================================================
+# endregion Fonctions de rappel
+# ==================================================
+
 ##################################################
 def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique de vérification de lien entre les spins pixel size."""
@@ -573,6 +585,9 @@ def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w.close()
 
 
+# ==================================================
+# region Export Plotly hérité
+# ==================================================
 ##################################################
 def test_download(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Test basique du callback de téléchargement du graphique."""
@@ -607,3 +622,7 @@ def test_download(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert dl.filename == target.name
 
 	w.close()
+
+# ==================================================
+# endregion Export Plotly hérité
+# ==================================================

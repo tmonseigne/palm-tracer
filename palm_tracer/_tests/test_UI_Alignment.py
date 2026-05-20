@@ -1,16 +1,18 @@
-"""Fichier des tests pour le widget."""
+"""Teste le widget de calcul et d'application des alignements géométriques."""
 
-import pytest
 from qtpy.QtCore import Qt
 
 from palm_tracer._tests.Utils import *
-from palm_tracer.UI.AlignmentWidget import AlignmentWidget  # classe
+from palm_tracer.UI.AlignmentWidget import AlignmentWidget  # Classe
 
 SIZE_X, SIZE_Y, INTENSITY, RATIO = 100, 50, 1000, 10
 SIZE = int(SIZE_X * np.sqrt(SIZE_Y))
 POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X - 1, size=SIZE)], axis=1)
 
 
+# ==================================================
+# region Initialisation
+# ==================================================
 ##################################################
 def test_widget_creation(qtbot):
 	"""Test basique de création du widget."""
@@ -22,9 +24,16 @@ def test_widget_creation(qtbot):
 	w.close()
 
 
+# ==================================================
+# endregion Initialisation
+# ==================================================
+
+# ==================================================
+# region Fonctions de rappel
+# ==================================================
 ##################################################
 def test_bad_load_tif(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
+	"""Test basique d'erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = AlignmentWidget()
 	qtbot.addWidget(w)
 	w.resize(500, 250)
@@ -41,7 +50,7 @@ def test_bad_load_tif(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 	lines = get_lines_output(capsys)
 	assert "No TIFF file selected." in lines[0]  # On vérifie juste que le warning attendu est bien passé par print_warning la première fois
-	assert "Selected file: nofile.tif." in lines[1]  # il a vu le fichier la seconde fois
+	assert "Selected file: nofile.tif." in lines[1]  # Le fichier a été détecté la seconde fois
 	assert "Unable to read the TIFF file" in lines[2]  # Mais erreur
 	assert w._stack is None
 
@@ -50,7 +59,7 @@ def test_bad_load_tif(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_bad_load_coef(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
+	"""Test basique d'erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = AlignmentWidget()
 	qtbot.addWidget(w)
 	w.resize(500, 250)
@@ -207,3 +216,7 @@ def test_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	output = Path(w._output_filename)
 	output.unlink(missing_ok=True)
 	w.close()
+
+# ==================================================
+# endregion Fonctions de rappel
+# ==================================================
