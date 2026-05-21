@@ -52,7 +52,7 @@ class FiltersL(BaseSettingGroup):
 	mode: int = 1
 	"""Mode d'affichage du groupe dans l'interface."""
 
-	##################################################
+	# --------------------------------------------------
 	def deactivate_filters(self):
 		"""Désactive tous les filtres."""
 		for key in self.setting_list: self._settings[key].active = False

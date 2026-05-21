@@ -104,9 +104,8 @@ class Palm:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Argument Parser
+	# region Analyse des arguments
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -215,7 +214,7 @@ class Palm:
 
 		:param image: Image 2D sous forme de tableau NumPy.
 		:param fit_params: Paramètres du mode d'ajustement.
-		:return: Seuil calculé (écart type final).
+		:return: Seuil calculé (écart-type final).
 		"""
 		img = self._as_c_contig(image, np.dtype(np.uint16), writeable=False)  # .		 Assurance de contiguïté
 		params = self._as_c_contig(fit_params, np.dtype(np.float64), writeable=False)  # Assurance de contiguïté
@@ -294,9 +293,7 @@ class Palm:
 		:param fit_params: Paramètres de l'ajustement (pour le moment uniquement fit length).
 		:return: :class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées.
 
-		.. note::
-			Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size``
-			doit être exprimé en micromètres par pixel (µm/px)
+		.. note:: Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px).
 		"""
 		res: dict[str, pd.DataFrame] = {"MSD": pd.DataFrame(), "InD": pd.DataFrame(), "Fit": pd.DataFrame()}
 		required = Parsing.FILES_COLUMNS["Tracking"]["columns"]
