@@ -1,4 +1,5 @@
 """Configuration file for the Sphinx documentation builder."""
+from __future__ import annotations
 
 # -- Gestion des fichiers à ajouter ------------------------------------------
 import shutil

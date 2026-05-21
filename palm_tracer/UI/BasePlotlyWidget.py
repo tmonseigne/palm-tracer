@@ -1,4 +1,6 @@
 """Module contenant la classe mère :class:`BasePlotlyWidget`, permettant de centraliser des fonctions communes aux widgets Stand Alone."""
+from __future__ import annotations
+
 import json
 from pathlib import Path
 from typing import Optional
@@ -251,14 +253,14 @@ class BasePlotlyWidget(QWidget):
 	# endregion Widget Web Plotly
 	# ==================================================
 
+
 	# ==================================================
 	# region Export Plotly
 	# ==================================================
 	##################################################
 	def _export_via_plotly_download(self, path: Path, fmt: str):
 		"""Export via Plotly.downloadImage (même mécanisme que le bouton caméra). Requiert QtWebEngine + QWebEngineView."""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):
-			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)): raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		# Plotly va initier un téléchargement -> on capte le prochain downloadRequested
 		self._pending_download_path = str(path)
@@ -293,8 +295,7 @@ class BasePlotlyWidget(QWidget):
 			- En l'absence de figure/HTML, avertit l'utilisateur.
 			- Sur échec d'écriture, affiche un message d'erreur.
 		"""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):
-			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)): raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		if not self._html:
 			print_warning("No figures to export.")
@@ -319,6 +320,7 @@ class BasePlotlyWidget(QWidget):
 	# ==================================================
 	# endregion Export Plotly
 	# ==================================================
+
 
 	##################################################
 	def closeEvent(self, event: QCloseEvent) -> None:

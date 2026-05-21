@@ -1,4 +1,6 @@
 """Fonction de filtrages."""
+from __future__ import annotations
+
 from typing import cast
 
 import numpy as np
@@ -120,17 +122,17 @@ class Filtering:
 				ok_ids = set(map(int, np.unique(o_ind.loc[pct_out <= 50.0, "Track"].to_numpy())))
 				keep_ids &= ok_ids
 
-		# ----- Filtre sur l'ajustement -----
+		# ----- Filtre sur Fit -----
 		if not o_fit.empty:
 			o_fit = o_fit[o_fit["Track"].isin(keep_ids)]  # Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_fit.empty:
 				filters = [
 						# Quel que soit l'ajustement.
 						[f["D Coeff"], "D(0) (μm²/s)"],
-						# Ajustement par loi de puissance
+						# Fit Puissance
 						[f["Alpha"], "Alpha"],
 						[f["Speed"], "Average Speed (Last-First)(μm/s)"],
-						# Ajustement exponentiel
+						# Fit Exponentiel
 						[f["Confinement"], "Confinement Radius (μm)"]]
 
 				for filt, col in filters:
