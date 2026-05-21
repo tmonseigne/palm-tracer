@@ -1,6 +1,7 @@
 """
 Fichier contenant une classe pour utiliser la DLL externe CPU_PALM, exécuter les algorithmes de détection de points et les paramètres liés.
 """
+from __future__ import annotations
 
 import ctypes
 from dataclasses import dataclass, field
@@ -103,8 +104,9 @@ class Palm:
 	# endregion Initialisation
 	# ==================================================
 
+
 	# ==================================================
-	# region Analyse des arguments
+	# region Argument Parser
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -213,7 +215,7 @@ class Palm:
 
 		:param image: Image 2D sous forme de tableau NumPy.
 		:param fit_params: Paramètres du mode d'ajustement.
-		:return: Seuil calculé (écart-type final).
+		:return: Seuil calculé (écart type final).
 		"""
 		img = self._as_c_contig(image, np.dtype(np.uint16), writeable=False)  # .		 Assurance de contiguïté
 		params = self._as_c_contig(fit_params, np.dtype(np.float64), writeable=False)  # Assurance de contiguïté

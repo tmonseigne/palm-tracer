@@ -1,4 +1,5 @@
 """Fichier contenant une classe pour créer des graphiques."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Literal, Optional
@@ -50,13 +51,13 @@ class Grapher:
 
 		:param data: Données sous forme de tableau NumPy 1D/ND (aplati).
 		:param title: Titre du graphe.
-		:param xlabel: Label optionnel pour l'axe X. Si la chaîne est vide, ne change rien.
-		:param ylabel: Label optionnel pour l'axe Y. Si la chaîne est vide, ne change rien.
+		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
+		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
+		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:param kde: Si True, superpose la KDE gaussienne.
 		:param gaussian: Si True, superpose la gaussienne.
-		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
+		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
 		:param bins: Nombre de bins explicite (sinon Sturges).
 		:param cumulative: Si True, affiche l'histogramme cumulé ainsi que les courbes KDE / gaussienne en version cumulée.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
@@ -76,7 +77,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		x, limits, mu, sigma = self._get_range(x, limit)
 
-		# Récupération du nombre de classes
+		# Récupération du nombre de bin
 		if bins is None: bins = self._get_bins_number(x)
 		bin_width = (limits[1] - limits[0]) / max(int(bins), 1)
 
@@ -85,7 +86,7 @@ class Grapher:
 		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# Courbes
+		# KDE
 		if x.size > 1 and sigma > 0:
 			x_grid = np.linspace(limits[0], limits[1], MESH_SIZE)  # Grille régulière sur l'intervalle affiché
 
@@ -96,7 +97,7 @@ class Grapher:
 				fig.add_trace(go.Scatter(x=x_grid, y=y, mode="lines", line=dict(dash="dash", color=_SEABORN_DEEP[1]),
 										 name="KDE", hoverinfo="skip", hovertemplate=None))
 
-			# Gaussienne
+			# Gaussian
 			if gaussian:
 				y_pdf = (1.0 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x_grid - mu) / sigma) ** 2)
 				y = self._scale_curve(x_grid, y_pdf, x.size, bin_width, density, cumulative)
@@ -121,10 +122,10 @@ class Grapher:
 
 		:param data: Données sous forme de tableau NumPy 1D ou 2D.
 		:param title: Titre du graphe.
-		:param xlabel: Label optionnel pour l'axe X. Si la chaîne est vide, ne change rien.
-		:param ylabel: Label optionnel pour l'axe Y. Si la chaîne est vide, ne change rien.
+		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
+		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si ``True``, superpose la moyenne, ±1,±2,±3 sigmas.
+		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendus (1D, 2D, mais avec uniquement 2 lignes ou 2 colonnes)
 		"""
@@ -149,7 +150,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		_, limits, mu, sigma = self._get_range(y, limit)
 
-		# Tracer une courbe de style "seaborn-like"
+		# faire une courbe style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -169,10 +170,10 @@ class Grapher:
 
 		:param data: Données sous forme de tableau NumPy 1D ou 2D.
 		:param title: Titre du graphe.
-		:param xlabel: Label optionnel pour l'axe X. Si la chaîne est vide, ne change rien.
-		:param ylabel: Label optionnel pour l'axe Y. Si la chaîne est vide, ne change rien.
+		:param xlabel: Label optionnel pour l'axe X. Si la chaine est vide, ne change rien.
+		:param ylabel: Label optionnel pour l'axe Y. Si la chaine est vide, ne change rien.
 		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
+		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigma.
 		:param kde: Si True, superpose la KDE gaussienne 2D.
 		:param gaussian: Si True, superpose la gaussienne 2D.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
@@ -258,7 +259,7 @@ class Grapher:
 		Si des données expérimentales sont fournies, elles sont superposées sous forme de points (sans interaction hover)
 		dans les modes ``"cross"`` et ``"slope"``.
 
-		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
@@ -357,7 +358,7 @@ class Grapher:
 		:param y_pdf: Densité (PDF) à convertir.
 		:param n: Nombre de bins.
 		:param bin_width: Largeur d'une bin.
-		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
+		:param density: Affiche l'histogramme en densité (True) ou en comptes (False).
 		:param cumulative: Si True, calcule la version cumulée de la courbe.
 		:return: Courbe prête à être affichée.
 		"""

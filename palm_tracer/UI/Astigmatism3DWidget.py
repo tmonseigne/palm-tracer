@@ -7,6 +7,7 @@ Notes
 -----
 - Le widget est autonome : il peut être lancé directement (``python Astigmatism3DWidget.py``), utilisé dans PALMTracer ou dans un plugin externe.
 """
+from __future__ import annotations
 
 import shutil
 from pathlib import Path
@@ -141,7 +142,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 		# --- Groupe Vérification de cohérence ---
 		self._sanity: list[dict[str, dict[str, QLabel | str]]] = [{
-				# Titre de la colonne 1 "Sigma Sanity Check"
+				# Columns 1 title "Sigma Sanity Check"
 				"rmse_x":     {"label": QLabel("RMSE x:"), "value": QLabel("     --"), "unit": QLabel("px"),
 							"tips":  "Root Mean Square Error on x (0 for a perfect model)."},
 				"rmse_y":     {"label": QLabel("RMSE y:"), "value": QLabel("     --"), "unit": QLabel("px"),
@@ -158,21 +159,21 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 							"tips":  "Percent of variance explained on y (100 % for a perfect model)."},
 				"blank":   {"label": QLabel(""), "value": QLabel(""), "unit": QLabel(""), "tips": ""}}, {
 
-				# Titre de la colonne 2 "Z Sanity Check"
+				# Columns 2 title "Z Sanity Check"
 				"rmse_z":      {"label": QLabel("RMSE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Root Mean Square Error on z (0 for a perfect model)."},
+							   "tips":  "Root Mean Square Error on z (0 for a perfect model)."},
 				"mae_z":       {"label": QLabel("MAE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Mean Absolute Error on z (0 for a perfect model)."},
+							   "tips":  "Mean Absolute Error on z (0 for a perfect model)."},
 				"p95_abs_z":   {"label": QLabel("P95 z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "95e percentile of error distance on z."},
+							   "tips":  "95e percentile of error distance on z."},
 				"bias_z":      {"label": QLabel("Bias z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Mean of error distance on z."},
+							   "tips":  "Mean of error distance on z."},
 				"std_z":       {"label": QLabel("STD z"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Standard deviation of error distance on z."},
+							   "tips":  "Standard deviation of error distance on z."},
 				"mean_dist":   {"label": QLabel("Curve Mean dist:"), "value": QLabel("     --"), "unit": QLabel("px"),
-								"tips":  "Mean of error distance with the curve."},
+							   "tips":  "Mean of error distance with the curve."},
 				"p95_dist":    {"label": QLabel("Curve P95 dist:"), "value": QLabel("     --"), "unit": QLabel("px"),
-								"tips":  "95e percentile of error distance with the curve."},
+							   "tips":  "95e percentile of error distance with the curve."},
 				"slope_mean": {"label": QLabel("Slope:"), "value": QLabel("     --"), "unit": QLabel("px/nm"),
 							   "tips":  "Slope of curve σx(z) - σy(z)."}}]
 
@@ -182,7 +183,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		tab_layout.addWidget(grp)
 		tab_layout.addStretch(1)
 
-		# ---------- Onglet 2 : Compute Z ----------
+		# ---------- Onglet 2 : Estimate Z ----------
 		tab_estimate, tab_layout = Ui.make_tab(self._tabs)
 		grp, grp_layout = Ui.make_group(tab_estimate, "Inputs")
 
@@ -272,7 +273,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		self._btn_load_model_estimate.clicked.connect(self._on_load_model)
 		self._btn_estimate.clicked.connect(self._on_estimate)
 
-		# --- Lien entre les spins et les groupes de boutons ---
+		# --- Lien entre les spins et les groueps de bouttons ---
 		self._spin_px_compute.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_px_estimate, v))
 		self._spin_px_estimate.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_px_compute, v))
 		self._spin_z_compute.valueChanged.connect(lambda v: Ui.sync_spin(self._spin_z_estimate, v))
@@ -292,15 +293,14 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 	# ==================================================
 
 	# ==================================================
-	# region Interface utilisateur
+	# region UI
 	# ==================================================
 	##################################################
 	def _update_sanity_values(self, points: np.ndarray, model: np.ndarray, pixel_size: float):
 		"""
-		Mise à jour de l'onglet Sanity Check.
-
+		Mise à jour de l'onglet Sanity Check
 		:param points: Points du jeu de donnée.
-		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		"""
 		metrics = model_validity(points, model, pixel_size, 1)
@@ -379,7 +379,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_load_loc(self):
-		"""Charge les localisations et déclenche la calibration uniquement depuis l'onglet Compute Model."""
+		"""Callback du bouton 'Load Localization file (CSV)'."""
 		# --- boîte de dialogue pour sélectionner un .csv ---
 		filename, _ = QFileDialog.getOpenFileName(self, "Select Localization CSV file", "", "CSV files (*.csv)")
 
@@ -479,7 +479,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		# --- Suppression des artefacts ou autres billes ---
 		if self._check_only_one.isChecked(): work = remove_multi_beads(work)
 
-		# --- Préparation des données ---
+		# --- Préparation des data ---
 		beads: list[np.ndarray] = []
 		if "Bead" in work.columns:  # Une ou plusieurs billes identifiées
 			for _, df in work.groupby("Bead", sort=True): beads.append(df.loc[:, DLL_REQUIRED_COLS].to_numpy(dtype=float, copy=True))
@@ -526,7 +526,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_estimate(self):
-		"""Estime Z avec le modèle sélectionné, puis réécrit les localisations après une sauvegarde facultative du CSV d'origine."""
+		"""Callback du bouton 'Estimate'."""
 		# --- Vérifications ---
 		if self._loc.empty:
 			Ui.print_warning("Can't estimate without correct localization file loaded.")

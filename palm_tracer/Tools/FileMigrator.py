@@ -1,6 +1,8 @@
 """
 Ce fichier contient la classe :class:`FileMigrator` permettant de lire un dossier de résultat de PALMTracer depuis Metamorph vers le format actuel.
 """
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -107,8 +109,7 @@ class FileMigrator:
 
 		:raises RuntimeError: Si aucun dossier n'a été sélectionné via :meth:`open`.
 		"""
-		if self.input_folder == Path():
-			raise RuntimeError("No input folder selected. Call 'open(folder)' before 'analyze()'.")
+		if self.input_folder == Path(): raise RuntimeError("No input folder selected. Call 'open(folder)' before 'analyze()'.")
 
 		for key in self.files: self.files[key].clear()  # .							  Réinitialisation propre (évite d'empiler d'anciennes analyses).
 		old_name_to_key = {link.old: key for key, link in self.FILES_LINK.items()}  # Index inversé : ancien nom ⇾ clé logique
@@ -135,8 +136,7 @@ class FileMigrator:
 		:raises RuntimeError: Si :attr:`input_folder` n'est pas défini.
 		"""
 
-		if self.input_folder == Path():
-			raise RuntimeError("No input folder selected. Call 'open(folder)' before 'analyze()'.")
+		if self.input_folder == Path(): raise RuntimeError("No input folder selected. Call 'open(folder)' before 'analyze()'.")
 
 		# Création du dossier de sortie
 		stem = self.input_folder.stem  # "abc" si "abc.PT"
@@ -366,8 +366,7 @@ class FileMigrator:
 			:return: Tuple ``(dataframe, header_lines)`` avec les données numériques et la liste des lignes d'informations brutes (sans ``\\n``).
 			:raises FileNotFoundError: Si le fichier n'existe pas.
 		"""
-		if not file.is_file():
-			raise FileNotFoundError(f"Filename invalid: {file}")
+		if not file.is_file(): raise FileNotFoundError(f"Filename invalid: {file}")
 
 		header_lines: list[str] = []
 		with file.open("r", encoding="utf-8", errors="replace") as f:
@@ -398,8 +397,7 @@ class FileMigrator:
 		:raises FileNotFoundError: Si le fichier n'existe pas.
 		:raises ValueError: Si le fichier ne contient pas assez de lignes d'en-tête.
 		"""
-		if not file.is_file():
-			raise FileNotFoundError(f"Filename invalid: {file}")
+		if not file.is_file(): raise FileNotFoundError(f"Filename invalid: {file}")
 
 		# 1) Lecture brute
 		lines = file.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -413,7 +411,7 @@ class FileMigrator:
 		# 2) Gestion de la ligne de titre si présente
 		start_idx = 0
 
-		# 3) Séparation des lignes de données et détection largeur max
+		# 3) Split des lignes data et détection largeur max
 		rows: list[list[str]] = []
 		max_cols = 0
 
