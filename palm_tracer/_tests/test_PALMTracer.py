@@ -56,7 +56,8 @@ def check_output(folder: Path, csv: Optional[list[int]] = None, log: Optional[li
 ##################################################
 def check_capsys(capsys, n_lines: int, steps: list[int]):
 	"""
-	Vérifie dans le capsys les éléments activé ou non et la correspondance du nombre de lignes
+	Vérifie dans le capsys les éléments activé ou non et la correspondance du nombre de lignes.
+
 	:param capsys:
 	:param n_lines:
 	:param steps:
@@ -71,6 +72,13 @@ def check_capsys(capsys, n_lines: int, steps: list[int]):
 
 ##################################################
 def add_fakeprocess(pt: PALMTracer, localisation: bool, tracking: bool):
+	"""
+	Simule l'exécution d'un process.
+
+	:param pt: Objet de base.
+	:param localisation: Défini si une localisation est simulé.
+	:param tracking: Défini si un suivi est simulé.
+	"""
 	OUTPUT_FOLDER.mkdir(exist_ok=True, parents=True)
 	timestamp = "20260101_000000"
 	if localisation:
@@ -118,7 +126,7 @@ def test_reset_result(qtbot, capsys, pt):
 # ==================================================
 
 # ==================================================
-# region Getter / Setter
+# region Accesseurs
 # ==================================================
 ##################################################
 def test_getter_localization(qtbot, pt):
@@ -188,13 +196,13 @@ def test_getter_tracks_compute(qtbot, pt):
 
 ##################################################
 def test_get_status(qtbot, pt):
-	# Etat initial
+	# État initial
 	ref = {"Localization": FILE_STATUS[0], "Beads": FILE_STATUS[0], "Tracking": FILE_STATUS[0],
 		   "MSD":          FILE_STATUS[0], "Instant D": FILE_STATUS[0], "Fit": FILE_STATUS[0]}
 	res = pt.get_status()
 	for key in res: assert res[key] == ref[key], f"Status incorrect.\nAttendu : {ref}\nObtenu : {res}"
 
-	# Intégralité des dataframes remplis
+	# Intégralité des DataFrames remplis
 	pt.df["loc"] = pd.DataFrame([1, 1])
 	pt.df["dft"] = pd.DataFrame([1, 2])
 	pt.df["bds"] = pd.DataFrame([1, 3])
@@ -324,7 +332,7 @@ def test_load(qtbot, capsys, pt):
 	assert "File 'tracking_Fit_filtered' not found." in lines[16]
 	assert "Stack loaded successfully (size: (10, 128, 256))." in lines[17]
 
-	# Un fichier meta + un localization
+	# Un fichier méta + un localization
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])
 
 
@@ -358,7 +366,7 @@ def test_process_nothing(qtbot, capsys, pt):
 	check_capsys(capsys, 18, [5, 6, 7, 8, 9, 10, 12, 14])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'un calcul sur trajectoires sans données.
+	# Test d'une analyse des trajectoires sans données.
 	pt.settings.gallery.active = False
 	pt.settings.graph.active = False
 	pt.settings.hr.active = False
@@ -376,7 +384,7 @@ def test_process_nothing(qtbot, capsys, pt):
 	check_capsys(capsys, 16, [5, 6, 7, 8, 10, 11, 12, 13])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'un calcul de trajectoires sans données.
+	# Test d'une analyse des trajectoires sans données.
 	pt.settings.blinking.active = False
 	pt.settings.tracking.active = True
 	pt.process()
@@ -405,7 +413,7 @@ def test_process_bad_dll(qtbot, capsys, pt):
 
 ##################################################
 def test_process_multiple_stack(qtbot, capsys, pt):
-	"""Test pour le process avec plusieurs piles."""
+	"""Vérifie le process avec plusieurs piles."""
 	clean_output()
 
 	add_basic_file(pt, [f"{INPUT_DIR}/stack.tif", f"{INPUT_DIR}/stack_quadrant.tif"])
@@ -606,7 +614,7 @@ def test_process_tracks_compute(qtbot, capsys, pt):
 	tc["Fit"].value = 1
 	sleep(1)  # Force un timestamp différent pour le Reuse
 	pt.process()
-	assert len(pt.df["MSD"]) == 0  # MSD désactivé
+	assert len(pt.df["MSD"]) == 0  # MSD désactivé, il est conservé
 	assert len(pt.df["InD"]) == 3  # Seules 3 trajectoires sont éligibles
 	assert len(pt.df["Fit"]) == 3  # Seules 3 trajectoires sont éligibles
 	check_output(OUTPUT_FOLDER, csv=[5], log=[2], json=[2])  # Il a conservé le msd precedent mais à renommé le meta
@@ -624,7 +632,7 @@ def test_process_gallery(qtbot, capsys, pt):
 	pt.settings.gallery.active = True
 	pt.process()
 
-	# dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
+	# Dimension 270 (30 ROI / lignes(colonnes) * taille de ROI de 9) et 1 frame (30 * 30 = 900 / frame et environ 450 en entrée)
 	res, ref = FileIO.open_tif(str(list(OUTPUT_FOLDER.glob("*.tif"))[0])).shape, (1, 270, 270)
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], tif=[1])
@@ -633,7 +641,7 @@ def test_process_gallery(qtbot, capsys, pt):
 
 ##################################################
 def test_process_visualization_graph(qtbot, capsys, pt):
-	"""Test pour le process de visualization de graph."""
+	"""Vérifie le process de visualization de graph."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -664,7 +672,7 @@ def test_process_visualization_hr(qtbot, capsys, pt):
 
 ##################################################
 def test_process_all(qtbot, capsys, pt):
-	"""Test Basique pour le process complet."""
+	"""Vérifie Basique pour le process complet."""
 	clean_output()
 
 	pt.settings.localization.active = True
@@ -697,7 +705,7 @@ def test_process_all(qtbot, capsys, pt):
 # ==================================================
 ##################################################
 def test_reset_filtered(qtbot, capsys, pt):
-	"""Test pour la suppréssion des tableaux filtrés."""
+	"""Vérifie la suppréssion des tableaux filtrés."""
 
 	pt.df["loc"] = pd.DataFrame([1, 1])
 	pt.df["dft"] = pd.DataFrame([1, 2])
@@ -732,7 +740,7 @@ def test_update_filtered(qtbot, capsys, pt):
 	add_fakeprocess(pt, True, False)  # Ajout d'un fichier de localisations et de tracking
 
 	pt.process()
-	pt.update_filtered()  # Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
+	pt.update_filtered()  # .			Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])  # Il n'a rien enregistré, car les filtres n'ont pas fait de changement.
 
 
@@ -751,7 +759,7 @@ def test_save_filtered(qtbot, capsys, pt):
 	pt.df["loc"] = pd.read_csv(INPUT_DIR / "ref" / "stack-localizations-103.6_True_4_1.0_0.0_7.csv")
 	pt.settings.filters["Plane"].active = True
 	pt.settings.filters["Plane"].value = [2, 3]
-	pt.update_filtered()  # Il va recalculer les filtres.
+	pt.update_filtered()  # .				Il va recalculer les filtres.
 	check_output(OUTPUT_FOLDER, csv=[1])  # Il a enregistré la version filtrée.
 
 
@@ -786,7 +794,7 @@ def test_filter_localization(qtbot, capsys, pt):
 	fl["MSE XY"].active = True
 	fl["MSE XY"].value = [0.05, 10]  # .	345/366 : 1 suppression(s)
 	pt.process()
-	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
 	check_capsys(capsys, 17, [5, 8, 9, 10, 11, 12, 13, 14])
 
 	pt.settings.filters["Save"].value = True
@@ -823,7 +831,7 @@ def test_filter_tracks_compute(qtbot, capsys, pt):
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
 	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
 
 	pt.settings.filters["Save"].value = True
@@ -874,7 +882,7 @@ def test_graph():
 	fig = pt.graph()
 	assert fig.data[0].type == "scatter"
 
-	# Tracking Length
+	# Tracking Length Scatter
 	s["Type"].value = 1
 	fig = pt.graph()
 	assert fig.data[0].type == "scatter"
@@ -1040,7 +1048,7 @@ def test_get_graph_data_from_src():
 
 ##################################################
 def test_crop():
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 
 	pt = get_fake_pt()
 	img = np.zeros((1, 1), dtype=np.uint16)
@@ -1088,11 +1096,11 @@ def test_hr():
 	# HR Localisation Drift Correction
 	s["Drift Correction"].value = True
 	pt.df["bds"] = pd.DataFrame([[1, 1, 1, 1, 2, 3, 1, 1, 1, 0, 1],
-								 [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
-								 [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur abhérrante gommée par le smooth
-								 [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
-								 [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
-								columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
+									  [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
+									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur aberrante gommée par le smooth
+									  [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
+									  [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
+									 columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
 	viz, plot = pt.hr()
 	ref_viz = ref_viz0.copy()
 	ref_viz[4, 0] = ref_viz[6, 4] = 1
@@ -1100,7 +1108,7 @@ def test_hr():
 	assert np.allclose(ref_viz, viz) and np.allclose(ref_plot, plot)
 	s["Drift Correction"].value = False
 
-	# HR Localisation Empty dataframe
+	# HR Localisation DataFrame vide
 	for _ in range(4): pt.localizations.drop(pt.localizations.index, inplace=True)
 	viz, plot = pt.hr()
 	assert np.allclose(ref_empty, viz) and np.allclose(ref_empty, plot)
@@ -1115,7 +1123,7 @@ def test_hr():
 				[5, 6, 2, 8], [6, 11, 2, 2], [6, 12, 2, 2], [7, 16, 2, 10], [7, 17, 2, 10], [8, 31, 2, 2], [8, 32, 2, 2], [9, 36, 2, 18], [9, 37, 2, 18]]
 	assert np.allclose(ref_viz, viz) and np.allclose(ref_plot, plot)
 
-	# HR Tracking Empty dataframe
+	# HR Tracking DataFrame vide
 	for _ in range(4): pt.tracks.drop(pt.tracks.index, inplace=True)
 	viz, plot = pt.hr()
 	assert np.allclose(ref_empty, viz) and np.allclose(ref_empty, plot)
@@ -1123,7 +1131,7 @@ def test_hr():
 
 ##################################################
 def test_hr_stress():
-	"""Test de génération HR plus complexe."""
+	"""Vérifie génération HR plus complexe."""
 	pt = PALMTracer()
 	n_p, n_x, n_y = 8, 8, 4  # Dimensions de la pile
 	pt._stack = np.zeros((n_p, n_y, n_x), dtype=np.uint16)
@@ -1143,7 +1151,7 @@ def test_hr_stress():
 						  "Y":     bead_y,
 						  "Z":     np.zeros(n_p, dtype=np.float32)})
 
-	# Loclaisation au centre
+	# Localisation au centre
 	loc = pd.DataFrame({"Plane":                np.arange(1, n_p + 1, dtype=np.int32),
 						"X":                    np.full(n_p, n_x / 2.0, dtype=np.float32),
 						"Y":                    np.full(n_p, n_y / 2.0, dtype=np.float32),
@@ -1181,7 +1189,7 @@ def test_hr_stress():
 	pt.df["bds"], pt.df["loc"] = beads.copy(), loc.copy()
 	viz, _ = pt.hr()
 	ref = ref_viz0.copy()
-	ref[4, 8] = ref[3, 10] = ref[2, 12] = ref[1, 14] = 1  # les autres points hors champs continues (0,16) (-1, 18)...
+	ref[4, 8] = ref[3, 10] = ref[2, 12] = ref[1, 14] = 1  # Les autres points hors champ continuent (0,16) (-1, 18)...
 	assert np.allclose(ref, viz)
 
 	# Seconde bille qui descend comme la précédente, mais ne va pas vers la gauche donc la pente initiale sera divisé par 2.
@@ -1194,7 +1202,7 @@ def test_hr_stress():
 	pt.df["bds"] = pd.concat([beads, beads2], ignore_index=True)
 	viz, _ = pt.hr()
 	ref = ref_viz0.copy()
-	ref[4, 8] = ref[3, 9] = ref[2, 10] = ref[1, 11] = ref[0, 12] = 1  # les autres points hors champs continues (-1,13) (-2, 14)...
+	ref[4, 8] = ref[3, 9] = ref[2, 10] = ref[1, 11] = ref[0, 12] = 1  # Les autres points hors champ continuent (-1,13) (-2, 14)...
 	assert np.allclose(ref, viz)
 
 	# On ajoute nos 2 billes à la localisation et on enlève le drift, tout doit être affiché
@@ -1225,7 +1233,7 @@ def test_hr_stress():
 	ref[n_y, n_x] += n_p  # Localization statique
 	assert np.allclose(ref, viz)
 
-	# Bille Random....
+	# Bille avec une trajectoire aléatoire.
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = True
 	pt.df["bds"], pt.df["loc"] = beads.copy(), loc.copy()
@@ -1241,7 +1249,7 @@ def test_hr_stress():
 	pt.df["loc"].loc[:, ["X", "Y"]] = pt.df["bds"].loc[:, ["X", "Y"]].to_numpy()
 	viz, _ = pt.hr()
 	ref = ref_viz0.copy()
-	# Position de la bille random corrigé ATTENTION LE DRIFT EST LISSÉ, ce n'est donc pas un point unique.
+	# Position corrigée de la bille aléatoire. Le drift est lissé, il ne s'agit donc pas d'un point unique.
 	ref[3, 9] = ref[3, 10] = ref[2, 11] = ref[2, 14] = ref[3, 14] = 1
 	assert np.allclose(ref, viz)
 
@@ -1261,7 +1269,7 @@ def test_hr_stress():
 
 ##################################################
 def test_get_astigmatism_model():
-	"""Test pour la récupération du modèle d'astigmatisme."""
+	"""Vérifie la récupération du modèle d'astigmatisme."""
 	pt = PALMTracer()
 	tmp_output = OUTPUT_DIR / "Model"
 	shutil.rmtree(tmp_output, ignore_errors=True)
@@ -1273,16 +1281,16 @@ def test_get_astigmatism_model():
 
 	pt._path = tmp_output
 
-	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas reussir, il n'a aucun fichier
+	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas réussir, il n'a aucun fichier
 	assert model.empty
 
 	shutil.copy2(REF_DIR / model_file, tmp_output.parent / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dnas le dernier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le dernier dossier par défaut
 	assert np.allclose(model.to_numpy(), ref.to_numpy(), atol=1e-6)
 
 	shutil.copy2(REF_DIR / model_file, tmp_output / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dnas le premier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le premier dossier par défaut
 	assert np.allclose(model.to_numpy(), ref.to_numpy(), atol=1e-6)
 
-	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va reussir, dans le chemin donné
+	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va réussir, dans le chemin donné
 	assert np.allclose(model.to_numpy(), ref.to_numpy(), atol=1e-6)

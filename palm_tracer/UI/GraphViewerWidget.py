@@ -29,7 +29,7 @@ from typing import cast
 from qtpy.QtWidgets import QApplication, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from palm_tracer.PALMTracer import PALMTracer
-from palm_tracer.Settings.Groups import Graph, GraphDisplay
+from palm_tracer.Settings.Groups import Graph
 from palm_tracer.Settings.Types import BaseSettingType, Combo, FileList
 from palm_tracer.Tools import Ui
 from palm_tracer.UI.BasePlotlyWidget import BasePlotlyWidget
@@ -71,13 +71,6 @@ class GraphViewerWidget(BasePlotlyWidget):
 		- _pt (:class:`PALMTracer <palm_tracer.PALMTracer>`) : Référence vers l'instance principale de PALMTracer (aucune copie).
 		- _fig  (:class:`Optional[go.Figure]`) : Dernière figure Plotly produite (pour export/maj).
 		- _html  (:class:`Optional[str]`)  : Dernier HTML généré pour la figure (export .html).
-		- _grapher  (:class:`Grapher <palm_tracer.Processing.Grapher>`) : Utilitaire de création de figures (histogrammes, scatter, etc.).
-		- _file  (:class:`str`) : Chemin du fichier image courant (TIF).
-
-	Remarques :
-		- Les boutons de domaine "Localization"/"Tracking" sont automatiquement désactivés si
-		  aucune donnée correspondante n'est trouvée (cf. :meth:`_refresh_source_buttons`).
-		- L'export PNG utilise un fallback par capture du widget Qt si Kaleido n'est pas utilisé.
 	"""
 
 	UI_NAME: str = "Graph Viewer"
@@ -151,7 +144,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 					self._graph_settings[key].get_ui(self.UI_NAME).boxes[0].setMinimumWidth(200)
 
 		# --- Bloc Affichage (2 colonnes) ---
-		display_settings = cast(GraphDisplay, self._graph_settings["Display"])
+		display_settings = self._graph_settings.display
 		grp_display = QGroupBox("Display")
 		grid = QGridLayout(grp_display)
 		Ui.init_layout(grid)
@@ -200,7 +193,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		self._toggle_type(self._graph_settings["Type"].value)
 		self._graph_settings["Display"]["Limits"].value = True
 		self._graph_settings.toggle_dual(self._graph_settings["Dual"].value)
-		self._graph_settings.toggle_src(self._graph_settings["Source"].value)
+		self._graph_settings.toggle_src()
 
 	##################################################
 	def _connect_signals(self):
@@ -232,7 +225,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# ==================================================
 
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _toggle_type(self, btn_id: int):
@@ -257,7 +250,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 
 	##################################################
 	def _actualize(self):
-		"""Actualise les status des fichiers/données depuis l'état PALMTracer et redessine le graph."""
+		"""Actualise les statuts des fichiers/données depuis l'état PALMTracer et redessine le graph."""
 		file = cast(FileList, self._pt.settings.batch["Files"]).current_text
 		self._status["File"].setText(Path(file).name if file else "No File")
 		# Mise à jour des Status

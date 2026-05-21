@@ -20,7 +20,7 @@ def setting_base_test(setting: BaseSettingType, change, default):
 	:param default: Valeur attendue par défaut.
 	"""
 
-	# Changement de valeurs
+	# Modification des valeurs
 	assert setting.value == default, "Valeur par défaut non valide."
 	setting.value = change
 	assert setting.value == change, "Valeur défini non valide."
@@ -32,7 +32,7 @@ def setting_base_test(setting: BaseSettingType, change, default):
 	setting.update_from_compact_dict(min_dictionary)
 	assert setting.value == change, "Valeur récupérée du dictionnaire non valide."
 
-	# Hide and seek
+	# Visibilité
 	setting.hide()
 	setting.show()
 
@@ -135,9 +135,9 @@ def test_combo(qtbot):
 	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = Combo("Test", "", 0, ["Choix 1", "Choix 2"])
 	setting_base_test(setting, 1, 0)
-	# Get Actual Text
+	# Récupération du texte actuel
 	assert setting.current_text == "Choix 1"
-	# Change items after UI Creation
+	# Modification des éléments après la création de l'interface
 	setting.items = ["1", "2"]
 	assert setting.items == ["1", "2"]
 
@@ -150,15 +150,15 @@ def test_browse_file(qtbot, monkeypatch, fake_qfiledialog):
 
 	fake_qfiledialog(BrowseFile, None)  # Simule une annulation du QFileDialog
 	setting.browse_file()
-	assert setting.value == "", "Le setting devrait être vide"
+	assert setting.value == "", "le paramètre devrait être vide"
 
 	fake_qfiledialog(BrowseFile, "file.tif")  # Simuler un fichier inexistant
 	setting.browse_file()
-	assert setting.value == "", "Le setting devrait être vide."
+	assert setting.value == "", "le paramètre devrait être vide."
 
 	fake_qfiledialog(BrowseFile, f"{INPUT_DIR}/stack.tif")
 	setting.browse_file()
-	assert "stack.tif" in setting.value, "Le setting devrait être '...stack.tif'"
+	assert "stack.tif" in setting.value, "le paramètre devrait être '...stack.tif'"
 
 
 ###################################################
@@ -187,7 +187,7 @@ def test_file_list(qtbot, monkeypatch, fake_qfiledialog):
 
 	fake_qfiledialog(BrowseFile, f"{INPUT_DIR}/stack.tif")
 	setting.add_file()
-	assert "stack.tif" in setting.current_text, "Le setting devrait être '...stack.tif'"
+	assert "stack.tif" in setting.current_text, "Le paramètre devrait être '...stack.tif'"
 
 
 ###################################################
