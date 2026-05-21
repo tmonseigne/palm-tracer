@@ -1,4 +1,6 @@
 """Module contenant les fonctions de visualisation."""
+from __future__ import annotations
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -191,7 +193,7 @@ def render_tracks_image(width: int, height: int, ratio: int, tracks: pd.DataFram
 ##################################################
 def render_roi(image: np.ndarray, points: np.ndarray, roi_size: int, color: list[int]) -> np.ndarray:
 	"""
-	Construit une image RGB à partir d'une image en niveaux de gris et ajoute des contours de ROIs autour des points donnés.
+	Construit une image RGB à partir d'une image en niveaux de gris et ajoute les contours des zones d'intérêts autour des points donnés.
 
 	:param image: Image d'entrée en niveaux de gris (numpy array 2D).
 	:param points: Tableau 2D des coordonnées (X, Y) des points, sous forme de flottants.

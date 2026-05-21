@@ -1,4 +1,6 @@
 """Fichier contenant des fonctions lié à l'astigmatisme 3D (estimation de la position axiale en fonction des écarts-types sur X et Y)."""
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
@@ -11,15 +13,14 @@ from palm_tracer.Tools import Ui
 # ==================================================
 ##################################################
 def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
-	"""
-	Estime une position Z (en unités physiques) à partir d'indices de plans.
+	"""Estime une position Z (en unités physiques) à partir d'indices de plans.
 
 	Les indices de plans sont supposés répartis linéairement entre ``z_min`` et ``z_max`` :
 		- ``min(planes)``  ⇾ ``z_min``
 		- ``max(planes)``  ⇾ ``z_max``
 		- valeurs intermédiaires interpolées linéairement.
 
-	:param planes: Tableau des indices de plans (entiers). Peut être de n'importe quelle forme.
+	:param planes: Tableau des indices de plans (entiers). Peut-être de n'importe quelle forme.
 	:param z_min: Valeur minimale de Z correspondant au premier plan.
 	:param z_max: Valeur maximale de Z correspondant au dernier plan.
 
@@ -33,12 +34,12 @@ def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
 
 ##################################################
 def z_from_step(n_planes: int, z_step: float, center: bool = True) -> np.ndarray:
-	"""
-	Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
+	"""Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
 
 	:param n_planes: Nombre total de plans. Doit être strictement positif.
 	:param z_step: Distance entre deux plans consécutifs (même unité que la sortie). Doit être strictement positive.
 	:param center: Si ``True``, centre la pile autour de 0. Sinon, démarre à 0.
+
 	:return: Tableau NumPy contenant les valeurs de Z estimées.
 	"""
 	# Indices centrés : impair ⇾ un plan à 0 ; pair ⇾ 0 entre les deux plans centraux.
@@ -56,7 +57,7 @@ def remove_multi_beads(loc: pd.DataFrame) -> pd.DataFrame:
 
 	Le principe est le suivant :
 		- si un plan ne contient qu'une seule localisation, celle-ci est conservée ;
-		- si un plan contient plusieurs localisations, seule la localisation la plus proche de la moyenne ``(X, Y)`` est conservée ;
+		- si un plan contient plusieurs localisations, seule la localisation la plus proche de la moyenne ``(X, Y)``;
 		- si aucun plan ne contient une unique localisation, la désambiguïsation n'est pas possible de manière fiable et le DataFrame d'origine est renvoyé.
 
 	:param loc: DataFrame contenant au minimum les colonnes ``"X"``, ``"Y"`` et ``"Plane"``.
@@ -107,8 +108,7 @@ def remove_multi_beads(loc: pd.DataFrame) -> pd.DataFrame:
 # ==================================================
 ##################################################
 def sigma_model(model: np.ndarray, z: np.ndarray | float, pixel_size: float, sampling: float = 1) -> np.ndarray | float:
-	"""
-	Modèle d'astigmatisme sigma(z).
+	"""Modèle astigmatique sigma(z).
 
 	:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z: Ensemble des Z à utiliser pour trouver le sigma en fonction du modèle.
@@ -244,7 +244,7 @@ def model_projection_validity(dataset: np.ndarray, model: np.ndarray, z_max: flo
 ##################################################
 def find_model_center(model: np.ndarray, z_max: float, pixel_size: float) -> float:
 	"""
-	Recherche la position axiale pour laquelle les deux sigmas sont les plus proches.
+	Recherche la position axiale pour laquelle les deux sigmas astigmatiques sont les plus proches.
 
 	La méthode balaie uniformément l'intervalle couvert par ``z`` afin de détecter :
 		- soit un zéro exact de la différence entre les deux courbes de sigma ;
@@ -254,7 +254,7 @@ def find_model_center(model: np.ndarray, z_max: float, pixel_size: float) -> flo
 	:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z_max: Valeur maximale de Z (le modèle est évalué sur [-z_max, +z_max]).
 	:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
-	:return: Position axiale estimée du centre de l'astigmatisme.
+	:return: Position axiale estimée du centre astigmatique.
 	"""
 	z_min = -z_max
 	n_samples, n_bisect = 2048, 64
