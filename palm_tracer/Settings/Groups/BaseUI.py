@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from qtpy.QtWidgets import QCheckBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+from qtpy.QtWidgets import QCheckBox, QFormLayout, QLabel, QWidget
 
 from palm_tracer.Tools import Ui
 
@@ -27,7 +27,7 @@ from palm_tracer.Tools import Ui
 @dataclass
 class BaseUI:
 	"""
-	Classe de base représentant une vue Qt associée à un setting.
+	Classe de base représentant une vue Qt associée à un paramètre.
 
 	Cette classe encapsule tous les objets Qt nécessaires à l'affichage d'un paramètre dans une interface utilisateur.
 
@@ -41,15 +41,15 @@ class BaseUI:
 	mode: int
 	"""Méthode de construction de l'interface."""
 	layout: QFormLayout = field(init=False)
-	"""Calque principal."""
+	"""Calque principal (:class:`QFormLayout`)."""
 	widget: QWidget = field(init=False)
-	"""Widget principal du groupe."""
+	"""Widget principal du groupe (:class:`QWidget`)."""
 	checkbox: QCheckBox | None = field(init=False, default=None)
 	"""Case à cocher pour activer ou non le groupe (:class:`QCheckBox`)."""
 	_body: QWidget = field(init=False)
 	"""Corps du groupe encapsulé dans un QWidget pour avoir un Hide/Show disponible (:class:`QWidget`)."""
 	body_layout: QFormLayout = field(init=False)
-	"""Calque du corps du groupe."""
+	"""Calque du corps du groupe (:class:`QFormLayout`)."""
 
 	##################################################
 	def __post_init__(self):
@@ -85,7 +85,7 @@ class BaseUI:
 	##################################################
 	def attach_to_form(self, form: QFormLayout):
 		"""
-		Ajoute le groupe à un formulaire
+		Ajoute l'interface du groupe à un formulaire.
 
 		:param form: :class:`QFormLayout` dans lequel va être inséré le paramètre.
 		"""

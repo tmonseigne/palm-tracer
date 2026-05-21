@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from qtpy.QtCore import QSignalBlocker
-from qtpy.QtWidgets import QButtonGroup, QLabel
+from qtpy.QtWidgets import QButtonGroup
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
 from palm_tracer.Settings.Types.BaseUI import BaseUI
@@ -32,10 +32,10 @@ class ButtonGroup(BaseSettingType):
 	"""Choix de la liste déroulante (:class:`list[str]`)."""
 
 	group: dict[str, QButtonGroup] = field(init=False, default_factory=lambda: dict[str, QButtonGroup]())
-	"""Dictionnaire des Groupes de bouttons."""
+	"""Dictionnaire des Groupes de boutons."""
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:

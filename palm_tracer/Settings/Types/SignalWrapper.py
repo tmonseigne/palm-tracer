@@ -52,7 +52,7 @@ class SignalWrapper(QObject):
 		"""
 		n = 0
 		if f is None:
-			# déconnecte tout ce qu'on connaît
+			# Déconnecte tous les signaux connus
 			for s in list(self._slots):
 				try:
 					self._signal.disconnect(s)
@@ -74,12 +74,7 @@ class SignalWrapper(QObject):
 
 	##################################################
 	def emit(self, value: Any = None, **kwargs):
-		"""
-		Émet le signal encapsulé.
-
-		Utilisé pour notifier les parties de l'application abonnées au signal.
-		:param value:
-		"""
+		"""Émet le signal encapsulé."""
 		if self._block_count > 0:
 			self._pending = True
 			self._pending_value = value
@@ -104,7 +99,8 @@ class SignalWrapper(QObject):
 			return False
 
 	def blocked(self, emit_last: bool = True) -> "BlockCtx":
-		"""Retourne un contexte de blocage des signaux.
+		"""
+		Retourne un contexte de blocage des signaux.
 
         :param emit_last: Si ``True``, émet la dernière valeur à la fin du blocage.
                           Si ``False``, ignore toutes les émissions reçues pendant le blocage.

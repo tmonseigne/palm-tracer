@@ -1,4 +1,5 @@
-"""Fichier des tests pour le widget."""
+"""Teste le widget de calibration et d'estimation axiale par astigmatisme 3D."""
+
 import shutil
 
 from qtpy.QtCore import Qt
@@ -15,7 +16,7 @@ BACKUP_DIR = INPUT_DIR / "backup"
 
 ##################################################
 def test_widget_creation(qtbot):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -29,7 +30,7 @@ def test_widget_creation(qtbot):
 # ==================================================
 ##################################################
 def test_bad_load_loc(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
+	"""Vérifie la gestion des erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -85,7 +86,7 @@ def test_bad_load_loc(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_bad_load_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
+	"""Vérifie la gestion des erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -119,7 +120,7 @@ def test_bad_load_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_bad_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration sans fichier chargé."""
+	"""Vérifie le lancement de la calibration sans fichier chargé."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -135,7 +136,7 @@ def test_bad_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_check_loc(qtbot, capsys):
-	"""Test basique de lancement de la calibration sans fichier chargé."""
+	"""Vérifie le lancement de la calibration sans fichier chargé."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -183,7 +184,7 @@ def test_check_loc(qtbot, capsys):
 
 ##################################################
 def test_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -216,7 +217,7 @@ def test_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -226,6 +227,7 @@ def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
+
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -253,7 +255,7 @@ def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_remove_bead_col(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -288,7 +290,7 @@ def test_compute_remove_bead_col(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_remove_multi(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -326,7 +328,7 @@ def test_compute_remove_multi(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -342,7 +344,7 @@ def test_compute_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
 	assert not w._loc.empty
 
-	# passage de Zmax à 460, coche de get Z from plane et Z flip
+	# Passage de Zmax à 460, coche de Get Z from plane et Z flip
 	w._spin_px_compute.setValue(0.2)
 	w._spin_z_compute.setValue(460)
 	w._check_z_from_plane.setChecked(True)
@@ -372,7 +374,7 @@ def test_compute_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_center_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -406,7 +408,7 @@ def test_compute_center_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_compute_bad_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -438,7 +440,7 @@ def test_compute_bad_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_bad_estimate(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de l'estimation sans fichier chargé."""
+	"""Vérifie le lancement de l'estimation sans fichier chargé."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -468,7 +470,7 @@ def test_bad_estimate(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_estimate(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de l'estimation."""
+	"""Vérifie le lancement de l'estimation."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -508,7 +510,7 @@ def test_estimate(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_estimate_backup(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de l'estimation."""
+	"""Vérifie le lancement de l'estimation."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -567,7 +569,7 @@ def test_estimate_backup(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de vérification de lien entre les spins pixel size."""
+	"""Vérifie la synchronisation des tailles de pixel et des limites axiales entre les deux onglets."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -590,7 +592,7 @@ def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
 # ==================================================
 ##################################################
 def test_download(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique du callback de téléchargement du graphique."""
+	"""Vérifie le callback de téléchargement du graphique."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)

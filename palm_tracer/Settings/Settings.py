@@ -39,7 +39,7 @@ class Settings:
 	_settings: dict[str, BaseSettingGroup] = field(init=False, default_factory=dict[str, BaseSettingGroup])
 	"""Dictionnaire de groupes de paramètres."""
 	_uis: dict[str, dict[str, BaseUI]] = field(init=False, default_factory=lambda: dict[str, dict[str, BaseUI]]())
-	"""Dictionnaire des interfaces qui ont été créé pour ce groupe de paramètres."""
+	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
 
 	# ==================================================
 	# region Initialisation
@@ -94,14 +94,13 @@ class Settings:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> dict[str, BaseUI]:
 		"""
-		Retourne un objet :class:`.BaseUI`, existant ou le créé si necessaire.
+		Retourne un dictionnaire d'objets :class:`.BaseUI` (un par groupe de paramètres), existants ou les créés si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		"""
@@ -245,11 +244,11 @@ if __name__ == "__main__":
 	w = QWidget()
 	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
 	settings = Settings()
-	ui = settings.get_ui()
+	setting_ui = settings.get_ui()
 
-	lay.addWidget(ui["Batch"].widget)
-	lay.addWidget(ui["Calibration"].widget)
-	lay.addWidget(ui["Localization"].widget)
+	lay.addWidget(setting_ui["Batch"].widget)
+	lay.addWidget(setting_ui["Calibration"].widget)
+	lay.addWidget(setting_ui["Localization"].widget)
 	lay.addStretch(1)
 	w.show()
 	sys.exit(app.exec_())

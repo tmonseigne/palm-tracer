@@ -42,7 +42,7 @@ class BaseSettingType:
 	_signal: SignalWrapper = field(init=False, default_factory=lambda: SignalWrapper())
 	"""Signal permettant de communiquer avec l'interface."""
 	_uis: dict[str, BaseUI] = field(init=False, default_factory=lambda: dict[str, BaseUI]())
-	"""Dictionnaire des interfaces qui ont été créé pour ce paramètre."""
+	"""Dictionnaire des interfaces qui ont été créées pour ce paramètre."""
 
 	# ==================================================
 	# region Initialisation
@@ -61,16 +61,16 @@ class BaseSettingType:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:
 		"""
-		Retourne un objet :class:`.BaseUI`, existant ou le créé si necessaire.
+		Retourne un objet :class:`.BaseUI`, existant ou le créé si nécessaire.
 
-		:param name: Nom de l'interface dans le dictionnaire
+		:param name: Nom de l'interface dans le dictionnaire.
+		:return: Interface du paramètre (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`).
 		"""
 		raise NotImplementedError("La méthode 'get_ui' doit être implémentée dans la sous-classe.")
 
@@ -145,7 +145,7 @@ class BaseSettingType:
 	##################################################
 	def attach_to_form(self, ui_name: str, form: QFormLayout):
 		"""
-		Connecte un boutton directement et non le setting en lui-même.
+		Connecte un bouton directement et non le paramètre en lui-même.
 
 		:param ui_name: Nom de l'interface à connecter.
 		:param form: Formulaire qui va recevoir le widget.
@@ -155,11 +155,11 @@ class BaseSettingType:
 	##################################################
 	def connect_button(self, f: Any, ui_name: str = "default", n: int = 0):
 		"""
-		Connecte un boutton directement et non le setting en lui-même.
+		Connecte un bouton directement et non le paramètre en lui-même.
 
 		:param f: Fonction ou slot à connecter.
 		:param ui_name: Nom de l'interface à connecter.
-		:param n: Numéro de la boite contenant le Boutton
+		:param n: Numéro de la boîte contenant le bouton.
 		"""
 		b = cast(QPushButton, self.get_ui(ui_name).boxes[n])
 		b.clicked.connect(f)

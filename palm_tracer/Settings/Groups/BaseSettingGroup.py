@@ -30,9 +30,9 @@ class BaseSettingGroup:
 	_active: bool = field(init=False, default=False)
 	"""État du groupe (activé ou non)."""
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
-	"""Liste des visualisations de settings (inputs) du groupe (:class:`dict[str, Union[BaseSettingGroup, BaseSettingType]]`)."""
+	"""Liste des paramètres du groupe (:class:`dict[str, Union[BaseSettingGroup, BaseSettingType]]`)."""
 	_uis: dict[str, BaseUI] = field(init=False, default_factory=lambda: dict[str, BaseUI]())
-	"""Dictionnaire des interfaces qui ont été créé pour ce groupe de paramètres."""
+	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
 
 	# ==================================================
 	# region Initialisation
@@ -60,9 +60,8 @@ class BaseSettingGroup:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUI:
@@ -71,11 +70,13 @@ class BaseSettingGroup:
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:param mode: Méthode de création du groupe.
+
 			- -1 : Valeur par défaut du groupe
-			- 0 : Avec un titre et une checkbox pour activer/desactiver le groupe
-			- 1 : Etat lorsque l'on utilise la méthode always actif (la check box n'est pas créé)
-			- 2 : Etat remove header (aucune création de l'espace titre)
-			- 3 : A l'intérieur d'une QGroupBox (prochainement)
+			- 0 : Avec un titre et une checkbox pour activer/désactiver le groupe
+			- 1 : État lorsque l'on utilise la méthode always actif (la check box n'est pas créé)
+			- 2 : État remove header (aucune création de l'espace titre)
+
+		:return: Interface du paramètre (:class:`palm_tracer.Settings.Groups.BaseUI.BaseUI`).
 		"""
 		if name in self._uis: return self._uis[name]
 		if mode < 0: mode = self.mode
@@ -164,7 +165,7 @@ class BaseSettingGroup:
 		return iter(self._settings)
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -263,10 +264,7 @@ class BaseSettingGroup:
 
 	##################################################
 	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour tout le groupe (récursif).
-		Retourne un context manager utilisable avec `with ...:`.
-		"""
+		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
 		if not self._settings: return nullcontext()
 
 		stack = ExitStack()

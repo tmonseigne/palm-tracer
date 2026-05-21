@@ -4,7 +4,7 @@ Fichier contenant la classe :class:`SpinFloat` dérivée de :class:`.BaseSetting
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import cast
 
 from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QDoubleSpinBox, QHBoxLayout, QLabel
@@ -41,7 +41,7 @@ class SpinFloat(BaseSettingType):
 	"""Précision du paramètre."""
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:

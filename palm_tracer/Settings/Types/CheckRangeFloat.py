@@ -1,5 +1,6 @@
 """
-Fichier contenant la classe :class:`CheckRangeInt` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type interval de nombre flottant.
+Fichier contenant la classe :class:`CheckRangeInt` dérivée de :class:`.BaseSettingType`,
+qui permet la gestion d'un paramètre type intervalle de nombre flottant.
 """
 from __future__ import annotations
 
@@ -47,7 +48,7 @@ class CheckRangeFloat(BaseSettingType):
 		self.active = False
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:

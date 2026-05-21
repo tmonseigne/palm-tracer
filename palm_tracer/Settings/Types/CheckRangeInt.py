@@ -40,12 +40,11 @@ class CheckRangeInt(BaseSettingType):
 
 	##################################################
 	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
 		super().reset()
 		self.active = False
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUI:

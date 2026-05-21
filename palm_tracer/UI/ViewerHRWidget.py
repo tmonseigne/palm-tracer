@@ -92,14 +92,7 @@ class ViewerHRWidget(QWidget):
 
 	##################################################
 	def _init_ui(self):
-		"""
-		Construit l'interface utilisateur :
-				- Informations : Nom du fichier, présence Localizations/Tracking.
-				- Domaine : 3 boutons exclusifs (Stack/Localization/Tracking).
-				- Source : ComboBox dépendante du domaine sélectionné.
-				- Filtres : Section réservée (non implémentée).
-				- Actions : Actualize files / Export…
-		"""
+		"""Construit l'interface utilisateur."""
 		self._widget = QWidget()
 
 		layout = QVBoxLayout(self._widget)
@@ -192,14 +185,14 @@ class ViewerHRWidget(QWidget):
 	# ==================================================
 
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _toggle_type(self, btn_id: int):
 		"""
-		Mets à jour la liste des sources selon le domaine choisi puis redessine.
+		Affiche ou masque les éléments de filtres inutiles pour la représentation actuelle.
 
-		:param btn_id: Identifiant du bouton domaine sélectionné (0=Stack, 1=Localization, 2=Tracking).
+		:param btn_id: Identifiant du bouton domaine sélectionné (0=Localization, 1=Tracking).
 		"""
 		if btn_id == 0:  # Localisation
 			self._filters["Localization"].get_ui(self.UI_NAME).show()
@@ -225,7 +218,7 @@ class ViewerHRWidget(QWidget):
 
 	##################################################
 	def _actualize(self):
-		"""Actualise les status des fichiers/données depuis l'état PALMTracer."""
+		"""Actualise les statuts des fichiers/données depuis l'état PALMTracer."""
 		file = cast(FileList, self._pt.settings.batch["Files"]).current_text
 		self._status["File"].setText(Path(file).name if file else "No File")
 		# Mise à jour des Status
@@ -242,7 +235,7 @@ class ViewerHRWidget(QWidget):
 
 	##################################################
 	def _screenshot(self):  # pragma: no cover — Accès au canvas
-		"""Créé une image PNG de la visualisation actuelle."""
+		"""Créé une image PNG de l'aperçu de la visualisation actuelle (avec les réglages de color map, contraste)."""
 		if self._screenshot_filename:
 			self.viewer.screenshot(self._screenshot_filename, canvas_only=True)
 			show_info("Screenshot saved successfully.")
@@ -312,8 +305,7 @@ def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:  # pragm
 
 	- Ignore le viewer courant.
 	- Crée une nouvelle fenêtre Napari HR dédiée.
-	- Retourne un QWidget stub (caché) juste pour satisfaire
-	  l'API "widget plugin" de Napari.
+	- Retourne un QWidget stub (caché) juste pour satisfaire l'API "widget plugin" de Napari.
 	"""
 	# Crée la nouvelle fenêtre HR
 	create_viewerhr()

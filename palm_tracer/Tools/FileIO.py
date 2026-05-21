@@ -27,7 +27,7 @@ DLL_PATH = Path(__file__).parent.parent / "DLL"
 
 
 # ==================================================
-# region File Management
+# region Gestion des fichiers
 # ==================================================
 ##################################################
 def add_extension(filename: str, extension: str) -> str:
@@ -248,12 +248,10 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIF à ouvrir.
-	:return: Tableau 3D contenant les données TIF.
+	:param filename: Chemin du fichier TIFF à ouvrir.
+	:return: Tableau 3D contenant les données TIFF.
 
-	.. note::
-		Attention les données doivent rester telle quelle pour le transfert à la DLL.
-		Aucun cast en float ne doit être fait.
+	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
 	if not path.is_file():
