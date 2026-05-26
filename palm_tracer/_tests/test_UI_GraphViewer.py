@@ -1,6 +1,6 @@
 """Fichier des tests pour le widget."""
 import pytest
-from qtpy.QtCore import Qt
+from qtpy.QtCore import QCoreApplication, QEvent, Qt
 
 from palm_tracer._tests.Utils import *
 from palm_tracer.Settings.Types import BaseUI, ButtonGroup, Combo
@@ -21,6 +21,12 @@ def w() -> GraphViewerWidget:
 	return w
 
 
+##################################################
+def flush_qt_delete_events():
+	QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+	QCoreApplication.processEvents()
+
+
 # ==================================================
 # region Initialisation
 # ==================================================
@@ -34,6 +40,33 @@ def test_widget_creation(w: GraphViewerWidget, qtbot):
 	w.close()
 
 
+##################################################
+def test_widget_double_creation(qtbot):
+	"""Vérifie Permettant de gérer la création en doublon de la même UI."""
+
+	"""Reproduit le cas où une UI Qt cachée dans un dict survit à la destruction C++."""
+	pt = get_fake_pt()
+
+	w = GraphViewerWidget(pt)
+	w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+	w.resize(1000, 600)
+	w.show()
+	qtbot.waitExposed(w)
+
+	w.close()
+	flush_qt_delete_events()
+
+	# Ici les BaseUI sont encore dans les settings,
+	# mais leurs objets Qt internes peuvent être supprimés côté C++.
+	w2 = GraphViewerWidget(pt)
+	w2.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+	w2.resize(1000, 600)
+	w2.show()
+	qtbot.waitExposed(w2)
+	w2.close()
+	flush_qt_delete_events()
+
+
 # ==================================================
 # endregion Initialisation
 # ==================================================
@@ -43,7 +76,7 @@ def test_widget_creation(w: GraphViewerWidget, qtbot):
 # ==================================================
 ##################################################
 def test_add_stack(w: GraphViewerWidget, qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test d'ajout du'ne pile."""
+	"""Vérifie l'ajout d'une pile."""
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
 	w.show()
@@ -74,7 +107,7 @@ def test_change_type(w: GraphViewerWidget, qtbot):
 
 ###################################################
 def test_update_plot_localization(w: GraphViewerWidget, qtbot, capsys):
-	"""Test de différentes visualizations."""
+	"""Vérifie différentes visualizations."""
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
 	w.show()
