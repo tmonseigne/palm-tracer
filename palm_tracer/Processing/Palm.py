@@ -239,6 +239,9 @@ class Palm:
 		required = Parsing.FILES_COLUMNS["Localization"]["columns"]
 		if localizations.empty or not set(required).issubset(localizations.columns): return pd.DataFrame()
 
+		plane_min = localizations["Plane"].min() - 1
+		localizations["Plane"] -= plane_min
+
 		points = Parsing.parse_localization_for_tracking(localizations[required])  # Tracking a besoin d'un format particulier de localisations
 		points = self._as_c_contig(points, np.dtype(np.float64), writeable=False)  # Assurance de contiguité
 		track_size = len(localizations) * Parsing.N_COL_TRC  # .					 Taille du tableau final
@@ -246,8 +249,9 @@ class Palm:
 
 		count = self._dll.Tracking(points.ctypes.data_as(C_TAB), tracks.ctypes.data_as(C_TAB), C_DBL(max_distance), C_UINT(min_life),
 								   C_DBL(decrease), C_DBL(cost_birth), C_UINT(localizations["Plane"].max()))
-
-		return Parsing.parse_result(tracks[:count], "Tracking")
+		res = Parsing.parse_result(tracks[:count], "Tracking")
+		res["Plane"] += plane_min
+		return res
 
 	##################################################
 	def blinking_reconnection(self, tracks: pd.DataFrame, pixel_size: float, mode: int, max_duration: int, max_speed: float) -> pd.DataFrame:
@@ -255,7 +259,7 @@ class Palm:
 		Exécute l'algorithme de reconnexion des trajectoires sur celles déjà localisées.
 
 		:param pixel_size: Taille des pixels en nanomètres.
-		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçues de la DLL.
+		:param tracks: Liste des points déjà suivis sous forme de DataFrame contenant toutes les informations reçues de la DLL.
 		:param mode: Mode de dispersion des points (0: immobile, 1: diffus, 2: linéaire).
 		:param max_duration: Durée maximale d'un scintillement.
 		:param max_speed: Vitesse maximale d'un point entre deux plans (en pixel).
@@ -282,7 +286,7 @@ class Palm:
 		"""
 		Exécute l'algorithme de calcul sur les trajectoires.
 
-		:param tracks: Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçues de la DLL.
+		:param tracks: Liste des points déjà suivis sous forme de DataFrame contenant toutes les informations reçues de la DLL.
 		:param is_msd: Calcul MSD.
 		:param is_ind: Calcul de la diffusion instantanée.
 		:param is_3d: Calcul sur la 3D.
