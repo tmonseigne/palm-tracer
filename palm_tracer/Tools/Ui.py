@@ -12,6 +12,7 @@ L'objectif est d'assurer :
 	- une réduction du boilerplate Qt ;
 	- une meilleure lisibilité et maintenabilité du code UI.
 """
+from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
@@ -71,9 +72,9 @@ def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int =
 	:param form: Formulaire cible à modifier (modification in-place via :meth:`addRow`).
 	:param label: Texte du label (colonne de gauche).
 	:param widget: Widget à placer dans la colonne de droite (spinbox, checkbox, combobox, ...).
-	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``0``.
-	:param margin: Valeur (en pixels) utilisée pour les marges du layout. Par défaut : ``0``.
-	:param tooltip: Tooltip à ajouter (si non vide).
+	:param space: Valeur (en pixels) utilisée pour l'espacement du calque. Par défaut : ``0``.
+	:param margin: Valeur (en pixels) utilisée pour les marges du calque. Par défaut : ``0``.
+	:param tooltip: Tooltip à ajouter (Une chaîne vide n'ajoute aucun tooltip).
 	"""
 	layout = QHBoxLayout()
 	init_layout(layout, space, margin)

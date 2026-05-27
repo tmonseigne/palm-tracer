@@ -1,6 +1,7 @@
 """
 Fichier contenant une classe pour utiliser la DLL externe CPU_PALM, exécuter les algorithmes de détection de points et les paramètres liés.
 """
+from __future__ import annotations
 
 import ctypes
 from dataclasses import dataclass, field
@@ -292,9 +293,7 @@ class Palm:
 		:param fit_params: Paramètres de l'ajustement (pour le moment uniquement fit length).
 		:return: :class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées.
 
-		.. note::
-			Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size``
-			doit être exprimé en micromètres par pixel (µm/px)
+		.. note:: Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px).
 		"""
 		res: dict[str, pd.DataFrame] = {"MSD": pd.DataFrame(), "InD": pd.DataFrame(), "Fit": pd.DataFrame()}
 		required = Parsing.FILES_COLUMNS["Tracking"]["columns"]

@@ -1,7 +1,6 @@
-"""
-Fichier contenant la classe :class:`Batch` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de Batch nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres du traitement par lots."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,12 +17,13 @@ from palm_tracer.Tools import FileIO, Ui
 @dataclass
 class Batch(BaseSettingGroup):
 	"""
-	Classe contenant les informations de batch de fichiers :
+	Regroupe les paramètres du traitement par lots.
 
-	Attributs :
-		- **Files** (:class:`FileList <palm_tracer.Settings.Types.FileList.FileList>`) : Liste des fichiers au Batch.
-		- **Mode** (:class:`Combo <palm_tracer.Settings.Types.Combo.Combo>`) : Méthode d'utilisation du Batch
-		  (Un seul fichier est traité ou chaque fichier est traité séparément ou l'ensemble des fichiers correspondent à une seule acquisition).
+	Paramètres regroupés :
+
+	- ``Files`` (:class:`~palm_tracer.Settings.Types.FileList.FileList`) : fichiers à traiter.
+	- ``Mode`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : traite un seul fichier, chaque fichier séparément ou tous les fichiers comme une
+	  acquisition unique.
 	"""
 
 	label: str = "Batch"
@@ -33,6 +33,8 @@ class Batch(BaseSettingGroup):
 			"Mode":  [Combo, ["Mode", "", 0, ["Only one", "Each File separately", "All in One"]]]
 			}
 	"""Définition des paramètres du groupe et de leur configuration."""
+	mode: int = 1
+	"""Mode d'affichage du groupe dans l'interface."""
 
 	##################################################
 	def get_paths(self, suffix: str = "_PALM_Tracer") -> list[str]:
@@ -45,10 +47,10 @@ class Batch(BaseSettingGroup):
 		file_list = cast(FileList, self._settings["Files"])
 		mode = self._settings["Mode"].value
 
-		files = file_list.get_list().copy()
+		files = file_list.items.copy()
 		results: list[str] = []
 		if files:  # Si au moins un fichier est présent
-			if mode == 0: files = [file_list.get_selected()]
+			if mode == 0: files = [file_list.current_text]
 			elif mode == 2: files = [files[0]]
 			for file in files:
 				path = Path(file)
@@ -66,11 +68,11 @@ class Batch(BaseSettingGroup):
 		"""
 		res = list[np.ndarray]()
 		file_list = cast(FileList, self._settings["Files"])
-		files = file_list.get_list()
+		files = file_list.items
 		mode = self._settings["Mode"].value
 		if not files: return res  # .					   Aucun fichier dans le Batch
 		if mode == 0:  # .								   Mode Only One
-			res.append(FileIO.open_tif(file_list.get_selected()))
+			res.append(FileIO.open_tif(file_list.current_text))
 		else:  # .										   Mode fichiers séparés ou concaténés
 			for file in files:
 				res.append(FileIO.open_tif(file))
@@ -93,7 +95,7 @@ if __name__ == "__main__":
 	w = QWidget()
 	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
 	group = Batch()
-	group.active = True
-	w.layout().addWidget(group.widget)
+	lay.addWidget(group.get_ui().widget)
+	lay.addStretch(1)
 	w.show()
 	sys.exit(app.exec_())
