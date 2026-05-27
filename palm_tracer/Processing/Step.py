@@ -1,4 +1,7 @@
-"""Classes utiles à la gestion du Pipeline PALM Tracer."""
+"""Définit les étapes et les transitions du pipeline de traitement PALM."""
+
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import auto, Enum
 from typing import Callable, TypeAlias
@@ -16,7 +19,17 @@ FilterTracksCompute: TypeAlias = Callable[  # Fonction spécifique au tracks com
 ##################################################
 @dataclass(frozen=True)
 class Step:
-	"""Classe immuable permettant de définir une étape du traitement."""
+	"""
+	Décrit une étape immuable du pipeline de traitement.
+
+	:param group_name: Nom du groupe de paramètres contrôlant l'étape.
+	:param keys: Clés des DataFrames lus ou produits par l'étape.
+	:param process_func: Fonction exécutant le calcul.
+	:param filter_func: Fonction appliquant le filtrage associé.
+	:param allow_dirty: Autorise la réutilisation d'un résultat malgré l'invalidation du pipeline.
+	:param apply_filter: Indique si le filtrage doit être appliqué.
+	"""
+
 	group_name: str
 	"""Nom du groupe de paramètres lié."""
 	keys: list[str]
@@ -33,7 +46,8 @@ class Step:
 
 ##################################################
 class StepAction(Enum):
-	"""Actions possibles pour une étape du pipeline."""
+	"""Énumère les décisions possibles lors de la préparation d'une étape du pipeline."""
+
 	Compute = auto()
 	"""Calcul réel."""
 	Reuse = auto()
@@ -45,13 +59,14 @@ class StepAction(Enum):
 ##################################################
 def prepare_step_action(group: BaseSettingGroup, previous_group: BaseSettingGroup | None, pipeline_dirty: bool, allow_dirty: bool = False) -> StepAction:
 	"""
-	Estime le type d'action à effectuer pour une étape du traitement
-	:param group: Group de setting actuel
-	:param previous_group: Group de setting du précédent process
-	:param pipeline_dirty: Etat du processus actuel (si un calcul a été fait, il n'est plus cohérent pour la suite)
-	:param allow_dirty: Cas particulier ou une non-cohérence est permise
-	(exemple l'extraction des billes a pu être fait avec des paramètres de localisations différents du traitement des données finales)
-	:return: Type d'action à effectuer pour cette étape
+	Estime le type d'action à effectuer pour une étape du traitement.
+
+	:param group: Groupe de paramètres actuel.
+	:param previous_group: Groupe de paramètres du précédent process.
+	:param pipeline_dirty: État du processus actuel (si un calcul a été fait, il n'est plus cohérent pour la suite).
+	:param allow_dirty: Cas particulier ou une non-cohérence est permise.
+		Exemple : l'extraction des billes a pu être fait avec des paramètres de localisations différents du traitement des données finales.
+	:return: Type d'action à effectuer pour cette étape.
 	"""
 	# Calcul si aucun process précédent
 	if previous_group is None: return StepAction.Compute if group.active else StepAction.Skip

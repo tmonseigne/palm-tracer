@@ -19,6 +19,8 @@ Notes
 		  Prévoir une visualisation intermédiaire (overlay, difference map).
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import Optional
 

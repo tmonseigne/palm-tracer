@@ -1,7 +1,6 @@
-"""
-Fichier contenant la classe :class:`GaussianFit` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres d'ajustement gaussien nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres de construction des galeries."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -9,15 +8,16 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import SpinInt
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Gallery(BaseSettingGroup):
 	"""
-	Classe contenant les paramètres de la Galerie :
+	Regroupe les paramètres de construction des galeries d'images.
 
-	Attributs :
-		- **ROI Size** (:class:`SpinInt <palm_tracer.Settings.Types.SpinInt.SpinInt>`) : Taille de la Zone autour des points (par défaut : `9`).
-		- **Gallery Size** (:class:`SpinInt <palm_tracer.Settings.Types.SpinInt.SpinInt>`) : Nombre de points par ligne (par défaut : `20`).
+	Paramètres regroupés :
+
+	- ``ROI Size`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : côté de la zone extraite autour de chaque point ; valeur par défaut : ``9`` pixels.
+	- ``ROIs Per Line`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : nombre de zones par ligne et par colonne ; valeur par défaut : ``30``.
 	"""
 
 	label: str = "Gallery"
@@ -29,7 +29,7 @@ class Gallery(BaseSettingGroup):
 	"""Définition des paramètres du groupe et de leur configuration."""
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
@@ -39,7 +39,7 @@ if __name__ == "__main__":
 	w = QWidget()
 	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
 	group = Gallery()
-	group.active = True
-	w.layout().addWidget(group.widget)
+	lay.addWidget(group.get_ui().widget)
+	lay.addStretch(1)
 	w.show()
 	sys.exit(app.exec_())

@@ -1,4 +1,5 @@
 """Fichier contenant des fonctions pour parser les entrées et sorties des DLLs externes."""
+from __future__ import annotations
 
 import numpy as np
 import pandas as pd
@@ -308,7 +309,8 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", is_log: bool
 	:return: :class:`DataFrame <pandas.DataFrame>` parsé.
 	"""
 	# Récupération des éléments
-	if not file_type in FILES_COLUMNS: raise ValueError(f"file_type incorrect.")
+	if file_type not in FILES_COLUMNS:
+		raise ValueError("file_type incorrect.")
 	columns, types = FILES_COLUMNS[file_type]["columns"], FILES_COLUMNS[file_type]["types"]
 	n_columns = len(columns)
 	log_col = []

@@ -1,7 +1,6 @@
-"""
-Fichier contenant la classe :class:`Calibration` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de calibration nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres de calibration."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -9,17 +8,18 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import SpinFloat
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Calibration(BaseSettingGroup):
 	"""
-	Classe contenant les informations de calibration :
+	Regroupe les paramètres de calibration spatiale, temporelle et photométrique.
 
-	Attributs :
-		- **Pixel Size** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Taille d'un pixel en micromètre (par défaut : `0.160`).
-		- **Exposure** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) : Temps d'exposition en secondes par image (par défaut : `0.050`).
-		- **Intensity** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) :
-		  Intensité lumineuse en photons par Unités analogique-numériques (ADU) (par défaut : `0.0120`).
+	Paramètres regroupés :
+
+	- ``Pixel Size`` (:class:`~palm_tracer.Settings.Types.SpinFloat.SpinFloat`) : taille d'un pixel ; valeur par défaut : ``0.160`` µm.
+	- ``Exposure`` (:class:`~palm_tracer.Settings.Types.SpinFloat.SpinFloat`) : temps d'exposition par image ; valeur par défaut : ``0.050`` s.
+	- ``Intensity`` (:class:`~palm_tracer.Settings.Types.SpinFloat.SpinFloat`) : facteur de conversion photométrique ; valeur par défaut :
+	  ``0.0120`` photon/ADU.
 	"""
 
 	label: str = "Calibration"
@@ -30,9 +30,11 @@ class Calibration(BaseSettingGroup):
 			"Intensity":  [SpinFloat, ["Intensity (photon/ADU)", "", 0.0120, [0.0, 1.0], 0.001, 4]]
 			}
 	"""Définition des paramètres du groupe et de leur configuration."""
+	mode: int = 1
+	"""Mode d'affichage du groupe dans l'interface."""
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
@@ -42,7 +44,7 @@ if __name__ == "__main__":
 	w = QWidget()
 	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
 	group = Calibration()
-	group.active = True
-	w.layout().addWidget(group.widget)
+	lay.addWidget(group.get_ui().widget)
+	lay.addStretch(1)
 	w.show()
 	sys.exit(app.exec_())
