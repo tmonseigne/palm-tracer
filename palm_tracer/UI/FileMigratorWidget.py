@@ -1,6 +1,5 @@
-"""
-Module contenant la classe :class:`FileMigratorWidget`, un outil minimaliste pour la gestion de l'ancien format de fichier Metamoprh.
-"""
+"""Fournit le widget de migration des anciens résultats Metamorph."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,7 +13,11 @@ _windows = []  # Conserve une référence globale pour éviter le ramasse-miette
 
 
 class FileMigratorWidget(QWidget):
-	"""Widget minimaliste pour la gestion de l'ancien format de fichier Metamoprh."""
+	"""
+	Fournit l'interface de migration des anciens dossiers de résultats Metamorph.
+
+	:param parent: Widget Qt parent.
+	"""
 
 	# ==================================================
 	# region Initialisation
@@ -33,7 +36,6 @@ class FileMigratorWidget(QWidget):
 
 		self._init_ui()
 		self._connect_signals()
-		self.setStyleSheet(Ui.STYLESHEET_GENERAL)  # On applique un style général
 
 	##################################################
 	def _init_ui(self):
@@ -76,7 +78,7 @@ class FileMigratorWidget(QWidget):
 
 
 	# ==================================================
-	# region Fonctions de rappel
+	# region Callbacks
 	# ==================================================
 	##################################################
 	def _update_filelist(self):
