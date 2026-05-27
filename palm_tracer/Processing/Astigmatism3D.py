@@ -1,4 +1,6 @@
 """Fichier contenant des fonctions lié à l'astigmatisme 3D (estimation de la position axiale en fonction des écarts-types sur X et Y)."""
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
@@ -59,7 +61,7 @@ def remove_multi_beads(loc: pd.DataFrame) -> pd.DataFrame:
 		- si un plan contient plusieurs localisations, seule la localisation la plus proche de la moyenne ``(X, Y)`` est conservée ;
 		- si aucun plan ne contient une unique localisation, la désambiguïsation n'est pas possible de manière fiable et le DataFrame d'origine est renvoyé.
 
-	:param loc: DataFrame contenant au minimum les colonnes ``"X"``, ``"Y"`` et ``"Plane"``.
+	:param loc: DataFrame contenant au minimum les colonnes ``X``, ``Y`` et ``Plane``.
 	:return: DataFrame filtré avec au plus une localisation par plan.
 	"""
 	if loc.empty: return loc

@@ -10,7 +10,6 @@ import pytest
 from palm_tracer._tests.Utils import *
 from palm_tracer.Processing import Filtering
 from palm_tracer.Settings.Groups import Filters
-from palm_tracer.Tools import FileIO
 
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 OUTPUT_FOLDER_2 = INPUT_DIR / "stack_quadrant_PALM_Tracer"

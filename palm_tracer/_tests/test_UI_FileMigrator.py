@@ -1,19 +1,22 @@
-"""Fichier des tests pour le widget."""
+"""Teste le widget de migration des anciens résultats Metamorph."""
+
 import shutil
 
-import pytest
 from qtpy.QtCore import Qt
 
 from palm_tracer._tests.Utils import *
-from palm_tracer.UI.FileMigratorWidget import FileMigratorWidget  # classe
+from palm_tracer.UI.FileMigratorWidget import FileMigratorWidget  # Classe
 
 INPUT_FOLDER = INPUT_DIR / "stack.PT"
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 
 
+# ==================================================
+# region Initialisation
+# ==================================================
 ##################################################
 def test_widget_creation(qtbot):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	w = FileMigratorWidget()
 	qtbot.addWidget(w)
 	w.resize(500, 250)
@@ -22,9 +25,16 @@ def test_widget_creation(qtbot):
 	w.close()
 
 
+# ==================================================
+# endregion Initialisation
+# ==================================================
+
+# ==================================================
+# region Fonctions de rappel
+# ==================================================
 ##################################################
 def test_bad_load(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique d'erreurs avec la boite de dialogue d'ouverture de fichier."""
+	"""Vérifie la gestion des erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = FileMigratorWidget()
 	qtbot.addWidget(w)
 	w.resize(500, 250)
@@ -48,7 +58,7 @@ def test_bad_load(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_mirgate(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Test basique de lancement de la calibration"""
+	"""Vérifie le lancement de la calibration."""
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	w = FileMigratorWidget()
 	qtbot.addWidget(w)
@@ -70,3 +80,7 @@ def test_mirgate(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 
 	w.close()
+
+# ==================================================
+# endregion Fonctions de rappel
+# ==================================================

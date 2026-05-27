@@ -59,8 +59,6 @@ def test_get_localization_colors():
 
 ##################################################
 def test_get_tracks_colors():
-	r = Renderer()
-
 	# Empty Dataframe
 	trc = pd.DataFrame(columns=["Track", "Plane", "X", "Y", "Integrated Intensity"])
 	res = Renderer.add_colors_to_tracks(trc, "Track Number")
@@ -112,7 +110,6 @@ def test_get_tracks_colors():
 
 ##################################################
 def test_draw_line():
-	r = Renderer()
 	img = np.zeros((5, 5), dtype=np.uint16)
 
 	# Single Point

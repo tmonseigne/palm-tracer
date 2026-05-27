@@ -1,7 +1,6 @@
-"""
-Fichier contenant la classe :class:`palm_tracer.Settings.Groups.Tracking` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de tracking nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres de suivi des particules."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -9,15 +8,16 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import SpinFloat
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Tracking(BaseSettingGroup):
 	"""
-	Classe contenant les paramètres de Tracking :
+	Regroupe les paramètres de suivi des particules.
 
-	Attributs :
-		- **Max Distance** (:class:`SpinFloat <palm_tracer.Settings.Types.SpinFloat.SpinFloat>`) :
-		  Distance maximale en pixel entre deux plans (par défaut : `1.0`).
+	Paramètres regroupés :
+
+	- ``Max Distance`` (:class:`~palm_tracer.Settings.Types.SpinFloat.SpinFloat`) : distance maximale entre deux plans pour associer un point ; valeur
+	  par défaut : ``1.0`` pixel.
 	"""
 
 	label: str = "Tracking"
@@ -26,7 +26,7 @@ class Tracking(BaseSettingGroup):
 	"""Définition des paramètres du groupe et de leur configuration."""
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
@@ -36,7 +36,7 @@ if __name__ == "__main__":
 	w = QWidget()
 	lay = QVBoxLayout(w)  # Crée et affecte la mise en page au widget
 	group = Tracking()
-	group.active = True
-	w.layout().addWidget(group.widget)
+	lay.addWidget(group.get_ui().widget)
+	lay.addStretch(1)
 	w.show()
 	sys.exit(app.exec_())
