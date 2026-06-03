@@ -100,7 +100,7 @@ Suivi, mouvement et dérive
       Alternance de périodes fluorescentes et d'états sombres d'un fluorophore. En suivi, un épisode sombre peut interrompre une trajectoire puis laisser réapparaître la même particule. Dans une reconstruction SMLM, plusieurs détections peuvent ainsi provenir d'un même fluorophore.
 
    SPT (Single-Particle Tracking)
-      Suivi de particules individuelles pour caractériser leur dynamique. Le SPT associe des positions issues d'une acquisition temporelle, puis analyse les trajectoires obtenues, par exemple à l'aide du :term:`MSD (Mean Squared Displacement)`.
+      Suivi de particules individuelles pour caractériser leur dynamique. Le SPT associe des positions issues d'une acquisition temporelle, puis analyse les trajectoires obtenues, par exemple à l'aide du :term:`MSD (Mean Squared Displacement)`. Voir :doc:`user/examples/01_SPT`.
 
    Suivi
       Association de localisations successives en trajectoires. Le réglage :guilabel:`Max Distance` limite les associations entre plans consécutifs. Une distance trop faible fragmente le suivi des particules mobiles, et une distance trop grande augmente le risque d'associations erronées en champ dense.
