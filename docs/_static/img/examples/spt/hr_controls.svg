@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="612.349" viewBox="0 0 300 612.349" role="img" aria-labelledby="title">
+  <title id="title">HR Viewer — Source and Filters</title>
+  <defs>
+    <path id="checkmark" d="m6 13 5 5 10-10" fill="none" stroke="#f0f1f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="chevron" d="m0 0h19l-9.5 12z" fill="#929ba3"/>
+  </defs>
+  <rect width="300" height="612.349" fill="#23242b"/>
+  <g transform="translate(4.6969697 4.6969697) scale(0.53030303)">
+  <g font-family="Segoe UI Semilight, Segoe UI, sans-serif" font-weight="350" font-size="19.5" fill="#f0f1f2">
+    <rect x="10.75" y="19.75" width="526.5" height="464.5" rx="7" fill="none" stroke="#2e333e" stroke-width="1.5"/>
+    <rect x="23" y="7" width="73" height="20" rx="0" fill="#23242b"/>
+    <text x="31" y="24" fill="#f0f1f2">Source</text>
+    <rect x="23.0" y="43" width="124.5" height="38" rx="3" fill="#445db9"/>
+    <text x="85.25" y="68.5" fill="#f0f1f2" text-anchor="middle">2D</text>
+    <rect x="148.5" y="43" width="124.5" height="38" rx="3" fill="#424a54"/>
+    <text x="210.75" y="68.5" fill="#f0f1f2" text-anchor="middle">Z-Stack</text>
+    <rect x="274.0" y="43" width="124.5" height="38" rx="3" fill="#424a54"/>
+    <text x="336.25" y="68.5" fill="#f0f1f2" text-anchor="middle">3D Rotation</text>
+    <rect x="399.5" y="43" width="124.5" height="38" rx="3" fill="#424a54"/>
+    <text x="461.75" y="68.5" fill="#f0f1f2" text-anchor="middle">Track Stack</text>
+    <rect x="23.0" y="91" width="250.0" height="38" rx="3" fill="#424a54"/>
+    <text x="148.0" y="116.5" fill="#f0f1f2" text-anchor="middle">Localization</text>
+    <rect x="274.0" y="91" width="250.0" height="38" rx="3" fill="#445db9"/>
+    <text x="399.0" y="116.5" fill="#f0f1f2" text-anchor="middle">Tracks</text>
+    <text x="29" y="166" fill="#f0f1f2">Source</text>
+    <rect x="226" y="140" width="298" height="38" rx="3" fill="#424a54"/>
+    <text x="237" y="166" fill="#f0f1f2">Track ID</text>
+    <use href="#chevron" x="495" y="154"/>
+    <text x="29" y="212" fill="#f0f1f2">Intensity scale</text>
+    <rect x="226" y="188" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="308.0" y="212" fill="#f0f1f2" text-anchor="middle">1.000</text>
+    <text x="241" y="211" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="375" y="211" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="29" y="304" fill="#f0f1f2">Background Intensity</text>
+    <rect x="226" y="280" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="308.0" y="304" fill="#f0f1f2" text-anchor="middle">0</text>
+    <text x="241" y="303" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="375" y="303" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="29" y="347" fill="#f0f1f2">Upscaling ratio</text>
+    <rect x="226" y="323" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="308.0" y="347" fill="#f0f1f2" text-anchor="middle">8</text>
+    <text x="241" y="346" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="375" y="346" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="29" y="258" fill="#f0f1f2">Intensity mode</text>
+    <rect x="226" y="232" width="140" height="38" rx="3" fill="#424a54"/>
+    <text x="237" y="258" fill="#f0f1f2">Max</text>
+    <use href="#chevron" x="337" y="246"/>
+    <text x="29" y="388" fill="#f0f1f2">Auto Crop</text>
+    <rect x="227" y="367" width="27" height="27" rx="3" fill="#424a54"/>
+    <text x="29" y="427" fill="#f0f1f2">Remove Beads</text>
+    <rect x="227" y="406" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="227" y="406"/>
+    <text x="29" y="466" fill="#f0f1f2">Drift Correction</text>
+    <rect x="227" y="445" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="227" y="445"/>
+    <rect x="10.75" y="516.75" width="526.5" height="609.5" rx="7" fill="none" stroke="#2e333e" stroke-width="1.5"/>
+    <rect x="23" y="504" width="69" height="20" rx="0" fill="#23242b"/>
+    <text x="31" y="521" fill="#f0f1f2">Filters</text>
+    <rect x="28" y="534" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="28" y="534"/>
+    <text x="75" y="556" fill="#f0f1f2" font-weight="600">Filters</text>
+    <text x="33" y="596" fill="#f0f1f2">Plane</text>
+    <rect x="157" y="575" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="193" y="572" width="130" height="34" rx="3" fill="#424a54"/>
+    <text x="258.0" y="596" fill="#f0f1f2" text-anchor="middle">1</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(193 572)"/>
+    <text x="338" y="597" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="353" y="572" width="132" height="34" rx="3" fill="#424a54"/>
+    <text x="419.0" y="596" fill="#f0f1f2" text-anchor="middle">232</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(458 572)"/>
+    <text x="33" y="641" fill="#f0f1f2">ROI Number</text>
+    <rect x="157" y="620" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="157" y="620"/>
+    <rect x="193" y="617" width="108" height="34" rx="3" fill="#424a54"/>
+    <text x="247.0" y="640.5" fill="#f0f1f2" text-anchor="middle">1</text>
+    <text x="40" y="690" fill="#f0f1f2" font-weight="600">Tracks</text>
+    <text x="46" y="730" fill="#f0f1f2">Track ID</text>
+    <rect x="234" y="709" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="705" width="255" height="35" rx="3" fill="#424a54"/>
+    <text x="278" y="730" fill="#a0a9b3">Ex: 1-10;15;20-25</text>
+    <text x="46" y="775" fill="#f0f1f2">Length</text>
+    <rect x="234" y="754" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="234" y="754"/>
+    <rect x="270" y="750" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="774" fill="#f0f1f2" text-anchor="middle">6</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#f0f1f2" transform="translate(270 750)"/>
+    <text x="397" y="774" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="750" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="774" fill="#f0f1f2" text-anchor="middle">232</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#f0f1f2" transform="translate(498 750)"/>
+    <text x="46" y="819" fill="#f0f1f2">Time Inside ROI (%)</text>
+    <rect x="234" y="798" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="794" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="818" fill="#f0f1f2" text-anchor="middle">0</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 794)"/>
+    <text x="397" y="818" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="794" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="818" fill="#f0f1f2" text-anchor="middle">100</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 794)"/>
+    <text x="46" y="863" fill="#f0f1f2">Instant D</text>
+    <rect x="234" y="842" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="838" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="862" fill="#f0f1f2" text-anchor="middle">-5.00</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 838)"/>
+    <text x="397" y="862" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="838" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="862" fill="#f0f1f2" text-anchor="middle">5.00</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 838)"/>
+    <text x="46" y="907" fill="#f0f1f2">D Coeff (μm²/s)</text>
+    <rect x="234" y="886" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="882" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="906" fill="#f0f1f2" text-anchor="middle">-5.00</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 882)"/>
+    <text x="397" y="906" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="882" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="906" fill="#f0f1f2" text-anchor="middle">5.00</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 882)"/>
+    <text x="46" y="951" fill="#f0f1f2">Alpha (Power)</text>
+    <rect x="234" y="930" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="926" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="950" fill="#f0f1f2" text-anchor="middle">-10.00</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 926)"/>
+    <text x="397" y="950" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="926" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="950" fill="#f0f1f2" text-anchor="middle">10.00</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 926)"/>
+    <text x="46" y="995" fill="#f0f1f2">Speed (μm/s)</text>
+    <rect x="234" y="974" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="970" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="994" fill="#f0f1f2" text-anchor="middle">0.00</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 970)"/>
+    <text x="397" y="994" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="970" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="994" fill="#f0f1f2" text-anchor="middle">1.00</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 970)"/>
+    <text x="46" y="1039" fill="#f0f1f2">Confinement (μm)</text>
+    <rect x="234" y="1018" width="27" height="27" rx="3" fill="#424a54"/>
+    <rect x="270" y="1014" width="112" height="34" rx="3" fill="#424a54"/>
+    <text x="326.0" y="1038" fill="#f0f1f2" text-anchor="middle">-10.00</text>
+    <path d="M8 11v12h2V11zm3 6 8-6v12z" fill="#a0a9b3" transform="translate(270 1014)"/>
+    <text x="397" y="1038" fill="#f0f1f2" text-anchor="middle">→</text>
+    <rect x="412" y="1014" width="113" height="34" rx="3" fill="#424a54"/>
+    <text x="468.5" y="1038" fill="#f0f1f2" text-anchor="middle">10.00</text>
+    <path d="M9 11v12l8-6zm9 0v12h2V11z" fill="#a0a9b3" transform="translate(498 1014)"/>
+    <rect x="25" y="1069" width="161" height="38" rx="3" fill="#424a54"/>
+    <text x="105.5" y="1094.5" fill="#f0f1f2" text-anchor="middle">Reset</text>
+    <rect x="194" y="1069" width="161" height="38" rx="3" fill="#424a54"/>
+    <text x="274.5" y="1094.5" fill="#f0f1f2" text-anchor="middle">Update</text>
+    <rect x="363" y="1069" width="161" height="38" rx="3" fill="#424a54"/>
+    <text x="443.5" y="1094.5" fill="#f0f1f2" text-anchor="middle">Save</text>
+  </g>
+  </g>
+</svg>

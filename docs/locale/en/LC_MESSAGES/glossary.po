@@ -184,8 +184,8 @@ msgstr "Alternation between fluorescent periods and dark states of a fluorophore
 msgid "SPT (Single-Particle Tracking)"
 msgstr "SPT (Single-Particle Tracking)"
 
-msgid "Suivi de particules individuelles pour caractériser leur dynamique. Le SPT associe des positions issues d'une acquisition temporelle, puis analyse les trajectoires obtenues, par exemple à l'aide du :term:`MSD (Mean Squared Displacement)`."
-msgstr "Tracking individual particles to characterize their dynamics. SPT links positions from a time series and then analyzes the resulting tracks, for example using the :term:`MSD (Mean Squared Displacement)`."
+msgid "Suivi de particules individuelles pour caractériser leur dynamique. Le SPT associe des positions issues d'une acquisition temporelle, puis analyse les trajectoires obtenues, par exemple à l'aide du :term:`MSD (Mean Squared Displacement)`. Voir :doc:`user/examples/01_SPT`."
+msgstr "Tracking individual particles to characterize their dynamics. SPT links positions from a time series and then analyzes the resulting tracks, for example using the :term:`MSD (Mean Squared Displacement)`. See :doc:`user/examples/01_SPT`."
 
 msgid "Suivi"
 msgstr "Tracking"
