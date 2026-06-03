@@ -1,0 +1,389 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (GPL-3.0).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-11 09:32+0100\n"
+"PO-Revision-Date: 2026-12-09 11:37+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../user/examples/01_SPT.rst:2
+msgid "Cas 1 : Single Particle Tracking (SPT)"
+msgstr "Case 1: Single Particle Tracking (SPT)"
+
+#: ../../user/examples/01_SPT.rst:4
+msgid "Suivez des particules dans une pile de :term:`SPT <SPT (Single-Particle Tracking)>`. Filtrez les détections, reconnectez les trajectoires interrompues, puis utilisez une bille fiduciaire pour corriger la dérive."
+msgstr "Track particles in an :term:`SPT <SPT (Single-Particle Tracking)>` stack. Filter detections, reconnect interrupted tracks, then use a fiducial bead to correct for drift."
+
+#: ../../user/examples/01_SPT.rst:8
+msgid "Ouvrir la pile"
+msgstr "Open the stack"
+
+#: ../../user/examples/01_SPT.rst:10
+msgid ":download:`Télécharger la pile simulée <../../_static/samples/spt_stack.tif>` (232 plans de 128 × 128 pixels, 4,4 Mo). La pile contient une bille brillante, des particules mobiles et des détections parasites."
+msgstr ":download:`Download the simulated stack <../../_static/samples/spt_stack.tif>` (232 frames of 128 × 128 pixels, 4.4 MB). The stack contains a bright bead, moving particles, and spurious detections."
+
+#: ../../user/examples/01_SPT.rst:13
+msgid "Après l':ref:`installation <install_page>`, ouvrez :menuselection:`Plugins --> PALM Tracer --> PALM Tracer` dans Napari. Dans :guilabel:`Batch`, cliquez sur :guilabel:`Add` et sélectionnez le TIFF. Gardez :guilabel:`Only one`."
+msgstr "After :ref:`installation <install_page>`, open :menuselection:`Plugins --> PALM Tracer --> PALM Tracer` in Napari. In :guilabel:`Batch`, click :guilabel:`Add` and select the TIFF. Keep :guilabel:`Only one` selected."
+
+#: ../../user/examples/01_SPT.rst:16
+msgid "Dans :guilabel:`Calibration`, saisissez **160 nm** dans :guilabel:`Pixel Size (nm)` et **0,020 s** dans :guilabel:`Time Step (s/plane)`."
+msgstr "In :guilabel:`Calibration`, enter **160 nm** in :guilabel:`Pixel Size (nm)` and **0.020 s** in :guilabel:`Time Step (s/plane)`."
+
+#: ../../user/examples/01_SPT.rst:20
+msgid "Pour une autre pile, réglez la taille de pixel et l'intervalle entre deux plans d'après les métadonnées du fichier. Si une valeur manque, vérifiez les réglages de l'acquisition avant de poursuivre."
+msgstr "For another stack, use the file metadata to set the pixel size and time between frames. If either value is missing, check the acquisition settings before continuing."
+
+#: ../../user/examples/01_SPT.rst:23
+msgid "Fichier simulé sélectionné dans Batch, avec la taille de pixel et le pas de temps."
+msgstr "Simulated file selected in Batch, with the pixel size and time step."
+
+#: ../../user/examples/01_SPT.rst:29
+msgid "Chargement de la pile et calibration"
+msgstr "Loading and calibrating the stack"
+
+#: ../../user/examples/01_SPT.rst:31
+msgid "Dans le volet des calques de Napari, sélectionnez :guilabel:`Raw`. Déplacez les deux poignées de :guilabel:`contrast limits` pour faire ressortir les signaux faibles du fond. Dans :guilabel:`colormap`, choisissez une palette, par exemple :guilabel:`magma`. Parcourez la pile avec le curseur sous l’image. Sur le plan central, la bille est le point brillant en bas à gauche."
+msgstr "Select :guilabel:`Raw` in the Napari layer list. Move the two handles under :guilabel:`contrast limits` to make faint signals easier to see against the background. In :guilabel:`colormap`, select a palette such as :guilabel:`magma`. Use the slider below the image to move through the stack. On the middle frame, the bead is the bright spot in the lower left."
+
+#: ../../user/examples/01_SPT.rst:35
+msgid "Contraste et palette magma du calque Raw à gauche, avec le plan central et le curseur de plans à droite."
+msgstr "Raw layer contrast and magma colormap on the left, with the middle frame and frame slider on the right."
+
+#: ../../user/examples/01_SPT.rst:41
+msgid "Réglage du contraste et de la palette du calque Raw dans Napari"
+msgstr "Adjusting the contrast and colormap of the Raw layer in Napari"
+
+#: ../../user/examples/01_SPT.rst:44
+msgid "Régler la localisation"
+msgstr "Tune localization"
+
+#: ../../user/examples/01_SPT.rst:46
+msgid "Dans :guilabel:`Processing`, activez :guilabel:`Localization` et cochez :guilabel:`Preview`. Activez :guilabel:`Watershed` pour aider à séparer les particules voisines. Réglez :guilabel:`ROI Radius` sur **3 pixels** pour définir le rayon de la fenêtre d’ajustement de la :term:`PSF <PSF (Point Spread Function)>` autour de chaque détection. Dans :guilabel:`Fit`, choisissez :ref:`Gaussian Fit <fit_page>`. Sélectionnez le mode :guilabel:`X, Y, SigmaX, SigmaY`, un :guilabel:`σ` initial de **1 pixel** et :guilabel:`θ` à **0°**."
+msgstr "In :guilabel:`Processing`, enable :guilabel:`Localization` and check :guilabel:`Preview`. Enable :guilabel:`Watershed` to help separate neighboring particles. Set :guilabel:`ROI Radius` to **3 pixels** to define the radius of the fitting window for the :term:`PSF <PSF (Point Spread Function)>` around each detection. In :guilabel:`Fit`, choose :ref:`Gaussian Fit <fit_page>`. Select :guilabel:`X, Y, SigmaX, SigmaY`, an initial :guilabel:`σ` of **1 pixel**, and :guilabel:`θ` of **0°**."
+
+#: ../../user/examples/01_SPT.rst:51
+msgid "Essayez :guilabel:`Auto Threshold`. Sur le plan central, il propose environ **15,8**. Vous pouvez ramener le seuil à **13** pour détecter des points plus faibles. Ce réglage ajoute aussi des détections parasites que vous pourrez trier avec le filtre de qualité. Dans le comparatif, un seuil de **6** retient davantage de signaux faibles. À **26**, seules les particules les plus lumineuses sont détectées. Vérifiez l'aperçu sur plusieurs plans, puis cliquez sur :guilabel:`Start Processing` avec la localisation seule."
+msgstr "Try :guilabel:`Auto Threshold`. It suggests about **15.8** on the middle frame. You can lower the threshold to **13** to detect fainter signals. This also adds spurious detections that you can screen with the quality filter. In the comparison, a threshold of **6** retains more faint signals. At **26**, only the brightest particles are detected. Check the preview on several frames, then click :guilabel:`Start Processing` with only localization enabled."
+
+#: ../../user/examples/01_SPT.rst:56
+#, fuzzy
+msgid "Onglet Processing avec Preview, Auto Threshold et les réglages gaussiens."
+msgstr "Processing tab with Preview, Auto Threshold, Gaussian fitting settings, and the Start Processing button."
+
+#: ../../user/examples/01_SPT.rst:62
+msgid "Commandes de localisation dans l'onglet Processing"
+msgstr "Localization controls in the Processing tab"
+
+#: ../../user/examples/01_SPT.rst:70
+msgid "À un seuil de 6, de nombreuses détections sont entourées en vert."
+msgstr "At a threshold of 6, many detections are outlined in green."
+
+#: ../../user/examples/01_SPT.rst:75
+msgid "Détections avec un seuil de 6"
+msgstr "Detections at a threshold of 6"
+
+#: ../../user/examples/01_SPT.rst:77
+msgid "À un seuil de 26, moins de détections sont entourées en vert sur le même plan."
+msgstr "At a threshold of 26, fewer detections are outlined in green on the same frame."
+
+#: ../../user/examples/01_SPT.rst:82
+msgid "Détections avec un seuil de 26"
+msgstr "Detections at a threshold of 26"
+
+#: ../../user/examples/01_SPT.rst
+msgid "Voir le journal du premier essai"
+msgstr "View the log from the first run"
+
+#: ../../user/examples/01_SPT.rst:108
+msgid "Lire les calques de l'aperçu"
+msgstr "Read the preview layers"
+
+#: ../../user/examples/01_SPT.rst:110
+msgid "Utilisez le volet des calques de Napari pour afficher ou masquer les repères pendant que vous parcourez la pile."
+msgstr "Use the Napari layer list to show or hide markers as you move through the stack."
+
+#: ../../user/examples/01_SPT.rst:112
+msgid ":guilabel:`Raw` affiche le plan brut."
+msgstr ":guilabel:`Raw` shows the raw frame."
+
+#: ../../user/examples/01_SPT.rst:113
+msgid ":guilabel:`Points Present` affiche en vert les détections retenues sur le plan courant. :guilabel:`ROI Present` trace les contours verts de leurs fenêtres d'ajustement."
+msgstr ":guilabel:`Points Present` shows retained detections on the current frame in green. :guilabel:`ROI Present` draws green outlines around their fitting windows."
+
+#: ../../user/examples/01_SPT.rst:114
+msgid ":guilabel:`Points Past` affiche les détections retenues du plan précédent en cyan et :guilabel:`Points Future` celles du plan suivant en orange."
+msgstr ":guilabel:`Points Past` shows retained detections on the previous frame in cyan, and :guilabel:`Points Future` shows those on the next frame in orange."
+
+#: ../../user/examples/01_SPT.rst:115
+msgid ":guilabel:`Points Filtered` affiche en rouge les détections écartées sur le plan courant lorsqu'un filtre est actif."
+msgstr ":guilabel:`Points Filtered` shows detections excluded from the current frame in red when a filter is active."
+
+#: ../../user/examples/01_SPT.rst:116
+msgid ":guilabel:`ROI Filter` contient les zones de filtrage que vous dessinez dans Napari."
+msgstr ":guilabel:`ROI Filter` contains the filtering regions you draw in Napari."
+
+#: ../../user/examples/01_SPT.rst:118
+msgid "Vue d’ensemble avec le volet des calques à gauche, les détections colorées au centre et les commandes de localisation à droite."
+msgstr "Overview with the layer list on the left, colored detections in the center, and localization controls on the right."
+
+#: ../../user/examples/01_SPT.rst:124
+msgid "Aperçu avec les détections des trois plans"
+msgstr "Preview with detections from three frames"
+
+#: ../../user/examples/01_SPT.rst:127
+msgid "Filtrer les localisations"
+msgstr "Filter localizations"
+
+#: ../../user/examples/01_SPT.rst:129
+msgid "Dans :guilabel:`Visualization`, ouvrez le :ref:`Graph Viewer <viewer_graph_page>`. Gardez les réglages par défaut (:guilabel:`Histogram`, :guilabel:`Localization` et :guilabel:`Integrated Intensity`). Le compteur indique **8 539 localisations**."
+msgstr "In :guilabel:`Visualization`, open the :ref:`Graph Viewer <viewer_graph_page>`. Keep the default settings (:guilabel:`Histogram`, :guilabel:`Localization`, and :guilabel:`Integrated Intensity`). The counter shows **8,539 localizations**."
+
+#: ../../user/examples/01_SPT.rst:132
+msgid "Graph Viewer avec les réglages par défaut et l'histogramme de l'intensité intégrée avant filtrage."
+msgstr "Graph Viewer with the default settings and the integrated intensity histogram before filtering."
+
+#: ../../user/examples/01_SPT.rst:138
+msgid "Histogramme initial avec les réglages par défaut"
+msgstr "Initial histogram with the default settings"
+
+#: ../../user/examples/01_SPT.rst:140
+msgid "Dans :guilabel:`Filters`, activez :guilabel:`XY Quality` avec une plage de **0,70 à 1,00**, puis cliquez sur :guilabel:`Update`. Un score proche de 1 indique que le modèle reproduit bien la PSF observée. Ce filtre garde **5 818 localisations**, soit environ **68 %**. Dans :guilabel:`Display`, cochez :guilabel:`Show Gaussian Mixture`. Le Graph Viewer ajuste deux gaussiennes à la distribution des intensités intégrées. La première a une moyenne de **907,05** et représente **46 %** du mélange. La seconde a une moyenne de **1 449,63** et représente **54 %** du mélange."
+msgstr "In :guilabel:`Filters`, enable :guilabel:`XY Quality` with a range of **0.70 to 1.00**, then click :guilabel:`Update`. A score close to 1 indicates that the model fits the observed PSF well. This filter keeps **5,818 localizations**, about **68%**. In :guilabel:`Display`, check :guilabel:`Show Gaussian Mixture`. The Graph Viewer fits two Gaussian distributions to the integrated intensities. The first has a mean of **907.05** and accounts for **46%** of the mixture. The second has a mean of **1,449.63** and accounts for **54%** of the mixture."
+
+#: ../../user/examples/01_SPT.rst:146
+msgid "Graph Viewer avec le filtre XY Quality actif et deux composantes gaussiennes ajustées à l'histogramme filtré."
+msgstr "Graph Viewer with the XY Quality filter active and two Gaussian components fitted to the filtered histogram."
+
+#: ../../user/examples/01_SPT.rst:152
+msgid "Histogramme filtré avec le mélange de deux gaussiennes"
+msgstr "Filtered histogram with a two-component Gaussian mixture"
+
+#: ../../user/examples/01_SPT.rst:154
+msgid "Dans l'aperçu, affichez :guilabel:`Points Filtered` pour voir en rouge les détections écartées sur le plan courant."
+msgstr "In the preview, show :guilabel:`Points Filtered` to see the detections excluded from the current frame in red."
+
+#: ../../user/examples/01_SPT.rst:162
+msgid "Avant le filtre de qualité."
+msgstr "Before quality filtering."
+
+#: ../../user/examples/01_SPT.rst:167
+msgid "Avant le filtre de qualité"
+msgstr "Before quality filtering"
+
+#: ../../user/examples/01_SPT.rst:169
+msgid "Après le filtre de qualité."
+msgstr "After quality filtering."
+
+#: ../../user/examples/01_SPT.rst:174
+msgid "Après le filtre de qualité"
+msgstr "After quality filtering"
+
+#: ../../user/examples/01_SPT.rst:177
+msgid "Vous pouvez affiner la sélection avec deux autres filtres."
+msgstr "Two other filters can help refine the selection."
+
+#: ../../user/examples/01_SPT.rst:179
+msgid ":guilabel:`Intensity` fixe la plage d'intensité intégrée. La borne basse écarte les signaux faibles. Un signal dont l’intensité approche le double de la moyenne d’une population peut provenir de deux particules dont les PSF se superposent. Le centre ajusté peut alors tomber entre les deux. Vérifiez les signaux très lumineux dans l’aperçu et gardez la bille fiduciaire pour la correction de dérive."
+msgstr ":guilabel:`Intensity` sets the integrated intensity range. The lower limit excludes faint signals. A signal close to twice the mean intensity of a population may come from two particles with overlapping PSFs. The fitted center can then fall between them. Check very bright signals in the preview and keep the fiducial bead for drift correction."
+
+#: ../../user/examples/01_SPT.rst:182
+msgid ":guilabel:`Sigma X` et :guilabel:`Sigma Y` limitent la largeur de la PSF ajustée sur chaque axe. Sans astigmatisme, une PSF très allongée peut signaler deux PSF superposées que l’ajustement a traitées comme une seule."
+msgstr ":guilabel:`Sigma X` and :guilabel:`Sigma Y` limit the width of the fitted PSF along each axis. When imaging without astigmatism, a strongly elongated PSF can indicate two overlapping PSFs that were fitted as one."
+
+#: ../../user/examples/01_SPT.rst:186
+msgid "Choisir la zone d'intérêt"
+msgstr "Choose a region of interest"
+
+#: ../../user/examples/01_SPT.rst:188
+msgid "Dans :guilabel:`Processing`, activez :guilabel:`Beads Extraction` et réglez :guilabel:`Max Distance` sur **0,50 pixel**. La bille est censée rester immobile. Son déplacement d’un plan au suivant vient de la dérive, ce qui justifie une distance de recherche plus courte que pour les particules mobiles. Cliquez sur :guilabel:`Start Processing` pour extraire la bille sur le champ entier."
+msgstr "In :guilabel:`Processing`, enable :guilabel:`Beads Extraction` and set :guilabel:`Max Distance` to **0.50 pixels**. The bead is expected to stay fixed. Its motion between frames comes from drift, so you can use a shorter search distance than for moving particles. Click :guilabel:`Start Processing` to extract the bead across the full field of view."
+
+#: ../../user/examples/01_SPT.rst:192
+msgid "Ouvrez le :ref:`HR Viewer <viewer_hr_page>`. Choisissez :guilabel:`2D`, :guilabel:`Localization` et :guilabel:`Count`, puis cliquez sur :guilabel:`Generate` pour repérer la zone la plus dense."
+msgstr "Open the :ref:`HR Viewer <viewer_hr_page>`. Select :guilabel:`2D`, :guilabel:`Localization`, and :guilabel:`Count`, then click :guilabel:`Generate` to find the area with the most localizations."
+
+#: ../../user/examples/01_SPT.rst:195
+msgid "Fenêtre du HR Viewer avec la liste des calques, la carte de densité et les commandes 2D, Localization, Count et Generate."
+msgstr "HR Viewer window with the layer list, the density map, and the 2D, Localization, Count, and Generate controls."
+
+#: ../../user/examples/01_SPT.rst:201
+msgid "Vue d’ensemble du HR Viewer après génération de la carte de densité, avant de tracer la ROI."
+msgstr "HR Viewer after generating the density map, before drawing the ROI"
+
+#: ../../user/examples/01_SPT.rst:203
+msgid "Une forme se dessine au centre. Le panneau :guilabel:`Information` indique qu’une bille a été suivie. Les options :guilabel:`Drift Correction` et :guilabel:`Remove Beads` sont cochées. Décochez-les, puis cliquez sur :guilabel:`Generate`. Le trait oblique vers le bas à gauche montre le déplacement de la bille au cours de l’acquisition. Affichez le calque :guilabel:`Beads` pour vérifier que ses points se superposent au trait. C’est cette bille qui sert de référence pour la correction."
+msgstr "A shape emerges in the center. The :guilabel:`Information` panel shows that one bead was tracked. :guilabel:`Drift Correction` and :guilabel:`Remove Beads` are checked. Uncheck both, then click :guilabel:`Generate`. The line slanting down to the left shows how the bead moved during acquisition. Show the :guilabel:`Beads` layer to check that its points overlap the line. This bead is the reference for drift correction."
+
+#: ../../user/examples/01_SPT.rst:208
+msgid "HR Viewer en mode Count avec un zoom sur la forme centrale et les positions de la bille en orange le long du trait oblique."
+msgstr "HR Viewer in Count mode, zoomed in on the central shape and the orange bead positions along the diagonal line."
+
+#: ../../user/examples/01_SPT.rst:214
+msgid "Positions de la bille fiduciaire sans correction de dérive"
+msgstr "Fiducial bead positions without drift correction"
+
+#: ../../user/examples/01_SPT.rst:216
+msgid "Dans Napari, sélectionnez le calque :guilabel:`ROI Filter` et dessinez un rectangle autour de la forme centrale. Incluez la bille et tout son déplacement pour pouvoir l’extraire à nouveau avec le filtre de ROI actif. Dans :guilabel:`Filtering`, activez :guilabel:`ROI`. La correction à partir d’une bille située hors de la ROI est prévue."
+msgstr "In Napari, select the :guilabel:`ROI Filter` layer and draw a rectangle around the central shape. Include the bead and its entire path so it can be extracted again with the ROI filter enabled. In :guilabel:`Filtering`, enable :guilabel:`ROI`. Support for drift correction using a bead outside the ROI is planned."
+
+#: ../../user/examples/01_SPT.rst:220
+msgid "Le calque :guilabel:`ROI Filter` est synchronisé entre le HR Viewer et la fenêtre principale de PALM Tracer. Si vous dessinez ou modifiez le rectangle dans l’une des deux fenêtres, l’autre se met à jour automatiquement."
+msgstr "The :guilabel:`ROI Filter` layer is synchronized between the HR Viewer and the main PALM Tracer window. When you draw or edit the rectangle in either window, the other updates automatically."
+
+#: ../../user/examples/01_SPT.rst:225
+msgid "Par défaut, seuls les tableaux non filtrés sont enregistrés. Cochez :guilabel:`Save filtered` pour exporter aussi les tableaux filtrés en CSV, par exemple pour réanalyser la sélection dans un autre outil."
+msgstr "By default, the software saves the unfiltered tables only. Check :guilabel:`Save filtered` to export the filtered tables as CSV files, for example to reanalyze the selection in another tool."
+
+#: ../../user/examples/01_SPT.rst:228
+msgid "Rectangle de filtrage entourant les détections centrales et le déplacement de la bille."
+msgstr "Filtering rectangle around the central detections and the bead path."
+
+#: ../../user/examples/01_SPT.rst:234
+msgid "ROI dessinée dans le HR Viewer sur la carte des localisations filtrées"
+msgstr "ROI drawn on the map of filtered localizations in the HR Viewer"
+
+#: ../../user/examples/01_SPT.rst:236
+msgid "Même rectangle de filtrage affiché dans la fenêtre principale de PALM Tracer."
+msgstr "The same filtering rectangle in the main PALM Tracer window."
+
+#: ../../user/examples/01_SPT.rst:242
+msgid "Même ROI dans la fenêtre principale de PALM Tracer"
+msgstr "The same ROI in the main PALM Tracer window"
+
+#: ../../user/examples/01_SPT.rst:245
+msgid "Suivre les particules et reconnecter les trajectoires"
+msgstr "Track particles and reconnect tracks"
+
+#: ../../user/examples/01_SPT.rst:247
+msgid "Gardez les filtres de localisation et de ROI actifs. Dans :guilabel:`Processing`, conservez les réglages de :guilabel:`Beads Extraction` et activez les deux étapes suivantes."
+msgstr "Keep the localization and ROI filters enabled. In :guilabel:`Processing`, keep the :guilabel:`Beads Extraction` settings and enable the next two steps."
+
+#: ../../user/examples/01_SPT.rst:250
+msgid ":guilabel:`Tracking`. Réglez :guilabel:`Max Distance` sur **2,25 pixels** entre deux plans."
+msgstr ":guilabel:`Tracking`. Set :guilabel:`Max Distance` to **2.25 pixels** between frames."
+
+#: ../../user/examples/01_SPT.rst:251
+msgid ":guilabel:`Blinking Reconnection`. Choisissez :guilabel:`Diffuse` et réglez :guilabel:`Max Duration (plane)` sur **2**. Les deux champs :guilabel:`Max Distance` sont synchronisés. La reconnexion reprend automatiquement la distance du suivi."
+msgstr ":guilabel:`Blinking Reconnection`. Select :guilabel:`Diffuse` and set :guilabel:`Max Duration (plane)` to **2**. The two :guilabel:`Max Distance` fields are synchronized. Reconnection automatically uses the tracking distance."
+
+#: ../../user/examples/01_SPT.rst:254
+msgid "Réglages d'extraction de bille, de suivi et de reconnexion."
+msgstr "Bead extraction, tracking, and reconnection settings."
+
+#: ../../user/examples/01_SPT.rst:260
+msgid "Réglages avant de relancer le traitement"
+msgstr "Settings before rerunning processing"
+
+#: ../../user/examples/01_SPT.rst:262
+msgid "Cliquez sur :guilabel:`Start Processing`. Avec la ROI illustrée, **5 200 localisations** sont conservées et PALM Tracer suit **une bille sur les 232 plans**. Dans :guilabel:`Information`, le nombre de trajectoires passe de **1 321** à **1 224**. La reconnexion relie des segments séparés par une brève disparition du signal. Survolez une valeur pour voir la proportion d’éléments écartés par les filtres. :guilabel:`Open results folder` ouvre le dossier des CSV, du journal et des paramètres."
+msgstr "Click :guilabel:`Start Processing`. With the ROI shown here, PALM Tracer keeps **5,200 localizations** and tracks **one bead across all 232 frames**. In :guilabel:`Information`, the track count drops from **1,321** to **1,224**. Reconnection joins segments separated by a brief loss of signal. Hover over a value to see the proportion removed by filtering. Click :guilabel:`Open results folder` to find the CSV files, log, and settings."
+
+#: ../../user/examples/01_SPT.rst:269
+msgid "Compteurs des localisations, de la bille et des trajectoires après le traitement."
+msgstr "Localization, bead, and track counters after processing."
+
+#: ../../user/examples/01_SPT.rst:275
+msgid "Compteurs du traitement avec la ROI"
+msgstr "Processing counters with the ROI"
+
+#: ../../user/examples/01_SPT.rst:278
+msgid "Comparer la dérive et filtrer les trajectoires"
+msgstr "Compare drift correction and filter tracks"
+
+#: ../../user/examples/01_SPT.rst:280
+msgid "Dans le :ref:`HR Viewer <viewer_hr_page>`, choisissez :guilabel:`2D`, :guilabel:`Tracks` et :guilabel:`Track ID`. Réglez :guilabel:`Upscaling ratio` sur **8** et choisissez :guilabel:`Max` dans :guilabel:`Intensity mode`. Décochez :guilabel:`Auto Crop` pour garder le même cadrage. Gardez :guilabel:`Remove Beads` coché et masquez le calque :guilabel:`Beads`. Cliquez sur :guilabel:`Generate` avec et sans :guilabel:`Drift Correction`. Faites glisser la poignée pour comparer les deux rendus. Après correction, les arcs des troncs se raccordent mieux à leurs bords."
+msgstr "In the :ref:`HR Viewer <viewer_hr_page>`, select :guilabel:`2D`, :guilabel:`Tracks`, and :guilabel:`Track ID`. Set :guilabel:`Upscaling ratio` to **8** and choose :guilabel:`Max` in :guilabel:`Intensity mode`. Uncheck :guilabel:`Auto Crop` to keep the same field of view. Leave :guilabel:`Remove Beads` checked and hide the :guilabel:`Beads` layer. Click :guilabel:`Generate` with and without :guilabel:`Drift Correction`. Drag the handle to compare the two renders. After correction, the curved lines on the trunks line up more closely with their edges."
+
+#: ../../user/examples/01_SPT.rst:292
+msgid "Trajectoires colorées par identifiant avant correction de dérive."
+msgstr "Tracks colored by ID before drift correction."
+
+#: ../../user/examples/01_SPT.rst:297
+msgid "Sans correction de dérive"
+msgstr "Without drift correction"
+
+#: ../../user/examples/01_SPT.rst:299
+msgid "Mêmes trajectoires après correction de dérive."
+msgstr "The same tracks after drift correction."
+
+#: ../../user/examples/01_SPT.rst:304
+msgid "Avec correction de dérive"
+msgstr "With drift correction"
+
+#: ../../user/examples/01_SPT.rst:306
+msgid "Gardez :guilabel:`Drift Correction` active. Dans :guilabel:`Filters`, cochez :guilabel:`Length` et fixez la borne minimale à **6**. Cliquez sur la flèche à droite pour placer la borne supérieure au nombre de plans de la pile, puis cliquez sur :guilabel:`Update`. Le filtre mesure la longueur de chaque trajectoire en nombre de plans, du premier au dernier inclus. Comparez les rendus avant et après filtrage."
+msgstr "Keep :guilabel:`Drift Correction` enabled. In :guilabel:`Filters`, check :guilabel:`Length` and set the lower limit to **6**. Click the arrow on the right to set the upper limit to the number of frames in the stack, then click :guilabel:`Update`. The filter measures track length as the number of frames from the first to the last, inclusive. Compare the renders before and after filtering."
+
+#: ../../user/examples/01_SPT.rst:310
+msgid "HR Viewer réglé sur Track ID, Max et un agrandissement de 8, avec correction de dérive et filtre Length de 6 à 232 plans."
+msgstr ""
+
+#: ../../user/examples/01_SPT.rst:316
+msgid "Filtre de longueur avec la correction de dérive active"
+msgstr "Length filter with drift correction enabled"
+
+#: ../../user/examples/01_SPT.rst:324
+msgid "Trajectoires corrigées, y compris les suivis courts dispersés dans le champ."
+msgstr "Drift-corrected tracks, including short tracks scattered across the field."
+
+#: ../../user/examples/01_SPT.rst:329
+msgid "Avant le filtre de longueur"
+msgstr "Before length filtering"
+
+#: ../../user/examples/01_SPT.rst:331
+msgid "Trajectoires corrigées après suppression des suivis courts, laissant apparaître les palmiers."
+msgstr "Drift-corrected tracks after short tracks are removed, revealing the palm trees."
+
+#: ../../user/examples/01_SPT.rst:336
+msgid "Après le filtre de longueur"
+msgstr "After length filtering"
+
+#: ../../user/examples/01_SPT.rst:339
+msgid "Repérer deux populations de trajectoires"
+msgstr "Identify two track populations"
+
+#: ../../user/examples/01_SPT.rst:341
+msgid "Dans le :ref:`Graph Viewer <viewer_graph_page>`, choisissez :guilabel:`Histogram`, :guilabel:`Tracks` et :guilabel:`Length`. Décochez :guilabel:`Apply Limits` pour voir toute la distribution. Deux groupes se détachent, l’un entre **38 et 47 plans**, l’autre entre **88 et 100 plans**. Le point isolé à **232 plans** correspond à la bille repérée dans le HR Viewer. Il confirme qu’elle a été suivie du premier au dernier plan. L’histogramme mesure la durée du premier au dernier plan inclus, même si le signal s’interrompt."
+msgstr "In the :ref:`Graph Viewer <viewer_graph_page>`, select :guilabel:`Histogram`, :guilabel:`Tracks`, and :guilabel:`Length`. Uncheck :guilabel:`Apply Limits` to see the full distribution. Two groups stand out, one between **38 and 47 frames** and the other between **88 and 100 frames**. The isolated point at **232 frames** corresponds to the bead seen in the HR Viewer. It confirms the bead was tracked from the first to the last frame. The histogram measures duration from the first to the last frame, including frames where the signal is missing."
+
+#: ../../user/examples/01_SPT.rst:347
+msgid "Histogramme des durées avec deux groupes autour de 40 et de 95 plans et une bille isolée à 232 plans."
+msgstr "Track-duration histogram with two groups around 40 and 95 frames and an isolated bead at 232 frames."
+
+#: ../../user/examples/01_SPT.rst:353
+msgid "Deux groupes de durées et, à droite, la bille fiduciaire suivie sur les 232 plans."
+msgstr "Two duration groups, with the fiducial bead tracked across all 232 frames on the right."
+
+#: ../../user/examples/01_SPT.rst:355
+msgid "Pour situer les deux populations, retournez dans le HR Viewer. Choisissez :guilabel:`Track Duration`, puis cliquez sur :guilabel:`Generate`. Les trajectoires courtes dessinent les troncs. Les plus longues suivent les feuilles."
+msgstr "To see where the two populations are located, return to the HR Viewer. Choose :guilabel:`Track Duration`, then click :guilabel:`Generate`. Short tracks outline the trunks. Longer tracks follow the leaves."
+
+#: ../../user/examples/01_SPT.rst:358
+msgid "Deux palmiers avec les trajectoires des troncs en vert et celles des feuilles en orange."
+msgstr "Two palm trees with trunk tracks in green and leaf tracks in orange."
+
+#: ../../user/examples/01_SPT.rst:364
+msgid "Trajectoires colorées par durée, en vert sur les troncs et en orange sur les feuilles"
+msgstr "Tracks colored by duration, with trunks in green and leaves in orange"
+
+#: ../../user/examples/01_SPT.rst:367
+msgid "Version scriptée"
+msgstr "Scripted workflow"
+
+#: ../../user/examples/01_SPT.rst:369
+msgid ":download:`Télécharger le script Python <../../_static/scripts/spt_example.py>`. Placez le script et le TIFF dans le même dossier. Ouvrez un terminal dans ce dossier et lancez la commande ci-dessous. Le script applique une ROI prédéfinie et enregistre les deux rendus et les CSV dans le dossier de résultats PALM Tracer."
+msgstr ":download:`Download the Python script <../../_static/scripts/spt_example.py>`. Put the script and the TIFF in the same folder. Open a terminal in that folder and run the command below. The script applies a predefined ROI and saves both renders and the CSV files in the PALM Tracer results folder."
+
+#: ../../user/examples/01_SPT.rst
+msgid "Voir le code Python"
+msgstr "View Python code"

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="212.769" viewBox="0 0 300 212.769" role="img" aria-labelledby="title">
+  <title id="title">Processing — Beads Extraction, Tracking, Blinking Reconnection</title>
+  <defs>
+    <path id="checkmark" d="m6 13 5 5 10-10" fill="none" stroke="#f0f1f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="chevron" d="m0 0h19l-9.5 12z" fill="#929ba3"/>
+  </defs>
+  <rect width="300" height="212.769" fill="#23242b"/>
+  <g transform="translate(4.61538462 4.61538462) scale(0.538461538)">
+  <g font-family="Segoe UI Semilight, Segoe UI, sans-serif" font-weight="350" font-size="19.5" fill="#f0f1f2">
+    <g transform="translate(0 -26)">
+    <rect x="27" y="36" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="27" y="36"/>
+    <text x="74" y="58" fill="#f0f1f2" font-weight="600">Beads Extraction</text>
+    <rect x="27" y="122" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="27" y="122"/>
+    <text x="74" y="144" fill="#f0f1f2" font-weight="600">Tracking</text>
+    <rect x="27" y="208" width="27" height="27" rx="3" fill="#445db9"/>
+    <use href="#checkmark" x="27" y="208"/>
+    <text x="74" y="230" fill="#f0f1f2" font-weight="600">Blinking Reconnection</text>
+    <rect x="27" y="366" width="27" height="27" rx="3" fill="#424a54"/>
+    <text x="74" y="388" fill="#f0f1f2" font-weight="600">Track Analysis</text>
+    <text x="40" y="96" fill="#f0f1f2">Max Distance</text>
+    <rect x="173" y="72" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="255.0" y="96" fill="#f0f1f2" text-anchor="middle">0.50</text>
+    <text x="188" y="95" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="322" y="95" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="40" y="182" fill="#f0f1f2">Max Distance</text>
+    <rect x="173" y="158" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="255.0" y="182" fill="#f0f1f2" text-anchor="middle">2.25</text>
+    <text x="188" y="181" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="322" y="181" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="40" y="314" fill="#f0f1f2">Max Duration (plane)</text>
+    <rect x="239" y="290" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="321.0" y="314" fill="#f0f1f2" text-anchor="middle">2</text>
+    <text x="254" y="313" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="388" y="313" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="40" y="353" fill="#f0f1f2">Max Distance</text>
+    <rect x="239" y="329" width="164" height="34" rx="3" fill="#424a54"/>
+    <text x="321.0" y="353" fill="#f0f1f2" text-anchor="middle">2.25</text>
+    <text x="254" y="352" fill="#a0a9b3" text-anchor="middle" font-weight="600">−</text>
+    <text x="388" y="352" fill="#a0a9b3" text-anchor="middle" font-weight="600">+</text>
+    <text x="40" y="273" fill="#f0f1f2">Mode</text>
+    <rect x="239" y="247" width="147" height="38" rx="3" fill="#424a54"/>
+    <text x="250" y="273" fill="#f0f1f2">Diffuse</text>
+    <use href="#chevron" x="357" y="261"/>
+    </g>
+  </g>
+  </g>
+</svg>
