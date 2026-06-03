@@ -110,7 +110,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 			- Zone droite :
 				- QWebEngineView hébergeant la figure Plotly (ou fallback texte si indisponible).
 		"""
-
+		self._pt.settings.clean_ui(self.UI_NAME)
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
@@ -217,6 +217,11 @@ class GraphViewerWidget(BasePlotlyWidget):
 
 	##################################################
 	def closeEvent(self, event):
+		"""
+		Nettoyage de l'UI des paramètres lors de la fermeture de la fenêtre.
+
+		:param event:
+		"""
 		try: self._pt.settings.clean_ui(self.UI_NAME)
 		finally: super().closeEvent(event)
 
