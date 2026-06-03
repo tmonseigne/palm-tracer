@@ -64,7 +64,7 @@ msgid "Type renvoyé"
 msgstr "Return type"
 
 #: of palm_tracer.Processing.Parsing.log10_dataframe:1
-msgid "Applique un log en base 10 sur certaines colonnes du dataframe (remplace par Nan les valeurs inférieures ou égales à 0)."
+msgid "Applique un log en base 10 sur certaines colonnes du DataFrame (remplace par Nan les valeurs inférieures ou égales à 0)."
 msgstr "Applies a base-10 logarithm to certain columns of the DataFrame (replaces values less than or equal to 0 with NaN)."
 
 #: of palm_tracer.Processing.Parsing.log10_dataframe:3
@@ -72,7 +72,7 @@ msgid "Dataframe à modifier."
 msgstr "DataFrame to be modified."
 
 #: of palm_tracer.Processing.Parsing.log10_dataframe:5
-msgid "Dataframe avec les colonnes ayant été modifiées."
+msgid "DataFrame avec les colonnes ayant été modifiées."
 msgstr "A new DataFrame with the columns rearranged."
 
 #: of palm_tracer.Processing.Parsing.degrees_to_radians:1
@@ -252,15 +252,3 @@ msgstr "Fitting mode (if necessary, for tracks calculations)."
 #: of palm_tracer.Processing.Parsing.parse_result:15
 msgid ":class:`DataFrame <pandas.DataFrame>` parsé."
 msgstr "Parsed :class:`DataFrame <pandas.DataFrame>`."
-
-#: of palm_tracer.Processing.Parsing.parse_localization_for_tracking:1
-msgid "Parsing du résultat de la localisation pour le suivi au sein de la DLL."
-msgstr "Parsing the localization result for tracking within the DLL."
-
-#: of palm_tracer.Processing.Parsing.parse_localization_for_tracking:3
-msgid "Donnée en entrée récupérées depuis la localisation."
-msgstr "Input data retrieved from the localization."
-
-#: of palm_tracer.Processing.Parsing.parse_localization_for_tracking:4
-msgid ":class:`ndarray <numpy.ndarray>` transformé pour le suivi."
-msgstr ":class:`ndarray <numpy.ndarray>` transformed for tracking."
