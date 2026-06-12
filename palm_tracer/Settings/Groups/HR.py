@@ -101,9 +101,11 @@ class HR(BaseSettingGroup):
 			s.active_item(1, False)  # .					Désactive les trajectoires.
 			s.value = 0
 			if self._settings["Dimension"].value == 1:  # .	--- Z Stack ---
+				self._settings["3D"]["Z Step"].show()
 				self._settings["3D"]["Axis"].hide()
 				self._settings["3D"]["Frames"].hide()
 			else:  # .										--- 3D Rotation ---
+				self._settings["3D"]["Z Step"].hide()
 				self._settings["3D"]["Axis"].show()
 				self._settings["3D"]["Frames"].show()
 
