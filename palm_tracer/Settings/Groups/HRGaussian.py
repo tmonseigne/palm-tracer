@@ -1,7 +1,5 @@
-"""
-Fichier contenant la classe :class:`HRGaussian` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de visualisation haute résolution gaussienne nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres du rendu gaussien haute résolution."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,11 +30,12 @@ class HRGaussian(BaseSettingGroup):
 	setting_list = {"Intensity":       [SpinInt, ["Intensity", "Integrated intensity of the Gaussian curve if 'Fixed Intensity' is selected; otherwise, "
 															   "the ratio by which the value selected in the source will be divided.", 100, [1, 100000], 10]],
 					"Fixed Intensity": [CheckBox, ["Fixed Intensity", "Ensures that each point has the same intensity."]],
-					"Shape":           [Combo, ["Source", "Defines the shape of the Gaussian distribution (Isotropic, Anisotropic, or Fixed Size, "
+					"Shape":           [Combo, ["Shape", "Defines the shape of the Gaussian distribution (Isotropic, Anisotropic, or Fixed Size, "
 														 "so that each point has the same isotropic shape).", 0, ["Fixed Size", "Isotrope", "Anisotrope"]]],
 					"Size":            [SpinFloat, ["Size", "The standard deviation of the Gaussian distribution if \"Fixed Size\" is selected.",
 													1, [0, 50], 0.01, 3]],
-			}
+					}
+	"""Définition des paramètres du groupe et de leur configuration."""
 
 
 ##################################################
