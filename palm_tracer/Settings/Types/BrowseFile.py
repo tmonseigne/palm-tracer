@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`BrowseFile` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type recherche de fichier.
-"""
+"""Définit un paramètre de sélection de fichier."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -11,18 +10,18 @@ from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QStyle
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
-from palm_tracer.Settings.Types.BaseUI import BaseUI
+from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
 ##################################################
 @dataclass
 class BrowseFile(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type recherche de fichier.
+	Représente un paramètre de sélection de fichier.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
-	:param default: Valeur par défaut du paramètre.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
+	:param default: Chemin sélectionné par défaut.
 	"""
 
 	default: str = ""
@@ -34,7 +33,7 @@ class BrowseFile(BaseSettingType):
 	# region Accesseurs
 	# ==================================================
 	##################################################
-	def get_ui(self, name: str = "default") -> BaseUI:
+	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
 		box: QLineEdit = QLineEdit(self.value)
@@ -42,7 +41,7 @@ class BrowseFile(BaseSettingType):
 		browse_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon))
 		browse_button.clicked.connect(self.browse_file)  # Connexion du bouton à la méthode de sélection
 
-		ui = BaseUI(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box, browse_button])
+		ui = BaseUIType(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box, browse_button])
 		ui.set_tooltip(self.tooltip)  # .					Ajout du Tooltip
 
 		box.textChanged.connect(self.set_value_from_ui)  # .	Connecte le changement de valeur pour que les autres UI se mettent à jour
@@ -105,6 +104,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"
