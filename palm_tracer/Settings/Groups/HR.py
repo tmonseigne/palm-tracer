@@ -1,14 +1,12 @@
-"""
-Fichier contenant la classe :class:`HR` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de visualisation haute résolution nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres du rendu haute résolution."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import cast
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
-from palm_tracer.Settings.Groups.BaseUI import BaseUI
+from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
 from palm_tracer.Settings.Groups.HR3D import HR3D
 from palm_tracer.Settings.Groups.HRGaussian import HRGaussian
 from palm_tracer.Settings.Types import ButtonGroup, CheckBox, Combo, SpinInt
@@ -83,7 +81,7 @@ class HR(BaseSettingGroup):
 		self.toggle_type()
 
 	##################################################
-	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUI:
+	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		ui = super().get_ui(name, mode)
 		self.toggle_dimension()
 		self.toggle_type()
@@ -111,7 +109,7 @@ class HR(BaseSettingGroup):
 
 	##################################################
 	def toggle_type(self):
-		"""Adapte la liste des sources au type de reconstruction."""
+		"""Change la liste des sources pour les graphiques."""
 		src = cast(Combo, self._settings["Source"])
 
 		if self._settings["Type"].value == 0:
