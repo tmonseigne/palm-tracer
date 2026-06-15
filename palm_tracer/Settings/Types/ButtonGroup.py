@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`Button` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type bouton à cliquer.
-"""
+"""Définit un paramètre représenté par un groupe de boutons exclusifs."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -9,7 +8,7 @@ from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QButtonGroup
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
-from palm_tracer.Settings.Types.BaseUI import BaseUI
+from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Tools import Ui
 
 
@@ -17,10 +16,12 @@ from palm_tracer.Tools import Ui
 @dataclass
 class ButtonGroup(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type groupe de boutons.
+	Représente un choix exclusif effectué avec un groupe de boutons.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
+	:param default: Indice sélectionné par défaut.
+	:param _items: Libellés des choix proposés.
 	"""
 
 	default: int = 0
@@ -38,12 +39,12 @@ class ButtonGroup(BaseSettingType):
 	# region Accesseurs
 	# ==================================================
 	##################################################
-	def get_ui(self, name: str = "default") -> BaseUI:
+	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
 		h, self.group[name], buttons = Ui.make_exclusive_btn_group(self._items, 0)
 
-		ui = BaseUI(layout=h, boxes=list(buttons.values()))
+		ui = BaseUIType(layout=h, boxes=list(buttons.values()))
 		ui.set_tooltip(self.tooltip)  # .							  Ajout du Tooltip
 
 		self.group[name].button(self.value).setChecked(True)
@@ -101,6 +102,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"

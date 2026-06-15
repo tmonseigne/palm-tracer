@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`Combo` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type liste déroulante.
-"""
+"""Définit un paramètre de sélection dans une liste déroulante."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -10,19 +9,19 @@ from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QComboBox, QHBoxLayout, QLabel
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
-from palm_tracer.Settings.Types.BaseUI import BaseUI
+from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
 ##################################################
 @dataclass
 class Combo(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type liste déroulante.
+	Représente un choix effectué dans une liste déroulante.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
-	:param default: Valeurs par défaut du paramètre.
-	:param _items: Choix de la liste déroulante.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
+	:param default: Indice sélectionné par défaut.
+	:param _items: Libellés des choix proposés.
 	"""
 
 	default: int = 0
@@ -34,14 +33,14 @@ class Combo(BaseSettingType):
 	"""Choix de la liste déroulante (:class:`list[str]`)."""
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
-	def get_ui(self, name: str = "default") -> BaseUI:
+	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
 		box: QComboBox = QComboBox()
-		ui = BaseUI(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box])
+		ui = BaseUIType(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box])
 		ui.set_tooltip(self.tooltip)  # .						   Ajout du Tooltip
 
 		box.addItems(self._items)  # .							   Ajout des choix possibles.
@@ -97,11 +96,11 @@ class Combo(BaseSettingType):
 		self.value = 0
 
 	# ==================================================
-	# endregion Accesseurs
+	# endregion Getter/Setter
 	# ==================================================
 
 	# ==================================================
-	# region Sérialisation
+	# region Parsing
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
@@ -128,6 +127,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"

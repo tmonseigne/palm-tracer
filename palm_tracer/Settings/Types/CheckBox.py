@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`CheckBox` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type case à cocher.
-"""
+"""Définit un paramètre booléen représenté par une case à cocher."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -10,18 +9,18 @@ from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout, QLabel
 
 from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
-from palm_tracer.Settings.Types.BaseUI import BaseUI
+from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class CheckBox(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type case à cocher.
+	Représente un paramètre booléen avec une case à cocher.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
-	:param default: Valeur par défaut du paramètre.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
+	:param default: État sélectionné par défaut.
 	"""
 
 	default: bool = False
@@ -33,11 +32,11 @@ class CheckBox(BaseSettingType):
 	# region Accesseurs
 	# ==================================================
 	##################################################
-	def get_ui(self, name: str = "default") -> BaseUI:
+	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
 		box: QCheckBox = QCheckBox()
-		ui = BaseUI(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box])
+		ui = BaseUIType(layout=QHBoxLayout(), label=QLabel(self.label), boxes=[box])
 		ui.set_tooltip(self.tooltip)  # .			   Ajout du Tooltip
 
 		box.setChecked(self._value)
@@ -49,13 +48,13 @@ class CheckBox(BaseSettingType):
 		self._uis[name] = ui  # .					   Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> bool:
 		"""Valeur actuelle du paramètre (:class:`bool`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: bool):
 		"""Valeur actuelle du paramètre (:class:`bool`)."""
@@ -68,7 +67,7 @@ class CheckBox(BaseSettingType):
 		self.emit(value)
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
@@ -83,6 +82,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"
