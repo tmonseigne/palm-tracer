@@ -36,14 +36,17 @@ def _check_cols(data: pd.DataFrame, required: set[str]):
 ##################################################
 def _check_planes(data: pd.DataFrame) -> np.ndarray:
 	"""
-	Vérifie les plans disponibles dans le dataframe et leur continuité.
-	:param data: Dataframe à analyser.
+	Vérifie les plans disponibles dans le DataFrame et leur continuité.
+
+	:param data: DataFrame à analyser.
 	:return: Liste des plans triés.
 	"""
 	planes = np.array(sorted(pd.unique(data["Plane"])))
 	expected = np.arange(planes[0], planes[-1] + 1, dtype=planes.dtype)
-	if planes.size < 2: raise ValueError(f"We need at least 2 planes.")
-	if planes.size != expected.size or np.any(planes != expected): raise ValueError(f"The planes are not consecutive: {planes}.")
+	if planes.size < 2:
+		raise ValueError("We need at least 2 planes.")
+	if planes.size != expected.size or np.any(planes != expected):
+		raise ValueError(f"The planes are not consecutive: {planes}.")
 	return planes
 
 
@@ -62,9 +65,9 @@ def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, 
 	:param indices: Indices retournés par KDTree (forme (T, k) ou (T,) si k==1).
 	:param distances: Distances retournées par KDTree (même forme que ``ind``).
 	:param n_points: Nombre de points dans le plan courant (``tree.n``).
-	:returns: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
+	:return: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
 	"""
-	# Normalisation shape : (n, k)
+	# Normalisation de la forme : (n, k)
 	if indices.ndim == 1: indices, distances = indices[:, None], distances[:, None]
 
 	n, k = indices.shape
@@ -132,7 +135,8 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	:raises ValueError: Si des colonnes requises sont manquantes, ou si ``max_distance`` n'est pas strictement positif.
 	"""
 	# ----- Vérifications initiales -----
-	if max_distance <= 0: raise ValueError("max_distance must be strictly positive.")
+	if max_distance <= 0:
+		raise ValueError("max_distance must be strictly positive.")
 	if data.empty: return pd.DataFrame()
 
 	columns, types = FILES_COLUMNS["Beads"]["columns"], FILES_COLUMNS["Beads"]["types"]
@@ -152,6 +156,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	def _get_plane_infos(plane):
 		"""
 		Récupère rapidement les informations du plan.
+
 		:param plane: Plan à récupérer.
 		:return: DataFrame du plan, position et index des points du plan.
 		"""
@@ -168,7 +173,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	if not strict: max_distance = np.nextafter(np.float64(max_distance), np.inf)
 	for p in planes[1:]:
 		_, c_p, i_p = _get_plane_infos(p)
-		# if df_p.empty or not active_tracks: return pd.DataFrame()  # Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
+		# if df_p.empty or not active_tracks: return pd.DataFrame()  # .Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
 		tree = cKDTree(c_p)  # .										KDTree des points du plan actuel.
 		last = np.stack([t.last_pos for t in active_tracks], axis=0)  # Dernier point de chaque suivi (taille N_suivi).
 
@@ -207,7 +212,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 ##################################################
 def remove_beads(data: pd.DataFrame, beads: pd.DataFrame, decimals: int = 5) -> pd.DataFrame:
 	"""
-	Mets à jour data en lui enlevant les billes identifiées (matching exact sur Plane/X/Y/Z).
+	Met à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
 
 	:param data: Données de localisation (doit contenir Plane, X, Y, Z).
 	:param beads: Billes à retirer (doit contenir Plane, X, Y, Z).
@@ -336,8 +341,8 @@ def drift_correction(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = 
 	:param max_distance: Distance maximale autorisée entre deux plans (en unités des coordonnées) selon la norme L∞.
 	:param is_3d: Si ``True``, utilise (X,Y,Z). Sinon, utilise uniquement (X,Y).
 	:param strict: Si ``True``, la distance doit être strictement inférieure à la distance maximale (comportement par défaut).
-	:param k: Nombre de matchs maximum pour chaques points, permet de gérer les collisions de suivis (par défaut 4 maximum).
-	          Dans la réalité, avec des données et paramètres cohérents, il n'y aura qu'un seul match ou aucun pour chaques points.
+	:param k: Nombre maximal de correspondances autorisées pour chaque point. Permet de gérer les collisions de suivi (4 au maximum par défaut).
+	                  En pratique, avec des données et des paramètres cohérents, chaque point ne possède qu'une seule correspondance, voire aucune.
 
 	:returns: Les billes identifiées et un nouveau DataFrame ne contenant les données corrigées.
 	"""
@@ -373,7 +378,8 @@ def median_filter_centered(data: np.ndarray, size: int = 5) -> np.ndarray:
 	:return: Tableau filtré de type ``float64`` et de même forme que l'entrée.
 	:raises ValueError: Levée si ``size`` n'est pas un entier impair strictement positif.
 	"""
-	if size <= 0 or size % 2 == 0: raise ValueError(f"'size' doit être un entier impair strictement positif, mais vaut {size}.")
+	if size <= 0 or size % 2 == 0:
+		raise ValueError(f"'size' doit être un entier impair strictement positif, mais vaut {size}.")
 
 	is_1d = data.ndim == 1
 
