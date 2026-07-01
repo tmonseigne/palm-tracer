@@ -1,15 +1,5 @@
-"""
-Widget d'affichage 3D pour Napari permettant de charger un fichier CSV et de visualiser les points en 3D
-avec ajustements interactifs des échelles et de la taille des points.
+"""Fournit le widget Napari de visualisation 3D des localisations."""
 
-Ce widget ajoute dans le dock de Napari :
-	- un bouton de chargement de fichier CSV,
-	- trois champs pour contrôler les échelles en XY et Z et la taille des points,
-	- une option permettant d'exclure les points avec intensité nulle,
-	- un calque Napari Points mis à jour dynamiquement.
-
-Le CSV doit contenir les colonnes ``X``, ``Y``, ``Z`` et ``Integrated Intensity``.
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,19 +16,13 @@ from palm_tracer.Settings.Groups import Visualization3D
 
 class Viewer3DWidget(QWidget):
 	"""
-	Widget d'affichage 3D pour un viewer Napari.
+	Affiche les localisations tridimensionnelles dans un calque Napari.
 
-	Ce widget permet :
-		- de charger un fichier CSV contenant des coordonnées 3D
-		- d'ajuster l'échelle XY et Z
-		- de modifier la taille des points
-		- d'activer ou non la suppression des points d'intensité nulle
-		- de créer ou mettre à jour un calque de type :class:`napari.layers.Points`.
+	Le widget charge un fichier CSV, règle les échelles XY et Z, ajuste la taille des points et peut exclure les localisations d'intensité nulle.
 
-	**Remarque** : peut être lancé directement avec la commande ``napari -w palm-tracer "Viewer 3D"``
+	:param viewer: Visionneuse Napari recevant le calque de points.
 
-	:param viewer: Instance du viewer Napari où sera ajouté le calque 3D.
-	:type viewer: :class:`napari.Viewer`
+	.. note:: Le widget peut être lancé avec la commande ``napari -w palm-tracer "Viewer 3D"``.
 	"""
 
 	##################################################
@@ -52,8 +36,9 @@ class Viewer3DWidget(QWidget):
 		:type viewer: :class:`napari.Viewer`
 		"""
 		super().__init__()
-		self.viewer = viewer
-		self.points_layer = None
+		self.viewer: napari.Viewer = viewer
+		self.layer = self.viewer.add_points(np.empty((0, 3), dtype=float), size=1, name="Points 3D", ndim=3)
+		self.layer.locked = True
 		self.data = pd.DataFrame()  # DataFrame d'origine
 		self.z_scale = 1.0
 		self._widget = QWidget()
@@ -92,11 +77,6 @@ class Viewer3DWidget(QWidget):
 			show_warning("The file must contain the columns X, Y, Z, and Integrated Intensity.")
 			return
 
-		# Supprimer le calque précédent s'il existe, (le nombre de points peu changer)
-		if self.points_layer is not None:
-			try: self.viewer.layers.remove(self.points_layer)
-			except Exception as e: show_warning(F"Error when deleting the old layer: {e}")
-			self.points_layer = None
 		self.update_layer()
 
 	##################################################
@@ -121,12 +101,9 @@ class Viewer3DWidget(QWidget):
 
 		if outliers: coords = coords[self.data["Integrated Intensity"] > 0]
 
-		# Ajout ou mise à jour du calque
-		if self.points_layer is None:
-			self.points_layer = self.viewer.add_points(coords, size=size, name="Points 3D", ndim=3)
-		else:
-			self.points_layer.data = coords
-			self.points_layer.size = size
+		# Mise à jour du calque
+		self.layer.data = coords
+		self.layer.size = size
 
 
 ##################################################
