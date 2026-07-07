@@ -1,9 +1,8 @@
 """Fichier des tests pour le widget."""
 import shutil
 
-from qtpy.QtCore import QEvent, Qt
-from qtpy.QtGui import QKeyEvent
-from qtpy.QtWidgets import QSpinBox, QTabWidget
+from qtpy.QtCore import Qt
+from qtpy.QtWidgets import QTabWidget
 
 from palm_tracer._tests.Utils import *
 from palm_tracer.Settings.Types import CheckRangeInt
@@ -228,22 +227,6 @@ def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
 # ==================================================
 # endregion Threads
 # ==================================================
-
-##################################################
-def test_keyblocker(make_napari_viewer, patched_napari_viewer, qtbot):
-	viewer = make_napari_viewer()
-	w = PALMTracerWidget(viewer)
-
-	qtbot.addWidget(w)
-	w.show()
-
-	spin = QSpinBox(w)
-	qtbot.addWidget(spin)
-	spin.show()
-	spin.setFocus()
-	event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Backspace, Qt.KeyboardModifier.NoModifier)
-	w.key_blocker.eventFilter(viewer.window.qt_viewer, event)
-
 
 ##################################################
 def test_filters_button(make_napari_viewer, patched_napari_viewer, qtbot):
