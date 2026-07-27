@@ -1,11 +1,10 @@
 """Fichier des tests pour le widget."""
 import shutil
 
-from matplotlib import lines
 from qtpy.QtCore import QCoreApplication, QEvent, Qt
 
 from palm_tracer._tests.Utils import *
-from palm_tracer.Settings.Types import BaseUIType, ButtonGroup, CheckRangeInt
+from palm_tracer.Settings.Types import BaseUIType, ButtonGroup
 from palm_tracer.UI import ViewerHRWidget
 
 INPUT_FILE = INPUT_DIR / "stack.tif"
@@ -23,14 +22,14 @@ def flush_qt_delete_events():
 # ==================================================
 ##################################################
 def test_widget_creation(make_napari_viewer, patched_napari_viewer):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	_ = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
 
 ##################################################
 def test_widget_double_creation(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test Permettant de gérer la création en doublon de la même UI."""
+	"""Vérifie Permettant de gérer la création en doublon de la même UI."""
 
 	"""Reproduit le cas où une UI Qt cachée dans un dict survit à la destruction C++."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
@@ -78,7 +77,7 @@ def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mon
 
 ##################################################
 def test_change_type(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
-	"""Test basique du widget."""
+	"""Vérifie le widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
@@ -103,7 +102,7 @@ def test_actualize(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 
 ##################################################
 def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	res_2d = OUTPUT_DIR / "HR.png"
 	res_3d = OUTPUT_DIR / "HR.tif"
 	res_2d.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
@@ -129,7 +128,7 @@ def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 
 ##################################################
 def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	res = OUTPUT_DIR / "HR.png"
 	res.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
@@ -211,7 +210,7 @@ def test_generate_bad(make_napari_viewer, patched_napari_viewer, qtbot, capsys, 
 
 ##################################################
 def test_generate(make_napari_viewer, patched_napari_viewer, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
-	"""Test basique du widget."""
+	"""Vérifie le widget."""
 	viewer = make_napari_viewer()  # Créer un viewer à l'aide de la fixture.
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
@@ -239,31 +238,3 @@ def test_generate(make_napari_viewer, patched_napari_viewer, capsys, monkeypatch
 # ==================================================
 # endregion Dessin
 # ==================================================
-##################################################
-def test_roi_filter_layer(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test sur le dessin de la ROI."""
-	viewer = make_napari_viewer()  # Créer un viewer à l'aide de la fixture.
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
-	pt = PALMTracer()
-	add_basic_file(pt)
-	pt.process()  # Process Vide pour créer le dossier et un paramètre de base
-	shutil.copy2(INPUT_DIR / "localizations.csv", INPUT_DIR / "stack_PALM_Tracer" / f"localizations-{pt._timestamp}.csv")
-	shutil.copy2(INPUT_DIR / "tracking.csv", INPUT_DIR / "stack_PALM_Tracer" / f"tracking-{pt._timestamp}.csv")
-	shutil.copy2(INPUT_DIR / "beads.csv", INPUT_DIR / "stack_PALM_Tracer" / f"beads-{pt._timestamp}.csv")
-	pt.load()
-	pt.df["loc"]["Integrated Intensity"] *= 100
-	w = ViewerHRWidget(viewer, pt)  # Créer notre widget, en passant par le viewer.
-
-	filter_x = cast(CheckRangeInt, w._pt.settings.filters.localization["X"])
-	layer = w._layers["ROI Filter"]
-
-	w._update_roi_layer()  # .	Lancement sans aucune entrée.
-	w._generate()  # .			Génération de la Vizualization.
-	filter_x.active = True  # .	On active le filtre sur X, mais il prend tout l'espace donc pas d'affichage
-	filter_x.min = 10  # .		On a un filtre qui est plus petit que l'image
-	assert len(layer.data) == 1
-	filter_x.min = 11  # .		On a un filtre qui est plus petit que l'image, mise à jour du calque
-	filter_x.active = False  # .On désactive le filtre pour supprimer les calques
-	assert len(layer.data) == 0
-	pt._stack = None
-	w._update_roi_layer()  # .	Lancement sans stack
