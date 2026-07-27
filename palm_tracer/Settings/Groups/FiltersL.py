@@ -1,7 +1,5 @@
-"""
-Fichier contenant la classe :class:`FiltersL` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de filtrage de l'ajustement gaussien nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres de filtrage des localisations."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -28,7 +26,7 @@ class FiltersL(BaseSettingGroup):
 		- **Theta** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
 		  Intervalle de Theta sélectionné (par défaut : `[-90, 90]`).
 		- **Z** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
-		  Intervalle de Z sélectionné (par défaut : `[-5, 5]`).
+		  Intervalle de Z sélectionné (par défaut : `[-2000, 2000]`).
 		- **MSE XY** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
 		  Intervalle de MSE XY sélectionné (par défaut : `[0.0, 1.0]`).
 		- **MSE Z** (:class:`CheckRangeFloat <palm_tracer.Settings.Types.CheckRangeFloat.CheckRangeFloat>`) :
@@ -38,8 +36,6 @@ class FiltersL(BaseSettingGroup):
 	label: str = "Localization"
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
-			"X":           [CheckRangeInt, ["X", "", [0, 100000], [0, 100000]]],
-			"Y":           [CheckRangeInt, ["Y", "", [0, 100000], [0, 100000]]],
 			"Z":           [CheckRangeInt, ["Z", "", [-2000, 2000], [-2000, 2000]]],
 			"Intensity":   [CheckRangeInt, ["Intensity", "", [0, 10000000], [0, 10000000]]],
 			"Sigma X":     [CheckRangeFloat, ["Sigma X", "", [0, 10], [0, 10]]],
@@ -49,10 +45,11 @@ class FiltersL(BaseSettingGroup):
 			"MSE XY":      [CheckRangeFloat, ["MSE XY", "", [0, 1], [0, 1]]],
 			"MSE Z":       [CheckRangeFloat, ["MSE Z", "", [0, 1], [0, 1]]]
 			}
+	"""Définition des paramètres du groupe et de leur configuration."""
 	mode: int = 1
 	"""Mode d'affichage du groupe dans l'interface."""
 
-	# --------------------------------------------------
+	##################################################
 	def deactivate_filters(self):
 		"""Désactive tous les filtres."""
 		for key in self.setting_list: self._settings[key].active = False
