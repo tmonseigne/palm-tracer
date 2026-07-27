@@ -19,9 +19,7 @@ from palm_tracer.Tools.Ui import print_warning
 ##################################################
 @dataclass
 class ROIManager:
-	"""
-	Classe permettant de gérer les ROI de filtrage des résultats.
-	"""
+	"""Classe permettant de gérer les ROI de filtrage des résultats."""
 	roi_selection: CheckInt
 	"""Paramètre qui sélectionne la zone d'intérêt active."""
 	hr_ratio: SpinInt
@@ -55,7 +53,7 @@ class ROIManager:
 		self.roi_selection.connect(self._on_roi_selection_changed)
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	@property
@@ -111,9 +109,9 @@ class ROIManager:
 	@rois.setter
 	def rois(self, rois: list[ROI]):
 		"""
-		Mets à jour la liste des zones d'intérêts
+		Met à jour la liste des zones d'intérêts.
 
-		:param rois: Liste à appliquer
+		:param rois: Liste à appliquer.
 		"""
 		intial_l = len(self._rois)
 		new_l = len(rois)
@@ -133,7 +131,8 @@ class ROIManager:
 	##################################################
 	def set_xy_roi(self, x_min: float, x_max: float, y_min: float, y_max: float, add: bool = True):
 		"""
-		Ajoute une zone d'intérêt type rectangle pou run filtre rapide sur X et Y (utile pour simplifier le filtre par ROI en script)
+		Ajoute une zone d'intérêt type rectangle pour un filtre rapide sur X et Y (utile pour simplifier le filtre par ROI en script).
+
 		:param x_min: Position minimale sur X.
 		:param x_max: Position maximale sur X.
 		:param y_min: Position minimale sur Y.
@@ -145,7 +144,7 @@ class ROIManager:
 		else: self.rois = [roi]
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -249,16 +248,15 @@ class ROIManager:
 	# endregion Synchronisation
 	# ==================================================
 
-
 	# ==================================================
-	# region IO
+	# region Entrées-sorties
 	# ==================================================
 	##################################################
 	def from_dict_list(self, rois: list[dict[str, Any]]):
 		"""
 		Importe une liste de dictionnaires de formes depuis un enregistrement json.
 
-		:param rois: Liste récupéré.
+		:param rois: Liste récupérée.
 		"""
 		res = []
 		for roi in rois: res.append(ROI(roi["type"], np.asarray(roi["data"], dtype=float)))
@@ -266,9 +264,7 @@ class ROIManager:
 
 	##################################################
 	def to_dict_list(self):
-		"""
-		 Exporte une liste de dictionnaires de formes pour le format json.
-		"""
+		"""Exporte une liste de dictionnaires de formes pour le format json."""
 		res = []
 		for roi in self.rois: res.append({"type": roi.type, "data": roi.data.tolist()})
 		return res
