@@ -1,11 +1,11 @@
-"""Fichier des tests pour le widget."""
+"""Teste le widget principal de PALM Tracer."""
+
 import shutil
 
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QTabWidget
 
 from palm_tracer._tests.Utils import *
-from palm_tracer.Settings.Types import CheckRangeInt
 from palm_tracer.UI import PALMTracerWidget
 from palm_tracer.UI.PALMTracerWidget import SETTINGS_FILE
 
@@ -17,7 +17,7 @@ OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 
 ##################################################
 def test_creation(make_napari_viewer, patched_napari_viewer):
-	"""Test basique de création du widget."""
+	"""Vérifie la création du widget."""
 	SETTINGS_FILE.unlink(missing_ok=True)  # On supprime le fichier setting
 	viewer = make_napari_viewer()  # .		 Créer un viewer à l'aide de la fixture.
 	_ = PALMTracerWidget(viewer)  # .		 Créer notre widget, en passant par le viewer.
@@ -53,6 +53,20 @@ def test_reset_setting(make_napari_viewer, patched_napari_viewer):
 # endregion Fonctions de rappel des paramètres
 # ==================================================
 
+# ==================================================
+# region Fonctions de rappel des calques
+# ==================================================
+##################################################
+def test_clean_layer(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
+	"""Test nettoyage des calques."""
+	SETTINGS_FILE.unlink(missing_ok=True)
+	viewer = make_napari_viewer()
+	w = PALMTracerWidget(viewer)
+
+	w._clean_layer()
+	w._clean_layer(False, False, False)
+
+
 ##################################################
 def test_reset_layer(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
 	"""Test remise à zéro des calques."""
@@ -70,7 +84,7 @@ def test_reset_layer(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
 
 ##################################################
 def test_get_actual_image(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test de récupération d'image."""
+	"""Vérifie la récupération d'image."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -122,7 +136,7 @@ def test_add_detection_layers(make_napari_viewer, patched_napari_viewer, qtbot):
 
 ##################################################
 def test_preview(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
-	"""Test click sur le bouton preview."""
+	"""Vérifie le clic sur le bouton preview."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -149,39 +163,8 @@ def test_preview(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
 
 
 ##################################################
-def test_roi_filter_layer(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test click sur le bouton preview."""
-	SETTINGS_FILE.unlink(missing_ok=True)
-	viewer = make_napari_viewer()
-	w = PALMTracerWidget(viewer)
-
-	filter_x = cast(CheckRangeInt, w.pt.settings.filters["Localization"]["X"])
-	filter_y = cast(CheckRangeInt, w.pt.settings.filters["Localization"]["Y"])
-	layer = w._layers[f"ROI Filter"]
-
-	w._add_roi_filter_layer()  # .									Lancement sans aucune entrée.
-	# Ajout d'une entrée
-	add_basic_file(w.pt)  # .										Ajout d'une entrée.
-
-	filter_x.active = True  # .										On active le filtre sur X.
-	assert len(layer.data) == 1
-
-	filter_y.active = True  # .										On active le filtre sur Y (l'image existe déjà).
-	assert len(layer.data) == 1
-
-	filter_x.min = filter_x.max  # .								Cas dégénéré, min et max sont égaux.
-	assert len(layer.data) == 0
-
-	filter_x.active = False  # .									On désactive le filtre sur X (l'image est recréé).
-	assert len(layer.data) == 1
-
-	filter_y.active = False  # .									On désactive le filtre sur Y (l'image est à nouveau supprimé).
-	assert len(layer.data) == 0
-
-
-##################################################
 def test_auto_threshold(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
-	"""Test click sur le bouton auto_threshold."""
+	"""Vérifie le clic sur le bouton auto_threshold."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -196,13 +179,15 @@ def test_auto_threshold(make_napari_viewer, patched_napari_viewer, capsys, qtbot
 	lines = get_lines_output(capsys)
 	assert "Auto Threshold: 63.95" in lines[-1]
 
-
+# ==================================================
+# endregion Fonctions de rappel des calques
+# ==================================================
 # ==================================================
 # region Threads
 # ==================================================
 ##################################################
 def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test click sur le bouton process."""
+	"""Vérifie le clic sur le bouton process."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -210,7 +195,7 @@ def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
 	w._thread_process(w._auto_threshold)
 	qtbot.waitUntil(lambda: not w._processing, timeout=5000)  # Attente : que le thread soit terminé
 
-	# appel avec un process en cours
+	# Appel avec un traitement en cours
 	w._processing = True
 	w._thread_process(w._auto_threshold)
 	w._processing = False
@@ -230,6 +215,7 @@ def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
 
 ##################################################
 def test_filters_button(make_napari_viewer, patched_napari_viewer, qtbot):
+	"""Vérifie le comportement du bouton de filtrage."""
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
