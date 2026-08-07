@@ -93,7 +93,7 @@ msgstr "List of frames to analyze (None for all frames; frames are contiguous by
 
 #: of palm_tracer.Processing.Palm.Palm.localization:9
 #: palm_tracer.Processing.Palm.Palm.tracking:6
-msgid "Liste des points détectés sous forme de dataframe contenant toutes les informations reçues de la DLL."
+msgid "Liste des points détectés sous forme de DataFrame contenant toutes les informations reçues de la DLL."
 msgstr "List of detected points as a dataframe containing all information received from the DLL."
 
 #: of palm_tracer.Processing.Palm.Palm.auto_threshold:1
@@ -138,7 +138,7 @@ msgstr "Pixel size in nanometers."
 
 #: of palm_tracer.Processing.Palm.Palm.blinking_reconnection:4
 #: palm_tracer.Processing.Palm.Palm.tracks_compute:3
-msgid "Liste des points déjà trackés sous forme de dataframe contenant toutes les informations reçues de la DLL."
+msgid "Liste des points déjà suivis sous forme de DataFrame contenant toutes les informations reçues de la DLL."
 msgstr "List of already tracked points in the form of a DataFrame containing all information received from the DLL."
 
 #: of palm_tracer.Processing.Palm.Palm.blinking_reconnection:5

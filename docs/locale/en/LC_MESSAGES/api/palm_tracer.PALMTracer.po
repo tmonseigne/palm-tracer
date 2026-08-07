@@ -27,7 +27,7 @@ msgid "Résultats des différents calculs."
 msgstr "Results of various calculations."
 
 #: of palm_tracer.PALMTracer.PALMTracer.KEYS_TO_FILE:1
-msgid "Alias entre les noms de fichiers et les clé dans le dictionnaire de dataframes."
+msgid "Alias entre les noms de fichiers et les clés dans le dictionnaire de dataframes."
 msgstr "Aliases between filenames and keys in the dataframe dictionary."
 
 #: of palm_tracer.PALMTracer.PALMTracer.localizations:1
