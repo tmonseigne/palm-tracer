@@ -1,4 +1,5 @@
-"""Configuration file for the Sphinx documentation builder."""
+"""Configure la génération de la documentation avec Sphinx."""
+
 from __future__ import annotations
 
 # -- Gestion des fichiers à ajouter ------------------------------------------
@@ -33,6 +34,7 @@ extensions = [
 		"sphinx.ext.todo",
 		"sphinx.ext.viewcode",
 		"sphinx.ext.graphviz",
+		"sphinx_copybutton",
 		"sphinxcontrib.jquery",
 		"sphinx_qt_documentation",
 		"sphinx_design",
@@ -138,6 +140,14 @@ def setup(app):
 	app.set_translator("html", ImageLinkHTMLTranslator)
 
 	def _inject_context(app_, pagename, templatename, context, doctree):
+		"""
+		Ajoute les informations de langue au contexte du gabarit.
+
+		:param app_: Application Sphinx.
+		:param pagename: Nom de la page générée.
+		:param context: Contexte transmis au gabarit.
+		:param doctree: Arbre documentaire de la page.
+		"""
 		cur = app_.config.language or default_language_code
 		context["default_language_code"] = default_language_code
 		context["current_language_code"] = cur
