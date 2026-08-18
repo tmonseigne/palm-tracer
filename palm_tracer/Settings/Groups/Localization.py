@@ -1,7 +1,5 @@
-"""
-Fichier contenant la classe :class:`Localisation` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de localisation nécessaires à la configuration de PALM Tracer.
-"""
+"""Définit le groupe de paramètres de localisation."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,7 +40,7 @@ class Localization(BaseSettingGroup):
 	"""Libellé du groupe affiché dans l'interface."""
 	setting_list = {
 			"Preview":        [CheckBox, ["Preview", "", False]],
-			"Threshold":      [SpinFloat, ["Threshold", "", 90.0, [10.0, 10000], 5.0, 2]],
+			"Threshold":      [SpinFloat, ["Threshold", "", 90.0, [1.0, 10000.0], 5.0, 2]],
 			"Auto Threshold": [Button, ["Auto Threshold", ""]],
 			"ROI Shape":      [Combo, ["ROI Shape", "", 0, ["Circle", "Square"]]],
 			"ROI Size":       [SpinInt, ["ROI Size", "", 7, [3, 50], 1]],
@@ -51,6 +49,7 @@ class Localization(BaseSettingGroup):
 			"Gaussian Fit":   [GaussianFit, []],
 			"Spline Fit":     [SplineFit, []]
 			}
+	"""Définition des paramètres du groupe et de leur configuration."""
 
 	##################################################
 	@property
@@ -105,7 +104,7 @@ class Localization(BaseSettingGroup):
 		s = self.settings
 		# No fit
 		if s["Fit"] == 0: return np.array([s["ROI Size"]], dtype=np.float64)
-		# Ajustement gaussien
+		# Gaussian Fit
 		if s["Fit"] == 1:
 			return np.array([s["ROI Size"], s["Gaussian Fit Sigma"], 2 * s["Gaussian Fit Sigma"],
 							 degrees_to_radians(s["Gaussian Fit Theta"])], dtype=np.float64)
