@@ -1,10 +1,5 @@
-"""
-Fichier contenant la classe :class:`Filters` dérivée de :class:`.BaseSettingGroup`,
-qui regroupe les paramètres de filtrage nécessaires à la configuration de PALM Tracer.
+"""Définit le groupe principal des paramètres de filtrage."""
 
-.. todo:: Vérifier l'ordre de grandeur et les valeurs par défaut des paramètres des filtres
-	      intensité c'est intensité intégré de la localisation donc potentiellement beaucouppppppp
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -76,6 +71,9 @@ class Filters(BaseSettingGroup):
 		ui.layout.addItem(QSpacerItem(0, 5, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed))
 
 		self.buttons[name] = {"reset": QPushButton("Reset"), "update": QPushButton("Update"), "save": QPushButton("Save")}
+		self.buttons[name]["reset"].setToolTip("Uncheck all filters and delete filtered data.")
+		self.buttons[name]["update"].setToolTip("Compute filtered data.")
+		self.buttons[name]["save"].setToolTip("Save filtered data in csv file.")
 		# Créer un layout horizontal pour les boutons
 		actions = QHBoxLayout()
 		Ui.init_layout(actions)
@@ -121,7 +119,8 @@ class Filters(BaseSettingGroup):
 	##################################################
 	def show_part(self, ui_name: str = "default", localization: bool = True, tracking: bool = True):
 		"""
-		Affiche/Cache les parties à filtrer
+		Affiche/Cache les parties à filtrer.
+
 		:param ui_name: Nom de l'interface à modifier.
 		:param localization: Partie Localization.
 		:param tracking: Partie Tracking.
