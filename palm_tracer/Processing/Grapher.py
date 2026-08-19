@@ -45,7 +45,7 @@ class Grapher:
 	##################################################
 	def histogram(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False,
 				  show_sigma: bool = False, kde: bool = False, gaussian: bool = False, poissonian: bool = False, exponential: bool = False,
-				  density: bool = True, cumulative: bool = False, bins: Optional[int] = None) -> go.Figure:
+				  density: bool = True, cumulative: bool = False, bins: int = 0) -> go.Figure:
 		"""
 		Trace un histogramme des données "façon" Seaborn avec Plotly et optionnellement une courbe kernel density estimation.
 
@@ -60,7 +60,7 @@ class Grapher:
 		:param poissonian: Si True, superpose la poissonnienne.
 		:param exponential: Si True, superpose l'exponentielle inverse.
 		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
-		:param bins: Nombre de bins explicite (sinon Sturges).
+		:param bins: Nombre de bins explicite (Sturges si 0 et avec des valeurs entières si négatif).
 		:param cumulative: Si True, affiche l'histogramme cumulé ainsi que les courbes KDE / gaussienne en version cumulée.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		"""
@@ -79,16 +79,21 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		x, limits, mu, sigma = self._get_range(x, limit)
 
-		# Récupération du nombre de bin
-		if bins is None: bins = self._get_bins_number(x)
+		# Récupération du nombre de classes
+		if bins == 0: bins = self._get_bins_number(x)
 		bin_width = (limits[1] - limits[0]) / max(int(bins), 1)
+		if bins < 0:
+			bin_width = 1
+			limits[0] -= 0.5
+			limits[1] += 0.5
 
 		# Histogramme
 		histnorm = "probability density" if density else None
-		fig.add_histogram(x=x, nbinsx=bins, histnorm=histnorm, cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
+		fig.add_histogram(x=x, xbins=dict(start=limits[0], end=limits[1], size=bin_width), histnorm=histnorm,
+						  cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if x.size > 1 and sigma > 0:
 			x_grid = np.linspace(limits[0], limits[1], MESH_SIZE)  # Grille régulière sur l'intervalle affiché
 
@@ -107,7 +112,7 @@ class Grapher:
 				fig.add_trace(go.Scatter(x=x_grid, y=y, mode="lines", line=dict(dash="dash", color=_SEABORN_DEEP[2]),
 										 name="Gaussian", hoverinfo="skip", hovertemplate=None))
 
-			# Poissonnienne
+			# Loi de Poisson
 			if poissonian and mu >= 0:
 				x_poisson = np.arange(max(0, int(np.floor(limits[0]))), int(np.ceil(limits[1])) + 1)
 				y_pdf = poisson.pmf(x_poisson, mu)
@@ -169,7 +174,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		_, limits, mu, sigma = self._get_range(y, limit)
 
-		# faire une courbe style "seaborn-like"
+		# Tracer une courbe de style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -300,7 +305,7 @@ class Grapher:
 		Si des données expérimentales sont fournies, elles sont superposées sous forme de points (sans interaction hover)
 		dans les modes ``"cross"`` et ``"slope"``.
 
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
@@ -372,7 +377,7 @@ class Grapher:
 
 	##################################################
 	@staticmethod
-	def _get_range(data: np.ndarray, limit) -> tuple[np.ndarray, list[float], float, float]:
+	def _get_range(data: np.ndarray, limit: bool) -> tuple[np.ndarray, list[float], float, float]:
 		"""
 		Calcule les limites du graphique avec la règle des 3 sigmas et ajuste le tableau si nécessaire.
 
@@ -384,9 +389,9 @@ class Grapher:
 		if limit and sigma > 0:
 			limits = [mu - 3 * sigma, mu + 3 * sigma]  # .											 Limites théoriques des données
 			data = data[(data >= limits[0]) & (data <= limits[1])]  # .								 Suppression des données au-delà des limites
-			limits = [max(limits[0], min(data)), min(limits[1], max(data))]  # On resserre les limites autour des datas
+			limits = [max(limits[0], float(np.min(data))), min(limits[1], float(np.max(data))), ]  # On resserre les limites autour des données
 		else:
-			limits = [min(data), max(data)]
+			limits = [float(np.min(data)), float(np.max(data))]
 		return data, limits, mu, sigma
 
 	##################################################
