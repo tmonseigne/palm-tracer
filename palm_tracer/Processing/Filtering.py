@@ -1,4 +1,5 @@
-"""Fonction de filtrages."""
+"""Fournit les filtres applicables aux localisations et aux trajectoires."""
+
 from __future__ import annotations
 
 from typing import cast
@@ -8,12 +9,18 @@ import pandas as pd
 
 from palm_tracer.Settings import ROIManager
 from palm_tracer.Settings.Groups import Filters
-from palm_tracer.Settings.Types import CheckRangeFloat, CheckRangeInt
+from palm_tracer.Settings.Types import CheckIntSelection, CheckRangeFloat, CheckRangeInt
 
 
 ##################################################
 class Filtering:
-	"""Classe de filtrages."""
+	"""
+	Applique les paramètres de filtrage aux localisations et aux trajectoires.
+
+	:param filters: Groupe des paramètres de filtrage.
+	:param rois: Gestionnaire des zones d'intérêt utilisées pour le filtrage spatial.
+	"""
+
 	filters: Filters
 	"""Paramètres de filtrage appliqués aux données."""
 	rois: ROIManager
@@ -21,6 +28,12 @@ class Filtering:
 
 	##################################################
 	def __init__(self, filters: Filters, rois: ROIManager) -> None:
+		"""
+		Initialise l'instance.
+
+		:param filters: Groupe des Paramètres de filtrage.
+		:param rois: Gestionnaire des zones d'intérêt utilisées pour le filtrage spatial.
+		"""
 		self.filters = filters
 		self.rois = rois
 
@@ -57,10 +70,21 @@ class Filtering:
 		:param datas: DataFrame à filtrer.
 		:return: :class:`DataFrame <pandas.DataFrame>` filtré.
 		"""
-		f = cast(CheckRangeInt, self.filters.tracking["Length"])
-		if datas.empty or not self.filters.active or not f.active: return datas
-		res = datas.copy()
-		limits = f.value
+		if datas.empty or not self.filters.active: return datas
+		track_filter = cast(CheckIntSelection, self.filters.tracking["Track"])
+		length_filter = cast(CheckRangeInt, self.filters.tracking["Length"])
+		if not track_filter.active and not length_filter.active: return datas  # Aucun filtre de base
+
+		# Filtre sur les identifiants de trajectoire
+		res = datas
+		if track_filter.active:
+			mask = np.zeros(len(res), dtype=bool)
+			for minimum, maximum in track_filter.ranges: mask |= res["Track"].between(minimum, maximum).to_numpy()
+			res = res[mask]
+
+		# Length Filter
+		if not length_filter.active: return res
+		limits = length_filter.value
 		counts = res.groupby("Track").size()  # .								  Comptage par trajectoire
 		keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
 		res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
@@ -78,11 +102,12 @@ class Filtering:
 		:param fit: DataFrame de calcul de l'ajustement.
 		:return: DataFrames filtrés.
 		"""
-		o_trc = tracks.copy()
+		o_trc = self.tracking(tracks)
 		o_msd = msd.copy()
 		o_ind = instant_d.copy()
 		o_fit = fit.copy()
-		if o_trc.empty or not self.filters.active: return o_trc, o_msd, o_ind, o_fit
+		if not self.filters.active: return o_trc, o_msd, o_ind, o_fit
+		if o_trc.empty: return o_trc, o_msd.iloc[0:0], o_ind.iloc[0:0], o_fit.iloc[0:0]
 
 		f = self.filters.tracking
 
@@ -92,14 +117,6 @@ class Filtering:
 			# Évite d'ajouter un ensemble vide qui annulerait l'intersection
 			if not df.empty and "Track" in df.columns: id_sets.append(set(df["Track"].unique().tolist()))
 		keep_ids = set.intersection(*id_sets)
-
-		# ----- Filtre Longueur -----
-		f_tmp = cast(CheckRangeInt, f["Length"])
-		if f_tmp.active:
-			limits_l = f_tmp.value
-			counts = o_trc.groupby("Track").size()
-			ok_len_ids = set(counts.index[(limits_l[0] <= counts) & (counts <= limits_l[1])].tolist())
-			keep_ids &= ok_len_ids  # intersection sur des sets d'IDs
 
 		# ----- Filtre sur Instant D -----
 		f_tmp = cast(CheckRangeInt, f["Instant D"])
@@ -118,8 +135,8 @@ class Filtering:
 				np.divide(n_out, n_valid, out=pct_out_np, where=n_valid > 0)
 				pct_out = pd.Series(pct_out_np * 100.0, index=o_ind.index)
 
-				# avec une troisieme valeur limit[2] qui serait le pourcentage de fail max autorisé
-				# Ou alors un nouveau setting type Instant D Failure Tolerance (%), je vais mettre 50% ici
+				# avec une troisième valeur limit[2] qui serait le pourcentage maximal d'échecs autorisé
+				# Ou alors un nouveau type de paramètre Instant D Failure Tolerance (%), je vais mettre 50% ici
 				ok_ids = set(map(int, np.unique(o_ind.loc[pct_out <= 50.0, "Track"].to_numpy())))
 				keep_ids &= ok_ids
 
