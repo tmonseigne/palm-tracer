@@ -1,4 +1,5 @@
-"""Fichier des tests pour l'ensemble des paramètres."""
+"""Teste l'organisation et la sérialisation des paramètres."""
+
 import copy
 from typing import List
 
@@ -24,7 +25,7 @@ def test_settings(qtbot, capsys):
 
 	print(settings)
 	lines = get_lines_output(capsys)
-	assert len(lines) == 121
+	assert len(lines) == 122
 
 
 ###################################################
