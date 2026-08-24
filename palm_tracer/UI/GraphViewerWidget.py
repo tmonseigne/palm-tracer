@@ -1,4 +1,5 @@
-"""Fournit le widget de visualisation interactive des données PALM avec Plotly.
+"""
+Fournit le widget de visualisation interactive des données PALM avec Plotly.
 
 .. todo:: Avertir l'utilisateur avant l'affichage de plus de dix millions de points et permettre de mémoriser son choix.
 """
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import cast
 
 from qtpy.QtCore import Qt, QTimer
-from qtpy.QtWidgets import QApplication, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, QWidget, QAbstractSpinBox
+from qtpy.QtWidgets import QAbstractSpinBox, QApplication, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, QWidget
 
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Groups import Graph
@@ -35,18 +36,15 @@ TIPS = {
 
 ##################################################
 class GraphViewerWidget(BasePlotlyWidget):
-	"""Widget de visualisation interactive (Plotly + QtWebEngine) pour PALMTracer.
+	"""
+	Affiche interactivement les graphiques associés aux données PALM.
 
-	Ce widget expose une UI compacte pour :
-		- afficher des graphes à partir de la pile TIFF (Stack) ou des CSV (Localization/Tracking),
-		- choisir la *famille* de données (Stack / Localization / Tracking) via 3 boutons exclusifs,
-		- sélectionner la *source* dans une ComboBox (ex. Intensité, Localizations Count, etc.),
-		- exporter la figure (HTML/PNG/PDF).
+	Le widget sélectionne une famille de données et une ou deux sources, délègue la construction des figures à :class:`~palm_tracer.Processing.Grapher.Grapher`
+	et permet leur export en HTML, PNG ou PDF.
 
-	Attributs :
-		- _pt (:class:`PALMTracer <palm_tracer.PALMTracer>`) : Référence vers l'instance principale de PALMTracer (aucune copie).
-		- _fig  (:class:`Optional[go.Figure]`) : Dernière figure Plotly produite (pour export/maj).
-		- _html  (:class:`Optional[str]`)  : Dernier HTML généré pour la figure (export .html).
+	:param palmtracer: Instance principale dont les données sont visualisées. La référence est conservée sans effectuer de copie.
+
+	.. note:: Si QtWebEngine n'est pas disponible, le widget utilise un affichage textuel de remplacement.
 	"""
 
 	UI_NAME: str = "Graph Viewer"
@@ -215,7 +213,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		"""
 		Nettoyage de l'UI des paramètres lors de la fermeture de la fenêtre.
 
-		:param event:
+		:param event: Événement de fermeture Qt.
 		"""
 		try: self._pt.settings.clean_ui(self.UI_NAME)
 		finally: super().closeEvent(event)
@@ -224,9 +222,8 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region PALMTracer Link
+	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _toggle_type(self, btn_id: int):

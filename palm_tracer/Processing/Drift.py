@@ -17,12 +17,19 @@ from palm_tracer.Processing.Parsing import apply_dataframe_type, FILES_COLUMNS
 ##################################################
 @dataclass
 class _ActiveTrack:
-	"""Structure interne de suivi actif d'une bille à travers les plans."""
+	"""
+	Conserve l'état temporaire du suivi d'une bille entre plusieurs plans.
+
+	:param track_id: Identifiant de la trajectoire en cours de construction.
+	:param ids: Identifiants successifs des localisations associées.
+	:param last_pos: Dernière position connue de la bille.
+	"""
+
 	track_id: int
 	"""Identifiant de la trajectoire active."""
 	ids: list[int]
 	"""Indices des localisations associées à la trajectoire."""
-	last_pos: np.ndarray  # shape (D,)
+	last_pos: np.ndarray
 	"""Dernière position connue de la trajectoire."""  # Forme : (D,)
 
 
@@ -37,8 +44,9 @@ def _check_cols(data: pd.DataFrame, required: set[str]):
 ##################################################
 def _check_planes(data: pd.DataFrame) -> np.ndarray:
 	"""
-	Vérifie les plans disponibles dans le dataframe et leur continuité.
-	:param data: Dataframe à analyser.
+	Vérifie les plans disponibles dans le DataFrame et leur continuité.
+
+	:param data: DataFrame à analyser.
 	:return: Liste des plans triés.
 	"""
 	planes = np.array(sorted(pd.unique(data["Plane"])))
@@ -156,6 +164,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	def _get_plane_infos(plane):
 		"""
 		Récupère rapidement les informations du plan.
+
 		:param plane: Plan à récupérer.
 		:return: DataFrame du plan, position et index des points du plan.
 		"""
@@ -211,7 +220,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 ##################################################
 def remove_beads(data: pd.DataFrame, beads: pd.DataFrame, decimals: int = 5) -> pd.DataFrame:
 	"""
-	Mets à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
+	Met à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
 
 	:param data: Données de localisation (doit contenir Plane, X, Y, Z).
 	:param beads: Billes à retirer (doit contenir Plane, X, Y, Z).
