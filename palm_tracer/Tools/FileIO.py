@@ -166,6 +166,12 @@ def _compact_value_arrays(text: str) -> str:
 	pattern = re.compile(r'\{\s*"value"\s*:\s*\[\s*([^\]]*?)\s*\]\s*\}', flags=re.MULTILINE | re.DOTALL)
 
 	def replacer(match: re.Match[str]) -> str:
+		"""
+		Compacte la valeur reconnue par l'expression régulière.
+
+		:param match: Correspondance produite par l'expression régulière.
+		:return: Fragment JSON compacté.
+		"""
 		content = match.group(1)
 		items = [item.strip() for item in content.split(",") if item.strip()]
 		return f'{{ "value": [{", ".join(items)}] }}'
@@ -179,6 +185,12 @@ def _compact_value_scalars(text: str) -> str:
 	pattern = re.compile(r'\{\s*"value"\s*:\s*(true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|"(?:\\.|[^"\\])*")\s*\}', flags=re.MULTILINE)
 
 	def replacer(match: re.Match[str]) -> str:
+		"""
+		Compacte la valeur reconnue par l'expression régulière.
+
+		:param match: Correspondance produite par l'expression régulière.
+		:return: Fragment JSON compacté.
+		"""
 		value = match.group(1)
 		return f'{{ "value": {value} }}'
 
@@ -249,9 +261,7 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	:param filename: Chemin du fichier TIF à ouvrir.
 	:return: Tableau 3D contenant les données TIF.
 
-	.. note::
-		Attention les données doivent rester telle quelle pour le transfert à la DLL.
-		Aucun cast en float ne doit être fait.
+	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
 	if not path.is_file():

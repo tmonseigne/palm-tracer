@@ -16,7 +16,7 @@ def sw() -> SignalWrapper:
 
 ##################################################
 def test_connect_and_emit_direct(sw: SignalWrapper):
-	"""Connexion d'un slot Python et émission immédiate."""
+	"""Vérifie la connexion d'un slot Python et émission immédiate."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
@@ -26,7 +26,7 @@ def test_connect_and_emit_direct(sw: SignalWrapper):
 
 ##################################################
 def test_disconnect(sw: SignalWrapper):
-	"""Connexion d'un slot Python et émission immédiate."""
+	"""Vérifie la connexion d'un slot Python et émission immédiate."""
 	received: List[Any] = []
 	received2: List[Any] = []
 	slot = lambda v: received.append(v)  # <– même objet pour connect & disconnect
@@ -50,10 +50,7 @@ def test_disconnect(sw: SignalWrapper):
 
 ##################################################
 def test_block_simple_coalescence_last_value(sw: SignalWrapper):
-	"""
-	Pendant un blocage, plusieurs emit() sont coalescés :
-	une seule émission à la sortie, avec la DERNIÈRE valeur.
-	"""
+	"""Vérifie que pendant un blocage, plusieurs emit() sont coalescés : une seule émission à la sortie, avec la DERNIÈRE valeur."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
@@ -68,12 +65,12 @@ def test_block_simple_coalescence_last_value(sw: SignalWrapper):
 
 ##################################################
 def test_block_without_emits_no_output(sw: SignalWrapper):
-	"""Si aucun emit() pendant le blocage : rien n'est émis à la sortie."""
+	"""Vérifie que si aucun emit() pendant le blocage : rien n'est émis à la sortie."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
 	with sw.blocked():
-		# pas d'emit
+		# Aucune émission
 		pass
 
 	assert received == []
@@ -81,7 +78,7 @@ def test_block_without_emits_no_output(sw: SignalWrapper):
 
 ##################################################
 def test_nested_blocks_emit_once_at_outer_exit(sw: SignalWrapper):
-	"""Blocages imbriqués : aucune émission avant le dernier __exit__."""
+	"""Vérifie que les blocages imbriqués : aucune émission avant le dernier __exit__."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
@@ -100,7 +97,7 @@ def test_nested_blocks_emit_once_at_outer_exit(sw: SignalWrapper):
 
 ##################################################
 def test_emit_default_none_coalesced(sw: SignalWrapper):
-	"""Appel emit() sans valeur (None par défaut) pendant blocage → émis ensuite."""
+	"""Vérifie qu'un appel emit() sans valeur (None par défaut) pendant blocage → émis ensuite."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
@@ -149,18 +146,14 @@ def test_block_without_emit(sw: SignalWrapper):
 
 ##################################################
 def test_blocked_returns_context_manager_instance(sw: SignalWrapper):
-	"""blocked() retourne bien un context manager du bon type (BlockCtx)."""
+	"""Vérifie que blocked() retourne bien un context manager du bon type (BlockCtx)."""
 	ctx = sw.blocked()
 	assert isinstance(ctx, SignalWrapper.BlockCtx)
 
 
 ##################################################
 def test_internal_block_begin_end_paths(sw: SignalWrapper):
-	"""
-	Couvre explicitement les chemins internes :
-	  - _block_end() appelé alors que le compteur est à 0 → early return
-	  - _block_begin() puis _block_end() sans pending → pas d'émission
-	"""
+	"""Vérifie le scénario ``internal_block_begin_end_paths``."""
 	received: List[Any] = []
 	sw.connect(lambda v: received.append(v))
 
