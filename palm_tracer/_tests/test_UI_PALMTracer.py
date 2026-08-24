@@ -17,7 +17,7 @@ OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 
 ##################################################
 def test_creation(make_napari_viewer, patched_napari_viewer):
-	"""Vérifie la création du widget."""
+	"""Test basique de création du widget."""
 	SETTINGS_FILE.unlink(missing_ok=True)  # On supprime le fichier setting
 	viewer = make_napari_viewer()  # .		 Créer un viewer à l'aide de la fixture.
 	_ = PALMTracerWidget(viewer)  # .		 Créer notre widget, en passant par le viewer.
@@ -84,7 +84,7 @@ def test_reset_layer(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
 
 ##################################################
 def test_get_actual_image(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Vérifie la récupération d'image."""
+	"""Test de récupération d'image."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -136,7 +136,7 @@ def test_add_detection_layers(make_napari_viewer, patched_napari_viewer, qtbot):
 
 ##################################################
 def test_preview(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
-	"""Vérifie le clic sur le bouton preview."""
+	"""Test click sur le bouton preview."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -164,7 +164,7 @@ def test_preview(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
 
 ##################################################
 def test_auto_threshold(make_napari_viewer, patched_napari_viewer, capsys, qtbot):
-	"""Vérifie le clic sur le bouton auto_threshold."""
+	"""Test click sur le bouton auto_threshold."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -187,7 +187,7 @@ def test_auto_threshold(make_napari_viewer, patched_napari_viewer, capsys, qtbot
 # ==================================================
 ##################################################
 def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Vérifie le clic sur le bouton process."""
+	"""Test click sur le bouton process."""
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()
 	w = PALMTracerWidget(viewer)
@@ -195,7 +195,7 @@ def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
 	w._thread_process(w._auto_threshold)
 	qtbot.waitUntil(lambda: not w._processing, timeout=5000)  # Attente : que le thread soit terminé
 
-	# Appel avec un traitement en cours
+	# appel avec un process en cours
 	w._processing = True
 	w._thread_process(w._auto_threshold)
 	w._processing = False
@@ -215,7 +215,6 @@ def test_thread_process(make_napari_viewer, patched_napari_viewer, qtbot):
 
 ##################################################
 def test_filters_button(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Vérifie le comportement du bouton de filtrage."""
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	SETTINGS_FILE.unlink(missing_ok=True)
 	viewer = make_napari_viewer()

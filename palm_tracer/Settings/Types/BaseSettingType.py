@@ -1,11 +1,5 @@
-"""
-Fichier contenant la classe :class:`BaseSettingType` et ses sous-classes pour la gestion des paramètres d'interface utilisateur.
+"""Définit la classe de base commune aux types de paramètres."""
 
-Ce module définit la classe abstraite :class:`BaseSettingType`,
-qui sert de base pour la création de différents types de paramètres dans une interface utilisateur Qt.
-Les sous-classes permettent de gérer des paramètres spécifiques tels que les entiers, les flottants et les listes déroulantes.
-Ces classes sont utilisées pour créer et configurer des widgets de paramètres dans une interface graphique.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -42,7 +36,7 @@ class BaseSettingType:
 	_signal: SignalWrapper = field(init=False, default_factory=lambda: SignalWrapper())
 	"""Signal permettant de communiquer avec l'interface."""
 	_uis: dict[str, BaseUIType] = field(init=False, default_factory=lambda: dict[str, BaseUIType]())
-	"""Dictionnaire des interfaces qui ont été créées pour ce paramètre."""
+	"""Dictionnaire des interfaces qui ont été créé pour ce paramètre."""
 
 	# ==================================================
 	# region Initialisation
@@ -61,13 +55,14 @@ class BaseSettingType:
 	# endregion Initialisation
 	# ==================================================
 
+
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		"""
-		Retourne une interface :class:`.BaseUIType`, existante ou la crée si nécessaire.
+		Retourne un objet :class:`.BaseUIType`, existant ou le créé si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:return: Interface du paramètre (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`).
@@ -101,8 +96,9 @@ class BaseSettingType:
 		self.value = value
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
+
 
 	# ==================================================
 	# region Hide and Seek

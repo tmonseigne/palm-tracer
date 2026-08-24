@@ -1,13 +1,6 @@
-"""
-Widget d'affichage Haute Résolution pour Napari permettant de charger un dossier de résultats et de visualiser les points.
+"""Fournit le widget Napari de visualisation haute résolution des résultats.
 
-Ce widget ajoute dans le dock de Napari :
-	- un bouton de chargement du dossier,
-	- trois champs pour contrôler les paramètres de visualisation Haute Résolution,
-	- un calque Napari Points/trajectoires mis à jour dynamiquement.
-	- Un bouton pour sauvegarder une image PNG résultat
-
-.. todo:: Warning si plus de 10 millions de points sur un affichage (avec option "se souvenir du choix").
+.. todo:: Avertir l'utilisateur avant l'affichage de plus de dix millions de points et permettre de mémoriser son choix.
 """
 
 from __future__ import annotations
@@ -203,15 +196,14 @@ class ViewerHRWidget(QWidget):
 	# endregion Initialisation
 	# ==================================================
 
+
 	# ==================================================
 	# region Liaison avec PALMTracer
 	# ==================================================
 	##################################################
 	def _check_beads(self):
-		"""
-		Affiche ou masque les élements liés aux billes si des données sont présentes ou non.
-		Uniquement dans cette interface, l'interface principale conserve toutes les options si les billes sont calculées en cours de route.
-		"""
+		"""Affiche ou masque les élements liés aux billes si des données sont présentes ou non.
+		 Uniquement dans cette interface, l'interface principale conserve toutes les options si les billes sont calculées en cours de route."""
 		s_list = ["Remove Beads", "Drift Correction", "Smooth Drift"]
 		if self._pt.beads.empty:
 			for s in s_list: self._hr_settings[s].get_ui(self.UI_NAME).hide()
@@ -246,7 +238,7 @@ class ViewerHRWidget(QWidget):
 
 	##################################################
 	def _screenshot(self):  # pragma: no cover — Accès au canvas
-		"""Créé une image PNG de l'aperçu de la visualisation actuelle (avec les réglages de color map, contraste)."""
+		"""Créé une image PNG de l'aperçu de la visualisation actuelle (avec les régalges de color map, contraste."""
 		if self._screenshot_filename:
 			self.viewer.screenshot(self._screenshot_filename, canvas_only=True)
 			show_info("Screenshot saved successfully.")
@@ -262,8 +254,9 @@ class ViewerHRWidget(QWidget):
 		else: self._filters.show_part(self.UI_NAME, localization=False, tracking=True)  # Tracking
 
 	# ==================================================
-	# endregion PALMTracer Link
+	# endregion Liaison avec PALMTracer
 	# ==================================================
+
 
 	# ==================================================
 	# region Drawing
@@ -328,7 +321,8 @@ def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 
 	- Ignore le viewer courant.
 	- Crée une nouvelle fenêtre Napari HR dédiée.
-	- Retourne un QWidget stub (caché) juste pour satisfaire l'API "widget plugin" de Napari.
+	- Retourne un QWidget stub (caché) juste pour satisfaire
+	  l'API "widget plugin" de Napari.
 	"""
 	# Crée la nouvelle fenêtre HR
 	create_viewerhr()

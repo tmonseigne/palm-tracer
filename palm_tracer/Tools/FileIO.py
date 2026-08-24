@@ -1,8 +1,5 @@
-"""
-Fichier de fonctions de manipulation de fichiers.
+"""Fournit les fonctions de lecture, d'écriture et de gestion des fichiers."""
 
-Ce module regroupe diverses fonctions pour la gestion et la manipulation de fichiers.
-"""
 from __future__ import annotations
 
 import ctypes
@@ -156,8 +153,9 @@ def load_dll(name: str) -> Optional[ctypes.CDLL]:
 
 
 # ==================================================
-# endregion File Management
+# endregion Gestion des fichiers
 # ==================================================
+
 
 # ==================================================
 # region Entrées-sorties JSON
@@ -248,10 +246,12 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIFF à ouvrir.
-	:return: Tableau 3D contenant les données TIFF.
+	:param filename: Chemin du fichier TIF à ouvrir.
+	:return: Tableau 3D contenant les données TIF.
 
-	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
+	.. note::
+		Attention les données doivent rester telle quelle pour le transfert à la DLL.
+		Aucun cast en float ne doit être fait.
 	"""
 	path = Path(filename)
 	if not path.is_file():
