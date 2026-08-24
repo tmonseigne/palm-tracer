@@ -12,7 +12,7 @@ import pytest
 from palm_tracer._tests.Utils import *
 from palm_tracer.PALMTracer import FILE_STATUS
 from palm_tracer.Processing import Parsing
-from palm_tracer.Settings.Types import CheckRangeInt, Combo
+from palm_tracer.Settings.Types import Combo
 from palm_tracer.Tools import FileIO
 
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
@@ -101,7 +101,7 @@ def add_fakeprocess(pt: PALMTracer, localisation: bool, tracking: bool):
 # ==================================================
 ##################################################
 def test_reset_result(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 
 	pt.df["loc"] = pd.DataFrame([1, 1])
 	pt.df["dft"] = pd.DataFrame([1, 2])
@@ -132,7 +132,7 @@ def test_reset_result(pt):
 # ==================================================
 ##################################################
 def test_getter_localization(pt):
-	"""Test pour le getter de la localisation."""
+	"""Vérifie le getter de la localisation."""
 	res = pt.localizations
 	assert res.empty, "Le Dataframe devrait être vide."
 	ref1 = pd.DataFrame([1, 2])
@@ -154,7 +154,7 @@ def test_getter_localization(pt):
 
 ##################################################
 def test_getter_beads(pt):
-	"""Test pour le getter de la localisation."""
+	"""Vérifie le getter de la localisation."""
 	res = pt.beads
 	assert res.empty, "Le Dataframe devrait être vide."
 	ref1 = pd.DataFrame([1, 2])
@@ -165,7 +165,7 @@ def test_getter_beads(pt):
 
 ##################################################
 def test_getter_tracks(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	res = pt.tracks
 	assert res.empty, "Le Dataframe devrait être vide."
 	ref1 = pd.DataFrame([1, 2])
@@ -187,7 +187,7 @@ def test_getter_tracks(pt):
 
 ##################################################
 def test_getter_tracks_compute(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	df = pt.tracks_compute
 	assert df["MSD"].empty, "Le Dataframe devrait être vide."
 	ref1 = pd.DataFrame([1, 2])
@@ -255,21 +255,21 @@ def test_get_status(pt):
 
 ##################################################
 def test_getter_path(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	res = pt.path
 	assert res == ""
 
 
 ##################################################
 def test_getter_stack(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	res = pt.stack
 	assert res is None
 
 
 ##################################################
 def test_getter_suffix(pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	res = pt.suffix
 	assert res == ""
 
@@ -292,7 +292,7 @@ def test_load_bad_dll(capsys, pt):
 
 ##################################################
 def test_load_nothing(capsys, pt):
-	"""Test pour le chargement avec fichier, mais sans settings."""
+	"""Vérifie le chargement avec fichier, mais sans settings."""
 	pt.load("bad path")
 	lines = get_lines_output(capsys)
 	assert "No valid settings file to load." in lines[0]
@@ -300,7 +300,7 @@ def test_load_nothing(capsys, pt):
 
 ##################################################
 def test_load(capsys, pt):
-	"""Test pour le chargement avec fichier, mais sans settings."""
+	"""Vérifie le chargement avec fichier, mais sans settings."""
 	clean_output()
 
 	# Process initial
@@ -340,7 +340,7 @@ def test_load(capsys, pt):
 
 ##################################################
 def test_process_no_input(capsys, pt):
-	"""Test pour le process sans fichiers en entrée."""
+	"""Vérifie le process sans fichiers en entrée."""
 	clean_output()
 	pt.process()
 	assert pt.df["loc"].empty, "Le Dataframe de localization ne devrait pas être vide"
@@ -430,7 +430,7 @@ def test_process_multiple_stack(capsys, pt):
 
 ##################################################
 def test_process_localization(capsys, pt):
-	"""Test pour le process de localisation."""
+	"""Vérifie le process de localisation."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -444,7 +444,7 @@ def test_process_localization(capsys, pt):
 
 ##################################################
 def test_process_localization_z(capsys, pt):
-	"""Test pour le process de localisation."""
+	"""Vérifie le process de localisation."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -471,7 +471,7 @@ def test_process_localization_z(capsys, pt):
 
 ##################################################
 def test_process_localization_spline_bad(capsys, pt):
-	"""Test pour le process de localisation."""
+	"""Vérifie le process de localisation."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -487,7 +487,7 @@ def test_process_localization_spline_bad(capsys, pt):
 
 ##################################################
 def test_process_localization_spline(capsys, pt):
-	"""Test pour le process de localisation."""
+	"""Vérifie le process de localisation."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -503,7 +503,7 @@ def test_process_localization_spline(capsys, pt):
 
 ##################################################
 def test_process_beads_extraction_no_beads(capsys, pt):
-	"""Test pour le process de l'extraction des billes."""
+	"""Vérifie le process de l'extraction des billes."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -519,7 +519,7 @@ def test_process_beads_extraction_no_beads(capsys, pt):
 
 ##################################################
 def test_process_plane_discontinuous(capsys, pt):
-	"""Test pour le process de l'extraction des billes."""
+	"""Vérifie le process de l'extraction des billes."""
 	clean_output()
 
 	src = INPUT_DIR / "localizations.csv"
@@ -533,7 +533,7 @@ def test_process_plane_discontinuous(capsys, pt):
 
 ##################################################
 def test_process_beads_extraction(capsys, pt):
-	"""Test pour le process de l'extraction des billes."""
+	"""Vérifie le process de l'extraction des billes."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -554,7 +554,7 @@ def test_process_beads_extraction(capsys, pt):
 
 ##################################################
 def test_process_tracking(capsys, pt):
-	"""Test pour le process de tracking."""
+	"""Vérifie le process de tracking."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -573,7 +573,7 @@ def test_process_tracking(capsys, pt):
 
 ##################################################
 def test_process_tracking_blinking(capsys, pt):
-	"""Test pour le process de tracking."""
+	"""Vérifie le process de tracking."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -589,7 +589,7 @@ def test_process_tracking_blinking(capsys, pt):
 
 ##################################################
 def test_process_tracks_compute(capsys, pt):
-	"""Test pour le process de tracking."""
+	"""Vérifie le process de tracking."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -607,9 +607,10 @@ def test_process_tracks_compute(capsys, pt):
 	sleep(1)  # Force un timestamp différent pour le Reuse
 	pt.process()
 	assert len(pt.df["MSD"]) == 93  # Toutes les trajectoires sont éligibles au MSD
-	# Ajout de fichier MSD (ainsi qu'un meta, json et log)
-	check_output(OUTPUT_FOLDER, csv=[3], log=[1], json=[1], clean=False)
-	check_capsys(capsys, 17, [5, 6, 7, 9, 10, 12, 13, 14])
+	assert len(pt.df["Fit"]) == 3  # Seules 3 trajectoires sont éligibles
+	# Ajout de fichier MSD (ainsi qu'un fit minimal, un meta, un json et un log)
+	check_output(OUTPUT_FOLDER, csv=[4], log=[1], json=[1], clean=False)
+	check_capsys(capsys, 19, [5, 6, 7, 9, 10, 14, 15, 16])
 
 	tc["MSD"].value = False
 	tc["Instant Diffusion"].value = True
@@ -619,13 +620,13 @@ def test_process_tracks_compute(capsys, pt):
 	assert len(pt.df["MSD"]) == 0  # MSD désactivé, il est conservé
 	assert len(pt.df["InD"]) == 3  # Seules 3 trajectoires sont éligibles
 	assert len(pt.df["Fit"]) == 3  # Seules 3 trajectoires sont éligibles
-	check_output(OUTPUT_FOLDER, csv=[5], log=[2], json=[2])  # Il a conservé le msd precedent mais à renommé le meta
+	check_output(OUTPUT_FOLDER, csv=[6], log=[2], json=[2])  # Il a conservé le msd precedent mais à renommé le meta
 	check_capsys(capsys, 18, [5, 6, 7, 9, 10, 13, 14, 15])
 
 
 ##################################################
 def test_process_gallery(capsys, pt):
-	"""Test pour le process de visualization HR."""
+	"""Vérifie le process de visualization HR."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -658,7 +659,7 @@ def test_process_visualization_graph(capsys, pt):
 
 #################################################
 def test_process_visualization_hr(capsys, pt):
-	"""Test pour le process de visualization HR."""
+	"""Vérifie le process de visualization HR."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -748,7 +749,7 @@ def test_reset_filtered(capsys, pt):
 
 ##################################################
 def test_update_filtered(capsys, pt):
-	"""Test pour la mise à jour des tableaux filtrés."""
+	"""Vérifie la mise à jour des tableaux filtrés."""
 	clean_output()
 	pt.update_filtered()  # Tout est vide
 	pt.settings.filters["Save"].value = True
@@ -764,7 +765,7 @@ def test_update_filtered(capsys, pt):
 
 ##################################################
 def test_save_filtered(capsys, pt):
-	"""Test pour la mise à jour des tableaux filtrés."""
+	"""Vérifie la mise à jour des tableaux filtrés."""
 	clean_output()
 	pt._path = OUTPUT_DIR
 	pt.update_filtered()  # Tout est vide
@@ -789,7 +790,7 @@ def test_connect_filters_button(qtbot, capsys, pt):
 
 ##################################################
 def test_filter_localization(capsys, pt):
-	"""Test pour le filtrage complet lors de l'exécution."""
+	"""Vérifie le filtrage complet lors de l'exécution."""
 	clean_output()
 
 	add_basic_file(pt)
@@ -824,7 +825,7 @@ def test_filter_localization(capsys, pt):
 
 ##################################################
 def test_filter_tracks_compute(capsys, pt):
-	"""Test pour le filtrage complet lors de l'exécution."""
+	"""Vérifie le filtrage complet lors de l'exécution."""
 	clean_output()
 
 	add_basic_file(pt)

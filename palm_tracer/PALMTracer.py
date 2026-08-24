@@ -561,7 +561,7 @@ class PALMTracer:
 	##################################################
 	def _beads_extraction(self):
 		"""Extrait les billes des localisations."""
-		df = self.localizations  # Récupère automatiquement le "bon" dataframe (filtré ou non)
+		df = self.localizations  # Récupère automatiquement le "bon" DataFrame (filtré ou non)
 		if "Integrated Intensity" in df.columns: df = df[df["Integrated Intensity"] > 0]  # Suppression des éléments où l'ajustement a échoué.
 		if df.empty:
 			self._logger.add("\tNo localizations data calculated, no additional calculations can be performed.")
@@ -579,7 +579,7 @@ class PALMTracer:
 	##################################################
 	def _tracking(self):
 		"""Lance le suivi à partir des paramètres de l'interface."""
-		df = self.localizations  # Récupère automatiquement le "bon" dataframe (filtré ou non)
+		df = self.localizations  # Récupère automatiquement le "bon" DataFrame (filtré ou non)
 		if "Integrated Intensity" in df.columns: df = df[df["Integrated Intensity"] > 0]  # Suppression des éléments où l'ajustement a échoué.
 		if df.empty:
 			self._logger.add("\tNo localizations data calculated, no additional calculations can be performed.")
@@ -620,6 +620,8 @@ class PALMTracer:
 		if not s["MSD"] and not s["Instant Diffusion"] and s["Fit"] == 0:
 			self._logger.add("\tNo metrics selected, no additional calculations can be performed.")
 			return
+
+		if s["MSD"] and s["Fit"] == 0: s["Fit"] = 1  # Si le MSD est sélectionné et pas d'ajustement, on fait un ajustement minimal.
 
 		# Run command (pixel size doit rester en micromètre cette fois, car toutes les mesures seront en micromètres carré)
 		res = self.palm.tracks_compute(df, s["MSD"], s["Instant Diffusion"], s["3D"], s["Log Scale"],
