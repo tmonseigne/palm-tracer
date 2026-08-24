@@ -1,7 +1,5 @@
-"""
-Fichier contenant la classe :class:`CheckIntSelection` dérivée de :class:`.BaseSettingType`,
-qui permet la gestion d'une sélection de valeurs entières et d'intervalles.
-"""
+"""Définit un paramètre de sélection de valeurs entières et d'intervalles."""
+
 from __future__ import annotations
 
 import re
@@ -18,7 +16,7 @@ from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 ##################################################
 class IntSelectionValidator(QValidator):
-	"""Valide la syntaxe d'une sélection de valeurs entières et d'intervalles."""
+	"""Validateur Qt pour une sélection de valeurs entières et d'intervalles."""
 
 	##################################################
 	def validate(self, text: str, pos: int) -> tuple[QValidator.State, str, int]:
@@ -141,6 +139,7 @@ class CheckIntSelection(BaseSettingType):
 	# endregion Accesseurs
 	# ==================================================
 
+
 	# ==================================================
 	# region Sélection
 	# ==================================================
@@ -169,7 +168,7 @@ class CheckIntSelection(BaseSettingType):
 			ranges.append((maximum, minimum)) if minimum > maximum else ranges.append((minimum, maximum))
 
 		ranges.sort()
-		# Fusionne les intervalles consécutifs ou déjà inclus dans l'intervalle actuel
+		# Fusion des intervalles consécutifs (ou déjà présent dans le range actuel)
 		merged: list[tuple[int, int]] = []
 		for minimum, maximum in ranges:
 			if not merged or minimum > merged[-1][1] + 1:
@@ -205,6 +204,7 @@ class CheckIntSelection(BaseSettingType):
 	# endregion Sélection
 	# ==================================================
 
+
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
@@ -218,8 +218,9 @@ class CheckIntSelection(BaseSettingType):
 		self.active = data["active"]
 
 	# ==================================================
-	# endregion Parsing
+	# endregion Sérialisation
 	# ==================================================
+
 
 	# ==================================================
 	# region Callbacks

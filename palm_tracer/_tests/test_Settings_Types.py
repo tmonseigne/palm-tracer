@@ -1,4 +1,5 @@
-"""Fichier des tests pour les différents types de paramètres."""
+"""Teste les différents types de paramètres et leurs interfaces Qt."""
+
 import copy
 from typing import Any, cast, List
 
@@ -20,7 +21,7 @@ def setting_base_test(setting: BaseSettingType, change, default):
 	:param default: Valeur attendue par défaut.
 	"""
 
-	# Modification des valeurs
+	# Changement de valeurs
 	assert setting.value == default, "Valeur par défaut non valide."
 	setting.value = change
 	assert setting.value == change, "Valeur défini non valide."
@@ -32,7 +33,7 @@ def setting_base_test(setting: BaseSettingType, change, default):
 	setting.update_from_compact_dict(min_dictionary)
 	assert setting.value == change, "Valeur récupérée du dictionnaire non valide."
 
-	# Visibilité
+	# Hide and seek
 	setting.hide()
 	setting.show()
 
@@ -63,7 +64,7 @@ def setting_base_test(setting: BaseSettingType, change, default):
 
 ###################################################
 def test_base_setting():
-	"""Vérifie la classe abstraite."""
+	"""Test basique de la classe abstraite."""
 	setting = BaseSettingType("Test")
 	with pytest.raises(NotImplementedError) as exception_info: setting.get_ui()
 	assert exception_info.type == NotImplementedError, "L'erreur relevé n'est pas correcte."
@@ -101,21 +102,21 @@ def test_base_ui_no_label(qtbot):
 
 ###################################################
 def test_spin_int(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = SpinInt("Test", "With a toooltip", 1, [0, 10], 1)
 	setting_base_test(setting, 5, 1)
 
 
 ###################################################
 def test_spin_float(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = SpinFloat("Test", "", 1.0, [0.0, 10.0], 1.0)
 	setting_base_test(setting, 5.0, 1.0)
 
 
 ###################################################
 def test_check_box(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = CheckBox("Test")
 	setting_base_test(setting, True, False)
 	ui = setting.get_ui("new")
@@ -134,19 +135,19 @@ def test_check_box(qtbot):
 
 ###################################################
 def test_combo(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = Combo("Test", "", 0, ["Choix 1", "Choix 2"])
 	setting_base_test(setting, 1, 0)
-	# Récupération du texte actuel
+	# Get Actual Text
 	assert setting.current_text == "Choix 1"
-	# Modification des éléments après la création de l'interface
+	# Change items after UI Creation
 	setting.items = ["1", "2"]
 	assert setting.items == ["1", "2"]
 
 
 ###################################################
 def test_browse_file(qtbot, monkeypatch, fake_qfiledialog):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = BrowseFile(label="Test")
 	setting_base_test(setting, "filename.extension", "")
 
@@ -165,7 +166,7 @@ def test_browse_file(qtbot, monkeypatch, fake_qfiledialog):
 
 ###################################################
 def test_file_list(qtbot, monkeypatch, fake_qfiledialog):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = FileList("Test")
 	setting_base_test(setting, -1, -1)
 	setting.remove_file()  # Suppression d'un fichier alors qu'il n'y en a jamais eu
@@ -194,7 +195,7 @@ def test_file_list(qtbot, monkeypatch, fake_qfiledialog):
 
 ###################################################
 def test_check_int(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = CheckInt("Test", "", 1, [1, 10])
 	setting_base_test(setting, 2, 1)
 	ui = setting.get_ui("new")
@@ -221,7 +222,7 @@ def test_check_int(qtbot):
 
 ###################################################
 def test_check_range_int(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = CheckRangeInt("Test", "", [0, 0], [-10, 10])
 	setting_base_test(setting, [3, 5], [0, 0])
 	ui = setting.get_ui("new")
@@ -260,7 +261,7 @@ def test_check_range_int(qtbot):
 
 ###################################################
 def test_check_range_float(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = CheckRangeFloat("Test", "", [0.0, 0.0], [-10, 10])
 	setting_base_test(setting, [3.0, 5.0], [0.0, 0.0])
 	ui = setting.get_ui("new")
@@ -299,7 +300,7 @@ def test_check_range_float(qtbot):
 
 ###################################################
 def test_check_int_selection(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = CheckIntSelection("Test", "")
 	setting_base_test(setting, "1;3-4", "")
 	ui = setting.get_ui("new")
@@ -310,7 +311,7 @@ def test_check_int_selection(qtbot):
 	assert setting.value == "", "Valeur non valide."
 	assert setting.ranges == [], "Valeur non valide."
 	assert not setting.contains(7), "Valeur non valide."
-	# Gestion des cas problématiques : séparateurs répétés, caractère invalide, bornes inversées et fusion d'intervalles
+	# Gestion des cas problématiques (plusieurs fois ; ou -, caractère non valide et min/max inversé et fusion d'intevalles
 	setting.value = "4-6;10-8;7--7;;9;8:6;2"
 	assert setting.value == "2;4-10", "Valeur non valide."
 	assert setting.ranges == [(2, 2), (4, 10)], "Valeur non valide."
@@ -329,7 +330,7 @@ def test_check_int_selection(qtbot):
 
 ###################################################
 def test_button(qtbot, capsys):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = Button("Test")
 	setting_base_test(setting, True, True)
 	setting.connect_button(lambda: print("Hi"), "default", 0)  # UI sur laquelle aucun clic n'est effectué
@@ -352,7 +353,7 @@ def test_button(qtbot, capsys):
 
 ###################################################
 def test_button_group(qtbot):
-	"""Vérifie la classe (constructeur, getter, setter)."""
+	"""Test basique de la classe (constructeur, getter, setter)."""
 	setting = ButtonGroup("Test", "", 0, ["Choix 1", "Choix 2"])
 	setting_base_test(setting, 1, 0)
 	# Get Actual Text
@@ -366,7 +367,7 @@ def test_button_group(qtbot):
 
 ###################################################
 def test_sync(qtbot):
-	"""Vérifie la classe abstraite."""
+	"""Test basique de la classe abstraite."""
 	spin_1 = SpinInt("Test", "With a toooltip", 1, [0, 10], 1)
 	spin_2 = SpinInt("Test", "With a toooltip", 1, [0, 10], 1)
 	spin_1.sync(spin_2)

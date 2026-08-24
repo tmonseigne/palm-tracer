@@ -1,15 +1,5 @@
-"""
-Ce fichier définit la classe :class:`.Settings`, utilisée pour gérer et enregistrer les paramètres nécessaires à la configuration de PALM Tracer.
+"""Gère la configuration, la sérialisation et l'organisation des paramètres de PALM Tracer."""
 
-**Fonctionnalités principales** :
-
-- Permet le parsing et l'enregistrement des paramètres liés à l'interface utilisateur.
-- Fournit une gestion structurée des paramètres par sections et algorithmes.
-
-**Usage** :
-
-La classe :class:`.Settings` est conçue pour interagir directement avec l'interface utilisateur en facilitant le paramétrage de PALM Tracer.
-"""
 from __future__ import annotations
 
 from contextlib import AbstractContextManager, ExitStack
@@ -41,7 +31,7 @@ class Settings:
 	_settings: dict[str, BaseSettingGroup] = field(init=False, default_factory=dict[str, BaseSettingGroup])
 	"""Dictionnaire de groupes de paramètres."""
 	_uis: dict[str, dict[str, BaseUIGroup]] = field(init=False, default_factory=lambda: dict[str, dict[str, BaseUIGroup]]())
-	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
+	"""Dictionnaire des interfaces qui ont été créé pour ce groupe de paramètres."""
 	rois: ROIManager = field(init=False)
 	"""Manager des zones d'intérêts."""
 
@@ -63,6 +53,10 @@ class Settings:
 		"""Remet les valeurs par défaut des paramètres."""
 		for _, setting in self._settings.items(): setting.reset()
 
+	# ==================================================
+	# endregion Initialisation
+	# ==================================================
+
 	##################################################
 	def connect(self, f: Any):
 		"""
@@ -71,10 +65,6 @@ class Settings:
 		:param f: Fonction ou slot à connecter.
 		"""
 		for _, setting in self._settings.items(): setting.connect(f)
-
-	# ==================================================
-	# endregion Initialisation
-	# ==================================================
 
 	##################################################
 	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
@@ -195,8 +185,9 @@ class Settings:
 		return cast(Filters, self._settings["Filters"])
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
+
 
 	# ==================================================
 	# region Sérialisation

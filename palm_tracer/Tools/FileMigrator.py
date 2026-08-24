@@ -1,6 +1,5 @@
-"""
-Ce fichier contient la classe :class:`FileMigrator` permettant de lire un dossier de résultat de PALMTracer depuis Metamorph vers le format actuel.
-"""
+"""Convertit les anciens résultats Metamorph vers le format actuel de PALM Tracer."""
+
 from __future__ import annotations
 
 import re
@@ -415,7 +414,7 @@ class FileMigrator:
 		# 2) Gestion de la ligne de titre si présente
 		start_idx = 0
 
-		# 3) Séparation des lignes de données et détection largeur max
+		# 3) Split des lignes data et détection largeur max
 		rows: list[list[str]] = []
 		max_cols = 0
 
