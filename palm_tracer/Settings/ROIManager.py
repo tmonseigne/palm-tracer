@@ -1,6 +1,5 @@
-"""
-Ce fichier définit la classe :class:`.ROIManager`, utilisée pour gérer les zones d'intérêts dans Napari.
-"""
+"""Gère les zones d'intérêt et leur synchronisation avec les calques Napari."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -53,7 +52,7 @@ class ROIManager:
 		self.roi_selection.connect(self._on_roi_selection_changed)
 
 	# ==================================================
-	# region Accesseurs
+	# region Getter/Setter
 	# ==================================================
 	##################################################
 	@property
@@ -144,7 +143,7 @@ class ROIManager:
 		else: self.rois = [roi]
 
 	# ==================================================
-	# endregion Accesseurs
+	# endregion Getter/Setter
 	# ==================================================
 
 	# ==================================================
@@ -248,6 +247,7 @@ class ROIManager:
 	# endregion Synchronisation
 	# ==================================================
 
+
 	# ==================================================
 	# region Entrées-sorties
 	# ==================================================
@@ -270,8 +270,9 @@ class ROIManager:
 		return res
 
 	# ==================================================
-	# endregion IO
+	# endregion Entrées-sorties
 	# ==================================================
+
 
 	# ==================================================
 	# region Misc

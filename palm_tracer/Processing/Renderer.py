@@ -1,4 +1,5 @@
-"""Fichier contenant une classe pour créer des rendus."""
+"""Produit les rendus d'images haute résolution à partir des localisations."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -267,7 +268,8 @@ class Renderer:
 		:return: DataFrame avec la colonne Color ajouté.
 		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
 
-		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
+		.. note::
+			La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
 		"""
 		if loc.empty: return loc
@@ -291,7 +293,7 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un DataFrame contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
+		Construit un tableau NumPy contenant les numéros, plans et coordonnées des trajectoires
 		ainsi qu'une valeur scalaire associée à utiliser comme intensité/couleur.
 
 		Le tableau retourné est de forme ``(N, 5)`` et contient, dans l'ordre : ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
@@ -309,7 +311,8 @@ class Renderer:
 		:return: tableau NumPy de forme ``(N, 5)`` de type ``float64`` contenant ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
 		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
 
-		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
+		.. note::
+			La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
 		"""
 		if trc.empty: return trc

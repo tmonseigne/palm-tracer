@@ -1,8 +1,5 @@
-"""
-Fichier contenant la classe :class:`BaseSettingGroup` et ses sous-classes pour la gestion des groupes de paramètres.
+"""Définit la classe de base commune aux groupes de paramètres."""
 
-Ce module définit la classe abstraite :class:`.BaseSettingGroup`, qui sert de base pour la création de différents groupes de paramètres.
-"""
 from __future__ import annotations
 
 import copy
@@ -32,7 +29,7 @@ class BaseSettingGroup:
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
 	"""Liste des paramètres du groupe (:class:`dict[str, Union[BaseSettingGroup, BaseSettingType]]`)."""
 	_uis: dict[str, BaseUIGroup] = field(init=False, default_factory=lambda: dict[str, BaseUIGroup]())
-	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
+	"""Dictionnaire des interfaces qui ont été créé pour ce groupe de paramètres."""
 
 	# ==================================================
 	# region Initialisation
@@ -60,13 +57,14 @@ class BaseSettingGroup:
 	# endregion Initialisation
 	# ==================================================
 
+
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		"""
-		Retourne une interface :class:`.BaseUIGroup`, existante ou la crée si nécessaire.
+		Retourne un objet :class:`.BaseUIGroup`, existant ou le créé si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:param mode: Méthode de création du groupe.
@@ -169,6 +167,7 @@ class BaseSettingGroup:
 	# ==================================================
 	# endregion Accesseurs
 	# ==================================================
+
 
 	# ==================================================
 	# region Visibilité

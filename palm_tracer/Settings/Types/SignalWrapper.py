@@ -1,9 +1,5 @@
-"""
-Fichier contenant la classe :class:`SignalWrapper`.
+"""Fournit une abstraction des signaux Qt avec regroupement des émissions bloquées."""
 
-Cette classe fournit une abstraction légère pour gérer des signaux dans une application basée sur Qt.
-Elle encapsule un objet `Signal` de PyQt/PySide et facilite la gestion des connexions et des émissions de signaux.
-"""
 from __future__ import annotations
 
 from typing import Any, Callable, Optional
@@ -52,7 +48,7 @@ class SignalWrapper(QObject):
 		"""
 		n = 0
 		if f is None:
-			# Déconnecte tous les signaux connus
+			# déconnecte tout ce qu'on connaît
 			for s in list(self._slots):
 				try:
 					self._signal.disconnect(s)
@@ -99,8 +95,7 @@ class SignalWrapper(QObject):
 			return False
 
 	def blocked(self, emit_last: bool = True) -> "BlockCtx":
-		"""
-		Retourne un contexte de blocage des signaux.
+		"""Retourne un contexte de blocage des signaux.
 
         :param emit_last: Si ``True``, émet la dernière valeur à la fin du blocage.
                           Si ``False``, ignore toutes les émissions reçues pendant le blocage.

@@ -1,4 +1,5 @@
-"""Fichier des tests pour le widget."""
+"""Teste le widget Napari de visualisation haute résolution des résultats."""
+
 import shutil
 
 from qtpy.QtCore import QCoreApplication, QEvent, Qt
@@ -22,7 +23,7 @@ def flush_qt_delete_events():
 # ==================================================
 ##################################################
 def test_widget_creation(make_napari_viewer, patched_napari_viewer):
-	"""Vérifie la création du widget."""
+	"""Test basique de création du widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	_ = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
@@ -77,7 +78,7 @@ def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mon
 
 ##################################################
 def test_change_type(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
-	"""Vérifie le widget."""
+	"""Test basique du widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
@@ -102,7 +103,7 @@ def test_actualize(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 
 ##################################################
 def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
-	"""Vérifie la création du widget."""
+	"""Test basique de création du widget."""
 	res_2d = OUTPUT_DIR / "HR.png"
 	res_3d = OUTPUT_DIR / "HR.tif"
 	res_2d.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
@@ -128,7 +129,7 @@ def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 
 ##################################################
 def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
-	"""Vérifie la création du widget."""
+	"""Test basique de création du widget."""
 	res = OUTPUT_DIR / "HR.png"
 	res.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
@@ -210,7 +211,7 @@ def test_generate_bad(make_napari_viewer, patched_napari_viewer, qtbot, capsys, 
 
 ##################################################
 def test_generate(make_napari_viewer, patched_napari_viewer, capsys, monkeypatch, fake_qfiledialog, fake_napari_layers):
-	"""Vérifie le widget."""
+	"""Test basique du widget."""
 	viewer = make_napari_viewer()  # Créer un viewer à l'aide de la fixture.
 	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()

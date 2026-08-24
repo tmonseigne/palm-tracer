@@ -1,6 +1,5 @@
-"""
-Fichier contenant une classe pour utiliser la DLL externe CPU_PALM, exécuter les algorithmes de détection de points et les paramètres liés.
-"""
+"""Encapsule la DLL PALM et ses algorithmes de détection et de suivi."""
+
 from __future__ import annotations
 
 import ctypes
@@ -103,6 +102,7 @@ class Palm:
 	# endregion Initialisation
 	# ==================================================
 
+
 	# ==================================================
 	# region Analyse des arguments
 	# ==================================================
@@ -142,8 +142,9 @@ class Palm:
 		return max(budget, giga)
 
 	# ==================================================
-	# endregion Argument Parser
+	# endregion Analyse des arguments
 	# ==================================================
+
 
 	# ==================================================
 	# region DLL Call
@@ -245,7 +246,7 @@ class Palm:
 		self._dll.Tracking(p.ctypes.data_as(C_TAB_DBL), tracks.ctypes.data_as(C_TAB_UINT), C_UINT(n), C_DBL(max_distance))
 
 		tracks = pd.DataFrame(tracks.reshape(-1, 2), columns=["Id", "Track"])  # Passage en DataFrame.
-		# Ajout et remplissage de la colonne de trajectoire aux localisations.
+		# Ajout et remplissage de la colonne Track aux localisations.
 		localizations.insert(0, "Track", localizations["Id"].map(tracks.set_index("Id")["Track"]).fillna(-1).astype(int))
 		res = localizations.loc[localizations["Track"] > 0, Parsing.FILES_COLUMNS["Tracking"]["columns"]]  # On ne conserve qu'une partie des colonnes
 		return res.sort_values(by=["Track", "Plane"], ascending=[True, True]).reset_index(drop=True)  # .	 On trie le résultat final

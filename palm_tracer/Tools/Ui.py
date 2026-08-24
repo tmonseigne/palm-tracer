@@ -1,17 +1,5 @@
-"""
-Fonctions utilitaires génériques pour la construction d'interfaces utilisateur Qt et l'affichage console coloré.
+"""Fournit les utilitaires de construction et de synchronisation des interfaces Qt."""
 
-Ce module regroupe :
-	- des helpers pour créer et configurer rapidement des calques Qt cohérents (onglets, groupes, formulaires, séparateurs, spinbox, etc.) ;
-	- des fonctions de synchronisation de widgets (callbacks) ;
-	- des fonctions d'affichage console colorée (erreurs, warnings, succès) ;
-	- quelques utilitaires généraux liés à l'IHM.
-
-L'objectif est d'assurer :
-	- une ergonomie homogène sur l'ensemble des interfaces ;
-	- une réduction du boilerplate Qt ;
-	- une meilleure lisibilité et maintenabilité du code UI.
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,12 +12,12 @@ from qtpy.QtWidgets import (QButtonGroup, QDoubleSpinBox, QFormLayout, QFrame, Q
 							QSpinBox, QVBoxLayout, QWidget)
 
 # ==================================================
-# region Constantes
+# region Constants
 # ==================================================
 # Style pour une ligne d'information
 STYLESHEET_INFO: str = "color: #666666; font-style: italic; padding: 2px;"
 
-# Configuration par défaut de l'interface Plotly pour les différentes fenêtres autonomes.
+# Configuration par défaut de l'interface Plotly opur les différents standalone.
 CONFIG_PLOTLY: dict[str, Any] = {
 		"responsive":             True,
 		"displayModeBar":         True,
@@ -38,16 +26,16 @@ CONFIG_PLOTLY: dict[str, Any] = {
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
 		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
 
-# Espace par défaut de l'interface (espacement interne, marge...).
+# Espace par défaut de l'interface (padding, marge...).
 COMMON_SPACE: int = 5
 
 
 # ==================================================
-# endregion Constantes
+# endregion Constants
 # ==================================================
 
 # ==================================================
-# region Construction de l'interface
+# region Construction de l’interface
 # ==================================================
 ##################################################
 def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0, *, tooltip: str = ""):
@@ -164,7 +152,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- libellés alignés à gauche et centrés verticalement ;
+		- labels alignés à droite et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
@@ -193,7 +181,8 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements: Dictionnaire décrivant les lignes à afficher.
+	:param elements:
+		Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -306,7 +295,7 @@ def update_path_label(lbl: QLabel, path: str | Path):
 ##################################################
 def make_vertical_scroll(widget: QWidget) -> QScrollArea:
 	"""
-	Créer une zone scrollable verticalement.
+	Crééer une zone scrollable verticalement.
 
 	:return: La :class:`QScrollArea` configuré.
 	"""
@@ -413,8 +402,9 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 
 
 # ==================================================
-# endregion UI Build
+# endregion Construction de l’interface
 # ==================================================
+
 
 # ==================================================
 # region Fonctions de rappel

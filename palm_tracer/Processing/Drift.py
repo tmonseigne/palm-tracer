@@ -1,4 +1,5 @@
-"""Fichier contenant des fonctions pour le drift."""
+"""Fournit les fonctions d'extraction des billes et de correction de la dérive."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -36,9 +37,8 @@ def _check_cols(data: pd.DataFrame, required: set[str]):
 ##################################################
 def _check_planes(data: pd.DataFrame) -> np.ndarray:
 	"""
-	Vérifie les plans disponibles dans le DataFrame et leur continuité.
-
-	:param data: DataFrame à analyser.
+	Vérifie les plans disponibles dans le dataframe et leur continuité.
+	:param data: Dataframe à analyser.
 	:return: Liste des plans triés.
 	"""
 	planes = np.array(sorted(pd.unique(data["Plane"])))
@@ -65,9 +65,9 @@ def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, 
 	:param indices: Indices retournés par KDTree (forme (T, k) ou (T,) si k==1).
 	:param distances: Distances retournées par KDTree (même forme que ``ind``).
 	:param n_points: Nombre de points dans le plan courant (``tree.n``).
-	:return: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
+	:returns: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
 	"""
-	# Normalisation de la forme : (n, k)
+	# Normalisation shape : (n, k)
 	if indices.ndim == 1: indices, distances = indices[:, None], distances[:, None]
 
 	n, k = indices.shape
@@ -156,7 +156,6 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	def _get_plane_infos(plane):
 		"""
 		Récupère rapidement les informations du plan.
-
 		:param plane: Plan à récupérer.
 		:return: DataFrame du plan, position et index des points du plan.
 		"""
@@ -173,7 +172,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	if not strict: max_distance = np.nextafter(np.float64(max_distance), np.inf)
 	for p in planes[1:]:
 		_, c_p, i_p = _get_plane_infos(p)
-		# if df_p.empty or not active_tracks: return pd.DataFrame()  # .Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
+		# if df_p.empty or not active_tracks: return pd.DataFrame()  # Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
 		tree = cKDTree(c_p)  # .										KDTree des points du plan actuel.
 		last = np.stack([t.last_pos for t in active_tracks], axis=0)  # Dernier point de chaque suivi (taille N_suivi).
 
@@ -212,7 +211,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 ##################################################
 def remove_beads(data: pd.DataFrame, beads: pd.DataFrame, decimals: int = 5) -> pd.DataFrame:
 	"""
-	Met à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
+	Mets à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
 
 	:param data: Données de localisation (doit contenir Plane, X, Y, Z).
 	:param beads: Billes à retirer (doit contenir Plane, X, Y, Z).
