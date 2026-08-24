@@ -59,7 +59,7 @@ class BaseSettingType:
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		"""
-		Retourne une interface :class:`.BaseUIType`, existante ou la crée si nécessaire.
+		Renvoie une interface (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`) existante ou en crée une si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:return: Interface du paramètre (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`).
@@ -67,7 +67,7 @@ class BaseSettingType:
 		raise NotImplementedError("La méthode 'get_ui' doit être implémentée dans la sous-classe.")
 
 	##################################################
-	def clean_ui(self, name: str):
+	def clean_ui(self, name: str = "default"):
 		"""
 		Supprime l'interface Qt associée au nom donné.
 
