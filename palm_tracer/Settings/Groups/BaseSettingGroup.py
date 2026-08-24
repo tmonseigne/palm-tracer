@@ -16,7 +16,12 @@ from palm_tracer.Settings.Types import BaseSettingType, CheckRangeFloat, CheckRa
 ##################################################
 @dataclass
 class BaseSettingGroup:
-	"""Classe mère pour un groupe de paramètres."""
+	"""
+	Gère un ensemble cohérent de paramètres et ses représentations Qt.
+
+	Les sous-classes déclarent leurs paramètres dans :attr:`setting_list`. La classe de base construit les objets correspondants, propage leur activation,
+	crée leurs vues et assure leur sérialisation.
+	"""
 
 	label: str = field(init=False, default="Base Setting Group")
 	"""Nom du Groupe."""
@@ -29,7 +34,7 @@ class BaseSettingGroup:
 	_settings: dict[str, Union["BaseSettingGroup", BaseSettingType]] = field(init=False)
 	"""Liste des paramètres du groupe (:class:`dict[str, Union[BaseSettingGroup, BaseSettingType]]`)."""
 	_uis: dict[str, BaseUIGroup] = field(init=False, default_factory=lambda: dict[str, BaseUIGroup]())
-	"""Dictionnaire des interfaces qui ont été créé pour ce groupe de paramètres."""
+	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
 
 	# ==================================================
 	# region Initialisation
@@ -64,7 +69,7 @@ class BaseSettingGroup:
 	##################################################
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		"""
-		Retourne un objet :class:`.BaseUIGroup`, existant ou le créé si nécessaire.
+		Retourne une interface :class:`.BaseUIGroup`, existante ou la crée si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:param mode: Méthode de création du groupe.
@@ -131,6 +136,11 @@ class BaseSettingGroup:
 	##################################################
 	@value.setter
 	def value(self, value: Any):
+		"""
+		Définit la valeur du groupe de paramètres.
+
+		:param value: Nouvelle valeur du groupe.
+		"""
 		return
 
 	##################################################
@@ -221,6 +231,11 @@ class BaseSettingGroup:
 
 	##################################################
 	def __str__(self) -> str:
+		"""
+		Retourne une représentation textuelle de l'objet.
+
+		:return: Représentation textuelle de l'objet.
+		"""
 		return self.tostring()
 
 	# ==================================================

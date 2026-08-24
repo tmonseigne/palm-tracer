@@ -1,4 +1,5 @@
-"""Fournit le widget principal de configuration et d'exécution de PALM Tracer.
+"""
+Fournit le widget principal de configuration et d'exécution de PALM Tracer.
 
 .. todo:: Rendre interruptibles les prévisualisations sans bloquer l'interface Napari.
 """
@@ -30,7 +31,14 @@ SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
 ##################################################
 class PALMTracerWidget(QWidget):
-	"""Widget principal gérant toute l'interface."""
+	"""
+	Fournit l'interface Napari principale de PALM Tracer.
+
+	Le widget expose les paramètres du pipeline, déclenche les traitements et synchronise les calques de prévisualisation et de résultats.
+
+	:param viewer: Visionneuse Napari dans laquelle l'interface et les calques sont créés.
+	"""
+
 	UI_NAME: str = "PALMTracer"
 	"""Nom de l'interface principale."""
 	LAYERS_NAME: list[str] = ["Raw", "Points Present", "ROI Present", "Points Filtered", "Points Past", "Points Future", "ROI Filter"]
@@ -225,7 +233,9 @@ class PALMTracerWidget(QWidget):
 		self._freeze_ui(True)
 
 		@thread_worker(start_thread=False)
-		def _run_background() -> None: compute_func()  # STRICTEMENT aucun accès au viewer/layers ici, pragma: no cover —  lancement sur thread.
+		def _run_background() -> None:
+			"""Exécute le traitement dans le worker d'arrière-plan."""
+			compute_func()  # STRICTEMENT aucun accès au viewer/layers ici, pragma: no cover —  lancement sur thread.
 
 		w: FunctionWorker = cast(FunctionWorker, _run_background())
 		self._worker = w
@@ -234,6 +244,11 @@ class PALMTracerWidget(QWidget):
 		if post_func is not None: w.returned.connect(lambda _ok: post_func())
 
 		def _finish(*_args: object) -> None:  # UI thread : fin propre
+			"""
+			Libère le worker puis finalise le traitement.
+
+			:param _args: Arguments transmis par le signal Qt et ignorés.
+			"""
 			self._worker = None
 			self._process_done()
 
@@ -301,7 +316,7 @@ class PALMTracerWidget(QWidget):
 
 	##################################################
 	def _on_change_setting(self):
-		"""Mets à jour le fichier de paramètres général."""
+		"""Met à jour le fichier de paramètres général."""
 		# Save settings
 		save_json(str(SETTINGS_FILE), self.pt.settings.to_compact_dict())
 
@@ -495,6 +510,11 @@ class PALMTracerWidget(QWidget):
 		if viewer is None: return
 
 		def _on_close(*_):
+			"""
+			Nettoie les références lorsque la visionneuse est fermée.
+
+			:param _: Arguments transmis par le callback et ignorés.
+			"""
 			w = getattr(self, f"{viewer_attr}_widget", None)
 			if w is not None:
 				w.close()

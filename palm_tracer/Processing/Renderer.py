@@ -16,7 +16,11 @@ MAX_UI_16 = np.iinfo(np.uint16).max
 ##################################################
 @dataclass
 class Renderer:
-	"""Créateur de graphiques avec Plotly."""
+	"""
+	Produit les rendus haute résolution à partir des localisations.
+
+	La taille de sortie et le facteur d'agrandissement sont conservés par l'instance afin d'être réutilisés par les différents modes de rendu.
+	"""
 
 	_w: int = field(init=False, default=1)
 	"""Largeur de l'image produite, en pixels."""
@@ -268,8 +272,7 @@ class Renderer:
 		:return: DataFrame avec la colonne Color ajouté.
 		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
 
-		.. note::
-			La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
+		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
 		"""
 		if loc.empty: return loc
@@ -293,7 +296,7 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un tableau NumPy contenant les numéros, plans et coordonnées des trajectoires
+		Construit un tableau NumPy contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
 		ainsi qu'une valeur scalaire associée à utiliser comme intensité/couleur.
 
 		Le tableau retourné est de forme ``(N, 5)`` et contient, dans l'ordre : ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
@@ -311,8 +314,7 @@ class Renderer:
 		:return: tableau NumPy de forme ``(N, 5)`` de type ``float64`` contenant ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
 		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
 
-		.. note::
-			La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
+		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
 		"""
 		if trc.empty: return trc

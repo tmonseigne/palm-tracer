@@ -1,4 +1,5 @@
-"""Fournit le widget Napari de visualisation haute résolution des résultats.
+"""
+Fournit le widget Napari de visualisation haute résolution des résultats.
 
 .. todo:: Avertir l'utilisateur avant l'affichage de plus de dix millions de points et permettre de mémoriser son choix.
 """
@@ -39,20 +40,15 @@ TIPS = {
 
 class ViewerHRWidget(QWidget):
 	"""
-	Widget d'affichage HR pour un viewer Napari.
+	Affiche les résultats PALM en haute résolution dans Napari.
 
-	Ce widget permet :
-		- de charger un dossier,
-		- de modifier la taille des points,
-		- de modifier le facteur d'agrandissement,
-		- de sélectionner la source d'information permettant la coloration des points,
-		- de créer ou mettre à jour un calque de type :class:`napari.layers.Points` ou :class:`napari.layers.Tracks`,
-		- de sauvegarder une image PNG résultat de la visualisation.
+	Le widget charge les résultats, configure la taille et la coloration des points, affiche les trajectoires et permet d'enregistrer la visualisation
+	sous forme d'image PNG.
 
-	**Remarque** : peut être lancé directement avec la commande ``napari -w palm-tracer "Viewer HR"``
+	:param viewer: Visionneuse Napari recevant les calques.
+	:param palmtracer: Instance principale à laquelle le widget est associé.
 
-	:param viewer: Instance du viewer Napari où sera ajouté le calque HR.
-	:param palmtracer: Instance PALMTracer à lier.
+	.. note:: Le widget peut être lancé avec la commande ``napari -w palm-tracer "Viewer HR"``.
 	"""
 
 	UI_NAME: str = "HR"
@@ -202,8 +198,10 @@ class ViewerHRWidget(QWidget):
 	# ==================================================
 	##################################################
 	def _check_beads(self):
-		"""Affiche ou masque les élements liés aux billes si des données sont présentes ou non.
-		 Uniquement dans cette interface, l'interface principale conserve toutes les options si les billes sont calculées en cours de route."""
+		"""
+		Affiche ou masque les élements liés aux billes si des données sont présentes ou non.
+		Uniquement dans cette interface, l'interface principale conserve toutes les options si les billes sont calculées en cours de route.
+		"""
 		s_list = ["Remove Beads", "Drift Correction", "Smooth Drift"]
 		if self._pt.beads.empty:
 			for s in s_list: self._hr_settings[s].get_ui(self.UI_NAME).hide()

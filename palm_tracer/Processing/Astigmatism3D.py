@@ -14,14 +14,15 @@ from palm_tracer.Tools import Ui
 # ==================================================
 ##################################################
 def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
-	"""Estime une position Z (en unités physiques) à partir d'indices de plans.
+	"""
+	Estime une position Z (en unités physiques) à partir d'indices de plans.
 
 	Les indices de plans sont supposés répartis linéairement entre ``z_min`` et ``z_max`` :
 		- ``min(planes)``  ⇾ ``z_min``
 		- ``max(planes)``  ⇾ ``z_max``
 		- valeurs intermédiaires interpolées linéairement.
 
-	:param planes: Tableau des indices de plans (entiers). Peut-être de n'importe quelle forme.
+	:param planes: Tableau des indices de plans (entiers). Peut être de n'importe quelle forme.
 	:param z_min: Valeur minimale de Z correspondant au premier plan.
 	:param z_max: Valeur maximale de Z correspondant au dernier plan.
 
@@ -35,13 +36,13 @@ def z_from_planes(planes: np.ndarray, z_min: float, z_max: float) -> np.ndarray:
 
 ##################################################
 def z_from_step(n_planes: int, z_step: float, center: bool = True) -> np.ndarray:
-	"""Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
+	"""
+	Estime les positions Z (en unités physiques) pour une pile de plans équidistants.
 
 	:param n_planes: Nombre total de plans. Doit être strictement positif.
 	:param z_step: Distance entre deux plans consécutifs (même unité que la sortie). Doit être strictement positive.
 	:param center: Si ``True``, centre la pile autour de 0. Sinon, démarre à 0.
-
-	:return: tableau NumPy contenant les valeurs de Z estimées.
+	:return: Tableau NumPy contenant les valeurs de Z estimées.
 	"""
 	# Indices centrés : impair ⇾ un plan à 0 ; pair ⇾ 0 entre les deux plans centraux.
 	if center: indices = np.arange(n_planes, dtype=np.float64) - 0.5 * (n_planes - 1)
@@ -109,7 +110,8 @@ def remove_multi_beads(loc: pd.DataFrame) -> pd.DataFrame:
 # ==================================================
 ##################################################
 def sigma_model(model: np.ndarray, z: np.ndarray | float, pixel_size: float, sampling: float = 1) -> np.ndarray | float:
-	"""Modèle astigmatique sigma(z).
+	"""
+	Modèle astigmatique sigma(z).
 
 	:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z: Ensemble des Z à utiliser pour trouver le sigma en fonction du modèle.

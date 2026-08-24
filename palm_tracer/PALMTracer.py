@@ -1,4 +1,5 @@
-"""Orchestre le chargement, le traitement, le filtrage et l'enregistrement des données PALM.
+"""
+Orchestre le chargement, le traitement, le filtrage et l'enregistrement des données PALM.
 
 .. todo:: Documenter précisément la stratégie de filtrage appliquée aux calculs, aux visualisations et aux sauvegardes.
 """
@@ -28,7 +29,12 @@ FILE_STATUS: list[str] = ["No", "Yes", "Yes (Filtered)",
 ##################################################
 @dataclass
 class PALMTracer:
-	"""Classe principale de PALM Tracer."""
+	"""
+	Orchestre un traitement PALM complet et conserve ses données intermédiaires et finales.
+
+	La classe coordonne la configuration, les appels à la DLL PALM, le pipeline de traitement, le filtrage, la production des visualisations et la
+	sauvegarde des résultats.
+	"""
 
 	settings: Settings = field(init=False, default_factory=Settings)
 	"""Classe principale des paramètres PALMTracer."""
@@ -245,7 +251,7 @@ class PALMTracer:
 		"""
 		Indique le nom du fichier à enregistrer CHEMIN / name-Timestamp.extension.
 
-		:param name: Nomp du fichier.
+		:param name: Nom du fichier.
 		:param ext: Extension du fichier (par défaut csv, exception pour le log, les paramètres et les visualizations).
 		:param previous: Si True, application du précédent timestamp. Sinon Timestamp Actuel.
 		:return: Nom du fichier.
@@ -413,7 +419,7 @@ class PALMTracer:
 		"""
 		Éffectue une étape du pipeline.
 
-		:param step: Etape du pipeline.
+		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
 		:param pipeline_dirty: État du pipeline (si True, Reuse est devenu impossible).
 		"""
@@ -775,7 +781,8 @@ class PALMTracer:
 
 	##################################################
 	def _get_graph_data_from_src(self, src_id, src: str, log_scale: bool = False) -> tuple[np.ndarray, str]:
-		"""Récupère et prépare les données pour l'affichage.
+		"""
+		Récupère et prépare les données pour l'affichage.
 
 		:param src_id:
 		:param src:

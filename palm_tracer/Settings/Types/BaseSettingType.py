@@ -15,14 +15,12 @@ from palm_tracer.Settings.Types.SignalWrapper import SignalWrapper
 @dataclass
 class BaseSettingType:
 	"""
-	Classe mère abstraite pour la gestion des paramètres dans l'interface utilisateur.
+	Définit le modèle commun d'un paramètre configurable.
 
-	Cette classe représente un paramètre d'interface utilisateur avec un calque spécifique.
-	Elle est utilisée comme	base pour des paramètres plus spécifiques.
-	Chaque paramètre pourra hériter de cette classe pour définir son comportement et ses options spécifiques.
+	La classe conserve la valeur, notifie ses changements et synchronise toutes les représentations Qt créées pour le même paramètre.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
 	"""
 
 	label: str = ""
@@ -36,7 +34,7 @@ class BaseSettingType:
 	_signal: SignalWrapper = field(init=False, default_factory=lambda: SignalWrapper())
 	"""Signal permettant de communiquer avec l'interface."""
 	_uis: dict[str, BaseUIType] = field(init=False, default_factory=lambda: dict[str, BaseUIType]())
-	"""Dictionnaire des interfaces qui ont été créé pour ce paramètre."""
+	"""Dictionnaire des interfaces qui ont été créées pour ce paramètre."""
 
 	# ==================================================
 	# region Initialisation
@@ -62,7 +60,7 @@ class BaseSettingType:
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		"""
-		Retourne un objet :class:`.BaseUIType`, existant ou le créé si nécessaire.
+		Retourne une interface :class:`.BaseUIType`, existante ou la crée si nécessaire.
 
 		:param name: Nom de l'interface dans le dictionnaire.
 		:return: Interface du paramètre (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`).
@@ -211,6 +209,12 @@ class BaseSettingType:
 		"""
 
 		def sync(setting: "BaseSettingType", value: Any):
+			"""
+			Propage la valeur vers le paramètre synchronisé.
+
+			:param setting: Paramètre à synchroniser.
+			:param value: Valeur à propager.
+			"""
 			with setting.signal_blocked(emit_last=False): setting.value = value
 
 		self.connect(lambda v: sync(other, v))
