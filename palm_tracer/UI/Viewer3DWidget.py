@@ -25,7 +25,7 @@ class Viewer3DWidget(QWidget):
 	.. note:: Le widget peut être lancé avec la commande ``napari -w palm-tracer "Viewer 3D"``.
 	"""
 
-	##################################################
+	# --------------------------------------------------
 	def __init__(self, viewer: napari.Viewer):
 		"""
 		Initialise le widget et configure l'interface graphique (boutons, champs numériques, checkbox).
@@ -58,7 +58,7 @@ class Viewer3DWidget(QWidget):
 
 		self.settings.connect(self.update_layer)
 
-	##################################################
+	# --------------------------------------------------
 	def load_csv(self):
 		"""
 		Ouvre une boîte de dialogue pour sélectionner un fichier ``.csv`` et charge les données associées dans un :class:`pandas.DataFrame`.
@@ -79,7 +79,7 @@ class Viewer3DWidget(QWidget):
 
 		self.update_layer()
 
-	##################################################
+	# --------------------------------------------------
 	def update_layer(self):
 		"""
 		Crée ou mets à jour le calque de points 3D dans le viewer Napari.
@@ -106,12 +106,14 @@ class Viewer3DWidget(QWidget):
 		self.layer.size = size
 
 
-##################################################
+# --------------------------------------------------
 def create_viewer3d() -> tuple[napari.Viewer, QWidget]:
 	"""
 	Crée une nouvelle fenêtre Napari 3D, sans menu, et y ajoute le Viewer3DWidget docké à droite.
 
 	Cette fonction NE lance PAS napari.run() : elle est faite pour être appelée depuis un plugin, donc dans une appli Qt déjà active.
+
+	:return: Visionneuse Napari créée et widget 3D associé.
 	"""
 	viewer = napari.Viewer(ndisplay=3)  # .									 Crée le viewer 3D napari
 	viewer.title = "3D Viewer"  # .											 Modifier le titre de la fenêtre
@@ -121,7 +123,7 @@ def create_viewer3d() -> tuple[napari.Viewer, QWidget]:
 	return viewer, widget
 
 
-##################################################
+# --------------------------------------------------
 def open_viewer3d(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	"""
 	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > Viewer 3D.
@@ -130,6 +132,9 @@ def open_viewer3d(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	- Crée une nouvelle fenêtre Napari 3D dédiée.
 	- Retourne un QWidget stub (caché) juste pour satisfaire
 	  l'API "widget plugin" de Napari.
+
+	:param _viewer: Visionneuse Napari courante, volontairement ignorée.
+	:return: Widget factice masqué attendu par l'API des plugins Napari.
 	"""
 	# Crée la nouvelle fenêtre 3D
 	create_viewer3d()
@@ -140,7 +145,7 @@ def open_viewer3d(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	return stub
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import napari
 
