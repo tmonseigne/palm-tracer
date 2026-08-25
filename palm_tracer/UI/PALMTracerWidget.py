@@ -195,6 +195,9 @@ class PALMTracerWidget(QWidget):
 
 		Le contenu est placé dans une QScrollArea (style "page web") avec un scroll vertical
 		et une largeur qui s'adapte à l'onglet.
+
+		:param widgets: Widgets à placer successivement dans l'onglet.
+		:return: Zone de défilement contenant les widgets.
 		"""
 		# Widget "conteneur" qui porte le layout réel
 		tab, layout = Ui.make_tab()
@@ -217,7 +220,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
-		Démarre un traitement long dans un thread séparé et mets à jour l'interface.
+		Démarre un traitement long dans un thread séparé et met à jour l'interface.
 
 		Cette méthode désactive l'interface utilisateur (UI) et change le curseur en "attente" pendant l'exécution de la fonction passée en paramètre.
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
@@ -258,7 +261,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _process_done(self):
 		"""
-		Finalise un traitement en réactivant l'interface et mets à jour l'affichage.
+		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
 
 		Cette méthode est appelée lorsque le traitement est terminé.
 		Elle réactive l'interface utilisateur (UI), restaure le curseur et effectue les mises à jour nécessaires sur l'interface principale.
@@ -304,7 +307,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _on_load_setting_btn(self):
 		"""Action lors d'un clic sur le bouton Load setting."""
-		filename, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier de paramètres", ".", "Fichiers JSON (*.json)")
+		filename, _ = QFileDialog.getOpenFileName(None, "Select a settings file", ".", "JSON files (*.json)")
 		self._load_setting(Path(filename))
 
 	##################################################
@@ -352,7 +355,7 @@ class PALMTracerWidget(QWidget):
 		if self.last_file == selected_file: return
 		else: self.last_file = selected_file
 
-		# Chargez le fichier TIF sélectionné comme un layer Raw dans le viewer
+		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
 			self._current_stack = open_tif(selected_file)
 			depth, height, width = self._current_stack.shape

@@ -152,7 +152,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- labels alignés à droite et centrés verticalement ;
+		- libellés alignés à gauche et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
@@ -181,8 +181,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements:
-		Dictionnaire décrivant les lignes à afficher.
+	:param elements: Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -240,9 +239,11 @@ def make_file_info_group(space: int = COMMON_SPACE, margin: int = COMMON_SPACE) 
 
 	Le groupe est composé de : un titre, la liste des fichiers et leurs statuts.
 
+	:param space: Espacement interne entre les éléments, en pixels.
+	:param margin: Marges du groupe, en pixels.
 	:return: Le :class:`QGroupBox` configuré ainsi que le lien vers les QLabel de statuts des fichiers.
 	"""
-	grp = QGroupBox("Informations")
+	grp = QGroupBox("Information")
 	tips = {"File":         "Current stack.",
 			"Localization": "Localizations on the current stack.",
 			"Beads":        "Beads on the current stack.",
@@ -295,8 +296,9 @@ def update_path_label(lbl: QLabel, path: str | Path):
 ##################################################
 def make_vertical_scroll(widget: QWidget) -> QScrollArea:
 	"""
-	Crééer une zone scrollable verticalement.
+	Créer une zone scrollable verticalement.
 
+	:param widget: Widget à placer dans la zone de défilement.
 	:return: La :class:`QScrollArea` configuré.
 	"""
 	scroll = QScrollArea()
