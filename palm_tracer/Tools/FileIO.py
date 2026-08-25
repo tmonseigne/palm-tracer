@@ -156,7 +156,6 @@ def load_dll(name: str) -> Optional[ctypes.CDLL]:
 # endregion Gestion des fichiers
 # ==================================================
 
-
 # ==================================================
 # region Entrées-sorties JSON
 # ==================================================
@@ -231,7 +230,6 @@ def open_json(filename: str | Path) -> dict[str, Any]:
 # endregion Entrées-sorties JSON
 # ==================================================
 
-
 # ==================================================
 # region Entrées-sorties TIFF
 # ==================================================
@@ -258,8 +256,8 @@ def open_tif(filename: str | Path) -> np.ndarray:
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
 	Si le fichier contient une seule image 2D, ajoute une dimension pour en faire une pile 3D.
 
-	:param filename: Chemin du fichier TIF à ouvrir.
-	:return: Tableau 3D contenant les données TIF.
+	:param filename: Chemin du fichier TIFF à ouvrir.
+	:return: Tableau 3D contenant les données TIFF.
 
 	.. note:: Attention les données doivent rester telle quelle pour le transfert à la DLL. Aucun cast en float ne doit être fait.
 	"""
@@ -278,7 +276,6 @@ def open_tif(filename: str | Path) -> np.ndarray:
 # ==================================================
 # endregion Entrées-sorties TIFF
 # ==================================================
-
 
 
 # ==================================================
@@ -340,9 +337,8 @@ def grayscale_to_color(data: np.ndarray, color_map: str = "viridis") -> np.ndarr
 # endregion Entrées-sorties PNG
 # ==================================================
 
-
 # ==================================================
-# region Matlab File IO
+# region Entrées-sorties MATLAB
 # ==================================================
 ##################################################
 def open_calibration_mat(filename: str | Path) -> dict[str, Any]:

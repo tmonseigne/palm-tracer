@@ -139,7 +139,6 @@ class CheckIntSelection(BaseSettingType):
 	# endregion Accesseurs
 	# ==================================================
 
-
 	# ==================================================
 	# region Sélection
 	# ==================================================
@@ -168,7 +167,7 @@ class CheckIntSelection(BaseSettingType):
 			ranges.append((maximum, minimum)) if minimum > maximum else ranges.append((minimum, maximum))
 
 		ranges.sort()
-		# Fusion des intervalles consécutifs (ou déjà présent dans le range actuel)
+		# Fusionne les intervalles consécutifs ou déjà inclus dans l'intervalle actuel
 		merged: list[tuple[int, int]] = []
 		for minimum, maximum in ranges:
 			if not merged or minimum > merged[-1][1] + 1:
@@ -204,7 +203,6 @@ class CheckIntSelection(BaseSettingType):
 	# endregion Sélection
 	# ==================================================
 
-
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
@@ -221,9 +219,8 @@ class CheckIntSelection(BaseSettingType):
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	##################################################
 	def set_active(self, state: int):

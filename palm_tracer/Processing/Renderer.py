@@ -1,4 +1,4 @@
-"""Produit les rendus d'images haute résolution à partir des localisations."""
+"""Produit les rendus haute résolution des localisations et des trajectoires."""
 
 from __future__ import annotations
 
@@ -243,7 +243,7 @@ class Renderer:
 	# ==================================================
 
 	# ==================================================
-	# region Tools
+	# region Manipulation du résultat
 	# ==================================================
 	# ==================================================
 	# region Préparation des données
@@ -296,7 +296,7 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un tableau NumPy contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
+		Construit un DataFrame contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
 		ainsi qu'une valeur scalaire associée à utiliser comme intensité/couleur.
 
 		Le tableau retourné est de forme ``(N, 5)`` et contient, dans l'ordre : ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
@@ -378,7 +378,7 @@ class Renderer:
 		:param data: Données à préparer
 		:param is_3d: Les données possèdent une composante Z.
 		:param is_gaussian: Les données seront utilisées pour une représentation gaussienne.
-		:return:
+		:return: Copie transformée des données, limitée aux dimensions du rendu.
 		"""
 		res = data.copy()
 		scale_col = [0, 1]

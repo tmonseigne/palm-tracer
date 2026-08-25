@@ -338,6 +338,9 @@ class FileMigrator:
 	# endregion Migration des fichiers
 	# ==================================================
 
+	# ==================================================
+	# region Outils de conversion
+	# ==================================================
 	##################################################
 	@staticmethod
 	def open_old_file(file: Path, header: bool = True, skiprows: int = 2, sep: str = "\t") -> tuple[pd.DataFrame, list[str]]:
@@ -403,7 +406,7 @@ class FileMigrator:
 		# 2) Gestion de la ligne de titre si présente
 		start_idx = 0
 
-		# 3) Split des lignes data et détection largeur max
+		# 3) Séparation des lignes de données et détection largeur max
 		rows: list[list[str]] = []
 		max_cols = 0
 

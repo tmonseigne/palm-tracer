@@ -84,7 +84,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		x, limits, mu, sigma = self._get_range(x, limit)
 
-		# Récupération du nombre de bin
+		# Récupération du nombre de classes
 		if bins == 0: bins = self._get_bins_number(x)
 		bin_width = (limits[1] - limits[0]) / max(int(bins), 1)
 		if bins < 0:
@@ -98,7 +98,7 @@ class Grapher:
 						  cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if x.size > 1 and sigma > 0:
 			x_grid = np.linspace(limits[0], limits[1], MESH_SIZE)  # Grille régulière sur l'intervalle affiché
 
@@ -117,7 +117,7 @@ class Grapher:
 				fig.add_trace(go.Scatter(x=x_grid, y=y, mode="lines", line=dict(dash="dash", color=_SEABORN_DEEP[2]),
 										 name="Gaussian", hoverinfo="skip", hovertemplate=None))
 
-			# Poissonnienne
+			# Loi de Poisson
 			if poissonian and mu >= 0:
 				x_poisson = np.arange(max(0, int(np.floor(limits[0]))), int(np.ceil(limits[1])) + 1)
 				y_pdf = poisson.pmf(x_poisson, mu)
@@ -179,7 +179,7 @@ class Grapher:
 		# Limite des données avec la règle des 3 Sigmas
 		_, limits, mu, sigma = self._get_range(y, limit)
 
-		# faire une courbe style "seaborn-like"
+		# Tracer une courbe de style "seaborn-like"
 		fig.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="x=%{x:.2f}<br>y=%{y:.2f}<extra></extra>"))
 
 		# Mu et Sigmas
@@ -291,7 +291,6 @@ class Grapher:
 	# endregion Figures statistiques
 	# ==================================================
 
-
 	# ==================================================
 	# region Figure d'astigmatisme
 	# ==================================================
@@ -310,7 +309,7 @@ class Grapher:
 		Si des données expérimentales sont fournies, elles sont superposées sous forme de points (sans interaction hover)
 		dans les modes ``"cross"`` et ``"slope"``.
 
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
@@ -361,9 +360,8 @@ class Grapher:
 	# endregion Figure d'astigmatisme
 	# ==================================================
 
-
 	# ==================================================
-	# region Tools
+	# region Outils
 	# ==================================================
 	##################################################
 	@staticmethod

@@ -48,7 +48,7 @@ class CheckRangeFloat(BaseSettingType):
 		self.active = False
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
@@ -150,13 +150,13 @@ class CheckRangeFloat(BaseSettingType):
 	##################################################
 	@property
 	def limits(self) -> list[float]:
-		"""Valeur actuelle du paramètre (:class:`list[float]`)."""
+		"""Limites actuelles du paramètre (:class:`list[float]`)."""
 		return self._limits
 
 	##################################################
 	@limits.setter
 	def limits(self, value: list[float]):
-		"""Valeur actuelle du paramètre (:class:`list[float]`)."""
+		"""Limites actuelles du paramètre (:class:`list[float]`)."""
 		if self._limits == value: return
 		self._limits = value
 		if self.min < self._limits[0]: self.min = self._limits[0]
@@ -167,7 +167,7 @@ class CheckRangeFloat(BaseSettingType):
 				with QSignalBlocker(b): Ui.update_spin_limits(b, self._limits[0], self._limits[1])
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -187,9 +187,8 @@ class CheckRangeFloat(BaseSettingType):
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	##################################################
 	def set_active(self, state: int):
