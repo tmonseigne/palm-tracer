@@ -12,12 +12,12 @@ from qtpy.QtWidgets import (QButtonGroup, QDoubleSpinBox, QFormLayout, QFrame, Q
 							QSpinBox, QVBoxLayout, QWidget)
 
 # ==================================================
-# region Constants
+# region Constantes
 # ==================================================
 # Style pour une ligne d'information
 STYLESHEET_INFO: str = "color: #666666; font-style: italic; padding: 2px;"
 
-# Configuration par défaut de l'interface Plotly opur les différents standalone.
+# Configuration par défaut de l'interface Plotly pour les différentes fenêtres autonomes.
 CONFIG_PLOTLY: dict[str, Any] = {
 		"responsive":             True,
 		"displayModeBar":         True,
@@ -26,16 +26,16 @@ CONFIG_PLOTLY: dict[str, Any] = {
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
 		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
 
-# Espace par défaut de l'interface (padding, marge...).
+# Espace par défaut de l'interface (espacement interne, marge...).
 COMMON_SPACE: int = 5
 
 
 # ==================================================
-# endregion Constants
+# endregion Constantes
 # ==================================================
 
 # ==================================================
-# region Construction de l’interface
+# region Construction de l'interface
 # ==================================================
 ##################################################
 def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0, *, tooltip: str = ""):
@@ -402,9 +402,8 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 
 
 # ==================================================
-# endregion Construction de l’interface
+# endregion Construction de l'interface
 # ==================================================
-
 
 # ==================================================
 # region Fonctions de rappel
@@ -469,7 +468,6 @@ def update_spin_limits(spin: QDoubleSpinBox | QSpinBox, minimum: float | int | N
 # ==================================================
 # endregion Fonctions de rappel
 # ==================================================
-
 
 # ==================================================
 # region Affichages

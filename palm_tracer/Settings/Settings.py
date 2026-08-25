@@ -61,39 +61,6 @@ class Settings:
 	# endregion Initialisation
 	# ==================================================
 
-	##################################################
-	def connect(self, f: Any):
-		"""
-		Connecte une fonction ou un slot à l'intégralité des paramètres.
-
-		:param f: Fonction ou slot à connecter.
-		"""
-		for _, setting in self._settings.items(): setting.connect(f)
-
-	##################################################
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
-		"""
-		Déconnecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à déconnecter.
-		:return: Nombre de slots déconnectés.
-		"""
-		for _, setting in self._settings.items(): setting.disconnect(f)
-
-	##################################################
-	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour l'intégralité des paramètres.
-
-		:return: Retourne un context manager utilisable avec ``with ...:``.
-		"""
-		# if not self._settings: return nullcontext() # On n'a pas de settings vide
-		# noinspection PyAbstractClass
-		stack = ExitStack()
-		for group in self._settings.values(): stack.enter_context(group.signal_blocked())
-		return stack
-
-
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
@@ -189,7 +156,6 @@ class Settings:
 	# endregion Accesseurs
 	# ==================================================
 
-
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
@@ -211,7 +177,6 @@ class Settings:
 	# ==================================================
 	# endregion Sérialisation
 	# ==================================================
-
 
 	# ==================================================
 	# region Entrées-sorties
@@ -240,6 +205,42 @@ class Settings:
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
+
+	# ==================================================
+	# region Signaux
+	# ==================================================
+	##################################################
+	def connect(self, f: Any):
+		"""
+		Connecte une fonction ou un slot à l'intégralité des paramètres.
+
+		:param f: Fonction ou slot à connecter.
+		"""
+		for _, setting in self._settings.items(): setting.connect(f)
+
+	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+		"""
+		Déconnecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		for _, setting in self._settings.items(): setting.disconnect(f)
+
+	##################################################
+	def signal_blocked(self) -> AbstractContextManager[Any]:
+		"""
+		Blocage des signaux pour l'intégralité des paramètres.
+
+		:return: Retourne un context manager utilisable avec ``with ...:``.
+		"""
+		# if not self._settings: return nullcontext() # On n'a pas de settings vide
+		# noinspection PyAbstractClass
+		stack = ExitStack()
+		for group in self._settings.values(): stack.enter_context(group.signal_blocked())
+		return stack
+
 
 ##################################################
 if __name__ == "__main__":

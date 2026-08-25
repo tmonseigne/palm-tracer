@@ -73,9 +73,9 @@ def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, 
 	:param indices: Indices retournés par KDTree (forme (T, k) ou (T,) si k==1).
 	:param distances: Distances retournées par KDTree (même forme que ``ind``).
 	:param n_points: Nombre de points dans le plan courant (``tree.n``).
-	:returns: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
+	:return: (keep_tracks, keep_points) indices des suivis (0..T-1) et points (0..P-1) retenus.
 	"""
-	# Normalisation shape : (n, k)
+	# Normalisation de la forme : (n, k)
 	if indices.ndim == 1: indices, distances = indices[:, None], distances[:, None]
 
 	n, k = indices.shape
@@ -181,7 +181,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	if not strict: max_distance = np.nextafter(np.float64(max_distance), np.inf)
 	for p in planes[1:]:
 		_, c_p, i_p = _get_plane_infos(p)
-		# if df_p.empty or not active_tracks: return pd.DataFrame()  # Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
+		# if df_p.empty or not active_tracks: return pd.DataFrame()  # .Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
 		tree = cKDTree(c_p)  # .										KDTree des points du plan actuel.
 		last = np.stack([t.last_pos for t in active_tracks], axis=0)  # Dernier point de chaque suivi (taille N_suivi).
 
@@ -364,6 +364,9 @@ def drift_correction(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = 
 # endregion Correction de la dérive
 # ==================================================
 
+# ==================================================
+# region Filtrage
+# ==================================================
 ##################################################
 def median_filter_centered(data: np.ndarray, size: int = 5) -> np.ndarray:
 	"""

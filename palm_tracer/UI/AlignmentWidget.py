@@ -135,9 +135,8 @@ class AlignmentWidget(QWidget):
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	def _on_load_tif(self):
 		"""Callback du bouton 'Load TIFF file'."""
@@ -222,7 +221,7 @@ class AlignmentWidget(QWidget):
 
 
 ##################################################
-def open_alignment():  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+def open_alignment():  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 	"""
 	Ouvre la fenêtre d'alignement en mode autonome.
 
