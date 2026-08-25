@@ -75,7 +75,7 @@ class BasePlotlyWidget(QWidget):
 		"""
 		# Zone droite : QWebEngineView avec Plotly
 		if _HAS_WEBENGINE: res = QWebEngineView(self)
-		else:  # pragma: no cover — Fallback affichant un message d'erreur explicite
+		else:  # pragma: no cover — Solution de repli affichant un message d'erreur explicite
 			res = QTextBrowser(self)
 			res.setText("<b>QtWebEngine unavailable</b><br>Install PyQtWebEngine for Plotly display.")
 		return res
@@ -257,14 +257,14 @@ class BasePlotlyWidget(QWidget):
 	# endregion Widget Web Plotly
 	# ==================================================
 
-
 	# ==================================================
 	# region Export Plotly
 	# ==================================================
 	##################################################
 	def _export_via_plotly_download(self, path: Path, fmt: str):
 		"""Export via Plotly.downloadImage (même mécanisme que le bouton caméra). Requiert QtWebEngine + QWebEngineView."""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)): raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):
+			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		# Plotly va initier un téléchargement -> on capte le prochain downloadRequested
 		self._pending_download_path = str(path)
@@ -299,7 +299,8 @@ class BasePlotlyWidget(QWidget):
 			- En l'absence de figure/HTML, avertit l'utilisateur.
 			- Sur échec d'écriture, affiche un message d'erreur.
 		"""
-		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)): raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
+		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):
+			raise RuntimeError("QtWebEngine is required for Plotly downloadImage export.")
 
 		if not self._html:
 			print_warning("No figures to export.")
@@ -324,7 +325,6 @@ class BasePlotlyWidget(QWidget):
 	# ==================================================
 	# endregion Export Plotly
 	# ==================================================
-
 
 	##################################################
 	def closeEvent(self, event: QCloseEvent) -> None:

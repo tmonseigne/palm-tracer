@@ -53,7 +53,6 @@ class BaseSettingType:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
@@ -97,9 +96,8 @@ class BaseSettingType:
 	# endregion Accesseurs
 	# ==================================================
 
-
 	# ==================================================
-	# region Hide and Seek
+	# region Interface et visibilité
 	# ==================================================
 	##################################################
 	def hide(self):
@@ -111,8 +109,18 @@ class BaseSettingType:
 		"""Affiche le paramètre."""
 		for ui in self._uis.values(): ui.show()
 
+	##################################################
+	def attach_to_form(self, ui_name: str, form: QFormLayout):
+		"""
+		Connecte un bouton directement et non le paramètre en lui-même.
+
+		:param ui_name: Nom de l'interface à connecter.
+		:param form: Formulaire qui va recevoir le widget.
+		"""
+		self.get_ui(ui_name).attach_to_form(form)
+
 	# ==================================================
-	# endregion Hide and Seek
+	# endregion Interface et visibilité
 	# ==================================================
 
 	# ==================================================
@@ -132,20 +140,9 @@ class BaseSettingType:
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Signals
+	# region Signaux et synchronisation
 	# ==================================================
-	##################################################
-	def attach_to_form(self, ui_name: str, form: QFormLayout):
-		"""
-		Connecte un bouton directement et non le paramètre en lui-même.
-
-		:param ui_name: Nom de l'interface à connecter.
-		:param form: Formulaire qui va recevoir le widget.
-		"""
-		self.get_ui(ui_name).attach_to_form(form)
-
 	##################################################
 	def connect_button(self, f: Any, ui_name: str = "default", n: int = 0):
 		"""
@@ -170,7 +167,7 @@ class BaseSettingType:
 	##################################################
 	def disconnect(self, f: Optional[Any] = None) -> int:
 		"""
-		Déconnecte ``f`` si fourni, sinon **tous** les slots. Retourne le nombre de déconnecté.
+		Déconnecte ``f`` si fourni, sinon tous les slots. Renvoie le nombre de slots déconnectés.
 
 		:param f: Fonction ou slot à déconnecter.
 		:return: Nombre de slots déconnectés.
@@ -195,6 +192,7 @@ class BaseSettingType:
 
 		:param emit_last: Si ``True``, émet la dernière valeur à la fin du blocage.
 		                  Si ``False``, ignore toutes les émissions reçues pendant le blocage.
+		:return: Gestionnaire de contexte contrôlant le blocage des signaux.
 		"""
 		return self._signal.blocked(emit_last)
 

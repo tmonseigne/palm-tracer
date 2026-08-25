@@ -107,7 +107,6 @@ class Palm:
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
 	# region Analyse des arguments
 	# ==================================================
@@ -150,9 +149,8 @@ class Palm:
 	# endregion Analyse des arguments
 	# ==================================================
 
-
 	# ==================================================
-	# region DLL Call
+	# region Appels de la DLL
 	# ==================================================
 	##################################################
 	def localization(self, stack: np.ndarray, threshold: float, watershed: bool, fit: int, fit_params: np.ndarray,
@@ -182,7 +180,7 @@ class Palm:
 		# --- Calcul du budget RAM Disponible ---
 		max_points = int(self.max_allocation_bytes() // 8)  # .							 Nombre de points maximum allouable en une fois
 		plane_points = int(height * width * DENSITY) * Parsing.N_COL_LOC  # .			 Taille théorique max pour un seul plan (N points max * N Col)
-		if max_points < plane_points: return pd.DataFrame()  # . 			pragma: no cover — Cas extrême un seul plan est gargantuesque.
+		if max_points < plane_points: return pd.DataFrame()  # pragma: no cover — Cas extrême un seul plan est gargantuesque.
 		n_plane_max = int(min(max_points // plane_points, n_planes))  # .				 Nombre de plans qui tiennent dans max_allocation
 
 		dfs: list[pd.DataFrame] = []
@@ -251,7 +249,7 @@ class Palm:
 		self._dll.Tracking(p.ctypes.data_as(C_TAB_DBL), tracks.ctypes.data_as(C_TAB_UINT), C_UINT(n), C_DBL(max_distance))
 
 		tracks = pd.DataFrame(tracks.reshape(-1, 2), columns=["Id", "Track"])  # Passage en DataFrame.
-		# Ajout et remplissage de la colonne Track aux localisations.
+		# Ajout et remplissage de la colonne de trajectoire aux localisations.
 		localizations.insert(0, "Track", localizations["Id"].map(tracks.set_index("Id")["Track"]).fillna(-1).astype(int))
 		res = localizations.loc[localizations["Track"] > 0, Parsing.FILES_COLUMNS["Tracking"]["columns"]]  # On ne conserve qu'une partie des colonnes
 		return res.sort_values(by=["Track", "Plane"], ascending=[True, True]).reset_index(drop=True)  # .	 On trie le résultat final
