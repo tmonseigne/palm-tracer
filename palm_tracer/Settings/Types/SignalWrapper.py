@@ -7,19 +7,20 @@ from typing import Any, Callable, Optional
 from qtpy.QtCore import QObject, Signal
 
 
-##################################################
+# --------------------------------------------------
 class SignalWrapper(QObject):
 	"""
 	Encapsule un signal Qt et regroupe les émissions produites pendant son blocage.
 
-	Les connexions et déconnexions sont déléguées au signal interne. Dans un contexte :meth:`blocked`, les appels à :meth:`emit` mémorisent uniquement
-	la dernière valeur ; celle-ci est émise une seule fois à la sortie du blocage externe.
+	Les connexions et déconnexions sont déléguées au signal interne.
+	Dans un contexte :meth:`blocked`, les appels à :meth:`emit` mémorisent uniquement la dernière valeur ;
+	celle-ci est émise une seule fois à la sortie du blocage externe.
 	"""
 
 	_signal = Signal(object)
 	"""Signal encapsulé, prêt à être utilisé dans l'application."""
 
-	##################################################
+	# --------------------------------------------------
 	def __init__(self):
 		"""Initialise l'objet SignalWrapper."""
 		super().__init__()  # .							 Appelle le constructeur de la classe parent QObject.
@@ -29,12 +30,13 @@ class SignalWrapper(QObject):
 		self._slots: list[Callable[[Any], None]] = []  # Liste des Fonctions ou slots connectés.
 		self._emit_on_unblock_stack: list[bool] = []  # .Liste des émissions à conserver
 
-	##################################################
+	# --------------------------------------------------
 	def connect(self, f: Callable[[Any], None], **kwargs):
 		"""
 		Connecte une fonction ou un slot au signal encapsulé.
 
 		:param f: Fonction ou slot à connecter.
+		:param kwargs: Arguments nommés ignorés, acceptés pour assurer la compatibilité avec l'API Qt.
 		"""
 		self._signal.connect(f)  # Connexion de la fonction fournie au signal.
 		self._slots.append(f)
@@ -68,7 +70,7 @@ class SignalWrapper(QObject):
 		except ValueError: pass
 		return n
 
-	##################################################
+	# --------------------------------------------------
 	def emit(self, value: Any = None, **kwargs):
 		"""Émet le signal encapsulé."""
 		if self._block_count > 0:
@@ -77,7 +79,7 @@ class SignalWrapper(QObject):
 			return
 		self._signal.emit(value)  # Émission du signal.
 
-	##################################################
+	# --------------------------------------------------
 	# --- Gestion du blocage des signaux ---
 	class BlockCtx:
 		"""
@@ -123,6 +125,7 @@ class SignalWrapper(QObject):
 		Retourne un contexte de blocage des signaux.
 
 		:param emit_last: Si ``True``, émet la dernière valeur à la fin du blocage. Si ``False``, ignore toutes les émissions reçues pendant le blocage.
+		:return: Gestionnaire de contexte contrôlant le blocage des signaux.
 		"""
 		return SignalWrapper.BlockCtx(self, emit_last)
 
