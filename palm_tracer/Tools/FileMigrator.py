@@ -1,6 +1,5 @@
-"""
-Ce fichier contient la classe :class:`FileMigrator` permettant de lire un dossier de résultat de PALMTracer depuis Metamorph vers le format actuel.
-"""
+"""Convertit les anciens résultats Metamorph vers le format actuel de PALM Tracer."""
+
 from __future__ import annotations
 
 import re
@@ -18,10 +17,10 @@ from palm_tracer.Tools import FileIO, Ui
 ##################################################
 class Link(NamedTuple):
 	"""
-	Structure permettant le lien entre nouvelle et ancienne nomenclature.
+	Associe un ancien nom de fichier à son nouveau suffixe.
 
 	:param old: Ancien nom de fichier.
-	:param new: Nouveau nom de fichier.
+	:param new: Nouveau suffixe normalisé.
 	"""
 
 	old: str
@@ -34,22 +33,11 @@ class Link(NamedTuple):
 @dataclass
 class FileMigrator:
 	"""
-	Outil de migration d'un dossier de traitement PALMTracer (ancien format Metamorph) vers le format Python plus récent.
+	Convertit un dossier de résultats PALMTracer au format historique Metamorph vers le format actuel.
 
-	Le principe est :
-		- l'utilisateur pointe un dossier d'entrée (un dossier se terminant par ``.PT``) ;
-		- :meth:`analyze` inspecte les fichiers et les classes par type (loc/trc/MSD/...) ;
-		- :meth:`migrate` crée un dossier de sortie et exécute ensuite les conversions nécessaires.
+	L'analyse classe les fichiers sources par type, puis la migration crée un dossier de sortie et convertit les données et métadonnées reconnues.
 
-	.. note::
-	   Cette classe ne modifie **pas** le dossier d'entrée : elle lit depuis :attr:`input_folder` et écrit dans :attr:`output_folder`.
-
-	Attributs :
-		- input_folder: Dossier source sélectionné par l'utilisateur.
-		- output_folder: Dossier cible où seront écrits les fichiers convertis.
-		- files: Dictionnaire ``{type: [paths...]}`` rempli par :meth:`analyze`.
-		- suffix: Suffixe optionnel ajouté au nom du dossier de sortie.
-		- meta: Métadonnées globales du jeu de données. Une ligne initialisée à -1 qui sera mis à jour avec durant la migration des fichiers.
+	.. note:: Le dossier d'entrée n'est jamais modifié. Les fichiers convertis sont écrits dans :attr:`output_folder`.
 	"""
 
 	FILES_LINK: dict[str, Link] = field(init=False, default_factory=lambda:
@@ -350,6 +338,9 @@ class FileMigrator:
 	# endregion Migration des fichiers
 	# ==================================================
 
+	# ==================================================
+	# region Outils de conversion
+	# ==================================================
 	##################################################
 	@staticmethod
 	def open_old_file(file: Path, header: bool = True, skiprows: int = 2, sep: str = "\t") -> tuple[pd.DataFrame, list[str]]:
@@ -361,12 +352,12 @@ class FileMigrator:
 			- Ligne suivante (optionnelle)  : titres des colonnes
 			- Reste du fichier              : données tabulaires
 
-			:param file: Chemin vers le fichier PALMTracer à ouvrir.
-			:param header: Indique si une ligne de titres de colonnes est présente après les lignes d'en-tête.
-			:param skiprows: Nombre de lignes d'informations à lire et à conserver avant les données.
-			:param sep: Séparateur de colonnes utilisé dans le fichier.
-			:return: Tuple ``(dataframe, header_lines)`` avec les données numériques et la liste des lignes d'informations brutes (sans ``\\n``).
-			:raises FileNotFoundError: Si le fichier n'existe pas.
+		:param file: Chemin vers le fichier PALMTracer à ouvrir.
+		:param header: Indique si une ligne de titres de colonnes est présente après les lignes d'en-tête.
+		:param skiprows: Nombre de lignes d'informations à lire et à conserver avant les données.
+		:param sep: Séparateur de colonnes utilisé dans le fichier.
+		:return: Tuple ``(DataFrame, header_lines)`` avec les données numériques et la liste des lignes d'informations brutes (sans ``\\n``).
+		:raises FileNotFoundError: Si le fichier n'existe pas.
 		"""
 		if not file.is_file():
 			raise FileNotFoundError(f"Filename invalid: {file}")

@@ -1,6 +1,5 @@
-"""
-Fichier contenant une classe pour utiliser la DLL externe CPU_PALM, exécuter les algorithmes de détection de points et les paramètres liés.
-"""
+"""Encapsule la DLL PALM et ses algorithmes de détection et de suivi."""
+
 from __future__ import annotations
 
 import ctypes
@@ -24,7 +23,12 @@ C_UINT, C_BOOL, C_DBL = ctypes.c_uint64, ctypes.c_bool, ctypes.c_double
 ##################################################
 @dataclass
 class Palm:
-	"""Classe permettant d'utiliser la DLL externe PALM, exécuter les algorithmes de détection de points et les paramètres liés."""
+	"""
+	Encapsule le chargement et les appels aux algorithmes de la DLL PALM.
+
+	L'instance configure les signatures des fonctions natives et convertit leurs entrées et sorties vers les structures Python utilisées par le pipeline.
+	"""
+
 	_type: str = field(init=False, default="CPU")
 	"""Type de DLL, par défaut CPU, GPU également possible."""
 	_dll: ctypes.CDLL = field(init=False)
@@ -142,11 +146,11 @@ class Palm:
 		return max(budget, giga)
 
 	# ==================================================
-	# endregion Argument Parser
+	# endregion Analyse des arguments
 	# ==================================================
 
 	# ==================================================
-	# region DLL Call
+	# region Appels de la DLL
 	# ==================================================
 	##################################################
 	def localization(self, stack: np.ndarray, threshold: float, watershed: bool, fit: int, fit_params: np.ndarray,
@@ -176,7 +180,7 @@ class Palm:
 		# --- Calcul du budget RAM Disponible ---
 		max_points = int(self.max_allocation_bytes() // 8)  # .							 Nombre de points maximum allouable en une fois
 		plane_points = int(height * width * DENSITY) * Parsing.N_COL_LOC  # .			 Taille théorique max pour un seul plan (N points max * N Col)
-		if max_points < plane_points: return pd.DataFrame()  # . 			pragma: no cover — Cas extrême un seul plan est gargantuesque.
+		if max_points < plane_points: return pd.DataFrame()  # pragma: no cover — Cas extrême un seul plan est gargantuesque.
 		n_plane_max = int(min(max_points // plane_points, n_planes))  # .				 Nombre de plans qui tiennent dans max_allocation
 
 		dfs: list[pd.DataFrame] = []

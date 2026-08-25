@@ -1,8 +1,5 @@
-"""
-Fichier de fonctions de manipulation de fichiers.
+"""Fournit les fonctions de lecture, d'écriture et de gestion des fichiers."""
 
-Ce module regroupe diverses fonctions pour la gestion et la manipulation de fichiers.
-"""
 from __future__ import annotations
 
 import ctypes
@@ -156,7 +153,7 @@ def load_dll(name: str) -> Optional[ctypes.CDLL]:
 
 
 # ==================================================
-# endregion File Management
+# endregion Gestion des fichiers
 # ==================================================
 
 # ==================================================
@@ -168,6 +165,12 @@ def _compact_value_arrays(text: str) -> str:
 	pattern = re.compile(r'\{\s*"value"\s*:\s*\[\s*([^\]]*?)\s*\]\s*\}', flags=re.MULTILINE | re.DOTALL)
 
 	def replacer(match: re.Match[str]) -> str:
+		"""
+		Compacte la valeur reconnue par l'expression régulière.
+
+		:param match: Correspondance produite par l'expression régulière.
+		:return: Fragment JSON compacté.
+		"""
 		content = match.group(1)
 		items = [item.strip() for item in content.split(",") if item.strip()]
 		return f'{{ "value": [{", ".join(items)}] }}'
@@ -181,6 +184,12 @@ def _compact_value_scalars(text: str) -> str:
 	pattern = re.compile(r'\{\s*"value"\s*:\s*(true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|"(?:\\.|[^"\\])*")\s*\}', flags=re.MULTILINE)
 
 	def replacer(match: re.Match[str]) -> str:
+		"""
+		Compacte la valeur reconnue par l'expression régulière.
+
+		:param match: Correspondance produite par l'expression régulière.
+		:return: Fragment JSON compacté.
+		"""
 		value = match.group(1)
 		return f'{{ "value": {value} }}'
 
@@ -220,7 +229,6 @@ def open_json(filename: str | Path) -> dict[str, Any]:
 # ==================================================
 # endregion Entrées-sorties JSON
 # ==================================================
-
 
 # ==================================================
 # region Entrées-sorties TIFF
@@ -268,7 +276,6 @@ def open_tif(filename: str | Path) -> np.ndarray:
 # ==================================================
 # endregion Entrées-sorties TIFF
 # ==================================================
-
 
 
 # ==================================================
@@ -330,9 +337,8 @@ def grayscale_to_color(data: np.ndarray, color_map: str = "viridis") -> np.ndarr
 # endregion Entrées-sorties PNG
 # ==================================================
 
-
 # ==================================================
-# region Matlab File IO
+# region Entrées-sorties MATLAB
 # ==================================================
 ##################################################
 def open_calibration_mat(filename: str | Path) -> dict[str, Any]:

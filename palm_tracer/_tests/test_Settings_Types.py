@@ -1,4 +1,5 @@
-"""Fichier des tests pour les différents types de paramètres."""
+"""Teste les différents types de paramètres et leurs interfaces Qt."""
+
 import copy
 from typing import Any, cast, List
 
@@ -71,6 +72,7 @@ def test_base_setting():
 
 ###################################################
 def test_base_ui(qtbot):
+	"""Vérifie l'interface de base avec libellé."""
 	ui = BaseUIType(layout=QHBoxLayout(), label=QLabel("Test"), boxes=[QCheckBox()])
 	ui.set_tooltip("")
 
@@ -86,6 +88,7 @@ def test_base_ui(qtbot):
 
 ###################################################
 def test_base_ui_no_label(qtbot):
+	"""Vérifie l'interface de base sans libellé."""
 	ui = BaseUIType(layout=QHBoxLayout(), boxes=[QCheckBox()])
 	ui.set_tooltip("")
 
@@ -226,7 +229,7 @@ def test_check_range_int(qtbot):
 	setting_base_test(setting, [3, 5], [0, 0])
 	ui = setting.get_ui("new")
 
-	# Special tests
+	# Cas particuliers
 	setting.value = [9, 4]
 	assert setting.value == [4, 4], "Valeur non valide."
 	setting.min = 10
@@ -265,7 +268,7 @@ def test_check_range_float(qtbot):
 	setting_base_test(setting, [3.0, 5.0], [0.0, 0.0])
 	ui = setting.get_ui("new")
 
-	# Special tests
+	# Cas particuliers
 	setting.value = [9, 4]
 	assert setting.value == [4, 4], "Valeur non valide."
 	setting.min = 10

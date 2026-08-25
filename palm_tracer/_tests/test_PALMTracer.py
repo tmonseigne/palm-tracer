@@ -1,7 +1,7 @@
 """
-Fichier des tests pour la classe PALMTracer
+Teste l'orchestration complète des traitements par la classe :class:`PALMTracer`.
 
-.. note:: Il est fréquent que la vérificaiton du log ne se fasse qu'au nombre de lignes, car au moins 15 lignes à chaque process.
+.. note:: Certaines vérifications du journal portent uniquement sur le nombre de lignes, car chaque traitement en produit au moins quinze.
 """
 
 import shutil
@@ -58,9 +58,9 @@ def check_capsys(capsys, n_lines: int, steps: list[int]):
 	"""
 	Vérifie dans le capsys les éléments activé ou non et la correspondance du nombre de lignes.
 
-	:param capsys:
-	:param n_lines:
-	:param steps:
+	:param capsys: Fixture Pytest capturant la sortie standard.
+	:param n_lines: Nombre de lignes attendu dans la sortie.
+	:param steps: Indices des lignes associées aux différentes étapes du pipeline.
 	"""
 	lines = get_lines_output(capsys)
 	# for i in range(len(lines)): print(f"{i}: {lines[i]}")
@@ -199,6 +199,7 @@ def test_getter_tracks_compute(pt):
 ##################################################
 def test_get_status(pt):
 	# État initial
+	"""Vérifie le calcul du statut des tableaux de résultats."""
 	ref = {"Localization": FILE_STATUS[0], "Beads": FILE_STATUS[0], "Tracking": FILE_STATUS[0],
 		   "MSD":          FILE_STATUS[0], "Instant D": FILE_STATUS[0], "Fit": FILE_STATUS[0]}
 	res = pt.get_status()
@@ -275,7 +276,7 @@ def test_getter_suffix(pt):
 
 
 # ==================================================
-# endregion Getter/Setter
+# endregion Accesseurs
 # ==================================================
 
 # ==================================================
@@ -718,7 +719,6 @@ def test_process_all(capsys, pt):
 # endregion Traitements
 # ==================================================
 
-
 # ==================================================
 # region Filtrage
 # ==================================================
@@ -784,6 +784,7 @@ def test_save_filtered(capsys, pt):
 
 ##################################################
 def test_connect_filters_button(qtbot, capsys, pt):
+	"""Vérifie la connexion des boutons de filtrage."""
 	pt.settings.get_ui("test")
 	pt.connect_filters_button("test")
 
@@ -876,7 +877,6 @@ def test_filter_tracks_compute(capsys, pt):
 # ==================================================
 # endregion Filtrage
 # ==================================================
-
 
 # ==================================================
 # region Visualisation

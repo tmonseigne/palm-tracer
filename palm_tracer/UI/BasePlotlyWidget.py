@@ -1,4 +1,5 @@
-"""Module contenant la classe mère :class:`BasePlotlyWidget`, permettant de centraliser des fonctions communes aux widgets Stand Alone."""
+"""Définit la classe de base commune aux widgets autonomes utilisant Plotly."""
+
 from __future__ import annotations
 
 import json
@@ -26,7 +27,13 @@ except Exception:
 
 ##################################################
 class BasePlotlyWidget(QWidget):
-	"""Classe mère avec les fonctions internes aux widgets Stand Alone (hors Napari)."""
+	"""
+	Fournit les fonctions communes aux widgets Qt autonomes utilisant Plotly.
+
+	La classe centralise l'affichage dans QtWebEngine ainsi que l'export des figures vers les formats pris en charge.
+
+	:param parent: Widget Qt parent.
+	"""
 
 	PLOT_DIV_ID = "plotly_graph"
 	"""Identifiant HTML du conteneur Plotly."""
@@ -68,7 +75,7 @@ class BasePlotlyWidget(QWidget):
 		"""
 		# Zone droite : QWebEngineView avec Plotly
 		if _HAS_WEBENGINE: res = QWebEngineView(self)
-		else:  # pragma: no cover — Fallback affichant un message d'erreur explicite
+		else:  # pragma: no cover — Solution de repli affichant un message d'erreur explicite
 			res = QTextBrowser(self)
 			res.setText("<b>QtWebEngine unavailable</b><br>Install PyQtWebEngine for Plotly display.")
 		return res
