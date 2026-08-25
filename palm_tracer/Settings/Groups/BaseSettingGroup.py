@@ -1,8 +1,5 @@
-"""
-Fichier contenant la classe :class:`BaseSettingGroup` et ses sous-classes pour la gestion des groupes de paramètres.
+"""Définit la classe de base commune aux groupes de paramètres."""
 
-Ce module définit la classe abstraite :class:`.BaseSettingGroup`, qui sert de base pour la création de différents groupes de paramètres.
-"""
 from __future__ import annotations
 
 import copy
@@ -19,7 +16,12 @@ from palm_tracer.Settings.Types import BaseSettingType, CheckRangeFloat, CheckRa
 ##################################################
 @dataclass
 class BaseSettingGroup:
-	"""Classe mère pour un groupe de paramètres."""
+	"""
+	Gère un ensemble cohérent de paramètres et ses représentations Qt.
+
+	Les sous-classes déclarent leurs paramètres dans :attr:`setting_list`. La classe de base construit les objets correspondants, propage leur activation,
+	crée leurs vues et assure leur sérialisation.
+	"""
 
 	label: str = field(init=False, default="Base Setting Group")
 	"""Nom du Groupe."""
@@ -133,6 +135,11 @@ class BaseSettingGroup:
 	##################################################
 	@value.setter
 	def value(self, value: Any):
+		"""
+		Définit la valeur du groupe de paramètres.
+
+		:param value: Nouvelle valeur du groupe.
+		"""
 		return
 
 	##################################################
@@ -187,7 +194,6 @@ class BaseSettingGroup:
 	# endregion Visibilité
 	# ==================================================
 
-
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
@@ -222,12 +228,16 @@ class BaseSettingGroup:
 
 	##################################################
 	def __str__(self) -> str:
+		"""
+		Retourne une représentation textuelle de l'objet.
+
+		:return: Représentation textuelle de l'objet.
+		"""
 		return self.tostring()
 
 	# ==================================================
 	# endregion Sérialisation
 	# ==================================================
-
 
 	# ==================================================
 	# region Fonctions de rappel
@@ -241,9 +251,8 @@ class BaseSettingGroup:
 	# endregion Fonctions de rappel
 	# ==================================================
 
-
 	# ==================================================
-	# region Signals
+	# region Signaux
 	# ==================================================
 	##################################################
 	def connect(self, f: Any):

@@ -1,15 +1,5 @@
-"""
-Ce fichier définit la classe :class:`.Settings`, utilisée pour gérer et enregistrer les paramètres nécessaires à la configuration de PALM Tracer.
+"""Gère la configuration, la sérialisation et l'organisation des paramètres de PALM Tracer."""
 
-**Fonctionnalités principales** :
-
-- Permet le parsing et l'enregistrement des paramètres liés à l'interface utilisateur.
-- Fournit une gestion structurée des paramètres par sections et algorithmes.
-
-**Usage** :
-
-La classe :class:`.Settings` est conçue pour interagir directement avec l'interface utilisateur en facilitant le paramétrage de PALM Tracer.
-"""
 from __future__ import annotations
 
 from contextlib import AbstractContextManager, ExitStack
@@ -36,7 +26,11 @@ from palm_tracer.Settings.Types import CheckInt, SpinInt
 ##################################################
 @dataclass
 class Settings:
-	"""Classe nécessaire au parsing et enregistrement des différents paramètres de PALM Tracer."""
+	"""
+	Centralise les groupes de paramètres de PALM Tracer.
+
+	La classe construit les groupes, crée leurs représentations Qt et assure leur sérialisation vers les formats compact et détaillé.
+	"""
 
 	_settings: dict[str, BaseSettingGroup] = field(init=False, default_factory=dict[str, BaseSettingGroup])
 	"""Dictionnaire de groupes de paramètres."""
@@ -63,42 +57,9 @@ class Settings:
 		"""Remet les valeurs par défaut des paramètres."""
 		for _, setting in self._settings.items(): setting.reset()
 
-	##################################################
-	def connect(self, f: Any):
-		"""
-		Connecte une fonction ou un slot à l'intégralité des paramètres.
-
-		:param f: Fonction ou slot à connecter.
-		"""
-		for _, setting in self._settings.items(): setting.connect(f)
-
 	# ==================================================
 	# endregion Initialisation
 	# ==================================================
-
-	##################################################
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
-		"""
-		Déconnecte une fonction ou un slot à tous les éléments du groupe.
-
-		:param f: Fonction ou slot à déconnecter.
-		:return: Nombre de slots déconnectés.
-		"""
-		for _, setting in self._settings.items(): setting.disconnect(f)
-
-	##################################################
-	def signal_blocked(self) -> AbstractContextManager[Any]:
-		"""
-		Blocage des signaux pour l'intégralité des paramètres.
-
-		:return: Retourne un context manager utilisable avec ``with ...:``.
-		"""
-		# if not self._settings: return nullcontext() # On n'a pas de settings vide
-		# noinspection PyAbstractClass
-		stack = ExitStack()
-		for group in self._settings.values(): stack.enter_context(group.signal_blocked())
-		return stack
-
 
 	# ==================================================
 	# region Accesseurs
@@ -158,8 +119,7 @@ class Settings:
 	##################################################
 	@property
 	def blinking(self) -> BlinkingReconnection:
-		"""Groupe de paramètres liés à la correction du scintillement
-		(:class:`BlinkingReconnection <palm_tracer.Settings.Groups.BlinkingReconnection.BlinkingReconnection>`)."""
+		""" Groupe de paramètres liés à la correction du scintillement (:class:`~palm_tracer.Settings.Groups.BlinkingReconnection.BlinkingReconnection`)."""
 		return cast(BlinkingReconnection, self._settings["BlinkingReconnection"])
 
 	##################################################
@@ -177,15 +137,13 @@ class Settings:
 	##################################################
 	@property
 	def hr(self) -> HR:
-		"""Groupe de paramètres liés à la Visualisation haute-résolution
-		(:class:`HR <palm_tracer.Settings.Groups.HR.HR>`)."""
+		"""Groupe de paramètres liés à la Visualisation haute-résolution (:class:`~palm_tracer.Settings.Groups.HR.HR`)."""
 		return cast(HR, self._settings["HR"])
 
 	##################################################
 	@property
 	def graph(self) -> Graph:
-		"""Groupe de paramètres liés à la Visualisation graphique
-		(:class:`Graph <palm_tracer.Settings.Groups.Graph.Graph>`)."""
+		"""Groupe de paramètres liés à la Visualisation graphique (:class:`~palm_tracer.Settings.Groups.Graph.Graph`)."""
 		return cast(Graph, self._settings["Graph"])
 
 	##################################################
@@ -195,7 +153,7 @@ class Settings:
 		return cast(Filters, self._settings["Filters"])
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -220,7 +178,6 @@ class Settings:
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
 	# region Entrées-sorties
 	# ==================================================
@@ -237,11 +194,53 @@ class Settings:
 		return msg
 
 	##################################################
-	def __str__(self) -> str: return self.tostring()
+	def __str__(self) -> str:
+		"""
+		Retourne une représentation textuelle de l'objet.
+
+		:return: Représentation textuelle de l'objet.
+		"""
+		return self.tostring()
 
 	# ==================================================
 	# endregion Entrées-sorties
 	# ==================================================
+
+	# ==================================================
+	# region Signaux
+	# ==================================================
+	##################################################
+	def connect(self, f: Any):
+		"""
+		Connecte une fonction ou un slot à l'intégralité des paramètres.
+
+		:param f: Fonction ou slot à connecter.
+		"""
+		for _, setting in self._settings.items(): setting.connect(f)
+
+	##################################################
+	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+		"""
+		Déconnecte une fonction ou un slot à tous les éléments du groupe.
+
+		:param f: Fonction ou slot à déconnecter.
+		:return: Nombre de slots déconnectés.
+		"""
+		for _, setting in self._settings.items(): setting.disconnect(f)
+
+	##################################################
+	def signal_blocked(self) -> AbstractContextManager[Any]:
+		"""
+		Blocage des signaux pour l'intégralité des paramètres.
+
+		:return: Retourne un context manager utilisable avec ``with ...:``.
+		"""
+		# if not self._settings: return nullcontext() # On n'a pas de settings vide
+		# noinspection PyAbstractClass
+		stack = ExitStack()
+		for group in self._settings.values(): stack.enter_context(group.signal_blocked())
+		return stack
+
 
 ##################################################
 if __name__ == "__main__":

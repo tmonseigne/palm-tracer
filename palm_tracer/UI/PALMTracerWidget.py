@@ -1,13 +1,7 @@
 """
-Module contenant la classe :class:`PALMTracerWidget` pour l'interface principale de l'application.
+Fournit le widget principal de configuration et d'exécution de PALM Tracer.
 
-Ce module définit la classe :class:`.PALMTracerWidget`, qui crée et gère l'interface utilisateur principale de l'application.
-Elle contient des sections de paramètres organisées sous forme de calque,
-permettant de modifier différents paramètres pour l'exécution des algorithmes et l'affichage des résultats.
-
-.. todo::
-    Pour le moment, la partie permettant de mettre en attente et annuler des preview ne fonctionne pas car Napari freeze le temps de la mise à jour.
-    l'utilisation de thread pour lancer certaines fonctions est problématique à l'heure actuelle.
+.. todo:: Rendre interruptibles les prévisualisations sans bloquer l'interface Napari.
 """
 
 from pathlib import Path
@@ -37,7 +31,14 @@ SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
 ##################################################
 class PALMTracerWidget(QWidget):
-	"""Widget principal gérant toute l'interface."""
+	"""
+	Fournit l'interface Napari principale de PALM Tracer.
+
+	Le widget expose les paramètres du pipeline, déclenche les traitements et synchronise les calques de prévisualisation et de résultats.
+
+	:param viewer: Visionneuse Napari dans laquelle l'interface et les calques sont créés.
+	"""
+
 	UI_NAME: str = "PALMTracer"
 	"""Nom de l'interface principale."""
 	LAYERS_NAME: list[str] = ["Raw", "Points Present", "ROI Present", "Points Filtered", "Points Past", "Points Future", "ROI Filter"]
@@ -194,6 +195,9 @@ class PALMTracerWidget(QWidget):
 
 		Le contenu est placé dans une QScrollArea (style "page web") avec un scroll vertical
 		et une largeur qui s'adapte à l'onglet.
+
+		:param widgets: Widgets à placer successivement dans l'onglet.
+		:return: Zone de défilement contenant les widgets.
 		"""
 		# Widget "conteneur" qui porte le layout réel
 		tab, layout = Ui.make_tab()
@@ -209,7 +213,6 @@ class PALMTracerWidget(QWidget):
 	# ==================================================
 	# endregion Initialisation
 	# ==================================================
-
 
 	# ==================================================
 	# region Threads
@@ -232,7 +235,9 @@ class PALMTracerWidget(QWidget):
 		self._freeze_ui(True)
 
 		@thread_worker(start_thread=False)
-		def _run_background() -> None: compute_func()  # STRICTEMENT aucun accès au viewer/layers ici, pragma: no cover —  lancement sur thread.
+		def _run_background() -> None:
+			"""Exécute le traitement dans le worker d'arrière-plan."""
+			compute_func()  # STRICTEMENT aucun accès au viewer/layers ici, pragma: no cover —  lancement sur thread.
 
 		w: FunctionWorker = cast(FunctionWorker, _run_background())
 		self._worker = w
@@ -241,6 +246,11 @@ class PALMTracerWidget(QWidget):
 		if post_func is not None: w.returned.connect(lambda _ok: post_func())
 
 		def _finish(*_args: object) -> None:  # UI thread : fin propre
+			"""
+			Libère le worker puis finalise le traitement.
+
+			:param _args: Arguments transmis par le signal Qt et ignorés.
+			"""
 			self._worker = None
 			self._process_done()
 
@@ -275,7 +285,6 @@ class PALMTracerWidget(QWidget):
 	# endregion Threads
 	# ==================================================
 
-
 	# ==================================================
 	# region Fonctions de rappel des paramètres
 	# ==================================================
@@ -298,7 +307,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _on_load_setting_btn(self):
 		"""Action lors d'un clic sur le bouton Load setting."""
-		filename, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier de paramètres", ".", "Fichiers JSON (*.json)")
+		filename, _ = QFileDialog.getOpenFileName(None, "Select a settings file", ".", "JSON files (*.json)")
 		self._load_setting(Path(filename))
 
 	##################################################
@@ -315,7 +324,6 @@ class PALMTracerWidget(QWidget):
 	# ==================================================
 	# endregion Fonctions de rappel des paramètres
 	# ==================================================
-
 
 	# ==================================================
 	# region Fonctions de rappel des calques
@@ -461,26 +469,25 @@ class PALMTracerWidget(QWidget):
 	# endregion Fonctions de rappel des calques
 	# ==================================================
 
-
 	# ==================================================
-	# region Extern Viewer
+	# region Visualiseurs externes
 	# ==================================================
 	##################################################
-	def _open_hr_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+	def _open_hr_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre une instance Napari avec le Viewer Haute Résolution, si elle n'existe pas déjà."""
 		if self.viewer_hr is None:
 			self.viewer_hr, self.viewer_hr_widget = create_viewerhr(self.pt)
 			self._bind_viewer_lifecycle("viewer_hr")
 
 	##################################################
-	def _open_3d_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+	def _open_3d_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre une instance Napari avec le Viewer 3D, si elle n'existe pas déjà."""
 		if self.viewer_3d is None:
 			self.viewer_3d, self.viewer_3d_widget = create_viewer3d()
 			self._bind_viewer_lifecycle("viewer_3d")
 
 	##################################################
-	def _open_graph_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+	def _open_graph_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre la visionneuse de graphiques, s'il n'existe pas déjà."""
 		if self.viewer_graph is None:
 			w = GraphViewerWidget(self.pt)
@@ -496,12 +503,17 @@ class PALMTracerWidget(QWidget):
 		self.viewer_graph.activateWindow()
 
 	##################################################
-	def _bind_viewer_lifecycle(self, viewer_attr: str) -> None:  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+	def _bind_viewer_lifecycle(self, viewer_attr: str) -> None:  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Connecte la destruction de la fenêtre Qt d'un viewer Napari à la remise à None."""
 		viewer = getattr(self, viewer_attr, None)
 		if viewer is None: return
 
 		def _on_close(*_):
+			"""
+			Nettoie les références lorsque la visionneuse est fermée.
+
+			:param _: Arguments transmis par le callback et ignorés.
+			"""
 			w = getattr(self, f"{viewer_attr}_widget", None)
 			if w is not None:
 				w.close()

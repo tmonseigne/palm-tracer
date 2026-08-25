@@ -1,4 +1,5 @@
-"""Fichier des tests pour la création de galeries."""
+"""Teste les fonctions d'extraction des billes et de correction de la dérive."""
+
 import pytest
 
 from palm_tracer.Processing.Drift import *
@@ -77,8 +78,8 @@ def test_extract_beads():
 
 	# Cas 2D 3 trajectoires sur les 4 possibles sont restantes (premiere et dernière colonne de points confondue).
 	res = extract_beads(df, max_distance=2, is_3d=False)
-	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bead 1
-						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bead 2
+	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bille 1
+						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bille 2
 						[3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20],  # .Bille 3
 						[4, 1, 30, 30, 30], [4, 2, 31, 30, 30], [4, 3, 31, 31, 30], [4, 4, 30, 30, 00]],  # Bille 4
 					   columns=['Bead', 'Plane', 'X', 'Y', 'Z'], dtype="int32")
@@ -86,9 +87,9 @@ def test_extract_beads():
 
 	# Cas 3D 2 trajectoires sur les 4 possibles sont restantes (Bille 4 éliminée à cause du Z)
 	res = extract_beads(df, max_distance=2, is_3d=True)
-	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bead 1
-						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bead 2
-						[3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20]],  # Bead 3
+	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bille 1
+						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bille 2
+						[3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20]],  # Bille 3
 					   columns=['Bead', 'Plane', 'X', 'Y', 'Z'], dtype="int32")
 	assert res.equals(ref), f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 
@@ -99,9 +100,9 @@ def test_extract_beads():
 
 	# Cas où la distance maximum n'est pas respectée (non strictement inférieure donc toutes les billes avec un rayon de 1 sont conservées)
 	res = extract_beads(df, max_distance=1, is_3d=False, strict=False)
-	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bead 1
-						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bead 2
-						[3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20]],  # Bead 3
+	ref = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			Bille 1
+						[2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bille 2
+						[3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20]],  # Bille 3
 					   columns=['Bead', 'Plane', 'X', 'Y', 'Z'], dtype="int32")
 	assert res.equals(ref), f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
 
@@ -169,7 +170,7 @@ def test_get_drift_bad_input():
 
 ##################################################
 def test_get_drift():
-	"""Test de la récupération du déplacement."""
+	"""Vérifie la récupération du déplacement."""
 	df = pd.DataFrame([[1, 1, 1, 1, 0], [1, 2, 1, 1, 0], [1, 3, 1, 1, 0], [1, 4, 1, 1, 0],  # .			   Bille 1
 					   [2, 1, 10, 10, 10], [2, 2, 11, 10, 10], [2, 3, 12, 10, 10], [2, 4, 13, 10, 10],  # .Bille 2
 					   [3, 1, 20, 20, 20], [3, 2, 20, 21, 20], [3, 3, 20, 22, 20], [3, 4, 20, 23, 20],  # .Bille 3

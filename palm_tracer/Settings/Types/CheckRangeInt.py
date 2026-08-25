@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`CheckRangeInt` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type intervalle de nombre entier.
-"""
+"""Définit un intervalle entier dont l'application peut être activée ou désactivée."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,12 +17,13 @@ from palm_tracer.Tools import Ui
 @dataclass
 class CheckRangeInt(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type intervalle de nombre entier.
+	Représente un intervalle entier dont l'application peut être activée ou désactivée.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
-	:param default: Valeurs par défaut du paramètre.
-	:param _limits: Valeurs limites du paramètre.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
+	:param default: Bornes sélectionnées par défaut.
+	:param _limits: Bornes minimale et maximale autorisées.
+	:param step: Incrément appliqué par les boîtes de sélection numérique.
 	"""
 
 	default: list[int] = field(default_factory=lambda: [0, 100])
@@ -40,6 +40,7 @@ class CheckRangeInt(BaseSettingType):
 
 	##################################################
 	def reset(self):
+		"""Réinitialise le paramètre à sa valeur par défaut."""
 		super().reset()
 		self.active = False
 
@@ -144,13 +145,13 @@ class CheckRangeInt(BaseSettingType):
 	##################################################
 	@property
 	def limits(self) -> list[int]:
-		"""Valeur actuelle du paramètre (:class:`list[int]`)."""
+		"""Limites actuelles du paramètre (:class:`list[int]`)."""
 		return self._limits
 
 	##################################################
 	@limits.setter
 	def limits(self, value: list[int]):
-		"""Valeur actuelle du paramètre (:class:`list[int]`)."""
+		"""Limites actuelles du paramètre (:class:`list[int]`)."""
 		if self._limits == value: return
 		self._limits = value
 		if self.min < self._limits[0]: self.min = self._limits[0]
@@ -161,7 +162,7 @@ class CheckRangeInt(BaseSettingType):
 				with QSignalBlocker(b): Ui.update_spin_limits(b, self._limits[0], self._limits[1])
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -181,9 +182,8 @@ class CheckRangeInt(BaseSettingType):
 	# endregion Sérialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	##################################################
 	def set_active(self, state: int):
@@ -216,6 +216,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"

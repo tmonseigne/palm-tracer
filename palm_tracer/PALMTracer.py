@@ -1,8 +1,7 @@
 """
-Module contenant les fonctions de traitement de PALM.
+Orchestre le chargement, le traitement, le filtrage et l'enregistrement des données PALM.
 
-.. todo:: Ajouter clairement un point dans la doc sur le systeme de filtre, l'enregistrement, le calcul sur l'intégralité des éléments
-		  et filtre ensuite lors de la visualisation des graph et des sauvegarde si la case est coché...
+.. todo:: Documenter précisément la stratégie de filtrage appliquée aux calculs, aux visualisations et aux sauvegardes.
 """
 
 from __future__ import annotations
@@ -30,7 +29,12 @@ FILE_STATUS: list[str] = ["No", "Yes", "Yes (Filtered)",
 ##################################################
 @dataclass
 class PALMTracer:
-	"""Classe principale de PALM Tracer."""
+	"""
+	Orchestre un traitement PALM complet et conserve ses données intermédiaires et finales.
+
+	La classe coordonne la configuration, les appels à la DLL PALM, le pipeline de traitement, le filtrage, la production des visualisations et la
+	sauvegarde des résultats.
+	"""
 
 	settings: Settings = field(init=False, default_factory=Settings)
 	"""Classe principale des paramètres PALMTracer."""
@@ -271,7 +275,7 @@ class PALMTracer:
 		return self._output_name(name, ext=ext, previous=False)
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
@@ -299,7 +303,7 @@ class PALMTracer:
 			self.settings.localization["Preview"].value = False
 
 		# --- Chargement des fichiers associés à ces paramètres. ---
-		self.reset_result()  # Reset result Dataframes
+		self.reset_result()  # Réinitialisation des DataFrames de résultats
 		print(f"\tLoading files from the '{self._path}' folder with the timestamp {self._timestamp}.")
 		for key, fname in self.KEYS_TO_FILE.items():
 			f = self._output_name(fname)
@@ -416,6 +420,7 @@ class PALMTracer:
 		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
 		:param pipeline_dirty: État du pipeline (si True, Reuse est devenu impossible).
+		:return: État d'invalidation du pipeline après le traitement de l'étape.
 		"""
 		group = getattr(self.settings, step.group_name)
 		previous_group = getattr(previous_settings, step.group_name) if isinstance(previous_settings, Settings) else None
@@ -637,7 +642,6 @@ class PALMTracer:
 	# endregion Traitements
 	# ==================================================
 
-
 	# ==================================================
 	# region Filtrage
 	# ==================================================
@@ -693,7 +697,6 @@ class PALMTracer:
 	# ==================================================
 	# endregion Filtrage
 	# ==================================================
-
 
 	# ==================================================
 	# region Visualisation
@@ -755,7 +758,7 @@ class PALMTracer:
 		"""
 		Récupère et prépare les données pour l'affichage.
 
-		:return:
+		:return: Données préparées pour le graphique et titre associé.
 		"""
 		s = self.settings.graph.settings
 		src_id, dual, log_scale = s["Type"], s["Dual"], s["Display Log Scale"]
@@ -778,10 +781,10 @@ class PALMTracer:
 		"""
 		Récupère et prépare les données pour l'affichage.
 
-		:param src_id:
-		:param src:
-		:param log_scale:
-		:return:
+		:param src_id: Identifiant du type de source à représenter.
+		:param src: Nom de la donnée ou de la colonne à extraire.
+		:param log_scale: Applique une transformation logarithmique aux valeurs si ``True``.
+		:return: Données extraites et titre associé au graphique.
 		"""
 		# Localizations
 		if src_id == 0:
@@ -817,7 +820,7 @@ class PALMTracer:
 
 			for _, planes in tracks_planes:
 				planes_array = np.sort(planes.dropna().unique())
-				if planes_array.size == 0: continue  # pragma: no cover — Techniqement impossible Plane est toujours valide
+				if planes_array.size == 0: continue  # pragma: no cover — Techniquement impossible : Plane est toujours valide
 
 				diffs = np.diff(planes_array)
 				breaks = np.flatnonzero(diffs > 1)

@@ -1,12 +1,5 @@
-"""
-Module contenant la classe :class:`Astigmatism3DWidget`, un outil minimaliste pour le calcul d'un modèle d'astigmatisme en lien avec la position axiale.
+"""Fournit le widget de calibration et d'estimation axiale par astigmatisme 3D."""
 
-Ce widget offre une interface simple organisée en deux onglets : ``Compute Astigmatism Model``, ``Estimate Z``
-
-Notes
------
-- Le widget est autonome : il peut être lancé directement (``python Astigmatism3DWidget.py``), utilisé dans PALMTracer ou dans un plugin externe.
-"""
 from __future__ import annotations
 
 import shutil
@@ -25,28 +18,18 @@ from palm_tracer.UI.BasePlotlyWidget import BasePlotlyWidget
 
 DLL_REQUIRED_COLS = ["Sigma X", "Sigma Y", "Z"]
 
-_windows = []  # pour garder une référence globale, éviter le Garbage Collector
+_windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
 
 
 class Astigmatism3DWidget(BasePlotlyWidget):
 	"""
-	Widget minimaliste pour le calcul d'un modèle d'astigmatisme en lien avec la position axiale et l'estimation d'une position axiale en fonction d'un modèle.
+	Permet de calibrer un modèle d'astigmatisme 3D puis d'estimer des positions axiales.
 
-	Ce widget fournit deux onglets :
-		- ``Compute Astigmatism Model`` :
-			- Bouton pour charger un fichier de localisation contenant au moins les colonnes Sigma X, Sigma Y, Z.
-			- Spin float pour la taille des pixels en micromètres (μm/px) avec 3 décimales.
-			- Spin float pour la hauteur max sur Z (utilisé si le Z doit être calculé à partir des plans).
-			- Bouton pour lancer le calcul du modèle.
+	Le premier onglet construit le modèle à partir des écarts-types selon X et Y. Le second charge un modèle et ajoute l'estimation de Z aux localisations.
 
-		- ``Estimate Z`` :
-			- Bouton pour charger un fichier de localisation contenant au moins les colonnes Sigma X,Sigma Y.
-			- Spin float pour la taille des pixels en micromètres (μm) avec 3 décimales.
-			- Spin float pour la hauteur max sur Z.
-			- Checkbox pour sauvegarder l'original dans un dossier backup.
-			- Bouton pour lancer l'estimation.
+	:param parent: Widget Qt parent.
 
-	 La partie de droite sert à visualiser le modèle calculé ou chargé.
+	.. note:: Le widget peut être lancé directement, intégré à PALM Tracer ou utilisé depuis un autre plugin.
 	"""
 
 	GRAPH_TITLE: str = "Astigmatism model"
@@ -333,11 +316,11 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		self._update_web_widget()
 
 	# ==================================================
-	# endregion UI
+	# endregion Interface utilisateur
 	# ==================================================
 
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	##################################################
 	def _check_loc(self):
@@ -566,7 +549,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 
 ##################################################
-def open_astigmatism3d():  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+def open_astigmatism3d():  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 	"""
 	Ouvre la fenêtre d'alignement en mode autonome.
 
@@ -576,7 +559,7 @@ def open_astigmatism3d():  # pragma: no cover — Aucun lancement de fenêtre sa
 	widget = Astigmatism3DWidget()
 	widget.resize(1280, 720)
 	widget.show()
-	_windows.append(widget)  # éviter que Python le détruise en le stockant
+	_windows.append(widget)  # Conserve une référence pour éviter sa destruction par Python
 
 
 ##################################################
