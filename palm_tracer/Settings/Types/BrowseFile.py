@@ -13,7 +13,7 @@ from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class BrowseFile(BaseSettingType):
 	"""
@@ -53,13 +53,13 @@ class BrowseFile(BaseSettingType):
 		self._uis[name] = ui  # .							Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> str:
 		"""Valeur actuelle du paramètre (:class:`str`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: str):
 		"""Valeur actuelle du paramètre (:class:`str`)."""
@@ -84,12 +84,12 @@ class BrowseFile(BaseSettingType):
 		current = Path(self.value)
 		# Si le chemin par défaut n'est pas valide, on utilise le chemin principal du projet
 		if not current.exists() or current == Path.cwd(): current = Path.cwd()
-		path, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier", str(current))
+		path, _ = QFileDialog.getOpenFileName(None, "Select a file", str(current))
 		if not path: return
 		if Path(path).is_file(): self.value = path  # Mets à jour le chemin dans la boîte de texte
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QWidget, QFormLayout

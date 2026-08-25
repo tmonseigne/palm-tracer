@@ -1,6 +1,5 @@
-"""
-Ce fichier définit la classe :class:`.ROIManager`, utilisée pour gérer les zones d'intérêts dans Napari.
-"""
+"""Gère les zones d'intérêt et leur synchronisation avec les calques Napari."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -19,7 +18,16 @@ from palm_tracer.Tools.Ui import print_warning
 ##################################################
 @dataclass
 class ROIManager:
-	"""Classe permettant de gérer les ROI de filtrage des résultats."""
+	"""
+	Gère les zones d'intérêt utilisées pour filtrer les résultats.
+
+	Le gestionnaire synchronise les calques Napari principal et haute résolution, conserve la zone sélectionnée et applique les transformations d'échelle
+	nécessaires entre les deux vues.
+
+	:param roi_selection: Paramètre contenant l'indice de la zone sélectionnée.
+	:param hr_ratio: Facteur d'agrandissement de la vue haute résolution.
+	"""
+
 	roi_selection: CheckInt
 	"""Paramètre qui sélectionne la zone d'intérêt active."""
 	hr_ratio: SpinInt
@@ -270,11 +278,11 @@ class ROIManager:
 		return res
 
 	# ==================================================
-	# endregion IO
+	# endregion Entrées-sorties
 	# ==================================================
 
 	# ==================================================
-	# region Misc
+	# region Divers
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -350,7 +358,7 @@ class ROIManager:
 		if roi_type in {"polygon", "rectangle"}: strict_mask = self._points_in_polygon(points, roi.data)
 		elif roi_type == "ellipse": strict_mask = self._points_in_ellipse(points, roi.data)
 		else:
-			print_warning(f"Le type de ROI {roi.type!r} ne définit pas une surface compatible avec le filtrage strict.")
+			print_warning(f"ROI type {roi.type!r} does not define an area compatible with strict filtering.")
 			return df
 
 		return df.loc[strict_mask]

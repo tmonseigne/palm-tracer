@@ -1,17 +1,5 @@
-"""
-Fonctions utilitaires génériques pour la construction d'interfaces utilisateur Qt et l'affichage console coloré.
+"""Fournit les utilitaires de construction et de synchronisation des interfaces Qt."""
 
-Ce module regroupe :
-	- des helpers pour créer et configurer rapidement des calques Qt cohérents (onglets, groupes, formulaires, séparateurs, spinbox, etc.) ;
-	- des fonctions de synchronisation de widgets (callbacks) ;
-	- des fonctions d'affichage console colorée (erreurs, warnings, succès) ;
-	- quelques utilitaires généraux liés à l'IHM.
-
-L'objectif est d'assurer :
-	- une ergonomie homogène sur l'ensemble des interfaces ;
-	- une réduction du boilerplate Qt ;
-	- une meilleure lisibilité et maintenabilité du code UI.
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -251,9 +239,11 @@ def make_file_info_group(space: int = COMMON_SPACE, margin: int = COMMON_SPACE) 
 
 	Le groupe est composé de : un titre, la liste des fichiers et leurs statuts.
 
+	:param space: Espacement interne entre les éléments, en pixels.
+	:param margin: Marges du groupe, en pixels.
 	:return: Le :class:`QGroupBox` configuré ainsi que le lien vers les QLabel de statuts des fichiers.
 	"""
-	grp = QGroupBox("Informations")
+	grp = QGroupBox("Information")
 	tips = {"File":         "Current stack.",
 			"Localization": "Localizations on the current stack.",
 			"Beads":        "Beads on the current stack.",
@@ -308,6 +298,7 @@ def make_vertical_scroll(widget: QWidget) -> QScrollArea:
 	"""
 	Créer une zone scrollable verticalement.
 
+	:param widget: Widget à placer dans la zone de défilement.
 	:return: La :class:`QScrollArea` configuré.
 	"""
 	scroll = QScrollArea()
@@ -413,7 +404,7 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 
 
 # ==================================================
-# endregion UI Build
+# endregion Construction de l'interface
 # ==================================================
 
 # ==================================================
@@ -479,7 +470,6 @@ def update_spin_limits(spin: QDoubleSpinBox | QSpinBox, minimum: float | int | N
 # ==================================================
 # endregion Fonctions de rappel
 # ==================================================
-
 
 # ==================================================
 # region Affichages

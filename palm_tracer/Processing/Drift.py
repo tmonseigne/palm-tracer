@@ -1,4 +1,5 @@
-"""Fichier contenant des fonctions pour le drift."""
+"""Fournit les fonctions d'extraction des billes et de correction de la dérive."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,12 +17,19 @@ from palm_tracer.Processing.Parsing import apply_dataframe_type, FILES_COLUMNS
 ##################################################
 @dataclass
 class _ActiveTrack:
-	"""Structure interne de suivi actif d'une bille à travers les plans."""
+	"""
+	Conserve l'état temporaire du suivi d'une bille entre plusieurs plans.
+
+	:param track_id: Identifiant de la trajectoire en cours de construction.
+	:param ids: Identifiants successifs des localisations associées.
+	:param last_pos: Dernière position connue de la bille.
+	"""
+
 	track_id: int
 	"""Identifiant de la trajectoire active."""
 	ids: list[int]
 	"""Indices des localisations associées à la trajectoire."""
-	last_pos: np.ndarray  # shape (D,)
+	last_pos: np.ndarray
 	"""Dernière position connue de la trajectoire."""  # Forme : (D,)
 
 
@@ -356,6 +364,9 @@ def drift_correction(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = 
 # endregion Correction de la dérive
 # ==================================================
 
+# ==================================================
+# region Filtrage
+# ==================================================
 ##################################################
 def median_filter_centered(data: np.ndarray, size: int = 5) -> np.ndarray:
 	"""

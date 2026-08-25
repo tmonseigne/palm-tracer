@@ -76,9 +76,8 @@ class FileMigratorWidget(QWidget):
 	# endregion Initialisation
 	# ==================================================
 
-
 	# ==================================================
-	# region Callbacks
+	# region Fonctions de rappel
 	# ==================================================
 	##################################################
 	def _update_filelist(self):
@@ -124,7 +123,7 @@ class FileMigratorWidget(QWidget):
 
 
 ##################################################
-def open_migrator():  # pragma: no cover — Aucun lancement de fenêtre sans controle en CI
+def open_migrator():  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 	"""
 	Ouvre la fenêtre de l'outil de migration en mode autonome.
 

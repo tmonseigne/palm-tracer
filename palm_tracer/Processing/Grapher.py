@@ -1,4 +1,5 @@
-"""Fichier contenant une classe pour créer des graphiques."""
+"""Construit les figures Plotly utilisées pour visualiser les données PALM."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,7 +25,11 @@ MESH_SIZE = 128
 ##################################################
 @dataclass
 class Grapher:
-	"""Créateur de graphiques avec Plotly."""
+	"""
+	Construit les figures Plotly utilisées pour explorer les résultats PALM.
+
+	Les méthodes statiques produisent les histogrammes, distributions, nuages de points et autres représentations sans conserver d'état entre les appels.
+	"""
 
 	# ==================================================
 	# region Figures statistiques
@@ -286,7 +291,6 @@ class Grapher:
 	# endregion Figures statistiques
 	# ==================================================
 
-
 	# ==================================================
 	# region Figure d'astigmatisme
 	# ==================================================
@@ -356,9 +360,8 @@ class Grapher:
 	# endregion Figure d'astigmatisme
 	# ==================================================
 
-
 	# ==================================================
-	# region Tools
+	# region Outils
 	# ==================================================
 	##################################################
 	@staticmethod
@@ -446,4 +449,11 @@ class Grapher:
 	##################################################
 	@staticmethod
 	def _axis_dict(title: str, limits: Optional[list] = None) -> dict:
+		"""
+		Construit la configuration commune d'un axe Plotly.
+
+		:param title: Titre de l'axe.
+		:param limits: Bornes de l'axe.
+		:return: Configuration de l'axe Plotly.
+		"""
 		return dict(title=title, range=limits, zeroline=False, showgrid=True, gridcolor=_GRID_COLOR, gridwidth=_GRID_WIDTH)

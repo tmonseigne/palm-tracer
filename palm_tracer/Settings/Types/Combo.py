@@ -12,7 +12,7 @@ from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Combo(BaseSettingType):
 	"""
@@ -33,7 +33,7 @@ class Combo(BaseSettingType):
 	"""Choix de la liste déroulante (:class:`list[str]`)."""
 
 	# ==================================================
-	# region Getter/Setter
+	# region Accesseurs
 	# ==================================================
 	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
@@ -53,13 +53,13 @@ class Combo(BaseSettingType):
 		self._uis[name] = ui  # .								   Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> int:
 		"""Valeur actuelle du paramètre (position dans la liste en :class:`int`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: int):
 		"""Valeur actuelle du paramètre (position dans la liste en :class:`int`)."""
@@ -71,19 +71,19 @@ class Combo(BaseSettingType):
 
 		self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def current_text(self) -> str:
 		"""Valeur actuelle du paramètre (élément dans la liste en :class:`str`)."""
 		return self._items[self.value] if 0 <= self.value < len(self._items) else ""
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def items(self) -> list[str]:
 		"""Récupère la liste des éléments."""
 		return self._items
 
-	##################################################
+	# --------------------------------------------------
 	@items.setter
 	def items(self, items: Optional[list[str]] = None):
 		"""Met à jour les :class:`QComboBox` pour refléter la liste actuelle des options."""
@@ -96,23 +96,23 @@ class Combo(BaseSettingType):
 		self.value = 0
 
 	# ==================================================
-	# endregion Getter/Setter
+	# endregion Accesseurs
 	# ==================================================
 
 	# ==================================================
-	# region Parsing
+	# region Sérialisation
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		return {"value": self.value, "items": self.items}
 
-	##################################################
+	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
 		self.items = data["items"]  # Récupération de la liste des éléments avant de mettre à jour la valeur
 		self.value = data["value"]
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton

@@ -1,6 +1,5 @@
-"""
-Fichier contenant la classe :class:`FileList` dérivée de :class:`.BaseSettingType`, qui permet la gestion d'un paramètre type liste de fichiers.
-"""
+"""Définit un paramètre contenant une liste de fichiers."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -19,10 +18,10 @@ from palm_tracer.Tools import Ui
 @dataclass
 class FileList(BaseSettingType):
 	"""
-	Classe pour un paramètre spécifique de type recherche de fichier.
+	Représente un paramètre contenant une liste de fichiers et une sélection active.
 
-	:param label: Nom du paramètre à afficher.
-	:param tooltip: Description détaillée en overlay.
+	:param label: Libellé affiché dans l'interface.
+	:param tooltip: Description affichée dans l'infobulle.
 	"""
 
 	default: int = field(init=False, default=-1)
@@ -35,6 +34,7 @@ class FileList(BaseSettingType):
 
 	##################################################
 	def reset(self):
+		"""Vide la liste de fichiers et réinitialise la sélection."""
 		self.clear_files()
 
 	# ==================================================
@@ -120,12 +120,10 @@ class FileList(BaseSettingType):
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
-		"""Renvoie un dictionnaire minimal contenant la valeur du setting."""
 		return {"value": self._value, "items": self._items}
 
 	##################################################
 	def update_from_compact_dict(self, data: dict[str, Any]):
-		"""Mets à jour la classe à partir d'un dictionnaire minimal."""
 		self.items = data["items"]  # Récupération de la liste des éléments avant de mettre à jour la valeur
 		self.value = data["value"]
 
@@ -142,7 +140,7 @@ class FileList(BaseSettingType):
 		"""Ajoute des fichiers à la liste via un :class:`QFileDialog`."""
 		# Déterminer le répertoire initial pour la boîte de dialogue
 		initial_dir = (self._items[-1] if self._items else ".")  # Utiliser le dernier fichier ou le répertoire courant
-		path, _ = QFileDialog.getOpenFileName(None, "Sélectionner un fichier", initial_dir, "Tous les fichiers (*)")
+		path, _ = QFileDialog.getOpenFileName(None, "Select a file", initial_dir, "All files (*)")
 		if path and Path(path).is_file():
 			self._items.append(path)
 			self.items = None
@@ -181,6 +179,7 @@ if __name__ == "__main__":
 
 
 	def add_setting_ui():
+		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
 		counter += 1
 		name = f"dynamic_{counter}"
