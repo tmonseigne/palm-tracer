@@ -30,6 +30,20 @@ def test_widget_creation(make_napari_viewer, patched_napari_viewer):
 
 
 ##################################################
+def test_results_status_automatic_update(make_napari_viewer, patched_napari_viewer):
+	"""Vérifie que les statuts sont actualisés directement par Results."""
+	viewer = make_napari_viewer()
+	w = ViewerHRWidget(viewer, get_fake_pt())
+	results_ui = w._pt.results.get_ui(w.UI_NAME)
+
+	w._pt.results.reset()
+	assert results_ui._labels["Beads"].text() == "No"
+
+	w._pt.results["bds"] = pd.DataFrame(np.zeros((2, 1)))
+	assert results_ui._labels["Beads"].text() == "Yes (2 localizations)"
+
+
+##################################################
 def test_widget_double_creation(make_napari_viewer, patched_napari_viewer, qtbot):
 	"""Test Permettant de gérer la création en doublon de la même UI."""
 
