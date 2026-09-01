@@ -1,4 +1,4 @@
-"""Produit les rendus d'images haute résolution à partir des localisations."""
+"""Produit les rendus haute résolution des localisations et des trajectoires."""
 
 from __future__ import annotations
 
@@ -53,10 +53,11 @@ class Renderer:
 	##################################################
 	def localizations(self, loc: np.ndarray, color_mode: int = 0, bg_color: int = 0, gaussian: dict[str, Any] | None = None) -> np.ndarray:
 		"""
-		Construit une image Haute résolution (uint16) à partir d'un ensemble de localisations.
+		Construit une image haute résolution à partir d'un ensemble de localisations.
 
 		Chaque localisation est projetée dans l'image selon ses coordonnées et sa valeur d'intensité.
 		En cas de superposition, ``color_mode`` détermine la méthode utilisée pour combiner les valeurs :
+
 			- ``0`` : addition des valeurs ;
 			- ``1`` : conservation de la valeur maximale ;
 			- ``2`` : conservation de la valeur minimale.
@@ -120,17 +121,14 @@ class Renderer:
 		if self._h < 1 or self._w < 1: return self.blank_rendering(bg_color, False)
 		if trc.ndim != 2 or trc.shape[1] != 4: return self.blank_rendering(bg_color, False)
 
-		# Calcul des nouvelles coordonnées entières (vectorisé) et filtrage des points hors des dimensions initiales et retour si aucun n'est disponible
+		# Préparation des coordonnées entières. Les extrémités hors cadre sont conservées afin que les segments traversants soient recadrés au dessin.
 		track_ids, x, y, colors = self.prepare_tracks(trc)
 		if track_ids.size == 0: return self.blank_rendering(bg_color, False)
 
 		# Initialisation
 		res, bg_mask = self.init_rendering(color_mode, self._h, self._w)
 
-		# Indices de début/fin de chaque groupe de trajectoire
-		# tracks[1:] != tracks[:-1] Compare chaque élément au précédent
-		# np.flatnonzero pour avoir les indices des True donc indique le dernier élément de chaque trajectoire
-		# np.r_ concatène des séquences. On ajoute 0 et tracks.size.
+		# Délimitation des groupes de trajectoires consécutives.
 		split_idx = np.r_[0, 1 + np.flatnonzero(track_ids[1:] != track_ids[:-1]), track_ids.size]
 
 		# Pour chaque trajectoire, couleur unique
@@ -210,8 +208,8 @@ class Renderer:
 		Lorsque ``gaussian`` est renseigné, les localisations projetées sont représentées par des gaussiennes 2D.
 		Les pixels auxquels aucune localisation ne contribue reçoivent ``bg_color``.
 
-		:param loc: Tableau 2D contenant au minimum les colonnes X, Y, Z et intensité. Le rendu gaussien requiert également les colonnes Sigma X,
-		Sigma Y et Theta.
+		:param loc: Tableau 2D contenant au minimum les colonnes X, Y, Z et intensité.
+			Le rendu gaussien requiert également les colonnes Sigma X, Sigma Y et Theta.
 		:param color_mode: Méthode de combinaison des valeurs superposées : ``0`` pour l'addition, ``1`` pour le maximum et ``2`` pour le minimum.
 		:param z_step: Distance strictement positive entre deux plans, exprimée dans la même unité que la colonne Z.
 		:param frames: Nombre strictement positif de projections générées sur une rotation complète.
@@ -233,8 +231,8 @@ class Renderer:
 		z_id = (z - np.nanmin(z)) / z_step  # .																Conversion du Z en indice de plan
 		cx, cy, cz = (self._w - 1) / 2.0, (self._h - 1) / 2.0, (np.nanmax(z_id) - np.nanmin(z_id)) / 2.0  # Centre de la géométrie source
 		x0, y0, z0 = x - cx, y - cy, z_id - cz  # .															Coordonnées relatives au centre
-		if gaussian is not None: sx, sy, theta = loc_v[:, 4:7].T  # .										Récupération des données Gaussiennes une seule
-		# fois.
+		# Récupération unique des paramètres gaussiens avant le calcul des projections.
+		if gaussian is not None: sx, sy, theta = loc_v[:, 4:7].T
 
 		# Taille de projection volontairement carrée pour éviter le clipping pendant la rotation.
 		diameter = int(np.ceil(2.0 * np.sqrt(cx * cx + cy * cy + cz * cz))) + 3
@@ -271,7 +269,7 @@ class Renderer:
 	# ==================================================
 
 	# ==================================================
-	# region Préparation et dessin
+	# region Manipulation du résultat
 	# ==================================================
 	##################################################
 	def blank_rendering(self, bg_color: int = 0, is_3d: bool = False):
@@ -325,7 +323,6 @@ class Renderer:
 		Sinon, elles sont repliées cycliquement dans cet intervalle par un modulo :math:`2^{16}`.
 		La partie fractionnaire éventuelle est tronquée lors de la conversion.
 
-
 		:param img: Image ou volume de rendu. Les éléments de fond sont modifiés sur place avant la conversion.
 		:param bg_mask: Masque booléen de même forme que ``img``. Une valeur vraie indique qu'au moins un élément contribue au pixel ou au voxel.
 		:param bg_color: Valeur attribuée aux éléments de fond.
@@ -344,25 +341,21 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_localizations(loc: pd.DataFrame, col: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un tableau NumPy contenant les coordonnées des localisations et une valeur scalaire associée à utiliser comme intensité/couleur.
+		Ajoute au DataFrame des localisations une composante ``Color`` utilisée comme intensité ou couleur.
 
-		Le tableau retourné est de forme ``(N, 3)`` et contient, dans l'ordre : ``X``, ``Y`` et ``Color``.
-
-		- Les colonnes ``X`` et ``Y`` sont toujours extraites du DataFrame.
-		- La colonne ``Color`` provient de ``col`` si elle existe.
+		- La colonne ``Color`` provient de ``col`` lorsque cette colonne existe.
 		- Si ``col`` est absente, la colonne ``Color`` est remplie avec la valeur 1.
 		- Si la valeur minimale de ``Color`` est négative, toutes les valeurs sont décalées afin que le minimum devienne nul.
 		  :math:`C_{Shifted} = C - C_{min}`
 		- Si ``max_value > 0``, les valeurs de ``Color`` sont normalisées linéairement dans l'intervalle ``[0, max_value]``.
 		  :math:`C_{Norm} = C_{Shifted} \\times \\frac{C}{C_{max}}`
 
-		La fonction ne modifie pas le DataFrame d'origine.
+		La fonction modifie le DataFrame reçu et le retourne.
 
-		:param loc: DataFrame à modifier.
+		:param loc: DataFrame des localisations à compléter.
 		:param col: Nom de la colonne à utiliser pour calculer la composante ``Color``.
 		:param max_value: Valeur maximale cible pour la normalisation. Si ``max_value ≤ 0``, aucune normalisation n'est appliquée.
-		:return: DataFrame avec la colonne Color ajouté.
-		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
+		:return: DataFrame avec la colonne ``Color`` ajoutée.
 
 		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
@@ -388,13 +381,13 @@ class Renderer:
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
-		Construit un tableau NumPy contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
+		Construit un DataFrame contenant les numéros de trajectoire, les plans, les coordonnées des trajectoires
 		ainsi qu'une valeur scalaire associée à utiliser comme intensité/couleur.
 
-		Le tableau retourné est de forme ``(N, 5)`` et contient, dans l'ordre : ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
+		Le DataFrame retourné contient, dans l'ordre, les colonnes ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
 
 		- Les colonnes ``Track``, ``Plane``, ``X``, ``Y`` et ``Integrated Intensity`` sont toujours extraites du DataFrame.
-		- La colonne ``Color`` est défini selon la source, si la source n'est pas prévu, la colonne ``Color`` est remplie avec la valeur 1.
+		- La colonne ``Color`` est définie selon ``source`` ; si la source n'est pas prise en charge, elle est remplie avec la valeur 1.
 		- Si la valeur minimale de ``Color`` est négative, toutes les valeurs sont décalées afin que le minimum devienne nul.
 		  :math:`C_{Shifted} = C - C_{min}`
 		- Si ``max_value > 0``, les valeurs de ``Color`` sont normalisées linéairement dans l'intervalle ``[0, max_value]``.
@@ -403,8 +396,8 @@ class Renderer:
 		:param trc: DataFrame contenant au minimum les colonnes ``Track``, ``Plane``, ``X``, ``Y`` et ``Integrated Intensity``.
 		:param source: Type de données à utiliser pour calculer la composante ``Color``.
 		:param max_value: Valeur maximale cible pour la normalisation. Si ``max_value ≤ 0``, aucune normalisation n'est appliquée.
-		:return: tableau NumPy de forme ``(N, 5)`` de type ``float64`` contenant ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
-		:raises KeyError: Si les colonnes ``X`` ou ``Y`` sont absentes.
+		:return: DataFrame contenant les colonnes ``Track``, ``Plane``, ``X``, ``Y`` et ``Color``.
+		:raises KeyError: Si l'une des colonnes requises est absente.
 
 		.. note:: La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif.
 			Cela évite une division par zéro lorsque toutes les valeurs sont nulles.
@@ -601,7 +594,7 @@ class Renderer:
 		:return: Référence vers l'image ``img`` modifiée.
 		"""
 		h, w = img.shape
-		# On force tout en tableau 1D pour que .shape[0] fonctionne toujours
+		# Normalisation des entrées scalaires et vectorielles sous forme de tableaux 1D.
 		x, y, colors = np.atleast_1d(x), np.atleast_1d(y), np.atleast_1d(colors)
 		sx, sy, theta = np.atleast_1d(sx), np.atleast_1d(sy), np.atleast_1d(theta)
 
@@ -666,7 +659,7 @@ class Renderer:
 		:return: Référence vers le volume ``img`` modifié.
 		"""
 		depth, h, w = img.shape
-		# On force tout en tableau 1D pour que .shape[0] fonctionne toujours
+		# Normalisation des entrées scalaires et vectorielles sous forme de tableaux 1D.
 		x, y, z, colors, s = np.atleast_1d(x), np.atleast_1d(y), np.atleast_1d(z), np.atleast_1d(colors), np.atleast_1d(s)
 
 		for idx in range(x.shape[0]):
