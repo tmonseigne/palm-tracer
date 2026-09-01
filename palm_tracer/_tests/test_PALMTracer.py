@@ -822,7 +822,7 @@ def test_filter_tracks_compute(capsys, pt):
 # ==================================================
 # region Visualisation
 # ==================================================
-###################################################
+##################################################
 def test_graph():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -854,7 +854,7 @@ def test_graph():
 	assert fig.data[0].type == "scattergl"
 
 
-###################################################
+##################################################
 def test_get_graph_data():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1066,6 +1066,7 @@ def test_hr():
 	ref_viz0 = np.zeros((10, 10), dtype=np.uint16)
 	s = pt.settings.hr
 	s["Ratio"].value = 2
+	s["Source"].value = 1
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = False
 
@@ -1152,12 +1153,13 @@ def test_hr():
 	assert np.allclose(ref_empty, viz) and np.allclose(ref_empty, plot)
 
 
-###################################################
+##################################################
 def test_hr_filter():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
 	s = pt.settings.hr
 	s["Ratio"].value = 2
+	s["Source"].value = 1
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = False
 
@@ -1195,13 +1197,14 @@ def test_hr_filter():
 	np.testing.assert_array_equal(plot, ref_plot)
 
 
-###################################################
+##################################################
 def test_hr_z_stack():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
 	s = pt.settings.hr
 	s["Dimension"].value = 1
 	s["Ratio"].value = 2
+	s["Source"].value = 1
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = False
 	# HR Localisation
@@ -1215,7 +1218,7 @@ def test_hr_z_stack():
 	np.testing.assert_array_equal(plot, ref_plot)
 
 
-###################################################
+##################################################
 def test_hr_rotation():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1223,6 +1226,7 @@ def test_hr_rotation():
 	s["Dimension"].value = 2
 	s.hr_3d["Frames"].value = 2
 	s["Ratio"].value = 2
+	s["Source"].value = 1
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = False
 	# HR Localisation
@@ -1248,6 +1252,7 @@ def test_hr_stress():
 
 	s = pt.settings.hr
 	s["Ratio"].value = 2
+	s["Source"].value = 1
 	s["Remove Beads"].value = False
 	s["Drift Correction"].value = False
 
