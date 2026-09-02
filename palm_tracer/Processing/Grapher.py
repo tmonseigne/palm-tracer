@@ -59,16 +59,15 @@ class Grapher:
 		:param title: Titre du graphe.
 		:param xlabel: Label optionnel pour l'axe X. Si la chaîne est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaîne est vide, ne change rien.
-		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
-		:param kde: Si True, superpose la KDE gaussienne.
-		:param gaussian: Si True, superpose la gaussienne.
-		:param poissonian: Si True, superpose la poissonnienne.
-		:param exponential: Si True, superpose l'exponentielle inverse.
-		:param density: Affiche l'histogramme en densité (True) ou en compte (False).
-		:param bins: Nombre de bins explicite (Sturges si 0 et avec des valeurs entières si négatif).
-		:param cumulative: Si True, affiche l'histogramme cumulé ainsi que les courbes KDE / gaussienne en version cumulée.
-		:param gaussian_mixture: Si True, superpose un mélange ajusté de deux gaussiennes.
+		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
+		:param show_sigma: Si ``True``, superpose la moyenne, ±1,±2,±3 sigmas.
+		:param kde: Si ``True``, superpose la KDE gaussienne.
+		:param gaussian: Si ``True``, superpose la gaussienne.
+		:param exponential: Si ``True``, superpose l'exponentielle inverse.
+		:param density: Affiche l'histogramme en densité (``True``) ou en compte (``False``).
+		:param bins: Nombre de bins explicite (Sturges si ``0`` et avec des valeurs entières si négatif).
+		:param cumulative: Si ``True``, affiche l'histogramme cumulé ainsi que les courbes KDE / gaussienne en version cumulée.
+		:param gaussian_mixture: Si ``True``, superpose un mélange ajusté de deux gaussiennes.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		"""
 		if data.ndim == 2:  # On considère la première ligne/colonne comme l'identifiant/compteur pour la valeur d'intérêt
@@ -100,7 +99,7 @@ class Grapher:
 						  cumulative=dict(enabled=cumulative), marker=dict(color=_SEABORN_DEEP[0], line=dict(width=0)),
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# KDE
+		# Courbes
 		if x.size > 1 and sigma > 0:
 			x_grid = np.linspace(limits[0], limits[1], MESH_SIZE)  # Grille régulière sur l'intervalle affiché
 
@@ -211,12 +210,11 @@ class Grapher:
 		:param title: Titre du graphe.
 		:param xlabel: Label optionnel pour l'axe X. Si la chaîne est vide, ne change rien.
 		:param ylabel: Label optionnel pour l'axe Y. Si la chaîne est vide, ne change rien.
-		:param limit: Si True, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
-		:param show_sigma: Si True, superpose la moyenne, ±1,±2,±3 sigmas.
-		:param kde: Si True, superpose la KDE gaussienne 2D.
-		:param gaussian: Si True, superpose la gaussienne 2D.
-		:param poissonian: Si True, superpose la poissonnienne 2D.
-		:param exponential: Si True, superpose l'exponentielle inverse 2D.
+		:param limit: Si ``True``, applique la règle des 3 sigmas pour limiter les données (trim des outliers).
+		:param show_sigma: Si ``True``, superpose la moyenne, ±1,±2,±3 sigmas.
+		:param kde: Si ``True``, superpose la KDE gaussienne 2D.
+		:param gaussian: Si ``True``, superpose la gaussienne 2D.
+		:param exponential: Si ``True``, superpose l'exponentielle inverse 2D.
 		:return: :class:`go.Figure <plotly.graph_objects.Figure>`.
 		:raises ValueError: Si les dimensions du tableau ne correspondent pas à ceux attendus (1D, 2D, mais avec uniquement 2 lignes ou 2 colonnes).
 		"""
@@ -319,7 +317,7 @@ class Grapher:
 		Si des données expérimentales sont fournies, elles sont superposées sous forme de points (sans interaction hover)
 		dans les modes ``"cross"`` et ``"slope"``.
 
-		:param model: Modèle astigmatique de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
 		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
