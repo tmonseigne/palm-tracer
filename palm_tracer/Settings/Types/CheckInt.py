@@ -8,14 +8,14 @@ from typing import Any, cast
 from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QSpinBox
 
-from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
+from palm_tracer.Settings.Types.BaseCheckSetting import BaseCheckSetting
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Tools import Ui
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
-class CheckInt(BaseSettingType):
+class CheckInt(BaseCheckSetting):
 	"""
 	Représente un entier dont l'application peut être activée ou désactivée.
 
@@ -30,18 +30,10 @@ class CheckInt(BaseSettingType):
 	"""Valeur par défaut du paramètre (:class:`int`)."""
 	_value: int = field(init=False, default=0)
 	"""Valeur actuelle du paramètre (:class:`int`)."""
-	_active: bool = field(init=False, default=False)
-	"""Indicateur d'activation du paramètre."""
 	_limits: list[int] = field(default_factory=lambda: [0, 100])
 	"""Valeurs limites du paramètre."""
 	step: int = 1
 	"""Pas à chaque appui sur une des flèches du paramètre."""
-
-	##################################################
-	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
-		super().reset()
-		self.active = False
 
 	# ==================================================
 	# region Accesseurs
@@ -68,30 +60,13 @@ class CheckInt(BaseSettingType):
 		self._uis[name] = ui  # .							 Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
-	@property
-	def active(self) -> bool:
-		"""Indicateur d'activation du paramètre (:class:`bool`)."""
-		return self._active
-
-	##################################################
-	@active.setter
-	def active(self, value: bool):
-		"""Contrôle la modification de l'état actif."""
-		if self._active == value: return
-		self._active = value
-		for ui in self._uis.values():
-			b = cast(QCheckBox, ui.boxes[0])
-			with QSignalBlocker(b): b.setChecked(value)
-		self.emit(value)
-
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> int:
 		"""Valeur actuelle du paramètre (:class:`int`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: int):
 		"""Valeur actuelle du paramètre (:class:`int`)."""
@@ -103,13 +78,13 @@ class CheckInt(BaseSettingType):
 
 		self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def limits(self) -> list[int]:
 		"""Limites actuelles du paramètre (:class:`list[int]`)."""
 		return self._limits
 
-	##################################################
+	# --------------------------------------------------
 	@limits.setter
 	def limits(self, value: list[int]):
 		"""Limites actuelles du paramètre (:class:`list[int]`)."""
@@ -130,28 +105,17 @@ class CheckInt(BaseSettingType):
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
-		return {"value": self.value, "limits": self.limits, "active": self.active}
+		"""Renvoie la valeur, les limites et l'état actif du paramètre."""
+		return {**super().to_compact_dict(), "limits": self.limits}
 
-	##################################################
+	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
+		"""Met à jour les limites, la valeur et l'état actif depuis un dictionnaire minimal."""
 		self.limits = data["limits"]  # Récupération des limites avant de mettre à jour la valeur
-		self.value = data["value"]
-		self.active = data["active"]
-
-	# ==================================================
-	# endregion Sérialisation
-	# ==================================================
-
-	# ==================================================
-	# region Fonctions de rappel
-	# ==================================================
-	##################################################
-	def set_active(self, state: int):
-		"""Met à jour l'état actif du groupe lorsque la checkbox est modifiée."""
-		self.active = bool(state)
+		super().update_from_compact_dict(data)
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
