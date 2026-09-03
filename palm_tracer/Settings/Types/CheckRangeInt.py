@@ -8,14 +8,14 @@ from typing import Any, cast
 from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QSpinBox
 
-from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
+from palm_tracer.Settings.Types.BaseCheckSetting import BaseCheckSetting
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Tools import Ui
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
-class CheckRangeInt(BaseSettingType):
+class CheckRangeInt(BaseCheckSetting):
 	"""
 	Représente un intervalle entier dont l'application peut être activée ou désactivée.
 
@@ -31,18 +31,10 @@ class CheckRangeInt(BaseSettingType):
 	_value: list[int] = field(init=False, default_factory=lambda: [0, 100])
 	"""Valeur actuelle du paramètre (:class:`list[int]`)."""
 
-	_active: bool = field(init=False, default=False)
-	"""Indicateur d'activation du paramètre."""
 	_limits: list[int] = field(default_factory=lambda: [0, 100])
 	"""Valeurs limites du paramètre."""
 	step: int = 1
 	"""Pas à chaque appui sur une des flèches du paramètre."""
-
-	##################################################
-	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
-		super().reset()
-		self.active = False
 
 	# ==================================================
 	# region Accesseurs
@@ -74,30 +66,13 @@ class CheckRangeInt(BaseSettingType):
 		self._uis[name] = ui  # .					   Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
-	@property
-	def active(self) -> bool:
-		"""Indicateur d'activation du paramètre (:class:`bool`)."""
-		return self._active
-
-	##################################################
-	@active.setter
-	def active(self, value: bool):
-		"""Contrôle la modification de l'état actif."""
-		if self._active == value: return
-		self._active = value
-		for ui in self._uis.values():
-			b = cast(QCheckBox, ui.boxes[0])
-			with QSignalBlocker(b): b.setChecked(value)
-		self.emit(value)
-
-	##################################################
+	# --------------------------------------------------
 	@property
 	def min(self) -> int:
 		"""Indicateur de la valeur minimale du paramètre (:class:`int`)."""
 		return self._value[0]
 
-	##################################################
+	# --------------------------------------------------
 	@min.setter
 	def min(self, value: int):
 		"""Contrôle la modification de la valeur minimale."""
@@ -110,13 +85,13 @@ class CheckRangeInt(BaseSettingType):
 		if self.min > self.max: self.max = value
 		else: self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def max(self) -> int:
 		"""Indicateur de la valeur maximale du paramètre (:class:`int`)."""
 		return self._value[1]
 
-	##################################################
+	# --------------------------------------------------
 	@max.setter
 	def max(self, value: int):
 		"""Contrôle la modification de la valeur maximale."""
@@ -129,26 +104,26 @@ class CheckRangeInt(BaseSettingType):
 		if self.max < self.min: self.min = value
 		else: self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> list[int]:
 		"""Valeur actuelle du paramètre (:class:`list[int]`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: list[int]):
 		"""Valeur actuelle du paramètre (:class:`list[int]`)."""
 		self.min = value[0]
 		self.max = value[1]
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def limits(self) -> list[int]:
 		"""Limites actuelles du paramètre (:class:`list[int]`)."""
 		return self._limits
 
-	##################################################
+	# --------------------------------------------------
 	@limits.setter
 	def limits(self, value: list[int]):
 		"""Limites actuelles du paramètre (:class:`list[int]`)."""
@@ -170,13 +145,14 @@ class CheckRangeInt(BaseSettingType):
 	# ==================================================
 	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
-		return {"value": self.value, "limits": self.limits, "active": self.active}
+		"""Renvoie la valeur, les limites et l'état actif du paramètre."""
+		return {**super().to_compact_dict(), "limits": self.limits}
 
-	##################################################
+	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
+		"""Met à jour les limites, la valeur et l'état actif depuis un dictionnaire minimal."""
 		self.limits = data["limits"]  # Récupération des limites avant de mettre à jour la valeur
-		self.value = data["value"]
-		self.active = data["active"]
+		super().update_from_compact_dict(data)
 
 	# ==================================================
 	# endregion Sérialisation
@@ -186,22 +162,17 @@ class CheckRangeInt(BaseSettingType):
 	# region Fonctions de rappel
 	# ==================================================
 	##################################################
-	def set_active(self, state: int):
-		"""Met à jour l'état actif du groupe lorsque la checkbox est modifiée."""
-		self.active = bool(state)
-
-	##################################################
 	def set_min(self, value: int):
 		"""S'assure que min ≤ max."""
 		self.min = value
 
-	##################################################
+	# --------------------------------------------------
 	def set_max(self, value: int):
 		"""S'assure que min ≤ max."""
 		self.max = value
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton

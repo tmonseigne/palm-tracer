@@ -4,21 +4,21 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import cast
 
 from qtpy.QtCore import QSignalBlocker
 from qtpy.QtGui import QValidator
 from qtpy.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit
 
-from palm_tracer.Settings.Types.BaseSettingType import BaseSettingType
+from palm_tracer.Settings.Types.BaseCheckSetting import BaseCheckSetting
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 
 
-##################################################
+# --------------------------------------------------
 class IntSelectionValidator(QValidator):
 	"""Valide la syntaxe d'une sélection de valeurs entières et d'intervalles."""
 
-	##################################################
+	# --------------------------------------------------
 	def validate(self, text: str, pos: int) -> tuple[QValidator.State, str, int]:
 		"""
 		Valide la syntaxe d'une sélection entière.
@@ -41,9 +41,9 @@ class IntSelectionValidator(QValidator):
 		return QValidator.State.Acceptable, text, pos
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
-class CheckIntSelection(BaseSettingType):
+class CheckIntSelection(BaseCheckSetting):
 	"""
 	Représente une sélection activable de valeurs entières et d'intervalles.
 
@@ -59,14 +59,6 @@ class CheckIntSelection(BaseSettingType):
 	"""Valeur par défaut du paramètre (:class:`str`)."""
 	_value: str = field(init=False, default="")
 	"""Valeur actuelle du paramètre (:class:`str`)."""
-	_active: bool = field(init=False, default=False)
-	"""Indicateur d'activation du paramètre."""
-
-	##################################################
-	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
-		super().reset()
-		self.active = False
 
 	# ==================================================
 	# region Accesseurs
@@ -93,30 +85,13 @@ class CheckIntSelection(BaseSettingType):
 		self._uis[name] = ui  # .					 Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
-	@property
-	def active(self) -> bool:
-		"""Indicateur d'activation du paramètre (:class:`bool`)."""
-		return self._active
-
-	##################################################
-	@active.setter
-	def active(self, value: bool):
-		"""Contrôle la modification de l'état actif."""
-		if self._active == value: return
-		self._active = value
-		for ui in self._uis.values():
-			b = cast(QCheckBox, ui.boxes[0])
-			with QSignalBlocker(b): b.setChecked(value)
-		self.emit(value)
-
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> str:
 		"""Sélection actuelle sous sa forme textuelle normalisée (:class:`str`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: str):
 		"""Contrôle et normalise la modification de la sélection."""
@@ -129,7 +104,7 @@ class CheckIntSelection(BaseSettingType):
 
 		self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def ranges(self) -> list[tuple[int, int]]:
 		"""Intervalles correspondant à la sélection actuelle."""
@@ -178,7 +153,7 @@ class CheckIntSelection(BaseSettingType):
 
 		return merged
 
-	##################################################
+	# --------------------------------------------------
 	@classmethod
 	def normalize(cls, value: str) -> str:
 		"""
@@ -189,7 +164,7 @@ class CheckIntSelection(BaseSettingType):
 		"""
 		return ";".join(str(minimum) if minimum == maximum else f"{minimum}-{maximum}" for minimum, maximum in cls.parse(value))
 
-	##################################################
+	# --------------------------------------------------
 	def contains(self, value: int) -> bool:
 		"""
 		Indique si une valeur entière appartient à la sélection.
@@ -199,36 +174,8 @@ class CheckIntSelection(BaseSettingType):
 		"""
 		return any(minimum <= value <= maximum for minimum, maximum in self.ranges)
 
-	# ==================================================
-	# endregion Sélection
-	# ==================================================
 
-	# ==================================================
-	# region Sérialisation
-	# ==================================================
-	##################################################
-	def to_compact_dict(self) -> dict[str, Any]:
-		return {"value": self.value, "active": self.active}
-
-	##################################################
-	def update_from_compact_dict(self, data: dict[str, Any]):
-		self.value = data["value"]
-		self.active = data["active"]
-
-	# ==================================================
-	# endregion Sérialisation
-	# ==================================================
-
-	# ==================================================
-	# region Fonctions de rappel
-	# ==================================================
-	##################################################
-	def set_active(self, state: int):
-		"""Met à jour l'état actif du groupe lorsque la checkbox est modifiée."""
-		self.active = bool(state)
-
-
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
