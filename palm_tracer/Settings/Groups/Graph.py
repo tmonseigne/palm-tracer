@@ -16,7 +16,7 @@ DATA_SRC: dict[str, list] = {
 		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D",
 						 "Total Intensity", "D(0) (μm²/s)", "MSD(0) (μm²)", "MSE(0)", "A (μm²/s)", "B (μm²)", "MSE",
 						 "Alpha", "Average Speed (Last-First)(μm/s)", "A (μm²)", "B (s)", "C (μm²)", "Confinement Radius (μm)", "Length Scatter"],
-		"No Dual":      ["Localizations Count", "Length", "Length On", "Length Off", "MSD", "Length Scatter"],
+		"No Dual":      ["Localizations Count", "MSD", "Length Scatter"],
 		}
 
 
@@ -90,7 +90,7 @@ class Graph(BaseSettingGroup):
 
 	##################################################
 	def _update_src(self):
-		"""Change la liste des sources pour les graphiques."""
+		"""Actualise les sources en conservant les libellés disponibles, sinon sélectionne le premier choix."""
 		# Liste de base
 		if self._settings["Type"].value == 0: src = DATA_SRC["Localization"]
 		else: src = DATA_SRC["Tracking"]
