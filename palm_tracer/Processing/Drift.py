@@ -33,7 +33,7 @@ class _ActiveTrack:
 	"""Dernière position connue de la trajectoire."""  # Forme : (D,)
 
 
-##################################################
+# --------------------------------------------------
 def _check_cols(data: pd.DataFrame, required: set[str]):
 	"""Vérification rapide des colonnes."""
 	missing = sorted(required - set(data.columns))
@@ -41,7 +41,7 @@ def _check_cols(data: pd.DataFrame, required: set[str]):
 		raise ValueError(f"Missing columns in data: {missing}.")
 
 
-##################################################
+# --------------------------------------------------
 def _check_planes(data: pd.DataFrame) -> np.ndarray:
 	"""
 	Vérifie les plans disponibles dans le DataFrame et leur continuité.
@@ -58,7 +58,7 @@ def _check_planes(data: pd.DataFrame) -> np.ndarray:
 	return planes
 
 
-##################################################
+# --------------------------------------------------
 def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, n_points: int) -> tuple[np.ndarray, np.ndarray]:
 	"""
 	Assigne des suivis à des points du plan courant en gérant les collisions, à partir des résultats de :meth:`scipy.spatial.cKDTree.query` avec ``k>1``.
@@ -89,7 +89,7 @@ def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, 
 			pairs.append((float(distances[i, j]), i, p_j))  # On ajoute aux propositions, la distance, le suivi et le point.
 
 	# Aucun voisin valide pour aucun suivi (tous les indices == n_points) ⇒ aucune paire candidate.
-	if not pairs: return np.empty((0,), dtype=np.int32), np.empty((0,), dtype=np.int32)
+	if not pairs: return np.empty((0,), dtype=int), np.empty((0,), dtype=int)
 
 	# Appariement glouton : plus petites distances d'abord.
 	pairs.sort(key=lambda x: x[0])
@@ -106,7 +106,7 @@ def _assign_tracks_to_points_greedy(indices: np.ndarray, distances: np.ndarray, 
 		keep_t.append(i)
 		keep_p.append(p_j)
 
-	return np.asarray(keep_t, dtype=np.int32), np.asarray(keep_p, dtype=np.int32)
+	return np.asarray(keep_t, dtype=int), np.asarray(keep_p, dtype=int)
 
 
 # ==================================================
@@ -169,7 +169,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 		:return: DataFrame du plan, position et index des points du plan.
 		"""
 		df = by_plane[plane]
-		return df, df[coord_cols].to_numpy(dtype=np.float64, copy=False), df["_index"].to_numpy(copy=False)
+		return df, df[coord_cols].to_numpy(dtype=float, copy=False), df["_index"].to_numpy(copy=False)
 
 	# Création d'un tableau de possibles trajectoires pour tous les points du plan 1
 	df_0, c_0, i_0 = _get_plane_infos(planes[0])
@@ -178,7 +178,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 
 	# ----- Parcours -----
 	p_norm = 2  # NOTE : p=2 ⇒ sphère. Mettre p=np.inf pour un cube (L∞).
-	if not strict: max_distance = np.nextafter(np.float64(max_distance), np.inf)
+	if not strict: max_distance = np.nextafter(float(max_distance), np.inf)
 	for p in planes[1:]:
 		_, c_p, i_p = _get_plane_infos(p)
 		# if df_p.empty or not active_tracks: return pd.DataFrame()  # .Plus de points ou plus de suivi ⇒ terminé. Impossible dans ce flux.
@@ -217,7 +217,7 @@ def extract_beads(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = Tru
 	return beads.sort_values(by=["Bead", "Plane"], kind="stable").reset_index(drop=True)  # Tri stable pour lisibilité.
 
 
-##################################################
+# --------------------------------------------------
 def remove_beads(data: pd.DataFrame, beads: pd.DataFrame, decimals: int = 5) -> pd.DataFrame:
 	"""
 	Met à jour data en lui enlevant les billes identifiées (correspondance exact sur Plane/X/Y/Z).
@@ -292,7 +292,7 @@ def get_drift(beads: pd.DataFrame, is_3d: bool = True) -> pd.DataFrame:
 	return drift.sort_values(by=["Plane"], kind="stable").reset_index(drop=True)
 
 
-##################################################
+# --------------------------------------------------
 def remove_drift(data: pd.DataFrame, drift: pd.DataFrame, is_3d: bool = True) -> pd.DataFrame:
 	"""
 	Applique une correction de drift à un DataFrame de points.
@@ -339,7 +339,7 @@ def remove_drift(data: pd.DataFrame, drift: pd.DataFrame, is_3d: bool = True) ->
 	return out
 
 
-##################################################
+# --------------------------------------------------
 def drift_correction(data: pd.DataFrame, max_distance: float = 1, is_3d: bool = True, *, strict: bool = True, k: int = 4) -> tuple[pd.DataFrame, pd.DataFrame]:
 	"""
 	Trouve des billes au sein d'un jeu de donnée, calcule le drift et le corrige.
