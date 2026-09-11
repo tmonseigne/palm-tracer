@@ -324,7 +324,7 @@ def test_process_nothing(capsys, pt):
 	check_capsys(capsys, 18, [5, 6, 7, 8, 9, 10, 12, 14])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul sur trajectoires sans données.
 	pt.settings.gallery.active = False
 	pt.settings.graph.active = False
 	pt.settings.hr.active = False
@@ -342,7 +342,7 @@ def test_process_nothing(capsys, pt):
 	check_capsys(capsys, 16, [5, 6, 7, 8, 10, 11, 12, 13])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul de trajectoires sans données.
 	pt.settings.blinking.active = False
 	pt.settings.tracking.active = True
 	pt.process()
@@ -706,15 +706,15 @@ def test_reset_filtered(capsys, pt):
 def test_update_filtered(capsys, pt):
 	"""Vérifie la mise à jour des tableaux filtrés."""
 	clean_output()
-	pt.update_filtered()  # .			Tout est vide
+	pt.update_filtered()  # Tout est vide
 	pt.settings.filters["Save"].value = True
-	pt.update_filtered()  # .			Tout est vide, mais je demande à enregistrer
+	pt.update_filtered()  # Tout est vide, mais je demande à enregistrer
 
 	add_basic_file(pt)
 	add_fakeprocess(pt, True, False)  # Ajout d'un fichier de localisations et de tracking
 
 	pt.process()
-	pt.update_filtered()  # .			Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
+	pt.update_filtered()  # Maintenant, il va recalculer les filtres (il n'y en aura aucun de toute façon).
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])  # Il n'a rien enregistré, car les filtres n'ont pas fait de changement.
 
 
@@ -723,17 +723,17 @@ def test_save_filtered(capsys, pt):
 	"""Vérifie la mise à jour des tableaux filtrés."""
 	clean_output()
 	pt._path = OUTPUT_DIR
-	pt.update_filtered()  # .				Tout est vide
+	pt.update_filtered()  # Tout est vide
 	pt.settings.filters["Save"].value = True
-	pt.update_filtered()  # .				Tout est vide, mais je demande à enregistrer
+	pt.update_filtered()  # Tout est vide, mais je demande à enregistrer
 
 	add_basic_file(pt)
-	add_fakeprocess(pt, True, False)  # .	Ajout d'un fichier de localisations et de tracking
+	add_fakeprocess(pt, True, False)  # Ajout d'un fichier de localisations et de tracking
 
 	pt.results["loc"] = pd.read_csv(INPUT_DIR / "ref" / "stack-localizations-103.6_True_4_1.0_0.0_7.csv")
 	pt.settings.filters["Plane"].active = True
 	pt.settings.filters["Plane"].value = [2, 3]
-	pt.update_filtered()  # .				Il va recalculer les filtres.
+	pt.update_filtered()  # Il va recalculer les filtres.
 	check_output(OUTPUT_FOLDER, csv=[1])  # Il a enregistré la version filtrée.
 
 
@@ -750,7 +750,7 @@ def test_filter_localization(capsys, pt):
 	clean_output()
 
 	add_basic_file(pt)
-	add_fakeprocess(pt, True, False)  # .	Ajout d'un fichier de localisations et de tracking
+	add_fakeprocess(pt, True, False)  # Ajout d'un fichier de localisations et de tracking
 
 	f = pt.settings.filters
 	fl = f.localization
@@ -769,7 +769,7 @@ def test_filter_localization(capsys, pt):
 	fl["MSE XY"].active = True
 	fl["MSE XY"].value = [0.05, 10]  # .	345/366 : 1 suppression(s)
 	pt.process()
-	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 17, [5, 8, 9, 10, 11, 12, 13, 14])
 
 	pt.settings.filters["Save"].value = True
@@ -806,7 +806,7 @@ def test_filter_tracks_compute(capsys, pt):
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
 
 	pt.settings.filters["Save"].value = True
@@ -836,7 +836,7 @@ def test_filter_tracks_compute(capsys, pt):
 # ==================================================
 # region Visualisation
 # ==================================================
-##################################################
+###################################################
 def test_graph():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -868,7 +868,7 @@ def test_graph():
 	assert fig.data[0].type == "scattergl"
 
 
-##################################################
+###################################################
 def test_get_graph_data():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -906,7 +906,7 @@ def test_get_graph_data():
 	assert title == ref_title, f"Titre Incorrect.\tAttendu : {ref_title}\tObtenu : {title}"
 
 
-##################################################
+###################################################
 def test_get_graph_data_dual_tracks():
 	"""Vérifie la mise en correspondance des données par identifiant de trajectoire."""
 	pt = get_fake_pt()
@@ -1154,7 +1154,7 @@ def test_hr():
 	s["Drift Correction"].value = True
 	pt.results["bds"] = pd.DataFrame([[1, 1, 1, 1, 2, 3, 1, 1, 1, 0, 1],
 									  [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
-									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur aberrante gommée par le smooth
+									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur abhérrante gommée par le smooth
 									  [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
 									  [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
 									 columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
@@ -1205,7 +1205,7 @@ def test_hr():
 	assert np.allclose(ref_empty, viz) and np.allclose(ref_empty, plot)
 
 
-##################################################
+###################################################
 def test_hr_filter():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1223,7 +1223,7 @@ def test_hr_filter():
 	pt.settings.rois.set_xy_roi(2, 5, 0, 5, False)
 	viz, plot = pt.hr()
 	ref_viz = np.zeros((10, 6), dtype=np.uint16)
-	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4).
+	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4)
 	ref_plot = [[0, 6, 0], [0, 8, 2], [0, 10, 4], [0, 6, 0]]
 	np.testing.assert_array_equal(viz, ref_viz)
 	np.testing.assert_array_equal(plot, ref_plot)
@@ -1249,7 +1249,7 @@ def test_hr_filter():
 	np.testing.assert_array_equal(plot, ref_plot)
 
 
-##################################################
+###################################################
 def test_hr_z_stack():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1270,7 +1270,7 @@ def test_hr_z_stack():
 	np.testing.assert_array_equal(plot, ref_plot)
 
 
-##################################################
+###################################################
 def test_hr_rotation():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1317,7 +1317,7 @@ def test_hr_stress():
 						  "Y":     bead_y,
 						  "Z":     np.zeros(n_p, dtype=float)})
 
-	# Localisation au centre
+	# Loclaisation au centre
 	loc = pd.DataFrame({"Plane":                np.arange(1, n_p + 1, dtype=int),
 						"X":                    np.full(n_p, n_x / 2.0, dtype=float),
 						"Y":                    np.full(n_p, n_y / 2.0, dtype=float),
@@ -1445,24 +1445,24 @@ def test_get_astigmatism_model():
 
 	pt._path = tmp_output
 
-	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas réussir, il n'a aucun fichier
+	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas reussir, il n'a aucun fichier
 	assert model.empty
 
 	shutil.copy2(REF_DIR / model_file, tmp_output.parent / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le dernier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le dernier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 	shutil.copy2(REF_DIR / model_file, tmp_output / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le premier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le premier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
-	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va réussir, dans le chemin donné
+	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va reussir, dans le chemin donné
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 
 ##################################################
-@pytest.mark.parametrize("background", [False, True])
-@pytest.mark.parametrize("color_mode", [0, 1, 2])
+@pytest.mark.parametrize("background", [False, True], ids=["sans-fond", "avec-fond"])
+@pytest.mark.parametrize("color_mode", [0, 1, 2], ids=["addition", "maximum", "minimum"])
 def test_hr_track_stack(monkeypatch, background, color_mode):
 	"""Vérifie les options, la ROI et l'alignement temporel du rendu animé avec ou sans fond brut."""
 	pt = PALMTracer()
