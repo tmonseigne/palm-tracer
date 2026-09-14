@@ -227,7 +227,6 @@ def test_compute_mean_beads(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	# Chargement du fichier de localisation
 	fake_qfiledialog(Astigmatism3DWidget, str(LOC_FILE))
 	qtbot.mouseClick(w._btn_load_compute, Qt.MouseButton.LeftButton)
-
 	lines = get_lines_output(capsys)
 	assert "Selected file: " in lines[0]
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
@@ -423,6 +422,7 @@ def test_compute_bad_model(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert "CSV loaded successfully with 94 points and 11 columns." in lines[1]
 	assert not w._loc.empty
 
+	rng = np.random.default_rng(42)
 	w._loc["Sigma X"] = rng.normal(loc=1.0, scale=1.0, size=len(w._loc))
 	w._loc["Sigma Y"] = rng.normal(loc=1.0, scale=1.0, size=len(w._loc))
 
@@ -569,7 +569,7 @@ def test_estimate_backup(qtbot, capsys, monkeypatch, fake_qfiledialog):
 
 ##################################################
 def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Vérifie la synchronisation des tailles de pixel et des limites axiales entre les deux onglets."""
+	"""Vérifie vérification de lien entre les spins pixel size."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
