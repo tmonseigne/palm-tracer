@@ -45,9 +45,10 @@ def test_results_status_automatic_update(make_napari_viewer, patched_napari_view
 
 ##################################################
 def test_widget_double_creation(make_napari_viewer, patched_napari_viewer, qtbot):
-	"""Test Permettant de gérer la création en doublon de la même UI."""
-
-	"""Reproduit le cas où une UI Qt cachée dans un dict survit à la destruction C++."""
+	"""
+	Vérifie Permettant de gérer la création en doublon de la même UI.
+	Reproduit le cas où une UI Qt cachée dans un dict survit à la destruction C++.
+	"""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	pt = get_fake_pt()
 
@@ -78,6 +79,20 @@ def test_widget_double_creation(make_napari_viewer, patched_napari_viewer, qtbot
 # region Liaison avec PALMTracer
 # ==================================================
 ##################################################
+def test_check_beads(make_napari_viewer, patched_napari_viewer):
+	"""Vérifie le widget."""
+	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
+	w = ViewerHRWidget(viewer, get_fake_pt())  # .	Créer notre widget, en passant par le viewer.
+
+	ui: BaseUIType = w._pt.settings.hr["Remove Beads"].get_ui(w.UI_NAME)
+	w._check_beads()  # False
+	assert ui.boxes[0].isHidden()
+	w._pt.results["bds"] = w._pt.results["loc"].copy()
+	w._check_beads()  # True
+	assert not ui.boxes[0].isHidden()
+
+
+##################################################
 def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Vérifie le widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
@@ -91,19 +106,6 @@ def test_add_stack(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mon
 	qtbot.mouseClick(w._btn_add_stack, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
 	assert "No valid settings file to load." in lines[0]
-
-
-##################################################
-def test_change_type(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
-	"""Vérifie le widget."""
-	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
-	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
-
-	ui: BaseUIType = cast(ButtonGroup, w._pt.settings.hr["Type"]).get_ui(w.UI_NAME)
-	qtbot.mouseClick(ui.boxes[0], Qt.MouseButton.LeftButton)  # Appuie sur localization
-	assert w._pt.settings.hr["Type"].value == 0
-	qtbot.mouseClick(ui.boxes[1], Qt.MouseButton.LeftButton)  # Appuie sur Tracks
-	assert w._pt.settings.hr["Type"].value == 1
 
 
 ##################################################
@@ -121,9 +123,8 @@ def test_actualize(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 ##################################################
 def test_save(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 	"""Vérifie la création du widget."""
-	res_2d = OUTPUT_DIR / "HR.png"
-	res_3d = OUTPUT_DIR / "HR.tif"
-	res_2d.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
+	res_2d, res_3d = OUTPUT_DIR / "HR.png", OUTPUT_DIR / "HR.tif"
+	res_2d.unlink(missing_ok=True)  # .		Suppression du fichier de résultat s'il existe.
 	res_3d.unlink(missing_ok=True)  # .				Suppression du fichier de résultat s'il existe.
 
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
@@ -172,17 +173,16 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, capsys, mo
 
 
 ##################################################
-def test_check_beads(make_napari_viewer, patched_napari_viewer):
+def test_change_type(make_napari_viewer, patched_napari_viewer, qtbot, capsys):
 	"""Vérifie le widget."""
 	viewer = make_napari_viewer()  # .			 	Créer un viewer à l'aide de la fixture.
 	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
 
-	ui: BaseUIType = w._pt.settings.hr["Remove Beads"].get_ui(w.UI_NAME)
-	w._check_beads()  # False
-	assert ui.boxes[0].isHidden()
-	w._pt.results["bds"] = w._pt.results["loc"].copy()
-	w._check_beads()  # True
-	assert not ui.boxes[0].isHidden()
+	ui: BaseUIType = cast(ButtonGroup, w._pt.settings.hr["Type"]).get_ui(w.UI_NAME)
+	qtbot.mouseClick(ui.boxes[0], Qt.MouseButton.LeftButton)  # Appuie sur localization
+	assert w._pt.settings.hr["Type"].value == 0
+	qtbot.mouseClick(ui.boxes[1], Qt.MouseButton.LeftButton)  # Appuie sur Tracks
+	assert w._pt.settings.hr["Type"].value == 1
 
 
 # ==================================================
