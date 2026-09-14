@@ -7,6 +7,7 @@ from palm_tracer.UI.AlignmentWidget import AlignmentWidget  # Classe
 
 SIZE_X, SIZE_Y, INTENSITY, RATIO = 100, 50, 1000, 10
 SIZE = int(SIZE_X * np.sqrt(SIZE_Y))
+rng = np.random.default_rng(42)  # Générateur propre au jeu de données de ce module.
 POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X - 1, size=SIZE)], axis=1)
 
 
@@ -72,7 +73,7 @@ def test_bad_load_coef(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	lines = get_lines_output(capsys)
 	assert "No coefficient file selected." in lines[0]  # On vérifie juste que le warning attendu est bien passé par print_warning
 
-	# Bad Coef Input
+	# Bad Coeffs Input
 	fake_qfiledialog(AlignmentWidget, "nofile.txt")
 	qtbot.mouseClick(w._btn_load_coef_apply, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
@@ -80,7 +81,7 @@ def test_bad_load_coef(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	assert "Unable to read the coefficient file" in lines[1]
 	assert w._coefs is None
 
-	# Bad Coef Input
+	# Bad Coeffs Input
 	fake_qfiledialog(AlignmentWidget, f"{INPUT_DIR}/bad_alignment_coeffs.txt")
 	qtbot.mouseClick(w._btn_load_coef_apply, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
