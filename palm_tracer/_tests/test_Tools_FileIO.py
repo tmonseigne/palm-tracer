@@ -20,7 +20,7 @@ MAX_UI_16 = np.iinfo(np.uint16).max
 MAX_UI_8 = np.iinfo(np.uint8).max
 
 SIZE = 512  # .															 Taille de l'image de test
-NOISE_2D = np.random.rand(SIZE, SIZE) * MAX_UI_8  # .					 Bruit sur une image 2D
+NOISE_2D = np.random.default_rng(42).random((SIZE, SIZE)) * MAX_UI_8  # .Bruit sur une image 2D
 REF_BOOLEAN_MASK = NOISE_2D > 128  # .									 Conversion en booléen
 GRADIENT = np.linspace(0, MAX_UI_8, SIZE, dtype=float)  # .				 Création du dégradé croissant de 0 à 255
 REF_GRADIENT = np.tile(GRADIENT, (SIZE, 1))  # .						 Répète le dégradé sur toutes les lignes
@@ -267,7 +267,7 @@ def test_save_png_bad_sample():
 # ==================================================
 ##################################################
 def test_open_calibration_mat_bad_file():
-	"""Vérifie le rejet d’un fichier de calibration MATLAB inexistant."""
+	"""Vérifie la fonction open_tif avec un fichier inexistant."""
 	with pytest.raises(OSError) as exception_info:
 		_ = FileIO.open_calibration_mat("bad_filename.mat")
 	assert exception_info.type == OSError, "L'erreur relevé n'est pas correcte."
@@ -275,7 +275,7 @@ def test_open_calibration_mat_bad_file():
 
 ##################################################
 def test_open_calibration_mat():
-	"""Vérifie les dimensions des coefficients de calibration MATLAB."""
+	"""Vérifie la fonction open_tif avec un fichier inexistant."""
 	calib = FileIO.open_calibration_mat(f"{INPUT_DIR}/calibration.mat")
 	res, ref = calib["coeff"].shape, (14, 14, 6, 64)
 	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
