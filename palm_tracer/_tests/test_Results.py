@@ -83,16 +83,12 @@ def test_active_results(results):
 
 
 ##################################################
-@pytest.mark.parametrize(
-		("original_count", "filtered_count", "prefix", "expected"),
-		[
-				(0, 0, "", "No"),
-				(2, 0, "", "Yes (2 tracks)"),
-				(2, 2, "", "Yes (2 tracks)"),
-				(2, 1, "", "Yes Filtered (1/2 tracks)"),
-				(2, 1, "Reconnected", "Yes Reconnected Filtered (1/2 tracks)"),
-				],
-		)
+@pytest.mark.parametrize(("original_count", "filtered_count", "prefix", "expected"), [
+		pytest.param(0, 0, "", "No", id="no-tracks"),
+		pytest.param(2, 0, "", "Yes (2 tracks)", id="original-tracks-only"),
+		pytest.param(2, 2, "", "Yes (2 tracks)", id="all-tracks-preserved"),
+		pytest.param(2, 1, "", "Yes Filtered (1/2 tracks)", id="partially-filtered-tracks"),
+		pytest.param(2, 1, "Reconnected", "Yes Reconnected Filtered (1/2 tracks)", id="reconnected-filtered-tracks")])
 def test_dataframe_status(original_count, filtered_count, prefix, expected):
 	"""Vérifie chaque forme de statut individuel."""
 	status = Results.get_df_status(make_dataframe(original_count), make_dataframe(filtered_count), "tracks", prefix)

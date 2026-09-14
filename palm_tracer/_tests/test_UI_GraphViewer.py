@@ -10,6 +10,7 @@ from palm_tracer.UI import BasePlotlyWidget, GraphViewerWidget
 OUTPUT_DIR = INPUT_DIR / "stack_PALM_Tracer"
 SIZE_X, SIZE_Y, INTENSITY, RATIO = 100, 50, 1000, 10
 SIZE = int(SIZE_X * np.sqrt(SIZE_Y))
+rng = np.random.default_rng(42)  # Générateur propre au jeu de données de ce module.
 POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X - 1, size=SIZE)], axis=1)
 
 
@@ -89,20 +90,6 @@ def test_widget_double_creation(qtbot):
 # region Liaison avec PALMTracer
 # ==================================================
 ##################################################
-def test_add_stack(w: GraphViewerWidget, qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Vérifie l'ajout d'une pile."""
-	qtbot.addWidget(w)
-	w.resize(1000, 600)
-	w.show()
-	qtbot.waitExposed(w)
-
-	fake_qfiledialog(BasePlotlyWidget, f"{INPUT_DIR / 'stack.tif'}")
-	qtbot.mouseClick(w._btn_add_stack, Qt.MouseButton.LeftButton)
-
-	w.close()
-
-
-##################################################
 def test_change_type(w: GraphViewerWidget, qtbot):
 	"""Vérifie la création du widget."""
 	qtbot.addWidget(w)
@@ -119,7 +106,21 @@ def test_change_type(w: GraphViewerWidget, qtbot):
 	w.close()
 
 
-###################################################
+##################################################
+def test_add_stack(w: GraphViewerWidget, qtbot, capsys, monkeypatch, fake_qfiledialog):
+	"""Vérifie l'ajout d'une pile."""
+	qtbot.addWidget(w)
+	w.resize(1000, 600)
+	w.show()
+	qtbot.waitExposed(w)
+
+	fake_qfiledialog(BasePlotlyWidget, f"{INPUT_DIR / 'stack.tif'}")
+	qtbot.mouseClick(w._btn_add_stack, Qt.MouseButton.LeftButton)
+
+	w.close()
+
+
+##################################################
 def test_update_plot_localization(w: GraphViewerWidget, qtbot, capsys):
 	"""Vérifie différentes visualizations."""
 	qtbot.addWidget(w)
