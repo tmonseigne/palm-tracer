@@ -77,11 +77,25 @@ def test_histogram(args, kwargs, filename, reference):
 		pytest.param((POINTS, 'Histogram', '', '',), {'exponential': True}, 'grapher_Histogram_3_exponential.json', id="exponential"),
 		pytest.param((POINTS, 'Histogram', '', '',), {'gaussian': True, 'density': False}, 'grapher_Histogram_3_count.json', id="gaussian-counts")])
 def test_histogram_curves(args, kwargs, filename):
-	"""Vérifie chaque configuration du graphique indépendamment."""
+	"""Vérifie la présence et la validité des distributions demandées."""
 	figure = Grapher().histogram(*args, **kwargs)
 	# Les courbes ajustées peuvent varier selon les versions de SciPy et le système.
 	assert isinstance(figure, go.Figure)
 	_save_output(figure, OUTPUT_DIR / filename)
+
+
+##################################################
+@pytest.mark.parametrize("cumulative", [
+		pytest.param(False, id="density"),
+		pytest.param(True, id="cumulative")])
+def test_histogram_gaussian_mixture_components(cumulative):
+	"""Vérifie le tracé séparé et additif des deux composantes gaussiennes."""
+	points = np.concatenate((POINTS - 2.0, POINTS + 2.0))
+	figure = Grapher().histogram(points, gaussian_mixture=True, density=True, cumulative=cumulative)
+	component_1, component_2, mixture = figure.data[1:]
+
+	assert [trace.name for trace in figure.data[1:]] == ["Gaussian component 1", "Gaussian component 2", "Gaussian mixture"]
+	assert np.allclose(np.asarray(component_1.y) + np.asarray(component_2.y), np.asarray(mixture.y))
 
 
 ##################################################
