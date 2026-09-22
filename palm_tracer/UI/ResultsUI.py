@@ -14,6 +14,7 @@ _STATUS_TOOLTIPS = {
 		"Localizations":      "Localizations on the current stack.",
 		"Beads":              "Beads on the current stack.",
 		"Tracks":             "Tracking on the current stack.",
+		"Tracks Reconnected": "Tracking after blinking reconnection on the current stack.",
 		"MSD":                "Mean Square Displacement of tracks on the current stack.",
 		"Instant D":          "Instant Diffusion of tracks on the current stack.",
 		"MSD Fit":            "Fit of tracks on the current stack.",
