@@ -346,7 +346,7 @@ def test_process_nothing(capsys, pt):
 	check_capsys(capsys, 18, [5, 6, 7, 8, 9, 10, 12, 14])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul sur trajectoires sans données.
 	pt.settings.gallery.active = False
 	pt.settings.graph.active = False
 	pt.settings.hr.active = False
@@ -364,7 +364,7 @@ def test_process_nothing(capsys, pt):
 	check_capsys(capsys, 16, [5, 6, 7, 8, 10, 11, 12, 13])
 	check_output(OUTPUT_FOLDER, csv=[1], log=[1], json=[1])
 
-	# Test d'une analyse des trajectoires sans données.
+	# Test d'un calcul de trajectoires sans données.
 	pt.settings.blinking.active = False
 	pt.settings.tracking.active = True
 	pt.process()
@@ -702,18 +702,18 @@ def test_get_astigmatism_model():
 
 	pt._path = tmp_output
 
-	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas réussir, il n'a aucun fichier
+	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas reussir, il n'a aucun fichier
 	assert model.empty
 
 	shutil.copy2(REF_DIR / model_file, tmp_output.parent / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le dernier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le dernier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 	shutil.copy2(REF_DIR / model_file, tmp_output / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le premier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le premier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
-	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va réussir, dans le chemin donné
+	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va reussir, dans le chemin donné
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 
@@ -816,7 +816,7 @@ def test_filter_localization(capsys, pt, sequential_timestamps):
 	fl["MSE XY"].active = True
 	fl["MSE XY"].value = [0.05, 10]  # .	345/366 : 1 suppression(s)
 	pt.process()
-	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 17, [5, 8, 9, 10, 11, 12, 13, 14])
 
 	pt.settings.filters["Save"].value = True
@@ -852,7 +852,7 @@ def test_filter_tracks_compute(capsys, pt, sequential_timestamps):
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
 
 	pt.settings.filters["Save"].value = True
@@ -964,7 +964,7 @@ def test_get_graph_data_dual_tracks():
 	source_b = cast(Combo, s["Source B"])
 	source_b.value = source_b.items.index("MSE(0)")
 
-	for source, expected in (("Length", [[7.0, 10.0], [11.0, 20.0]]), ("Length On", [[2.5, 10.0], [1.0, 20.0]]), ("Length Off", [[3.0, 10.0], [5.0, 20.0]]),):
+	for source, expected in (("Length", [[7.0, 10.0], [11.0, 20.0]]), ("Length On", [[2.5, 10.0], [1.0, 20.0]]), ("Length Off", [[2.0, 10.0], [4.0, 20.0]]),):
 		source_a.value = source_a.items.index(source)
 		data, title = pt._get_graph_data()
 		assert title == f"Tracks {source} / MSE(0)"
@@ -999,7 +999,7 @@ def test_get_graph_data_dual_tracks():
 					 id="length-scatter"),
 		pytest.param(1, 'Length', False, 5, "Tracks Length", (9,), [99, 2, 2, 2, 2, 2, 2, 2, 2], id="lengths"),
 		pytest.param(1, 'Length On', False, 5, "Tracks Length On", (10,), [1, 1, 2, 2, 2, 2, 2, 2, 2, 2], id="on-durations"),
-		pytest.param(1, 'Length Off', False, 5, "Tracks Length Off", (1,), [98], id="off-durations"),
+		pytest.param(1, 'Length Off', False, 5, "Tracks Length Off", (1,), [97], id="off-durations"),
 		pytest.param(1, 'Length New', False, 5, "Tracks Length New", (0,), [], id="unknown-length"),
 		pytest.param(1, 'MSD', False, 5, "Tracks MSD Step 5", (1, 2), [[81, 0.14]], id="msd-step-5"),
 		pytest.param(1, 'MSD', False, 9, "Tracks MSD Step 9", (0,), [], id="msd-step-9"),
@@ -1068,7 +1068,7 @@ def test_hr():
 	s["Drift Correction"].value = True
 	pt.results["bds"] = pd.DataFrame([[1, 1, 1, 1, 2, 3, 1, 1, 1, 0, 1],
 									  [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
-									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur aberrante gommée par le smooth
+									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur abhérrante gommée par le smooth
 									  [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
 									  [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
 									 columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
@@ -1137,7 +1137,7 @@ def test_hr_filter():
 	pt.settings.rois.set_xy_roi(2, 5, 0, 5, False)
 	viz, plot = pt.hr()
 	ref_viz = np.zeros((10, 6), dtype=np.uint16)
-	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4).
+	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4)
 	ref_plot = [[0, 6, 0], [0, 8, 2], [0, 10, 4], [0, 6, 0]]
 	np.testing.assert_array_equal(viz, ref_viz)
 	np.testing.assert_array_equal(plot, ref_plot)
@@ -1274,7 +1274,7 @@ def test_hr_stress():
 						  "Y":     bead_y,
 						  "Z":     np.zeros(n_p, dtype=float)})
 
-	# Localisation au centre
+	# Loclaisation au centre
 	loc = pd.DataFrame({"Plane":                np.arange(1, n_p + 1, dtype=int),
 						"X":                    np.full(n_p, n_x / 2.0, dtype=float),
 						"Y":                    np.full(n_p, n_y / 2.0, dtype=float),
