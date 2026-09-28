@@ -227,7 +227,7 @@ def test_blinking_reconnection(qtbot):
 ###################################################
 def test_track_analysis(qtbot):
 	"""Vérifie la classe TrackAnalysis (constructeur, getter, setter)."""
-	group_base_test(TrackAnalysis(), ["MSD", "Instant Diffusion", "Fit Length", "3D", "Fit"], CheckBox, True, False)
+	group_base_test(TrackAnalysis(), ["MSD", "Instant Diffusion", "Fit Length", "Fit", "3D"], CheckBox, True, False)
 
 
 ###################################################

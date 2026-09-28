@@ -221,7 +221,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
-		Démarre un traitement long dans un thread séparé et mets à jour l'interface.
+		Démarre un traitement long dans un thread séparé et met à jour l'interface.
 
 		Cette méthode désactive l'interface utilisateur (UI) et change le curseur en "attente" pendant l'exécution de la fonction passée en paramètre.
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
@@ -262,7 +262,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _process_done(self):
 		"""
-		Finalise un traitement en réactivant l'interface et mets à jour l'affichage.
+		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
 
 		Cette méthode est appelée lorsque le traitement est terminé.
 		Elle réactive l'interface utilisateur (UI), restaure le curseur et effectue les mises à jour nécessaires sur l'interface principale.
@@ -361,9 +361,8 @@ class PALMTracerWidget(QWidget):
 		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
 			self._current_stack = open_tif(selected_file)
-			depth, height, width = self._current_stack.shape
+			_, height, width = self._current_stack.shape
 			self.pt.settings.rois.set_size(width, height)
-			self.pt.settings.filters.update_limits(depth)  # Update Max
 			Ui.update_layer(self._layers[self.LAYERS_NAME[0]], self._current_stack)
 			self._layers[self.LAYERS_NAME[0]].reset_contrast_limits()
 			self.viewer.reset_view()  # .											   Recentrer et ajuster la vue
