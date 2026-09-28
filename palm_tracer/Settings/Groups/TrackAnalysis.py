@@ -8,7 +8,7 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import CheckBox, Combo, SpinInt
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class TrackAnalysis(BaseSettingGroup):
 	"""
@@ -19,21 +19,23 @@ class TrackAnalysis(BaseSettingGroup):
 	- ``MSD`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : calcule le déplacement quadratique moyen.
 	- ``Instant Diffusion`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : calcule la diffusion instantanée.
 	- ``Fit Length`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : longueur initiale de la fenêtre d'ajustement ; valeur par défaut : ``4``.
-	- ``3D`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : prend en compte la coordonnée Z.
 	- ``Fit`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : modèle de mouvement utilisé pour l'ajustement.
+	- ``3D`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : prend en compte la coordonnée Z.
 	"""
 
 	label: str = "Track Analysis"
 	"""Libellé du groupe affiché dans l'interface."""
-	setting_list = {"MSD":               [CheckBox, ["MSD", "", False]],
-					"Instant Diffusion": [CheckBox, ["Instant Diffusion", "", False]],
-					"Fit Length":        [SpinInt, ["Fit Length", "", 4, [2, 1000], 1]],
-					"3D":                [CheckBox, ["3D", "Use the Z-axis during track analysis.", False]],
-					"Fit":               [Combo, ["Fit", "Expected tracks movement to fit.", 0, ["None", "Linear", "Power", "Exponential"]]]}
+	setting_list = {
+			"MSD":               [CheckBox, ["MSD", "", False]],
+			"Instant Diffusion": [CheckBox, ["Instant Diffusion", "", False]],
+			"Fit Length":        [SpinInt, ["Fit Length", "", 4, [2, 1000], 1]],
+			"Fit":               [Combo, ["Fit", "Expected tracks movement to fit.", 0, ["None", "Linear", "Power", "Exponential"]]],
+			"3D":                [CheckBox, ["3D", "Use the Z-axis during track analysis.", False]]
+			}
 	"""Définition des paramètres du groupe et de leur configuration."""
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
