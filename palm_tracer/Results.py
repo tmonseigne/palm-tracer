@@ -160,7 +160,7 @@ class Results:
 	##################################################
 	@property
 	def stack_name(self) -> str:
-		"""Nom du fichier en cours d'analyse."""
+		"""Nom du fichier en cours d'analyse, sans dossiers ni extension."""
 		return self._stack_name
 
 	##################################################
@@ -181,8 +181,8 @@ class Results:
 		return self._get_active_key(("trc", "f_trc", "blk", "f_blk"))
 
 	##################################################
-	def get_tracks_compute_key(self) -> list[str]:
-		"""Clés des calculs sur les trajectoires, en privilégiant leurs variantes filtrées."""
+	def get_track_analysis_key(self) -> list[str]:
+		"""Clés des analyses des trajectoires, en privilégiant leurs variantes filtrées."""
 		return [self._get_active_key(("MSD", "f_MSD")), self._get_active_key(("InD", "f_InD")), self._get_active_key(("Fit", "f_Fit"))]
 
 	##################################################
@@ -205,9 +205,9 @@ class Results:
 
 	##################################################
 	@property
-	def tracks_compute(self) -> dict[str, pd.DataFrame]:
-		"""Calculs actifs sur les trajectoires, éventuellement filtrés (:class:`~pandas.DataFrame`)."""
-		keys = self.get_tracks_compute_key()
+	def track_analysis(self) -> dict[str, pd.DataFrame]:
+		"""Analyses actives des trajectoires, éventuellement filtrés (:class:`~pandas.DataFrame`)."""
+		keys = self.get_track_analysis_key()
 		return {"MSD": self._data[keys[0]], "InD": self._data[keys[1]], "Fit": self._data[keys[2]]}
 
 	##################################################
@@ -280,7 +280,7 @@ class Results:
 				self.save(key, path, timestamp)
 
 	# ==================================================
-	# endregion Entrées-sorties
+	# endregion Entrées / sorties
 	# ==================================================
 
 	# ==================================================
