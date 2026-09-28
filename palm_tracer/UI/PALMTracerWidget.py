@@ -136,7 +136,7 @@ class PALMTracerWidget(QWidget):
 		tabs = QTabWidget()  # Création du QTabWidget
 		tabs.setStyleSheet("""QTabWidget::tab-bar { alignment: left; }""")
 		tabs.addTab(self._create_tab([setting_ui["Localization"].widget, setting_ui["BeadsExtraction"].widget, setting_ui["Tracking"].widget,
-									  setting_ui["BlinkingReconnection"].widget, setting_ui["TracksCompute"].widget]), "Processing")
+									  setting_ui["BlinkingReconnection"].widget, setting_ui["TrackAnalysis"].widget]), "Processing")
 		tabs.addTab(self._create_tab([setting_ui["Gallery"].widget, setting_ui["Graph"].widget, setting_ui["HR"].widget,
 									  self.btn_viewer_gr, self.btn_viewer_hr, self.btn_viewer_3d]), "Visualization")
 		tabs.addTab(self._create_tab([setting_ui["Filters"].widget]), "Filtering")
@@ -221,7 +221,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
-		Démarre un traitement long dans un thread séparé et met à jour l'interface.
+		Démarre un traitement long dans un thread séparé et mets à jour l'interface.
 
 		Cette méthode désactive l'interface utilisateur (UI) et change le curseur en "attente" pendant l'exécution de la fonction passée en paramètre.
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
@@ -262,7 +262,7 @@ class PALMTracerWidget(QWidget):
 	##################################################
 	def _process_done(self):
 		"""
-		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
+		Finalise un traitement en réactivant l'interface et mets à jour l'affichage.
 
 		Cette méthode est appelée lorsque le traitement est terminé.
 		Elle réactive l'interface utilisateur (UI), restaure le curseur et effectue les mises à jour nécessaires sur l'interface principale.
