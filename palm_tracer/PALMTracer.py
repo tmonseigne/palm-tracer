@@ -215,7 +215,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		"""Lance le process de PALM selon les éléments en paramètres."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process not completed due to missing DLLs.")
@@ -303,7 +303,7 @@ class PALMTracer:
 	##################################################
 	def _process_step(self, step: Step, previous_settings: Settings | None, pipeline_dirty: bool) -> bool:
 		"""
-		Effectue une étape du pipeline.
+		Éffectue une étape du pipeline.
 
 		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
@@ -315,12 +315,12 @@ class PALMTracer:
 
 		action = prepare_step_action(group, previous_group, pipeline_dirty, step.allow_dirty)
 
-		# --- Étape désactivée ---
+		# --- Etape désactivée ---
 		if action == StepAction.Skip:
 			self._logger.add(f"{group.label} disabled.")
 			return pipeline_dirty
 
-		# --- Étape à récupérer du précédent pipeline ---
+		# --- Etape à récupérer du précédent pipeline ---
 		if action == StepAction.Reuse:
 			self._logger.add(f"{group.label} load previous result (Timestamp : {self._timestamp_previous}).")
 			success = True
@@ -338,7 +338,7 @@ class PALMTracer:
 
 			if not success and group.active: action = StepAction.Compute
 
-		# --- Étape à calculer ---
+		# --- Etape à calculer ---
 		if action == StepAction.Compute:
 			self._logger.add(f"{group.label} enabled.")
 			try: step.process_func()
@@ -486,7 +486,7 @@ class PALMTracer:
 
 	##################################################
 	def _blinking_reconnection(self):
-		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
+		"""Lance le tracking à partir des paramètres de l'interface."""
 		df = self.results["trc"]  # Récupère le DataFrame du suivi non filtré (si jamais il existe)
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
@@ -543,7 +543,7 @@ class PALMTracer:
 	##################################################
 	def update_filtered(self, last: bool = True):
 		"""
-		Recalcule les filtres sur le dernier DataFrame disponible pour chacun si last est sélectionné, sinon sur l'original.
+		Recalcul les filtres sur le dernier DataFrame disponible pour chacun si last est sélectionné, sinon sur l'original.
 
 		:param last: Utilise les dernières versions des DataFrames si ``True``, sinon les données brutes seront utilisées.
 		"""
@@ -589,7 +589,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def _gallery(self):
-		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
+		"""Lance la génération d'une galerie à partir des paramètres passés en paramètres."""
 		s = self.settings.gallery.settings
 		loc = self.results.localizations
 		if loc.empty:
@@ -617,7 +617,7 @@ class PALMTracer:
 		data, title = self._get_graph_data()
 		# print(f"{data.shape}, {data.size}, {title}") avec une taille supérieure à 10 M, affiche un avertissement
 
-		# Sélection du graphique à afficher
+		# Selection du graphique à afficher
 		if src_id == 0 and src_a == "Localizations Count":
 			return self._grapher.scatter(data, title, xlabel="Plane", ylabel="Count", limit=limit, show_sigma=sigma)
 		if src_id == 1 and src_a == "Length Scatter":
@@ -761,7 +761,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_graph(self):
-		"""Lance la création d'une visualisation graphique à partir des paramètres."""
+		"""Lance la creation d'une visualisation graphique à partir des paramètres."""
 		s = self.settings.graph.settings
 		name = f"graph_{self.settings.graph['Type'].value}_{cast(Combo, self.settings.graph['Source']).current_text}"
 		self.graph().write_html(self._output_name(name, ext=".html"))
@@ -781,6 +781,15 @@ class PALMTracer:
 		color_mode = 0 if src == "Count" else s["Color mode"].value  # .	La source Count impose le mode cumulatif.
 		bg_color = round(s["Background"].value * MAX_UI_16 / 100)  # .		Conversion du pourcentage en intensité uint16.
 		dimension, tracks = s["Dimension"].value, s["Type"].value == 1
+
+		# Mise à jour de la zone de travail en fonction des données
+		gaussian = s.gaussian.settings if s.gaussian.active else None
+		# Les positions non corrigées ne bornent pas les déplacements produits par le drift.
+		with_drift = s["Drift Correction"].value and not self.results.beads.empty
+		crop_data = self.results.localizations if s["Crop"].value and not tracks and dimension in (0, 1) and not with_drift else None
+		self.settings.rois.update_data_box(crop_data, gaussian)
+
+		# Mise à jour de la zone de travail avec les régions d'intérêts
 		time_filter = cast(CheckRangeInt, self.settings.filters.tracking["Time Inside ROI"]) if tracks else None
 		limits = self.settings.rois.get_hr_limits(time_filter)
 		x0, x1, y0, y1 = limits
@@ -792,7 +801,6 @@ class PALMTracer:
 
 		# --- Localisations ---
 		if not tracks:
-			gaussian = s.gaussian.settings if s.gaussian.active else None
 			if dimension == 0:  # .	-- Rendu 2D --
 				viz = self._renderer.localizations(viz_data, color_mode, bg_color, gaussian)
 			elif dimension == 1:  # -- Rendu Z Stack --
@@ -832,7 +840,7 @@ class PALMTracer:
 		:param color_scaling: Facteur appliqué à l'intensité de la couleur.
 		:param upscale: Facteur d'agrandissement spatial.
 		:param limits: Limites du rendu sous la forme ``(x_min, x_max, y_min, y_max)``.
-		:return: Données éventuelles du renderer, dictionnaire des coordonnées vectorielles et pas uniforme sur Z.
+		:return: Données éventuelles du renderer, données du calque Napari et pas uniforme sur Z.
 		"""
 		# Initialisation du dataframe.
 		df = self.results.tracks.copy() if tracks else self.results.localizations.copy()
@@ -946,7 +954,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
+		"""Lance la creation d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		name = self.output_viz_name()
 		viz, _ = self.hr()
 		self._logger.add("\tSaving high-resolution visualization.")

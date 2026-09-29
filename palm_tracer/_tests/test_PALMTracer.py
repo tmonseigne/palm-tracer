@@ -719,18 +719,18 @@ def test_get_astigmatism_model():
 
 	pt._path = tmp_output
 
-	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas réussir, il n'a aucun fichier
+	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas reussir, il n'a aucun fichier
 	assert model.empty
 
 	shutil.copy2(REF_DIR / model_file, tmp_output.parent / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le dernier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le dernier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 	shutil.copy2(REF_DIR / model_file, tmp_output / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le premier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le premier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
-	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va réussir, dans le chemin donné
+	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va reussir, dans le chemin donné
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 
@@ -806,7 +806,7 @@ def test_update_filtered(capsys, pt):
 
 ##################################################
 def test_update_filtered_saves_only_filters(pt, tmp_path):
-	"""Vérifie qu'Update enregistre les filtres sans capturer les autres modifications."""
+	"""Vérifie que Update enregistre les filtres sans capturer les autres modifications."""
 	pt._path = str(tmp_path)
 	pt._timestamp = "20260102_000000"
 	settings_file = pt._output_name("settings", "json")
@@ -875,7 +875,7 @@ def test_filter_localization(capsys, pt, sequential_timestamps):
 	fl["MSE XY"].active = True
 	fl["MSE XY"].value = [0.05, 10]  # .	345/366 : 1 suppression(s)
 	pt.process()
-	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 17, [5, 8, 9, 10, 11, 12, 13, 14])
 
 	pt.settings.filters["Save"].value = True
@@ -911,7 +911,7 @@ def test_filter_track_analysis(capsys, pt, sequential_timestamps):
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
 
 	pt.settings.filters["Save"].value = True
@@ -1084,6 +1084,42 @@ def test_get_graph_data_from_src(source, column, empty, msd_step, expected_title
 
 
 ##################################################
+@pytest.mark.parametrize("shape", [
+		pytest.param(None, id="spots"), pytest.param(0, id="fixed-size"),
+		pytest.param(1, id="isotropic"), pytest.param(2, id="anisotropic")])
+@pytest.mark.parametrize("dimension", [pytest.param(0, id="2d"), pytest.param(1, id="z-stack")])
+def test_hr_data_crop(shape, dimension):
+	"""Compare le premier crop au rendu complet et vérifie sa désactivation sur le même objet."""
+	pt = get_fake_pt()
+	pt._stack = np.zeros((1, 100, 100), dtype=np.uint16)
+	pt.settings.rois.set_size(100, 100)
+	s = pt.settings.hr
+	s["Dimension"].value = dimension
+	s["Ratio"].value = 2
+	s["Remove Beads"].value = False
+	s["Drift Correction"].value = False
+	s.gaussian.active = shape is not None
+	if shape is not None: s.gaussian["Shape"].value = shape
+	data = pt.results["loc"].copy()
+	data["X"], data["Y"] = 40.25, 50.25
+	data["Sigma X"], data["Sigma Y"] = 1.0, 2.0
+	pt.results["loc"] = data
+	pt.results["f_loc"] = data.copy()
+	s["Crop"].value = False
+	full, full_plot = pt.hr()
+	s["Crop"].value = True
+	cropped, cropped_plot = pt.hr()
+	x0, x1, y0, y1 = pt.settings.rois.hr_box
+	assert cropped.size < full.size
+	np.testing.assert_array_equal(cropped, full[..., y0 * 2:y1 * 2, x0 * 2:x1 * 2])
+	np.testing.assert_allclose(cropped_plot[:, -2:], full_plot[:, -2:] - [y0 * 2, x0 * 2])
+	s["Crop"].value = False
+	restored, _ = pt.hr()
+	np.testing.assert_array_equal(restored, full)
+	assert pt.settings.rois.data_box == (-1, -1, -1, -1)
+
+
+##################################################
 def test_hr():
 	"""Test de différentes récupérations de données."""
 	pt = get_fake_pt()
@@ -1127,7 +1163,7 @@ def test_hr():
 	s["Drift Correction"].value = True
 	pt.results["bds"] = pd.DataFrame([[1, 1, 1, 1, 2, 3, 1, 1, 1, 0, 1],
 									  [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
-									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur aberrante gommée par le smooth
+									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur abhérrante gommée par le smooth
 									  [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
 									  [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
 									 columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
@@ -1196,7 +1232,7 @@ def test_hr_filter():
 	pt.settings.rois.set_xy_roi(2, 5, 0, 5, False)
 	viz, plot = pt.hr()
 	ref_viz = np.zeros((10, 6), dtype=np.uint16)
-	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4).
+	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4)
 	ref_plot = [[0, 6, 0], [0, 8, 2], [0, 10, 4], [0, 6, 0]]
 	np.testing.assert_array_equal(viz, ref_viz)
 	np.testing.assert_array_equal(plot, ref_plot)
@@ -1333,7 +1369,7 @@ def test_hr_stress():
 						  "Y":     bead_y,
 						  "Z":     np.zeros(n_p, dtype=float)})
 
-	# Localisation au centre
+	# Loclaisation au centre
 	loc = pd.DataFrame({"Plane":                np.arange(1, n_p + 1, dtype=int),
 						"X":                    np.full(n_p, n_x / 2.0, dtype=float),
 						"Y":                    np.full(n_p, n_y / 2.0, dtype=float),
