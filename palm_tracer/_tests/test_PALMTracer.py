@@ -719,18 +719,18 @@ def test_get_astigmatism_model():
 
 	pt._path = tmp_output
 
-	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas réussir, il n'a aucun fichier
+	model = pt._get_astigmatism_model(Path(""))  # Il ne va pas reussir, il n'a aucun fichier
 	assert model.empty
 
 	shutil.copy2(REF_DIR / model_file, tmp_output.parent / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le dernier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le dernier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 	shutil.copy2(REF_DIR / model_file, tmp_output / model_file)
-	model = pt._get_astigmatism_model(Path(""))  # Il va réussir, dans le premier dossier par défaut
+	model = pt._get_astigmatism_model(Path(""))  # Il va reussir, dans le premier dossier par défaut
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
-	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va réussir, dans le chemin donné
+	model = pt._get_astigmatism_model(REF_DIR / model_file)  # Il va reussir, dans le chemin donné
 	np.testing.assert_array_almost_equal(model.to_numpy(), ref.to_numpy())
 
 
@@ -833,7 +833,7 @@ def test_update_button_does_not_accumulate_filters(qtbot, pt, key, filter_name):
 
 ##################################################
 def test_update_filtered_saves_only_filters(pt, tmp_path):
-	"""Vérifie qu'Update enregistre les filtres sans capturer les autres modifications."""
+	"""Vérifie que Update enregistre les filtres sans capturer les autres modifications."""
 	pt._path = str(tmp_path)
 	pt._timestamp = "20260102_000000"
 	settings_file = pt._output_name("settings", "json")
@@ -902,7 +902,7 @@ def test_filter_localization(capsys, pt, sequential_timestamps):
 	fl["MSE XY"].active = True
 	fl["MSE XY"].value = [0.05, 10]  # .	345/366 : 1 suppression(s)
 	pt.process()
-	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 17, [5, 8, 9, 10, 11, 12, 13, 14])
 
 	pt.settings.filters["Save"].value = True
@@ -938,7 +938,7 @@ def test_filter_track_analysis(capsys, pt, sequential_timestamps):
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
+	check_output(OUTPUT_FOLDER, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le resultat du filtre
 	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
 
 	pt.settings.filters["Save"].value = True
@@ -986,14 +986,8 @@ def test_graph():
 	fig = pt.graph()
 	assert fig.data[0].type == "scatter"
 
-	# Tracking Length Scatter
-	s["Type"].value = 1
-	s["Source"].value = len(cast(Combo, s["Source"]).items) - 1  # Length Scatter est un affichage Scatter Plot
-	fig = pt.graph()
-	assert fig.data[0].type == "scatter"
-
-	# Dual
-	s["Dual"].value = True
+	# Dual source
+	s["Mode"].value = 2
 	fig = pt.graph()
 	assert fig.data[0].type == "scattergl"
 
@@ -1020,7 +1014,7 @@ def test_get_graph_data():
 	np.testing.assert_array_equal(data, ref_data)
 
 	# Double vue
-	s["Dual"].value = True
+	s["Mode"].value = 2
 	s["Source"].value = 1
 	s["Source B"].value = 2
 	data, title = pt._get_graph_data()
@@ -1045,7 +1039,7 @@ def test_get_graph_data_dual_tracks():
 
 	s = pt.settings.graph
 	s["Type"].value = 1
-	s["Dual"].value = True
+	s["Mode"].value = 2
 	source_a = cast(Combo, s["Source"])
 	source_b = cast(Combo, s["Source B"])
 	source_b.value = source_b.items.index("MSE(0)")
@@ -1165,7 +1159,7 @@ def test_hr_tracks_data_crop(dimension, raw, head, width, with_roi):
 		rois.set_xy_roi(36, 90, 20, 90)
 		rois.roi_selection.active = True
 	pt.results["trc"] = pd.DataFrame({"Track": [1, 1, 1], "Plane": [1, 2, 3],
-									  "X":     [30, 40, 50], "Y": [35, 45, 40], "Integrated Intensity": [1000] * 3})
+										 "X": [30, 40, 50], "Y": [35, 45, 40], "Integrated Intensity": [1000] * 3})
 	s = pt.settings.hr
 	s["Dimension"].value = dimension
 	s["Type"].value = 1
@@ -1247,7 +1241,7 @@ def test_hr():
 	s["Drift Correction"].value = True
 	pt.results["bds"] = pd.DataFrame([[1, 1, 1, 1, 2, 3, 1, 1, 1, 0, 1],
 									  [1, 2, 2, 2, 3, 4, 1, 1, 1, 0, 1],
-									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur aberrante gommée par le smooth
+									  [1, 3, 3, 50, 3, 4, 1, 1, 1, 0, 1],  # Valeur abhérrante gommée par le smooth
 									  [1, 4, 4, 4, 3, 4, 1, 1, 1, 0, 1],
 									  [1, 5, 5, 5, 3, 4, 1, 1, 1, 0, 1]],
 									 columns=Parsing.FILES_COLUMNS["Beads"]["columns"])
@@ -1316,7 +1310,7 @@ def test_hr_filter():
 	pt.settings.rois.set_xy_roi(2, 5, 0, 5, False)
 	viz, plot = pt.hr()
 	ref_viz = np.zeros((10, 6), dtype=np.uint16)
-	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4).
+	ref_viz[6, 0] = 2  # Précédemment [4, 2], [6, 4] mais avec le filtre sur X à 2 le premier devient hors filtre (-2 × facteur d'agrandissement de 2 = -4)
 	ref_plot = [[0, 6, 0], [0, 8, 2], [0, 10, 4], [0, 6, 0]]
 	np.testing.assert_array_equal(viz, ref_viz)
 	np.testing.assert_array_equal(plot, ref_plot)
@@ -1401,7 +1395,7 @@ def test_hr_z_stack():
 	pt.settings.rois.set_size(5, 5)
 	viz, plot = pt.hr()
 	# Les Z de 3 à 6 nm deviennent les plans 0 à 3 avec un pas de 1 nm.
-	# Le point du plan 3 est hors image en Y ; le plan 2 est conservé, mais son intensité est nulle.
+	# Le point du plan 3 est hors image en Y ; le plan 2 est conservé mais son intensité est nulle.
 	ref_viz = np.zeros((3, 10, 10), dtype=np.uint16)
 	ref_viz[0, 4, 2] = ref_viz[1, 6, 4] = 2
 	ref_plot = [[0, 4, 2], [1, 6, 4], [2, 8, 6], [3, 10, 8], [0, 4, 2], [1, 6, 4]]
@@ -1456,7 +1450,7 @@ def test_hr_stress():
 						  "Y":     bead_y,
 						  "Z":     np.zeros(n_p, dtype=float)})
 
-	# Localisation au centre
+	# Loclaisation au centre
 	loc = pd.DataFrame({"Plane":                np.arange(1, n_p + 1, dtype=int),
 						"X":                    np.full(n_p, n_x / 2.0, dtype=float),
 						"Y":                    np.full(n_p, n_y / 2.0, dtype=float),
@@ -1632,7 +1626,7 @@ def test_hr_track_stack_crop_background(raw_background, background_color, expect
 	pt.settings.rois.set_xy_roi(1, 4, 1, 4, add=False)
 	pt.settings.filters["ROI"].active = True
 	pt.results["trc"] = pd.DataFrame([[1, 1, 1, 2, 100], [1, 2, 2, 2, 100]],
-									 columns=["Track", "Plane", "X", "Y", "Integrated Intensity"])
+										 columns=["Track", "Plane", "X", "Y", "Integrated Intensity"])
 	s = pt.settings.hr
 	s["Dimension"].value = 3
 	s["Ratio"].value = 1
