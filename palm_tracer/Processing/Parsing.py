@@ -64,7 +64,7 @@ N_COL_TRC = len(FILES_COLUMNS["Tracking"]["columns"])  # .								  Nombre de pa
 N_COL_LOC = len(FILES_COLUMNS["Localization"]["columns"])  # .							  Nombre de paramètres pour le tracking (18).
 SHAPE_MODEL = (len(MODEL_ROWS), len(FILES_COLUMNS["Astigmatism 3D Model"]["columns"]))  # Dimensions pour le model d'astigmatisme 3D (2,5).
 
-TRACK_ANALYSIS_MIN = 10e-5  # .															  Valeur minimale au niveau des Analyses des trajectoires.
+TRACK_ANALYSIS_MIN = 1e-5  # .															  Valeur minimale au niveau des Analyses des trajectoires.
 
 
 # ==================================================
@@ -85,7 +85,7 @@ def apply_dataframe_type(data: pd.DataFrame, columns: list[str], numeric_type: s
 		if key in data.columns: data[key] = pd.to_numeric(data[key], errors="coerce").astype(numeric_type)
 
 
-##################################################
+# --------------------------------------------------
 def rearrange_dataframe_columns(data: pd.DataFrame, columns: list[str], remaining: bool = True) -> pd.DataFrame:
 	"""
 	Réorganise les colonnes d'un DataFrame en mettant certaines en premier, avec l'option d'ajouter les colonnes restantes dans leur ordre d'origine.
@@ -109,7 +109,7 @@ def rearrange_dataframe_columns(data: pd.DataFrame, columns: list[str], remainin
 	return data.loc[:, columns]  # .											   Réorganisation du DataFrame
 
 
-##################################################
+# --------------------------------------------------
 def log10_dataframe(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 	"""
 	Applique un log en base 10 sur certaines colonnes du DataFrame (remplace par Nan les valeurs inférieures ou égales à 0).
@@ -145,7 +145,7 @@ def degrees_to_radians(angle_deg: np.ndarray | pd.Series | float | list) -> np.n
 	return np.asarray(angle_deg) * (np.pi / 180.0)
 
 
-##################################################
+# --------------------------------------------------
 def radians_to_degrees(angle_rad: np.ndarray | pd.Series | float | list) -> np.ndarray:
 	"""
 	Convertit des angles en radians vers des degrés.
@@ -159,7 +159,7 @@ def radians_to_degrees(angle_rad: np.ndarray | pd.Series | float | list) -> np.n
 	return np.asarray(angle_rad) * (180.0 / np.pi)
 
 
-##################################################
+# --------------------------------------------------
 def wrap_angle(theta: np.ndarray | pd.Series | float | list, length: float = np.pi, center: bool = True) -> np.ndarray:
 	"""
 	Contraint des angles dans un intervalle sélectionné, exemple avec :math:`length = \\pi` et un intervalle centré.
@@ -177,7 +177,7 @@ def wrap_angle(theta: np.ndarray | pd.Series | float | list, length: float = np.
 	return (np.asarray(theta) + low) % length - low
 
 
-##################################################
+# --------------------------------------------------
 def manage_theta(theta: np.ndarray | pd.Series | float | list) -> np.ndarray:
 	"""
 	Contraint des angles en radians dans l'intervalle :math:`[-\\frac{\\pi}{2}, \\frac{\\pi}{2}[` (:func:`wrap_angle`).
@@ -217,7 +217,7 @@ def get_meta(data: list | np.ndarray) -> pd.DataFrame:
 	return res
 
 
-##################################################
+# --------------------------------------------------
 def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 	"""
 	Parsing du résultat de la DLL PALM.
@@ -271,7 +271,7 @@ def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 	return df
 
 
-##################################################
+# --------------------------------------------------
 def parse_result(data: np.ndarray, file_type: str = "Localization", fit_mode: int = 0) -> pd.DataFrame:
 	"""
 	Parsing du résultat de la DLL PALM.
