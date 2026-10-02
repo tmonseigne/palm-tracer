@@ -8,7 +8,7 @@ from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Types import Combo, SpinInt
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class HR3D(BaseSettingGroup):
 	"""
@@ -23,8 +23,8 @@ class HR3D(BaseSettingGroup):
 
 	label: str = "3D"
 	"""Libellé du groupe affiché dans l'interface."""
-	setting_list = {"Z Step": [SpinInt, ["Z Step", "Distance between two planes (unit same as the Z column, typically in nanometers).",
-										 20, [1, 10000], 10]],
+	setting_list = {
+			"Z Step": [SpinInt, ["Z Step (nm)", "Distance between two planes (unit same as the Z column, typically in nanometers).", 20, [1, 10000], 10]],
 			"Axis":   [Combo, ["Axis", "Stack axis rotation.", 1, ["X", "Y", "Z"]]],
 			"Frames": [SpinInt, ["Frames", "Sets the number of frames for a full rotation during 3D rotation.", 36, [1, 3600], 10]]
 			}
@@ -33,7 +33,7 @@ class HR3D(BaseSettingGroup):
 	"""Mode d'affichage du groupe dans l'interface."""
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
