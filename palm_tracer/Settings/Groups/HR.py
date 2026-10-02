@@ -14,12 +14,12 @@ from palm_tracer.Settings.Types import ButtonGroup, CheckBox, Combo, SpinFloat, 
 
 DATA_SRC: dict[str, list] = {
 		"Localization": ["Count", "Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta",
-						 "Surface", "MSE XY", "MSE Z"],
+						 "Surface", "MSE XY", "MSE Z", "Z"],
 		"Tracking":     ["Track ID", "Plane Number", "Track Intensity", "Relative Plane", "Track Duration", "Track Length"]
 		}
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class HR(BaseSettingGroup):
 	"""
@@ -67,25 +67,25 @@ class HR(BaseSettingGroup):
 					}
 	"""Définition des paramètres du groupe et de leur configuration."""
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def gaussian(self) -> HRGaussian:
 		"""Groupe de paramètres liés à la représentation gaussienne (:class:`~palm_tracer.Settings.Groups.HRGaussian.HRGaussian`)."""
 		return cast(HRGaussian, self._settings["Gaussian"])
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def hr_3d(self) -> HR3D:
 		"""Groupe de paramètres liés à la reconstruction 3D (:class:`~palm_tracer.Settings.Groups.HR3D.HR3D`)."""
 		return cast(HR3D, self._settings["3D"])
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def track_stack(self) -> HRTrackStack:
 		"""Groupe de paramètres liés à la reconstruction 3D (:class:`~palm_tracer.Settings.Groups.HR3D.HR3D`)."""
 		return cast(HRTrackStack, self._settings["T-Stack"])
 
-	##################################################
+	# --------------------------------------------------
 	def initialize(self):
 		"""Initialise les connexions entre les paramètres."""
 		super().initialize()
@@ -94,14 +94,14 @@ class HR(BaseSettingGroup):
 		self.toggle_dimension()
 		self.toggle_type()
 
-	##################################################
+	# --------------------------------------------------
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		ui = super().get_ui(name, mode)
 		self.toggle_dimension()
 		self.toggle_type()
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	def toggle_dimension(self):
 		"""Adapte les types de données et les options au mode de reconstruction."""
 		s = cast(ButtonGroup, self._settings["Type"])  # .	Type Localisations ou trajectoires.
@@ -131,7 +131,7 @@ class HR(BaseSettingGroup):
 				self._settings["3D"]["Axis"].show()
 				self._settings["3D"]["Frames"].show()
 
-	##################################################
+	# --------------------------------------------------
 	def toggle_type(self):
 		"""Adapte la liste des sources au type de reconstruction."""
 		src = cast(Combo, self._settings["Source"])
@@ -145,7 +145,7 @@ class HR(BaseSettingGroup):
 			self._settings["Gaussian"].hide()
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
