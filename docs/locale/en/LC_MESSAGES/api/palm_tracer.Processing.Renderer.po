@@ -366,7 +366,7 @@ msgstr "Finalizes a scalar sequence using an alpha mask."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack:3
 #, python-brace-format
-msgid "Les intensités non prémultipliées sont mélangées selon ``(1 - alpha) * bg_color + alpha * img``. Les pixels d'alpha nul reçoivent directement le fond pour éviter les calculs sur les infinis d'initialisation. Le résultat est saturé dans ``[0, 65535]`` ou replié modulo :math:`2^{16}` selon ``clip``."
+msgid "Les intensités non pré-multipliées sont mélangées selon ``(1 - alpha) * bg_color + alpha * img``. Les pixels d'alpha nul reçoivent directement le fond pour éviter les calculs sur les infinis d'initialisation. Le résultat est saturé dans ``[0, 65535]`` ou replié modulo :math:`2^{16}` selon ``clip``."
 msgstr "Non-premultiplied intensities are blended using ``(1 - alpha) * bg_color + alpha * img``. Pixels with zero alpha receive the background directly to avoid calculations involving initialization infinities. The result is clipped to ``[0, 65535]`` or wrapped modulo :math:`2^{16}` according to ``clip``."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack:7
@@ -394,7 +394,7 @@ msgid "Les intensités des trajectoires sont saturées sur l'échelle fixe 0–6
 msgstr "Track intensities are clipped to the fixed 0–65535 scale. The provided LUT supplies track colors (zero remains black). A colormap name remains accepted and generates the corresponding LUT. Raw background intensities are stretched from their global minimum and maximum to 0–255, using the same scale for all frames. A constant background retains the fixed conversion from 0–65535 to 0–255 to avoid division by zero. Grayscale values are copied to all three channels. Blend ``(1 - alpha) * background + alpha * color`` before rounding and uint8 conversion. Inputs remain unchanged and temporary arrays are limited to one frame."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack_rgb:10
-msgid "Intensités non prémultipliées, de forme ``(plans, hauteur, largeur)``."
+msgid "Intensités non pré-multipliées, de forme ``(plans, hauteur, largeur)``."
 msgstr "Non-premultiplied intensities of shape ``(frames, height, width)``."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack_rgb:11
@@ -440,32 +440,31 @@ msgid "Si la valeur minimale de ``Color`` est négative, toutes les valeurs sont
 msgstr "If the minimum value of ``Color`` is negative, all values are shifted so that the minimum becomes zero. :math:`C_{Shifted} = C - C_{min}`"
 
 #: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:7
-#: palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:10
-msgid "Si ``max_value > 0``, les valeurs de ``Color`` sont normalisées linéairement dans l'intervalle ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C}{C_{max}}`"
-msgstr "If ``max_value > 0``, the values of ``Color`` are linearly normalized within the interval ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C}{C_{max}}`"
+msgid "Si ``max_value > 0``, les valeurs de ``Color`` sont normalisées linéairement dans l'intervalle ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C_{Target}}{C_{max}}`, avec ``C_Target = max_value``. Pour la source ``Z``, le minimum est toujours soustrait avant normalisation afin d'utiliser toute la plage de couleurs."
+msgstr "If ``max_value > 0``, the values of ``Color`` are linearly normalized within the interval ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C_{Target}}{C_{max}}`, with ``C_Target = max_value``. For the ``Z`` source, the minimum is always subtracted before normalization to use the full color range."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:10
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:11
 msgid "La fonction modifie le DataFrame reçu et le retourne."
 msgstr "The function modifies the provided DataFrame and returns it."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:12
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:13
 msgid "DataFrame des localisations à compléter."
 msgstr "Localization DataFrame to complete."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:13
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:14
 msgid "Nom de la colonne à utiliser pour calculer la composante ``Color``."
 msgstr "Name of the column to use for calculating the ``Color`` component."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:14
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:15
 #: palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:15
 msgid "Valeur maximale cible pour la normalisation. Si ``max_value ≤ 0``, aucune normalisation n'est appliquée."
 msgstr "Target maximum value for normalization. If ``max_value ≤ 0``, no normalization is applied."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:15
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:16
 msgid "DataFrame avec la colonne ``Color`` ajoutée."
 msgstr "DataFrame with the ``Color`` column added."
 
-#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:17
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_localizations:18
 #: palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:19
 msgid "La normalisation n'est appliquée que si le maximum de la colonne ``Color`` après décalage est strictement positif. Cela évite une division par zéro lorsque toutes les valeurs sont nulles."
 msgstr "Normalization is applied only if the maximum value in the ``Color`` column after shifting is strictly positive. This prevents division by zero when all values are zero."
@@ -485,6 +484,10 @@ msgstr "The columns ``Track``, ``Plane``, ``X``, ``Y``, and ``Integrated Intensi
 #: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:7
 msgid "La colonne ``Color`` est définie selon ``source`` ; si la source n'est pas prise en charge, elle est remplie avec la valeur 1."
 msgstr "The ``Color`` column is defined according to ``source``; if the source is not supported, it is filled with the value 1."
+
+#: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:10
+msgid "Si ``max_value > 0``, les valeurs de ``Color`` sont normalisées linéairement dans l'intervalle ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C}{C_{max}}`"
+msgstr "If ``max_value > 0``, the values of ``Color`` are linearly normalized within the interval ``[0, max_value]``. :math:`C_{Norm} = C_{Shifted} \\times \\frac{C}{C_{max}}`"
 
 #: of palm_tracer.Processing.Renderer.Renderer.add_colors_to_tracks:13
 msgid "DataFrame contenant au minimum les colonnes ``Track``, ``Plane``, ``X``, ``Y`` et ``Integrated Intensity``."
@@ -707,7 +710,7 @@ msgid "Pour une durée positive ``L``, le segment reste visible jusqu'à l'âge 
 msgstr "For a positive duration ``L``, a segment remains visible through age ``L`` inclusive, with constant opacity or linear fading ``max(0, 1 - age / (L + 1))``. A duration of ``-1`` retains segments without fading; ``0`` disables tails. Rendering is limited to the volume's frames."
 
 #: of palm_tracer.Processing.Renderer.Renderer.draw_track:13
-msgid "Les intensités non prémultipliées sont combinées selon ``color_mode``, les alphas par maximum. Un recouvrement peut donc associer l'intensité et l'alpha de segments différents. Les pixels d'alpha nul ne contribuent pas ; le mélange avec le fond est réservé à la finalisation."
+msgid "Les intensités non pré-multipliées sont combinées selon ``color_mode``, les alphas par maximum. Un recouvrement peut donc associer l'intensité et l'alpha de segments différents. Les pixels d'alpha nul ne contribuent pas ; le mélange avec le fond est réservé à la finalisation."
 msgstr "Non-premultiplied intensities are combined according to ``color_mode``, and alphas by maximum. An overlap can therefore combine intensity and alpha from different segments. Pixels with zero alpha do not contribute; background blending is deferred to finalization."
 
 #: of palm_tracer.Processing.Renderer.Renderer.draw_track:17
