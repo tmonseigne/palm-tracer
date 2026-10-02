@@ -215,7 +215,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le process de PALM selon les éléments en paramètres."""
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process not completed due to missing DLLs.")
@@ -303,7 +303,7 @@ class PALMTracer:
 	##################################################
 	def _process_step(self, step: Step, previous_settings: Settings | None, pipeline_dirty: bool) -> bool:
 		"""
-		Éffectue une étape du pipeline.
+		Effectue une étape du pipeline.
 
 		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
@@ -486,7 +486,7 @@ class PALMTracer:
 
 	##################################################
 	def _blinking_reconnection(self):
-		"""Lance le tracking à partir des paramètres de l'interface."""
+		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
 		df = self.results["trc"]  # Récupère le DataFrame du suivi non filtré (si jamais il existe)
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
@@ -589,7 +589,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def _gallery(self):
-		"""Lance la génération d'une galerie à partir des paramètres passés en paramètres."""
+		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
 		s = self.settings.gallery.settings
 		loc = self.results.localizations
 		if loc.empty:
@@ -615,7 +615,7 @@ class PALMTracer:
 		xlabel, ylabel = graph_data.get("xlabel", ""), graph_data.get("ylabel", "")
 		# TODO : avertir avant l'affichage de plusieurs millions de valeurs.
 
-		# Selection du graphique à afficher
+		# Sélection du graphique à afficher
 		# --- Histogramme ---
 		if mode == 0:
 			bins = graph_data.get("bins", bins)
@@ -723,7 +723,7 @@ class PALMTracer:
 		finite_values = pd.Series(np.where(np.isfinite(values), values, np.nan), index=df.index)
 		means = finite_values.groupby(df["Plane"].astype(int), sort=True).mean()
 		planes = np.arange(int(means.index.min()), int(means.index.max()) + 1, dtype=int)
-		# Les plans vides restent absents de la moyenne, contrairement au compte qui vaut zéro.
+		# Les plans vides restent absents de la moyenne, contrairement au compte qui vaut zéro
 		values = means.reindex(pd.Index(planes)).to_numpy(dtype=float)
 		graph_data["data"] = np.vstack((planes, self._log_data(values, log_scale)))
 		graph_data["title"] += " Mean per Plane"
@@ -895,7 +895,7 @@ class PALMTracer:
 			# Un seul NaN par intervalle absent suffit à interrompre la ligne, sans allouer tous les plans de chaque trajectoire.
 			gaps = np.flatnonzero(np.diff(planes) > 1) + 1
 			curves.append(np.vstack((np.insert(planes, gaps, np.nan), np.insert(intensities, gaps, np.nan))))
-		if not curves: return np.empty(0)
+		if not curves: return np.empty(0)  # pragma: no cover - Garde impossible, car vérifié en amont.
 		data = np.full((len(curves), 2, max(curve.shape[1] for curve in curves)), np.nan)
 		for i, curve in enumerate(curves): data[i, :, :curve.shape[1]] = curve
 		return data
@@ -928,7 +928,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_graph(self):
-		"""Lance la creation d'une visualisation graphique à partir des paramètres."""
+		"""Lance la création d'une visualisation graphique à partir des paramètres."""
 		s = self.settings.graph.settings
 		name = f"graph_{self.settings.graph['Type'].value}_{cast(Combo, self.settings.graph['Source']).current_text}"
 		self.graph().write_html(self._output_name(name, ext=".html"))
@@ -1014,7 +1014,7 @@ class PALMTracer:
 		:param color_scaling: Facteur appliqué à l'intensité de la couleur.
 		:param upscale: Facteur d'agrandissement spatial.
 		:param limits: Limites du rendu sous la forme ``(x_min, x_max, y_min, y_max)``.
-		:return: Données éventuelles du renderer, données du calque Napari et pas uniforme sur Z.
+		:return: Données éventuelles du renderer, dictionnaire des coordonnées vectorielles et pas uniforme sur Z.
 		"""
 		# Initialisation du dataframe.
 		df = self.results.tracks.copy() if tracks else self.results.localizations.copy()
@@ -1132,7 +1132,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		"""Lance la creation d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
+		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		name = self.output_viz_name()
 		viz, _ = self.hr()
 		self._logger.add("\tSaving high-resolution visualization.")
