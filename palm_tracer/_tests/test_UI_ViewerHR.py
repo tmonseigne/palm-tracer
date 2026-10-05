@@ -126,7 +126,7 @@ def test_layer_styles_follow_shared_configuration(qtbot, monkeypatch, tmp_path):
 										   "plot_data":     np.array([[0, 0, 0], [0, 1, 1]], dtype=float),
 										   "plot_filtered": np.array([[0, 1, 0]], dtype=float)})
 	monkeypatch.setattr(pt, "output_viz_name", lambda: tmp_path / "visualization.tif")
-	monkeypatch.setattr(pt, "_save_setting_group", lambda group: None)
+	monkeypatch.setattr(pt, "save_setting_group", lambda group: None)
 	monkeypatch.setattr(pt.settings.rois, "update_hr", lambda: None)
 
 	generate(widget)
@@ -152,10 +152,10 @@ def test_results_status_automatic_update(qtbot):
 	results_ui = w.pt.results.get_ui(w.UI_NAME)
 
 	w.pt.results.reset()
-	assert results_ui._labels["Beads"].text() == "No"
+	assert results_ui.labels["Beads"].text() == "No"
 
 	w.pt.results["bds"] = pd.DataFrame(np.zeros((2, 1)))
-	assert results_ui._labels["Beads"].text() == "Yes (2 localizations)"
+	assert results_ui.labels["Beads"].text() == "Yes (2 localizations)"
 
 
 ##################################################

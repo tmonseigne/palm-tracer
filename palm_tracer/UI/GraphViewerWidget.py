@@ -33,7 +33,7 @@ TIPS = {
 # endregion Constantes
 # ==================================================
 
-##################################################
+# --------------------------------------------------
 class GraphViewerWidget(BasePlotlyWidget):
 	"""
 	Affiche interactivement les graphiques associés aux données PALM.
@@ -52,7 +52,6 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, palmtracer: PALMTracer | None = None):
 		"""
 		Initialise le widget (UI, connexions, état initial) et lie PALMTracer.
@@ -62,8 +61,8 @@ class GraphViewerWidget(BasePlotlyWidget):
 		super().__init__()
 		self.setWindowTitle(self.UI_NAME)
 		# Initialisation des membres
-		self._pt = PALMTracer() if palmtracer is None else palmtracer
-		self._graph_settings: Graph = self._pt.settings.graph
+		self.pt = PALMTracer() if palmtracer is None else palmtracer
+		self._graph_settings: Graph = self.pt.settings.graph
 		self._drop_window: QWidget | None = None  # Fenêtre Qt dont les dépôts chargent une pile.
 		self._drop_accepts: bool = False  # État des dépôts à restaurer lorsque le widget est masqué.
 
@@ -72,7 +71,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		self._connect_signals()
 		self._actualize()  # Actualisation des statuts et tracé initial
 
-	##################################################
+	# --------------------------------------------------
 	def _init_ui(self):
 		"""
 		Construit l'interface utilisateur :
@@ -85,7 +84,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 			- Zone droite :
 				- QWebEngineView hébergeant la figure Plotly (ou fallback texte si indisponible).
 		"""
-		self._pt.clean_ui(self.UI_NAME)
+		self.pt.clean_ui(self.UI_NAME)
 		main_layout = QHBoxLayout(self)
 		Ui.init_layout(main_layout)
 
@@ -147,8 +146,8 @@ class GraphViewerWidget(BasePlotlyWidget):
 
 		# --- Bloc Filtres ---
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
-		# Integration des Filtres
-		self._filters = self._pt.settings.filters
+		# Intégration des Filtres
+		self._filters = self.pt.settings.filters
 		self._filters_ui = self._filters.get_ui(self.UI_NAME)
 		vbox_filters.addWidget(self._filters_ui.widget)
 		# Masquage initial
@@ -165,7 +164,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		actions_row.addWidget(self._btn_export)
 
 		# --- Mise en page dans le scroll ---
-		scroll_layout.addWidget(self._pt.results.get_ui(self.UI_NAME).widget)
+		scroll_layout.addWidget(self.pt.results.get_ui(self.UI_NAME).widget)
 		scroll_layout.addWidget(grp_source)
 		scroll_layout.addWidget(grp_display)
 		scroll_layout.addWidget(grp_filters)
@@ -180,11 +179,11 @@ class GraphViewerWidget(BasePlotlyWidget):
 		self._graph_settings.toggle_mode(self._graph_settings["Mode"].value)
 		self._graph_settings.toggle_src()
 
-	##################################################
+	# --------------------------------------------------
 	def _connect_signals(self):
 		"""Connecte les signaux UI aux callbacks."""
 		# Connexion des boutons Filters de cette UI
-		self._pt.connect_filters_button(self.UI_NAME)
+		self.pt.connect_filters_button(self.UI_NAME)
 
 		# Sources
 		self._graph_settings["Type"].connect(self._toggle_type)
@@ -198,14 +197,14 @@ class GraphViewerWidget(BasePlotlyWidget):
 		self._btn_actualize.clicked.connect(self._actualize)
 		self._btn_export.clicked.connect(self._on_export)
 
-	##################################################
+	# --------------------------------------------------
 	def closeEvent(self, event):
 		"""
 		Nettoyage de l'UI des paramètres lors de la fermeture de la fenêtre.
 
 		:param event: Événement de fermeture Qt.
 		"""
-		try: self._pt.clean_ui(self.UI_NAME)
+		try: self.pt.clean_ui(self.UI_NAME)
 		finally: super().closeEvent(event)
 
 	# ==================================================
@@ -215,7 +214,6 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Glisser-déposer
 	# ==================================================
-	##################################################
 	def showEvent(self, event: QShowEvent):
 		"""
 		Active l'interception dans la fenêtre autonome des graphiques.
@@ -230,7 +228,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		window.setAcceptDrops(True)
 		QApplication.instance().installEventFilter(self)
 
-	##################################################
+	# --------------------------------------------------
 	def hideEvent(self, event: QHideEvent):
 		"""
 		Retire le filtre et restaure l'état des dépôts si la fenêtre Qt existe encore.
@@ -243,7 +241,7 @@ class GraphViewerWidget(BasePlotlyWidget):
 		if window is not None and isalive(window): window.setAcceptDrops(self._drop_accepts)
 		super().hideEvent(event)
 
-	##################################################
+	# --------------------------------------------------
 	def eventFilter(self, watched: QObject, event: QEvent) -> bool:
 		"""
 		Intercepte le dépôt d'une seule pile locale dans la fenêtre des graphiques.
@@ -277,7 +275,6 @@ class GraphViewerWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Liaison avec PALMTracer
 	# ==================================================
-	##################################################
 	def _toggle_type(self, btn_id: int):
 		"""
 		Met à jour la liste des sources et l'affichage des filtres.
@@ -287,31 +284,31 @@ class GraphViewerWidget(BasePlotlyWidget):
 		if btn_id == 0: self._filters.show_part(self.UI_NAME, localization=True, tracking=False)  # Localisation
 		else: self._filters.show_part(self.UI_NAME, localization=False, tracking=True)  # .			Tracking
 
-	##################################################
+	# --------------------------------------------------
 	def _add_stack(self, path: str):
 		"""
 		Ajoute la pile déposée, charge ses derniers résultats et redessine le graphe.
 
 		:param path: Chemin local de la pile à ajouter au Batch partagé avec le widget principal.
 		"""
-		cast(FileList, self._pt.settings.batch["Files"]).add_files([path])
+		cast(FileList, self.pt.settings.batch["Files"]).add_files([path])
 		# Sans chemin explicite, load() utilise le premier dossier du Batch, pas celui de la pile déposée.
-		self._pt.load(str(Path(path).with_suffix("")) + "_PALM_Tracer")
+		self.pt.load(str(Path(path).with_suffix("")) + "_PALM_Tracer")
 		self._actualize()  # Actualisation des statuts
 
-	##################################################
+	# --------------------------------------------------
 	def _actualize(self):
 		"""Actualise les statuts des fichiers/données depuis l'état PALMTracer et redessine le graph."""
 		self._update_plot()  # Puis redessiner le graphe.
 
-	##################################################
+	# --------------------------------------------------
 	def _update_plot(self):
 		"""Construit la figure Plotly courante en fonction du domaine et de la source."""
-		self._fig = self._pt.graph()
+		self._fig = self.pt.graph()
 		self._update_web_widget()
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 

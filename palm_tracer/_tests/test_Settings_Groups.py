@@ -4,12 +4,12 @@ import copy
 from typing import List, Type
 
 import pytest
-from qtpy.QtWidgets import QFormLayout, QWidget
+from qtpy.QtWidgets import QFormLayout
 
 from palm_tracer._tests.Utils import *
 from palm_tracer.Settings.Groups import *
 from palm_tracer.Settings.Groups.HRTrackStack import HRTrackStack
-from palm_tracer.Settings.Types import BaseSettingType, ButtonGroup, CheckBox, CheckIntSelection, CheckRangeInt, ColorMap, Combo, SpinFloat, SpinInt
+from palm_tracer.Settings.Types import BaseSettingType, ButtonGroup, CheckBox, CheckIntSelection, CheckRangeInt, Combo, SpinFloat, SpinInt
 
 
 ###################################################
