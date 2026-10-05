@@ -9,7 +9,7 @@ import numpy as np
 from matplotlib import colormaps
 from qtpy.QtCore import QSignalBlocker, QSize
 from qtpy.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPixmap
-from qtpy.QtWidgets import QColorDialog, QComboBox, QPushButton, QWidget
+from qtpy.QtWidgets import QColorDialog, QComboBox, QPushButton
 
 from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Settings.Types.Combo import Combo
@@ -18,7 +18,7 @@ MAX_UI_8 = np.iinfo(np.uint8).max
 MAX_UI_16 = np.iinfo(np.uint16).max
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class ColorMap(Combo):
 	"""
@@ -80,13 +80,13 @@ class ColorMap(Combo):
 			box.setCurrentIndex(self.value)
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def items(self) -> list[str]:
 		"""Récupère la liste des éléments."""
 		return self._items
 
-	##################################################
+	# --------------------------------------------------
 	@items.setter
 	def items(self, items: list[str] | None = None):
 		"""
@@ -105,7 +105,7 @@ class ColorMap(Combo):
 			self._update_picker_button(ui)
 		self.value = 0
 
-	##################################################
+	# --------------------------------------------------
 	def set_custom_color(self, color: QColor):
 		"""
 		Crée ou remplace la colormap temporaire allant du noir à la couleur choisie.
@@ -135,7 +135,7 @@ class ColorMap(Combo):
 		self.value = custom_index
 		if already_selected: self.emit(custom_index)
 
-	##################################################
+	# --------------------------------------------------
 	def get_lut(self, max_value: int = MAX_UI_16) -> np.ndarray:
 		"""
 		Construit la table de correspondance RGB de la colormap sélectionnée.
@@ -202,7 +202,7 @@ class ColorMap(Combo):
 			icon = self._create_custom_icon(self._custom_color) if is_custom else self._create_icon(color_map)
 			box.addItem(icon, color_map)
 
-	##################################################
+	# --------------------------------------------------
 	def _open_color_picker(self, parent: QWidget):
 		"""
 		Ouvre le sélecteur Qt et applique la couleur validée.
@@ -213,7 +213,7 @@ class ColorMap(Combo):
 		color = QColorDialog.getColor(initial_color, parent, "Select Custom Color Map")
 		if color.isValid(): self.set_custom_color(color)
 
-	##################################################
+	# --------------------------------------------------
 	def _update_picker_button(self, ui: BaseUIType):
 		"""
 		Met à jour l'aperçu du bouton associé à une interface.
@@ -224,7 +224,7 @@ class ColorMap(Combo):
 		color = self._custom_color or QColor("white")
 		cast(QPushButton, ui.boxes[1]).setIcon(self._create_custom_icon(color, self.PICKER_ICON_SIZE))
 
-	##################################################
+	# --------------------------------------------------
 	@classmethod
 	def _create_icon(cls, name: str) -> QIcon:
 		"""
@@ -245,7 +245,7 @@ class ColorMap(Combo):
 			stops.append((position, QColor.fromRgbF(float(red), float(green), float(blue), float(alpha))))
 		return cls._create_gradient_icon(stops)
 
-	##################################################
+	# --------------------------------------------------
 	@classmethod
 	def _create_custom_icon(cls, color: QColor, size: QSize | None = None) -> QIcon:
 		"""
@@ -257,7 +257,7 @@ class ColorMap(Combo):
 		"""
 		return cls._create_gradient_icon([(0.0, QColor("black")), (1.0, color)], size)
 
-	##################################################
+	# --------------------------------------------------
 	@classmethod
 	def _create_gradient_icon(cls, stops: list[tuple[float, QColor]], size: QSize | None = None) -> QIcon:
 		"""
@@ -280,11 +280,11 @@ class ColorMap(Combo):
 		return QIcon(pixmap)
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
-	from qtpy.QtWidgets import QApplication, QFormLayout, QPushButton, QWidget
+	from qtpy.QtWidgets import QApplication, QFormLayout, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()
@@ -303,8 +303,8 @@ if __name__ == "__main__":
 		setting.get_ui(name).attach_to_form(form)
 
 
-	button = QPushButton("Ajouter une UI")
-	button.clicked.connect(add_setting_ui)
-	form.addRow(button)
+	b = QPushButton("Ajouter une UI")
+	b.clicked.connect(add_setting_ui)
+	form.addRow(b)
 	w.show()
 	sys.exit(app.exec_())

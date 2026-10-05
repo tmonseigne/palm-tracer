@@ -18,7 +18,7 @@ sys.path[:0] = [str(root), str(root / "palm_tracer")]
 # -- Project information -----------------------------------------------------
 
 project = "PALM Tracer"
-copyright = "2025, Thibaut Monseigne"
+copyright = "2026, Thibaut Monseigne"
 author = "Thibaut Monseigne"
 language = "fr"
 
@@ -139,13 +139,13 @@ def setup(app):
 	"""Ajoute des variables de contexte HTML (Jinja) en fonction de la langue réellement utilisée."""
 	app.set_translator("html", ImageLinkHTMLTranslator)
 
-	def _inject_context(app_, pagename, templatename, context, doctree):
+	def _inject_context(app_, pagename, template, context, doctree):
 		"""
 		Ajoute les informations de langue au contexte du gabarit.
 
 		:param app_: Application Sphinx.
 		:param pagename: Nom de la page générée.
-		:param templatename: Nom du gabarit.
+		:param template: Nom du gabarit.
 		:param context: Contexte transmis au gabarit.
 		:param doctree: Arbre documentaire de la page.
 		"""

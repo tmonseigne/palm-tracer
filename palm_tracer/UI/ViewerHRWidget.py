@@ -28,7 +28,7 @@ TIPS = {
 		}
 
 
-##################################################
+# --------------------------------------------------
 class ViewerHRWidget(BaseNapariWidget):
 	"""
 	Affiche les résultats PALM en haute résolution dans Napari.
@@ -94,7 +94,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		self._generate()
 		self.viewer.reset_view()  # .  Recentrer et ajuster la vue la première fois uniquement
 
-	##################################################
+	# --------------------------------------------------
 	def _init_ui(self):
 		"""Construit l'interface utilisateur."""
 		self.pt.clean_ui(self.UI_NAME)
@@ -155,7 +155,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		layout.addWidget(scroll_area)
 		layout.addLayout(actions_row)
 
-	##################################################
+	# --------------------------------------------------
 	def _connect_signals(self):
 		"""Connecte les signaux UI aux callbacks."""
 
@@ -172,7 +172,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		self._btn_save.clicked.connect(self._save)
 		self._btn_screenshot.clicked.connect(self._screenshot)
 
-	##################################################
+	# --------------------------------------------------
 	def closeEvent(self, event):
 		"""
 		Nettoyage de l'UI des paramètres lors de la fermeture de la fenêtre.
@@ -217,7 +217,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		else:
 			for s in s_list: self._hr_settings[s].get_ui(self.UI_NAME).show()
 
-	##################################################
+	# --------------------------------------------------
 	def _add_stack(self, path: str):
 		"""
 		Ajoute la pile déposée, charge ses derniers résultats et actualise les statuts.
@@ -229,12 +229,12 @@ class ViewerHRWidget(BaseNapariWidget):
 		self.pt.load(str(Path(path).with_suffix("")) + "_PALM_Tracer")
 		self._actualize()  # Actualisation des statuts
 
-	##################################################
+	# --------------------------------------------------
 	def _actualize(self):
 		"""Actualise les statuts des fichiers/données depuis l'état PALMTracer."""
 		self._check_beads()
 
-	##################################################
+	# --------------------------------------------------
 	def _save(self):
 		"""Créé une image PNG de la visualisation actuelle."""
 		if self._filename:
@@ -243,14 +243,14 @@ class ViewerHRWidget(BaseNapariWidget):
 			else: FileIO.save_tif(crop, self._filename)
 			show_info("Image file saved successfully.")
 
-	##################################################
+	# --------------------------------------------------
 	def _screenshot(self):  # pragma: no cover — Accès au canevas
 		"""Créé une image PNG de l'aperçu de la visualisation actuelle (avec les réglages de color map, contraste)."""
 		if self._screenshot_filename:
 			self.viewer.screenshot(self._screenshot_filename, canvas_only=True)
 			show_info("Screenshot saved successfully.")
 
-	##################################################
+	# --------------------------------------------------
 	def _toggle_type(self, btn_id: int):
 		"""
 		Met à jour la liste des sources et l'affichage des filtres.
@@ -325,9 +325,9 @@ class ViewerHRWidget(BaseNapariWidget):
 			roi_layer.visible = self._roi_visibility_before_rotation
 			self._roi_visibility_before_rotation = None
 		# self.viewer.reset_view()  # Recentrer et ajuster la vue
-		self.pt._save_setting_group("HR")
+		self.pt.save_setting_group("HR")
 
-	##################################################
+	# --------------------------------------------------
 	def _update_visualization_layer(self):
 		"""Actualise l'image et recrée le calque lorsque ses axes spatiaux ou RGB changent."""
 		name = self.LAYERS_NAME[0]
@@ -348,7 +348,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		self._layers[name] = layer
 
 
-##################################################
+# --------------------------------------------------
 def create_viewerhr(palmtracer: PALMTracer | None = None) -> tuple[napari.Viewer, QWidget]:
 	"""
 	Crée une nouvelle fenêtre Napari HR, sans menu, et y ajoute le ViewerHRWidget docké à droite.
@@ -367,7 +367,7 @@ def create_viewerhr(palmtracer: PALMTracer | None = None) -> tuple[napari.Viewer
 	return viewer, widget
 
 
-##################################################
+# --------------------------------------------------
 def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	"""
 	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > Viewer HR.
@@ -388,7 +388,7 @@ def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	return stub
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import napari
 

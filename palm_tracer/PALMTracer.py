@@ -140,7 +140,7 @@ class PALMTracer:
 		return Path(self._path).resolve() / f"{name}-{self._timestamp_previous if previous else self._timestamp}.{ext}"
 
 	##################################################
-	def _save_setting_group(self, group_name: Literal["HR", "Filters"]):
+	def save_setting_group(self, group_name: Literal["HR", "Filters"]):
 		"""
 		Met à jour un seul groupe dans le fichier de paramètres du traitement courant.
 
@@ -182,7 +182,8 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def load(self, path: str = ""):
-		"""Charge les précédents résultats du fichier courant sans chargement imbriqué.
+		"""
+		Charge les précédents résultats du fichier courant sans chargement imbriqué.
 
 		La restauration des paramètres peut déclencher un nouvel appel via les widgets
 		connectés au Batch. Cet appel est ignoré pour préserver le dossier et le timestamp
@@ -197,7 +198,8 @@ class PALMTracer:
 
 	##################################################
 	def _load_results(self, path: str):
-		"""Effectue le chargement des paramètres, des résultats et de la pile.
+		"""
+		Effectue le chargement des paramètres, des résultats et de la pile.
 
 		:param path: Dossier des résultats, ou chaîne vide pour utiliser le premier dossier du Batch.
 		"""
@@ -236,7 +238,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le process de PALM selon les éléments en paramètres."""
+		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process not completed due to missing DLLs.")
@@ -324,7 +326,7 @@ class PALMTracer:
 	##################################################
 	def _process_step(self, step: Step, previous_settings: Settings | None, pipeline_dirty: bool) -> bool:
 		"""
-		Éffectue une étape du pipeline.
+		Effectue une étape du pipeline.
 
 		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
@@ -507,7 +509,7 @@ class PALMTracer:
 
 	##################################################
 	def _blinking_reconnection(self):
-		"""Lance le tracking à partir des paramètres de l'interface."""
+		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
 		df = self.results["trc"]  # Récupère le DataFrame du suivi non filtré (si jamais il existe)
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
@@ -559,7 +561,7 @@ class PALMTracer:
 		"""Vide entièrement les DataFrames filtrés dans ``df``."""
 		with self.settings.signal_blocked(): self.settings.filters.deactivate_filters()
 		self.results.reset_filtered()
-		self._save_setting_group("Filters")
+		self.save_setting_group("Filters")
 
 	##################################################
 	def update_filtered(self, last: bool = True):
@@ -586,7 +588,7 @@ class PALMTracer:
 			if len(self.results[key]) == len(self.results[f_key]): self.results[f_key] = pd.DataFrame()
 
 		if self.settings.filters["Save"].value: self.save_filtered()
-		self._save_setting_group("Filters")
+		self.save_setting_group("Filters")
 
 	##################################################
 	def save_filtered(self):
@@ -610,7 +612,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def _gallery(self):
-		"""Lance la génération d'une galerie à partir des paramètres passés en paramètres."""
+		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
 		s = self.settings.gallery.settings
 		loc = self.results.localizations
 		if loc.empty:
@@ -636,19 +638,20 @@ class PALMTracer:
 		xlabel, ylabel = graph_data.get("xlabel", ""), graph_data.get("ylabel", "")
 		# TODO : avertir avant l'affichage de plusieurs millions de valeurs.
 
-		# Selection du graphique à afficher
+		# Sélection du graphique à afficher
 		# --- Histogramme ---
 		if mode == 0:
 			bins = graph_data.get("bins", bins)
 			fit_limit = graph_data.get("fit_limit", -np.inf)
-			return self._grapher.histogram(data, title, xlabel=xlabel, ylabel=ylabel, limit=limit, show_sigma=sigma, kde=kde, gaussian=gauss, poissonian=poiss,
-										   exponential=expo, density=density, cumulative=cumul, bins=bins, gaussian_mixture=gauss_mix, fit_limit=fit_limit)
+			return self._grapher.histogram(data, title, xlabel=xlabel, ylabel=ylabel, limit=limit, show_sigma=sigma, kde=kde,
+										   gaussian=gauss, poissonnian=poiss, exponential=expo, density=density, cumulative=cumul,
+										   bins=bins, gaussian_mixture=gauss_mix, fit_limit=fit_limit)
 		# --- Courbe Scatter plot ---
 		if mode == 1: return self._grapher.scatter(data, title, xlabel=xlabel, ylabel=ylabel, limit=limit, show_sigma=sigma, names=graph_data.get("names"))
 
 		# --- Nuage de points ---
 		return self._grapher.cloud(data, title, xlabel=xlabel, ylabel=ylabel, limit=limit, show_sigma=sigma, kde=kde, gaussian=gauss,
-								   poissonian=poiss, exponential=expo)
+								   poissonnian=poiss, exponential=expo)
 
 	##################################################
 	@staticmethod
@@ -744,7 +747,7 @@ class PALMTracer:
 		finite_values = pd.Series(np.where(np.isfinite(values), values, np.nan), index=df.index)
 		means = finite_values.groupby(df["Plane"].astype(int), sort=True).mean()
 		planes = np.arange(int(means.index.min()), int(means.index.max()) + 1, dtype=int)
-		# Les plans vides restent absents de la moyenne, contrairement au compte qui vaut zéro.
+		# Les plans vides restent absents de la moyenne, contrairement au compte qui vaut zéro
 		values = means.reindex(pd.Index(planes)).to_numpy(dtype=float)
 		graph_data["data"] = np.vstack((planes, self._log_data(values, log_scale)))
 		graph_data["title"] += " Mean per Plane"
@@ -949,7 +952,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_graph(self):
-		"""Lance la creation d'une visualisation graphique à partir des paramètres."""
+		"""Lance la création d'une visualisation graphique à partir des paramètres."""
 		s = self.settings.graph.settings
 		name = f"graph_{self.settings.graph['Type'].value}_{cast(Combo, self.settings.graph['Source']).current_text}"
 		self.graph().write_html(self._output_name(name, ext=".html"))
@@ -1187,7 +1190,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		"""Lance la creation d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
+		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		name = self.output_viz_name()
 		viz = self.hr()["visualization"]
 		self._logger.add("\tSaving high-resolution visualization.")

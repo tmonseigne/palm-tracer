@@ -11,7 +11,7 @@ from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Settings.Types.SignalWrapper import SignalWrapper
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class BaseSettingType:
 	"""
@@ -44,7 +44,7 @@ class BaseSettingType:
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self.value = self.default
 
-	##################################################
+	# --------------------------------------------------
 	def reset(self):
 		"""Réinitialise le paramètre à sa valeur par défaut."""
 		self.value = self.default
@@ -66,7 +66,7 @@ class BaseSettingType:
 		"""
 		raise NotImplementedError("La méthode 'get_ui' doit être implémentée dans la sous-classe.")
 
-	##################################################
+	# --------------------------------------------------
 	def clean_ui(self, name: str = "default"):
 		"""
 		Supprime l'interface Qt associée au nom donné.
@@ -81,7 +81,7 @@ class BaseSettingType:
 		"""Valeur actuelle du paramètre (:class:`str`, :class:`int`, :class:`float`...)."""
 		return True
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: Any):
 		"""Valeur actuelle du paramètre (:class:`str`, :class:`int`, :class:`float`...)."""
@@ -104,12 +104,12 @@ class BaseSettingType:
 		"""Cache le paramètre."""
 		for ui in self._uis.values(): ui.hide()
 
-	##################################################
+	# --------------------------------------------------
 	def show(self):
 		"""Affiche le paramètre."""
 		for ui in self._uis.values(): ui.show()
 
-	##################################################
+	# --------------------------------------------------
 	def attach_to_form(self, ui_name: str, form: QFormLayout):
 		"""
 		Connecte un bouton directement et non le paramètre en lui-même.
@@ -131,7 +131,7 @@ class BaseSettingType:
 		"""Renvoie un dictionnaire minimal contenant la valeur du setting."""
 		return {"value": self.value}
 
-	##################################################
+	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
 		"""Met à jour la classe à partir d'un dictionnaire minimal."""
 		self.value = data["value"]  # Appel du Setter
@@ -155,7 +155,7 @@ class BaseSettingType:
 		b = cast(QPushButton, self.get_ui(ui_name).boxes[n])
 		b.clicked.connect(f)
 
-	##################################################
+	# --------------------------------------------------
 	def connect(self, f: Any):
 		"""
 		Connecte une fonction ou un slot au signal encapsulé.
@@ -164,7 +164,7 @@ class BaseSettingType:
 		"""
 		self._signal.connect(f)  # Connexion de la fonction fournie au signal.
 
-	##################################################
+	# --------------------------------------------------
 	def disconnect(self, f: Optional[Any] = None) -> int:
 		"""
 		Déconnecte ``f`` si fourni, sinon tous les slots. Renvoie le nombre de slots déconnectés.
@@ -174,7 +174,7 @@ class BaseSettingType:
 		"""
 		return self._signal.disconnect(f)
 
-	##################################################
+	# --------------------------------------------------
 	def emit(self, value: Any = None):
 		"""
 		Émet le signal encapsulé.
@@ -185,7 +185,7 @@ class BaseSettingType:
 		"""
 		self._signal.emit(value)  # Émission du signal.
 
-	##################################################
+	# --------------------------------------------------
 	def signal_blocked(self, emit_last: bool = True) -> SignalWrapper.BlockCtx:
 		"""
 		Contexte de blocage des signaux de ce paramètre.
@@ -196,7 +196,7 @@ class BaseSettingType:
 		"""
 		return self._signal.blocked(emit_last)
 
-	##################################################
+	# --------------------------------------------------
 	def sync(self, other: "BaseSettingType"):
 		"""
 		Synchronise ce paramètre avec un autre paramètre.

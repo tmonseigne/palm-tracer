@@ -350,7 +350,7 @@ class Palm:
 		return out
 
 	##################################################
-	def wavelett(self, stack: np.ndarray, level: int = 2) -> np.ndarray:
+	def wavelet(self, stack: np.ndarray, level: int = 2) -> np.ndarray:
 		"""
 		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
 

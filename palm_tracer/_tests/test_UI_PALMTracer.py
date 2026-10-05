@@ -20,7 +20,10 @@ OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 ##################################################
 @pytest.fixture
 def drop_widget(qtbot, monkeypatch):
-	"""Crée une fenêtre PALMTracer et observe le chargement puis l'actualisation sans génération de rendu."""
+	"""Crée une fenêtre PALMTracer sans chargement initial ni callbacks de traitement des fichiers."""
+	# Ces méthodes sont appelées par le constructeur : les neutraliser avant toute création du widget.
+	monkeypatch.setattr(PALMTracerWidget, "_on_startup", lambda self: None)
+	monkeypatch.setattr(PALMTracerWidget, "_connect_signal", lambda self: None)
 	window = QMainWindow()
 	qtbot.addWidget(window)
 	receiver = DropReceiver()
@@ -28,12 +31,10 @@ def drop_widget(qtbot, monkeypatch):
 	dock = QDockWidget(window)
 	widget = PALMTracerWidget(ViewerModel())
 	# Le modèle connecte lui-même la lecture de profondeur, indépendamment des signaux du widget.
+	monkeypatch.setattr(widget.pt.settings.batch, "get_plane_count", lambda: None)
 	dock.setWidget(widget)
 	window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
 
-	monkeypatch.setattr(PALMTracerWidget, "_on_startup", lambda self: None)
-	monkeypatch.setattr(PALMTracerWidget, "_connect_signal", lambda self: None)
-	monkeypatch.setattr(widget.pt.settings.batch, "get_plane_count", lambda: None)
 	window.show()
 	return widget, receiver
 

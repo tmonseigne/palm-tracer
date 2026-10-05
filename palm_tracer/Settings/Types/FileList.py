@@ -14,7 +14,7 @@ from palm_tracer.Settings.Types.BaseUIType import BaseUIType
 from palm_tracer.Tools import Ui
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class FileList(BaseSettingType):
 	"""
@@ -32,9 +32,9 @@ class FileList(BaseSettingType):
 	_items: list[str] = field(init=False, default_factory=lambda: [])
 	"""Liste des fichiers actuels (:class:`list[str]`)."""
 
-	##################################################
+	# --------------------------------------------------
 	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
+		"""Vide la liste de fichiers et réinitialise la sélection."""
 		self.clear_files()
 
 	# ==================================================
@@ -69,13 +69,13 @@ class FileList(BaseSettingType):
 		self._uis[name] = ui  # .								   Ajoute l'UI au dictionnaire
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def value(self) -> int:
 		"""Valeur actuelle du paramètre (position dans la liste en :class:`int`)."""
 		return self._value
 
-	##################################################
+	# --------------------------------------------------
 	@value.setter
 	def value(self, value: int):
 		"""Valeur actuelle du paramètre (position dans la liste en :class:`int`)."""
@@ -87,19 +87,19 @@ class FileList(BaseSettingType):
 
 		self.emit(value)
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def current_text(self) -> str:
 		"""Valeur actuelle du paramètre (élément dans la liste en :class:`str`)."""
 		return self._items[self.value] if 0 <= self.value < len(self._items) else ""
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def items(self) -> list[str]:
 		"""Récupère la liste des éléments."""
 		return self._items
 
-	##################################################
+	# --------------------------------------------------
 	@items.setter
 	def items(self, items: Optional[list[str]] = None):
 		"""Met à jour les :class:`QComboBox` pour refléter la liste actuelle des options."""
@@ -124,7 +124,7 @@ class FileList(BaseSettingType):
 	def to_compact_dict(self) -> dict[str, Any]:
 		return {"value": self._value, "items": self._items}
 
-	##################################################
+	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
 		self.items = data["items"]  # Récupération de la liste des éléments avant de mettre à jour la valeur
 		self.value = data["value"]
@@ -145,7 +145,7 @@ class FileList(BaseSettingType):
 		paths, _ = QFileDialog.getOpenFileNames(None, "Select files", initial_dir, "All files (*)")
 		self.add_files(paths)
 
-	##################################################
+	# --------------------------------------------------
 	def add_files(self, paths: list[str]):
 		"""
 		Ajoute les fichiers existants en triant uniquement le nouveau lot.
@@ -163,7 +163,7 @@ class FileList(BaseSettingType):
 				self.items = self._items
 				self.value = len(self._items) - 1
 
-	##################################################
+	# --------------------------------------------------
 	def remove_file(self):
 		"""Supprime le fichier actuellement sélectionné dans la :class:`QComboBox`."""
 		current_index = self.value
@@ -173,7 +173,7 @@ class FileList(BaseSettingType):
 				self.items = None
 				self.value = 0
 
-	##################################################
+	# --------------------------------------------------
 	def clear_files(self):
 		"""Vide la liste des fichiers."""
 		with self.signal_blocked():
@@ -183,7 +183,7 @@ class FileList(BaseSettingType):
 			self.emit()
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout

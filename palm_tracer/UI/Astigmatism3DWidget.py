@@ -207,7 +207,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		form.addRow(h)
 
 		self._btn_estimate = QPushButton("Estimate Z", tab_estimate)
-		self._btn_estimate.setToolTip("Estimate Z for all points in localizaation file with the loaded model.")
+		self._btn_estimate.setToolTip("Estimate Z for all points in localization file with the loaded model.")
 
 		tab_layout.addWidget(grp)
 		tab_layout.addWidget(grp_type)
@@ -452,7 +452,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		# --- Mise à jour de Z (si sélectionné) ---
 		if self._check_z_from_plane.isChecked():
 			if "Plane" not in work.columns:
-				Ui.print_warning("No Plane Column in file. We can't use it to intialize Z.")
+				Ui.print_warning("No Plane Column in file. We can't use it to initialize Z.")
 				return
 			work["Z"] = work["Plane"] * self._spin_z_interval.value()
 
