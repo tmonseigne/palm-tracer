@@ -1,7 +1,5 @@
 """Teste le widget de calibration et d'estimation axiale par astigmatisme 3D."""
 
-import shutil
-
 from qtpy.QtCore import Qt
 
 from palm_tracer._tests.Utils import *
@@ -56,7 +54,7 @@ def test_sync_spin(qtbot, capsys, monkeypatch, fake_qfiledialog):
 # ==================================================
 ##################################################
 def test_check_loc(qtbot, capsys):
-	"""Vérifie le lancement de la calibration sans fichier chargé."""
+	"""Vérifie l'adaptation des options aux colonnes, plans et billes présents dans les localisations."""
 	w = Astigmatism3DWidget()
 	qtbot.addWidget(w)
 	w.resize(1000, 600)
@@ -390,7 +388,7 @@ def test_compute_z(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w._loc.drop(columns=["Plane"], inplace=True)
 	qtbot.mouseClick(w._btn_compute, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
-	assert "No Plane Column in file. We can't use it to intialize Z." in lines[0]
+	assert "No Plane Column in file. We can't use it to initialize Z." in lines[0]
 
 	# Ajout d'une colonne Plane de 1 à N.
 	w._loc["Plane"] = range(1, len(w._loc) + 1)
