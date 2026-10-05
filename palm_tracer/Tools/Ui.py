@@ -156,7 +156,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
 
 	Configuration appliquée :
-		- libellés alignés à gauche et centrés verticalement ;
+		- labels alignés à droite et centrés verticalement ;
 		- formulaire ancré en haut à gauche ;
 		- espacements horizontaux/verticaux adaptés à une UI de réglages ;
 		- politique de croissance des champs : les widgets de droite restent à leur *sizeHint* (évite qu'ils s'étirent jusqu'au bord droit).
@@ -185,7 +185,8 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 
 	La colonne ``value`` est extensible afin de conserver un alignement propre, tandis que les labels et unités gardent leur taille naturelle.
 
-	:param elements: Dictionnaire décrivant les lignes à afficher.
+	:param elements:
+		Dictionnaire décrivant les lignes à afficher.
 		Chaque entrée doit contenir :
 
 			- ``"label"`` : :class:`QLabel` (libellé) ;
@@ -415,7 +416,7 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 # region Fonctions de rappel
 # ==================================================
 ##################################################
-def update_layer(layer: Layer, data: Any, visible: bool | None = None, **properties: Any) -> None:
+def update_layer(layer: Layer, data: Any, visible: bool | None = None, **properties: Any):
 	"""
 	Met à jour un calque Napari en le rendant temporairement visible.
 
