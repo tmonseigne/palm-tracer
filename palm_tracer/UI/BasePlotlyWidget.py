@@ -25,7 +25,7 @@ except Exception:
 	_HAS_WEBENGINE = False
 
 
-##################################################
+# --------------------------------------------------
 class BasePlotlyWidget(QWidget):
 	"""
 	Fournit les fonctions communes aux widgets Qt autonomes utilisant Plotly.
@@ -44,7 +44,7 @@ class BasePlotlyWidget(QWidget):
 	PLOTLY_JS_URL = "https://cdn.plot.ly/plotly-3.4.0.min.js"
 	"""Adresse de secours de la bibliothèque JavaScript Plotly."""
 
-	##################################################
+	# --------------------------------------------------
 	def __init__(self, parent: Optional[QWidget] = None):
 		"""
 		Construit le widget et initialise l'interface.
@@ -80,7 +80,7 @@ class BasePlotlyWidget(QWidget):
 			res.setText("<b>QtWebEngine unavailable</b><br>Install PyQtWebEngine for Plotly display.")
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def _get_plotly_js_url(self) -> QUrl:
 		"""
 		Construit l'URL locale vers le fichier JavaScript Plotly embarqué.
@@ -95,7 +95,7 @@ class BasePlotlyWidget(QWidget):
 			raise FileNotFoundError(f"Plotly JavaScript file not found: {self.PLOTLY_JS_PATH}")
 		return QUrl.fromLocalFile(str(self.PLOTLY_JS_PATH.resolve()))
 
-	##################################################
+	# --------------------------------------------------
 	def _build_plotly_shell_html(self) -> str:
 		"""
 		Construit la page HTML minimale contenant le conteneur Plotly.
@@ -164,7 +164,7 @@ class BasePlotlyWidget(QWidget):
 </html>
 """
 
-	##################################################
+	# --------------------------------------------------
 	def _load_plotly_page_once(self):
 		"""
 		Charge la page HTML minimale contenant Plotly une seule fois.
@@ -186,7 +186,7 @@ class BasePlotlyWidget(QWidget):
 		self._web.setHtml(html, QUrl.fromLocalFile(str(Path(__file__).resolve().parent)))
 		self._plotly_page_loaded = True
 
-	##################################################
+	# --------------------------------------------------
 	def _update_web_widget(self):
 		"""
 		Met à jour le widget Web affichant la figure Plotly.
@@ -225,7 +225,7 @@ class BasePlotlyWidget(QWidget):
 		"""
 		self._web.page().runJavaScript(js)
 
-	##################################################
+	# --------------------------------------------------
 	def _connect_web_widget(self):
 		"""Connecte les signaux aux callbacks."""
 		if _HAS_WEBENGINE and isinstance(self._web, QWebEngineView):
@@ -233,7 +233,7 @@ class BasePlotlyWidget(QWidget):
 			profile.downloadRequested.connect(self._on_download_requested)
 			self._web.loadFinished.connect(self._update_web_widget)
 
-	##################################################
+	# --------------------------------------------------
 	def _on_download_requested(self, download):
 		"""Intercepte le téléchargement Plotly (Save image) pour demander explicitement où enregistrer le fichier."""
 		if not self._pending_download_path:
@@ -283,7 +283,7 @@ class BasePlotlyWidget(QWidget):
 	    """
 		self._web.page().runJavaScript(js)
 
-	##################################################
+	# --------------------------------------------------
 	def _on_export(self):
 		"""
 		Ouvre un dialogue et exporte la figure selon l'extension choisie.
@@ -326,8 +326,8 @@ class BasePlotlyWidget(QWidget):
 	# endregion Export Plotly
 	# ==================================================
 
-	##################################################
-	def closeEvent(self, event: QCloseEvent) -> None:
+	# --------------------------------------------------
+	def closeEvent(self, event: QCloseEvent):
 		"""Assure une destruction propre de QtWebEngine (évite warnings et crash à la sortie)."""
 		try:
 			if _HAS_WEBENGINE and hasattr(self, "_web") and isinstance(self._web, QWebEngineView):
@@ -351,7 +351,7 @@ class BasePlotlyWidget(QWidget):
 		super().closeEvent(event)
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 

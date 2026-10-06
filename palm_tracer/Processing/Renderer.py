@@ -16,7 +16,7 @@ from palm_tracer.Tools.Ui import print_warning
 MAX_UI_16 = np.iinfo(np.uint16).max
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Renderer:
 	"""
@@ -102,7 +102,7 @@ class Renderer:
 
 		return self.finalize_rendering(res, bg_mask, bg_color)
 
-	##################################################
+	# --------------------------------------------------
 	def tracks(self, trc: np.ndarray, color_mode: int = 0, bg_color: int = 0) -> np.ndarray:
 		"""
 		Construit une image haute résolution (uint16) à partir de trajectoires localisées.
@@ -145,7 +145,7 @@ class Renderer:
 
 		return self.finalize_rendering(res, bg_mask, bg_color)
 
-	##################################################
+	# --------------------------------------------------
 	def z_stack(self, loc: np.ndarray, color_mode: int = 0, z_step: float = 20, bg_color: int = 0, gaussian: dict[str, Any] | None = None) -> np.ndarray:
 		"""
 		Construit un volume haute résolution à partir d'un ensemble de localisations.
@@ -199,7 +199,7 @@ class Renderer:
 
 		return self.finalize_rendering(res, bg_mask, bg_color)
 
-	##################################################
+	# --------------------------------------------------
 	def rotation_3d(self, loc: np.ndarray, color_mode: int = 0, z_step: float = 20, frames: int = 36, axis: int = 1,
 					bg_color: int = 0, gaussian: dict[str, Any] | None = None, crop: bool = False) -> np.ndarray:
 		"""
@@ -283,7 +283,7 @@ class Renderer:
 
 		return self.finalize_rendering(res, bg_mask, bg_color)
 
-	##################################################
+	# --------------------------------------------------
 	def track_stack(self, trc: np.ndarray, color_mode: int = 0, bg_color: int = 0, head_size: int = 1, tail_width: int = 1, tail_length: int = -1,
 					fade_type: int = 0, raw: np.ndarray | None = None, upscale_type: int = 0, color_map: str | np.ndarray = "viridis") -> np.ndarray:
 		"""
@@ -369,7 +369,7 @@ class Renderer:
 		if is_3d: return np.full((1, max(self._h, 1), max(self._w, 1)), bg_color, dtype=np.uint16)
 		return np.full((max(self._h, 1), max(self._w, 1)), bg_color, dtype=np.uint16)
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def init_rendering(color_mode: int, height: int, width: int, depth: int = -1) -> tuple[np.ndarray, np.ndarray]:
 		"""
@@ -394,7 +394,7 @@ class Renderer:
 		mask = np.zeros_like(img, dtype=bool)  # .											 Masque pour le fond.
 		return img, mask
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def finalize_rendering(img: np.ndarray, bg_mask: np.ndarray, bg_color: int = 0, clip: bool = True) -> np.ndarray:
 		"""
@@ -418,7 +418,7 @@ class Renderer:
 		else: img = np.remainder(img, MAX_UI_16 + 1)  # Rend cyclique les valeurs entre 0 et la valeur maximale pour un uint16.
 		return img.astype(np.uint16)  # .				Conversion de l'image en np.uint16.
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def finalize_track_stack(img: np.ndarray, alpha_mask: np.ndarray, bg_color: int = 0, clip: bool = True) -> np.ndarray:
 		"""
@@ -446,7 +446,7 @@ class Renderer:
 			res[plane] = view  # .									Conversion en uint16 avec troncature, sans modifier le masque alpha.
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def finalize_track_stack_rgb(img: np.ndarray, alpha_mask: np.ndarray, raw: np.ndarray, color_map: str | np.ndarray = "viridis") -> np.ndarray:
 		"""
@@ -485,7 +485,7 @@ class Renderer:
 			res[plane] = np.rint((1.0 - alpha) * background + alpha * foreground).clip(0, 255).astype(np.uint8)
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def _upscale_raw(self, raw: np.ndarray, upscale_type: int) -> np.ndarray:
 		"""
 		Agrandit les axes Y et X d'un volume sans interpoler entre les plans.
@@ -561,7 +561,7 @@ class Renderer:
 
 		return loc
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def add_colors_to_tracks(trc: pd.DataFrame, source: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
@@ -636,7 +636,7 @@ class Renderer:
 
 		return data[["Track", "Plane", "X", "Y", "Color"]]
 
-	##################################################
+	# --------------------------------------------------
 	def prepare_localizations(self, data: np.ndarray, is_3d: bool = False, gaussian: dict[str, Any] | None = None) -> np.ndarray:
 		"""
 		Prépare les localisations utilisées par les différents modes de rendu.
@@ -693,7 +693,7 @@ class Renderer:
 
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def prepare_tracks(self, data: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
 		"""
 		Prépare et délimite les trajectoires pour les rendus 2D et les séquences.
@@ -780,7 +780,7 @@ class Renderer:
 		if not np.any(left < right): return 0, np.empty(0, dtype=int), np.empty(0, dtype=int)
 		return y_min, left, right
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def draw_line(img: np.ndarray, bg_mask: np.ndarray, x0: int, y0: int, x1: int, y1: int, color: float, color_mode: int = 0,
 				  width: int = 1, alpha: float = 1.0):
@@ -853,7 +853,7 @@ class Renderer:
 			view[:] = value
 			bg_mask[y_min + row, start:end] = True
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def draw_gaussian_2d(img: np.ndarray, bg_mask: np.ndarray, x: np.ndarray | float, y: np.ndarray | float, colors: np.ndarray | float,
 						 sx: np.ndarray | float, sy: np.ndarray | float, theta: np.ndarray | float, color_mode: int = 0) -> np.ndarray:
@@ -919,7 +919,7 @@ class Renderer:
 
 		return img
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def draw_gaussian_3d(img: np.ndarray, bg_mask: np.ndarray, x: np.ndarray | float, y: np.ndarray | float, z: np.ndarray | float,
 						 colors: np.ndarray | float, s: np.ndarray | float, color_mode: int = 0) -> np.ndarray:
@@ -976,7 +976,7 @@ class Renderer:
 
 		return img
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def draw_track(img: np.ndarray, alpha_mask: np.ndarray, track: np.ndarray, colors: np.ndarray,
 				   tail_width: int = 1, tail_length: int = -1, fade_type: int = 0, color_mode: int = 0):
@@ -1038,7 +1038,7 @@ class Renderer:
 				alpha_view = alpha_mask[first:last, y, start:end]
 				np.maximum(alpha_view, alpha, out=alpha_view)  # .	Même empreinte complète que l'intensité, épaisseur comprise.
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def draw_track_heads(img: np.ndarray, alpha_mask: np.ndarray, track: np.ndarray, colors: np.ndarray, head_size: int = 1):
 		"""

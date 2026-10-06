@@ -402,8 +402,8 @@ msgid "Opacités de même forme dans [0, 1]."
 msgstr "Opacities of the same shape in [0, 1]."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack_rgb:12
-msgid "Fond déjà recadré temporellement et agrandi, de même forme que img, sur l'échelle uint16."
-msgstr "Background already cropped temporally and upscaled, of the same shape as img, on the uint16 scale."
+msgid "Fond déjà recadré temporellement et agrandi, de même forme que ``img``, sur l'échelle uint16."
+msgstr "Background already cropped temporally and upscaled, of the same shape as ``img``, on the uint16 scale."
 
 #: of palm_tracer.Processing.Renderer.Renderer.finalize_track_stack_rgb:13
 msgid "LUT RGB indexée par l'intensité, ou nom de colormap reconnu par Matplotlib pour compatibilité."
@@ -510,8 +510,8 @@ msgid "Prépare les localisations utilisées par les différents modes de rendu.
 msgstr "Prepares the localizations used by the different rendering modes."
 
 #: of palm_tracer.Processing.Renderer.Renderer.prepare_localizations:3
-msgid "Les coordonnées X et Y sont multipliées par le facteur d'agrandissement. Pour un rendu gaussien, les sigmas sont également mis à l'échelle et Theta est converti des degrés vers les radians."
-msgstr "The X and Y coordinates are multiplied by the upscaling factor. For Gaussian rendering, the sigmas are also scaled and Theta is converted from degrees to radians."
+msgid "Les coordonnées X et Y sont multipliées par le facteur d'agrandissement. Pour un rendu gaussien, les sigmas sont également mis à l'échelle. Theta est converti des degrés vers les radians."
+msgstr "The X and Y coordinates are multiplied by the upscaling factor. For Gaussian rendering, the sigmas are also scaled. Theta is converted from degrees to radians."
 
 #: of palm_tracer.Processing.Renderer.Renderer.prepare_localizations:6
 msgid "Les paramètres géométriques et l'intensité des gaussiennes sont ensuite adaptés aux réglages utilisateur. Les localisations situées hors des dimensions du rendu sont supprimées."
