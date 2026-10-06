@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from colorama import Fore, Style
 from qtpy.QtCore import Qt
@@ -11,9 +11,6 @@ from qtpy.QtGui import QFontMetrics
 
 from qtpy.QtWidgets import (QButtonGroup, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLayout, QPushButton,  # isort: skip
 							QScrollArea, QSpinBox, QVBoxLayout, QWidget)
-
-if TYPE_CHECKING:
-	from napari.layers import Layer
 
 # ==================================================
 # region Constantes
@@ -66,7 +63,7 @@ def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int =
 	form.addRow(label_widget, layout)
 
 
-##################################################
+# --------------------------------------------------
 def init_layout(layout: QLayout, space: int = COMMON_SPACE, margin: int = COMMON_SPACE):
 	"""
 	Configure un layout avec des marges et un espacement uniformes.
@@ -84,7 +81,7 @@ def init_layout(layout: QLayout, space: int = COMMON_SPACE, margin: int = COMMON
 		layout.setVerticalSpacing(space)
 
 
-##################################################
+# --------------------------------------------------
 def make_tab(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> tuple[QWidget, QVBoxLayout]:
 	"""
 	Crée un onglet prêt à l'emploi (widget conteneur + layout vertical).
@@ -103,7 +100,7 @@ def make_tab(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: i
 	return tab, layout
 
 
-##################################################
+# --------------------------------------------------
 def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> tuple[QGroupBox, QVBoxLayout]:
 	"""
 	Crée un :class:`QGroupBox` avec un layout vertical configuré.
@@ -121,7 +118,7 @@ def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMO
 	return group, layout
 
 
-##################################################
+# --------------------------------------------------
 def make_exclusive_btn_group(labels: list[str], space: int = COMMON_SPACE) -> tuple[QHBoxLayout, QButtonGroup, dict[str, QPushButton]]:
 	"""
 	Crée un :class:`QGroupBox` avec un layout vertical configuré.
@@ -150,7 +147,7 @@ def make_exclusive_btn_group(labels: list[str], space: int = COMMON_SPACE) -> tu
 	return layout, group, buttons
 
 
-##################################################
+# --------------------------------------------------
 def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> QFormLayout:
 	"""
 	Crée et configure un :class:`QFormLayout` pour des paramètres.
@@ -175,7 +172,7 @@ def make_form(parent: QWidget | None = None, space: int = COMMON_SPACE, margin: 
 	return layout
 
 
-##################################################
+# --------------------------------------------------
 def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, size: int = 2, parent: QWidget | None = None,
 				   space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> QGridLayout:
 	"""
@@ -236,7 +233,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 	return layout
 
 
-##################################################
+# --------------------------------------------------
 def make_file_info_group(space: int = COMMON_SPACE, margin: int = COMMON_SPACE) -> tuple[QGroupBox, dict[str, QLabel]]:
 	"""
 	Construit un groupe d'information pour le listing des fichiers calculés.
@@ -266,7 +263,7 @@ def make_file_info_group(space: int = COMMON_SPACE, margin: int = COMMON_SPACE) 
 	return grp, status
 
 
-##################################################
+# --------------------------------------------------
 def make_path_label(value: str = "", parent: QWidget | None = None) -> QLabel:
 	"""
 	Crée un :class:`QLabel` stylisé pour afficher un chemin ou un nom de fichier.
@@ -282,7 +279,7 @@ def make_path_label(value: str = "", parent: QWidget | None = None) -> QLabel:
 	return lbl
 
 
-##################################################
+# --------------------------------------------------
 def update_path_label(lbl: QLabel, path: str | Path):
 	"""
 	Met à jour un label de chemin avec un nouvel objet :class:`pathlib.Path`.
@@ -297,7 +294,7 @@ def update_path_label(lbl: QLabel, path: str | Path):
 	lbl.setToolTip(str(path))
 
 
-##################################################
+# --------------------------------------------------
 def make_vertical_scroll(widget: QWidget) -> QScrollArea:
 	"""
 	Créer une zone scrollable verticalement.
@@ -314,7 +311,7 @@ def make_vertical_scroll(widget: QWidget) -> QScrollArea:
 	return scroll
 
 
-##################################################
+# --------------------------------------------------
 def make_vertical_separator(color: str = "#B0B0B0") -> QFrame:
 	"""
 	Crée un séparateur vertical discret.
@@ -329,7 +326,7 @@ def make_vertical_separator(color: str = "#B0B0B0") -> QFrame:
 	return sep
 
 
-##################################################
+# --------------------------------------------------
 def make_horizontal_separator(color: str = "#B0B0B0") -> QFrame:
 	"""
 	Crée un séparateur horizontal discret.
@@ -344,7 +341,7 @@ def make_horizontal_separator(color: str = "#B0B0B0") -> QFrame:
 	return sep
 
 
-##################################################
+# --------------------------------------------------
 def make_spin(parent: QWidget | None = None, minimum: int | float = 0, maximum: int | float = 1,
 			  step: int | float = 1, value: int | float = 0, decimals: int = 0, buttons: bool = True) -> QSpinBox | QDoubleSpinBox:
 	"""
@@ -382,7 +379,7 @@ def make_spin(parent: QWidget | None = None, minimum: int | float = 0, maximum: 
 	return spin
 
 
-##################################################
+# --------------------------------------------------
 def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 	"""
 	Ajuste la largeur fixe d'une spinbox en fonction du contenu affichable.
@@ -415,28 +412,6 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 # region Fonctions de rappel
 # ==================================================
 ##################################################
-def update_layer(layer: Layer, data: Any, visible: bool | None = None, **properties: Any) -> None:
-	"""
-	Met à jour un calque Napari en le rendant temporairement visible.
-
-	Ce contournement évite les erreurs de rendu pouvant survenir lors de la modification d'un calque masqué.
-	Les données sont affectées avant les propriétés supplémentaires.
-	À la fin de la mise à jour, la visibilité initiale est restaurée si le paramètre de visibilité vaut :obj:`None`, sinon l'état demandé est appliqué.
-
-	:param layer: Calque Napari à mettre à jour.
-	:param data: Nouvelles données du calque.
-	:param visible: Visibilité finale, ou :obj:`None` pour conserver l'état initial.
-	:param properties: Propriétés supplémentaires à affecter après les données.
-	"""
-	initial_visibility = layer.visible
-	layer.visible = True
-	try:
-		layer.data = data
-		for name, value in properties.items(): setattr(layer, name, value)
-	finally: layer.visible = initial_visibility if visible is None else visible
-
-
-##################################################
 def sync_button_group(target: QButtonGroup, value: int):
 	"""
 	Synchronise un groupe de boutons exclusif avec un autre via son id.
@@ -457,7 +432,7 @@ def sync_button_group(target: QButtonGroup, value: int):
 	target.blockSignals(False)
 
 
-##################################################
+# --------------------------------------------------
 def sync_spin(target: QDoubleSpinBox | QSpinBox, value: float | int):
 	"""
 	Synchronise une spinbox avec la valeur envoyée (par signal).
@@ -477,7 +452,7 @@ def sync_spin(target: QDoubleSpinBox | QSpinBox, value: float | int):
 	target.blockSignals(False)
 
 
-##################################################
+# --------------------------------------------------
 def update_spin_limits(spin: QDoubleSpinBox | QSpinBox, minimum: float | int | None = None, maximum: float | int | None = None, ):
 	"""
 	Met à jour dynamiquement les bornes d'une spinbox.
@@ -510,7 +485,7 @@ def print_error(msg: str):
 	print(Fore.RED + Style.BRIGHT + msg + Fore.RESET + Style.RESET_ALL)
 
 
-##################################################
+# --------------------------------------------------
 def print_warning(msg: str):
 	"""
 	Affiche un message avec une couleur jaune.
@@ -520,7 +495,7 @@ def print_warning(msg: str):
 	print(Fore.YELLOW + Style.BRIGHT + msg + Fore.RESET + Style.RESET_ALL)
 
 
-##################################################
+# --------------------------------------------------
 def print_success(msg: str):
 	"""
 	Affiche un message avec une couleur verte.
@@ -530,7 +505,7 @@ def print_success(msg: str):
 	print(Fore.GREEN + Style.BRIGHT + msg + Fore.RESET + Style.RESET_ALL)
 
 
-##################################################
+# --------------------------------------------------
 def format_time(seconds):
 	"""
 	Fonction pour formater le temps en secondes en HH:MM:SS.

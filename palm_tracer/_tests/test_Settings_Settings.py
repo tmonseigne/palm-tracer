@@ -3,7 +3,6 @@
 import copy
 from typing import List
 
-import numpy as np
 import pytest
 import tifffile as tiff
 

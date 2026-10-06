@@ -4,9 +4,9 @@ Teste l'orchestration complète des traitements par la classe :class:`PALMTracer
 .. note:: Certaines vérifications du journal portent uniquement sur le nombre de lignes, car chaque traitement en produit au moins quinze.
 """
 
-import shutil
 from datetime import datetime, timedelta
 from itertools import count
+from typing import Literal
 
 import pytest
 
@@ -15,9 +15,6 @@ from palm_tracer.Processing import Parsing
 from palm_tracer.Settings.Groups.Graph import DATA_SRC
 from palm_tracer.Settings.Types import Combo
 from palm_tracer.Tools import FileIO
-
-OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
-OUTPUT_FOLDER_2 = INPUT_DIR / "stack_quadrant_PALM_Tracer"
 
 
 ##################################################
@@ -48,13 +45,6 @@ def sequential_timestamps(monkeypatch):
 		return current.strftime("%Y%m%d_%H%M%S" if with_hour else "%Y%m%d")
 
 	monkeypatch.setattr(FileIO, "get_timestamp_for_files", next_timestamp)
-
-
-##################################################
-def clean_output():
-	"""Vide les dossiers de sorties."""
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
-	shutil.rmtree(OUTPUT_FOLDER_2, ignore_errors=True)
 
 
 ##################################################
@@ -255,7 +245,7 @@ def test_getter_suffix(pt):
 
 ##################################################
 @pytest.mark.parametrize("group_name", [pytest.param("HR", id="hr"), pytest.param("Filters", id="filters")])
-def test_save_setting_group_missing_file(monkeypatch, pt, tmp_path, group_name):
+def test_save_setting_group_missing_file(monkeypatch, pt, tmp_path, group_name: Literal["HR", "Filters"]):
 	"""Ignore un fichier de paramètres supprimé après l'initialisation du traitement."""
 	pt._path = str(tmp_path)
 	pt._timestamp = "20260101_000000"
@@ -265,7 +255,7 @@ def test_save_setting_group_missing_file(monkeypatch, pt, tmp_path, group_name):
 	monkeypatch.setattr(FileIO, "open_json", lambda _: pytest.fail("Le fichier absent ne doit pas être lu."))
 	monkeypatch.setattr(FileIO, "save_json", lambda *_: pytest.fail("Le fichier absent ne doit pas être recréé."))
 
-	pt._save_setting_group(group_name)
+	pt.save_setting_group(group_name)
 
 	assert not settings_filename.exists()
 
@@ -332,6 +322,12 @@ def test_load(capsys, pt):
 
 	# Un fichier méta + un localization
 	check_output(OUTPUT_FOLDER, csv=[2], log=[1], json=[1])
+
+	# Simulation d'un chargement déjà en cours
+	pt._loading = True
+	pt.load()
+	lines = get_lines_output(capsys)
+	assert len(lines) == 0
 
 
 ##################################################
@@ -764,7 +760,7 @@ def test_reset_filtered(capsys, pt):
 	pt.reset_filtered()
 	for key in pt.results:
 		if key.startswith("f_"): assert pt.results[key].empty, "Le Dataframe devrait être vide."
-		else: assert not pt.results[key].empty, "Le Dataframe doit subsiter."
+		else: assert not pt.results[key].empty, "Le Dataframe doit subsister."
 
 
 ##################################################
