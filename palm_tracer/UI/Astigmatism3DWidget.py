@@ -34,7 +34,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	GRAPH_TITLE: str = "Astigmatism model"
 	"""Titre du graphique d'astigmatisme."""
-	GRAPH_TYPE: list["str"] = ["Curve", "Cross", "Slope"]
+	GRAPH_TYPE: list["str"] = ["Cross", "Slope", "Curve"]
 	"""Modes d'affichage disponibles pour le graphique d'astigmatisme."""
 
 	# ==================================================
@@ -85,6 +85,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		self._spin_z_compute = QSpinBox(grp, minimum=10, maximum=2000, singleStep=10, value=500)
 		self._spin_z_compute.setToolTip("Maximum absolute value of Z.")
 		self._check_z_from_plane = QCheckBox(grp)
+		self._check_z_from_plane.setChecked(True)
 		self._check_z_from_plane.setToolTip("Use the plane column to define the Z column.")
 		self._spin_z_interval = QSpinBox(grp, minimum=1, maximum=1000, singleStep=10, value=20)
 		self._spin_z_interval.setToolTip("Interval in nanometers between two planes.")
@@ -144,19 +145,19 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 				# Titre de la colonne 2 "Z Sanity Check"
 				"rmse_z":      {"label": QLabel("RMSE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Root Mean Square Error on z (0 for a perfect model)."},
+							   "tips":  "Root Mean Square Error on z (0 for a perfect model)."},
 				"mae_z":       {"label": QLabel("MAE z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Mean Absolute Error on z (0 for a perfect model)."},
+							   "tips":  "Mean Absolute Error on z (0 for a perfect model)."},
 				"p95_abs_z":   {"label": QLabel("P95 z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "95e percentile of error distance on z."},
+							   "tips":  "95e percentile of error distance on z."},
 				"bias_z":      {"label": QLabel("Bias z:"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Mean of error distance on z."},
+							   "tips":  "Mean of error distance on z."},
 				"std_z":       {"label": QLabel("STD z"), "value": QLabel("     --"), "unit": QLabel("nm"),
-								"tips":  "Standard deviation of error distance on z."},
+							   "tips":  "Standard deviation of error distance on z."},
 				"mean_dist":   {"label": QLabel("Curve Mean dist:"), "value": QLabel("     --"), "unit": QLabel("px"),
-								"tips":  "Mean of error distance with the curve."},
+							   "tips":  "Mean of error distance with the curve."},
 				"p95_dist":    {"label": QLabel("Curve P95 dist:"), "value": QLabel("     --"), "unit": QLabel("px"),
-								"tips":  "95e percentile of error distance with the curve."},
+							   "tips":  "95e percentile of error distance with the curve."},
 				"slope_mean": {"label": QLabel("Slope:"), "value": QLabel("     --"), "unit": QLabel("px/nm"),
 							   "tips":  "Slope of curve σx(z) - σy(z)."}}]
 
@@ -206,8 +207,8 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 		form = Ui.make_form(grp_type)
 		form.addRow(h)
 
-		self._btn_estimate = QPushButton("Estimate Z", tab_estimate)
-		self._btn_estimate.setToolTip("Estimate Z for all points in localization file with the loaded model.")
+		self._btn_estimate = QPushButton("Compute Z", tab_estimate)
+		self._btn_estimate.setToolTip("Compute Z for all points in localization file with the loaded model.")
 
 		tab_layout.addWidget(grp)
 		tab_layout.addWidget(grp_type)
@@ -216,7 +217,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 		# ---------- Ajout des onglets ----------
 		self._tabs.addTab(tab_compute, "Compute Model")
-		self._tabs.addTab(tab_estimate, "Estimate Z")
+		self._tabs.addTab(tab_estimate, "Compute Z")
 
 		main_layout.addWidget(self._tabs)
 		main_layout.addWidget(self._web, stretch=1)
@@ -307,8 +308,8 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 			z_max = self._spin_z_estimate.value()
 			data = None if self._loc.empty or self._loc["Z"].nunique() <= 1 else self._loc[DLL_REQUIRED_COLS].to_numpy()
 			mode = self._btg_type_compute.checkedId()
-			if mode == 1: mode = "cross"
-			elif mode == 2: mode = "slope"
+			if mode == 0: mode = "cross"
+			elif mode == 1: mode = "slope"
 			else: mode = "curve"
 			self._fig = self._grapher.astigmatism3d(self._model.to_numpy(), data, title=self.GRAPH_TITLE, pixel_size=pixel_size, z_max=z_max, mode=mode)
 		except ValueError:
@@ -363,7 +364,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_load_loc(self):
-		"""Charge les localisations et déclenche la calibration uniquement depuis l'onglet Compute Model."""
+		"""Callback du bouton 'Load Localization file (CSV)'."""
 		# --- boîte de dialogue pour sélectionner un .csv ---
 		filename, _ = QFileDialog.getOpenFileName(self, "Select Localization CSV file", "", "CSV files (*.csv)")
 
@@ -510,7 +511,7 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 
 	##################################################
 	def _on_estimate(self):
-		"""Estime Z avec le modèle sélectionné, puis réécrit les localisations après une sauvegarde facultative du CSV d'origine."""
+		"""Callback du bouton 'Estimate'."""
 		# --- Vérifications ---
 		if self._loc.empty:
 			Ui.print_warning("Can't estimate without correct localization file loaded.")
