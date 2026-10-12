@@ -59,7 +59,7 @@ def remove_multi_beads(loc: pd.DataFrame) -> pd.DataFrame:
 
 	Le principe est le suivant :
 		- si un plan ne contient qu'une seule localisation, celle-ci est conservée ;
-		- si un plan contient plusieurs localisations, seule la localisation la plus proche de la moyenne ``(X, Y)`` est conservée ;
+		- si un plan contient plusieurs localisations, seule la localisation la plus proche de la moyenne ``(X, Y)``;
 		- si aucun plan ne contient une unique localisation, la désambiguïsation n'est pas possible de manière fiable et le DataFrame d'origine est renvoyé.
 
 	:param loc: DataFrame contenant au minimum les colonnes ``X``, ``Y`` et ``Plane``.
@@ -203,6 +203,9 @@ def model_projection_validity(dataset: np.ndarray, model: np.ndarray, z_max: flo
 
 	- slope_mean : Pente moyenne de la courbe σx(z) - σy(z) en pixel par nanomètres.
 
+	- astigmatism : Distance absolue en Z entre les minima de σx(z) et σy(z), dans les unités de Z (nanomètres).
+	  Les minima sont recherchés sur la courbe échantillonnée dans [-z_max, +z_max] ; la précision dépend de ``n_curve``.
+
 	:param dataset: Tableau (N, 3) contenant les colonnes [SigmaX, SigmaY, Z] (sigmas en pixels, Z dans des unités cohérentes avec le modèle).
 	:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 	:param z_max: Valeur maximale de Z (le modèle est évalué sur [-z_max, +z_max]).
@@ -232,6 +235,7 @@ def model_projection_validity(dataset: np.ndarray, model: np.ndarray, z_max: flo
 			"p95_abs_z":   float(np.percentile(np.abs(dz), 95)),
 			"bias_z":      float(np.mean(dz)),
 			"std_z":       float(np.std(dz)),
+			"astigmatism": float(abs(z_curve[np.argmin(sx_curve)] - z_curve[np.argmin(sy_curve)])),
 			# Distance en pixel
 			"mean_dist":   float(np.mean(dist)),
 			"p95_dist":    float(np.percentile(dist, 95)),
