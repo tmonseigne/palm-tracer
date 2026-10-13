@@ -16,8 +16,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QPushButton, QSizePolicy, QTabWidget, QVBoxLayout, QWidget
 
 from palm_tracer.Settings.Types import FileList
-from palm_tracer.Tools import Ui
-from palm_tracer.Tools.FileIO import open_json, open_tif, save_json
+from palm_tracer.Tools import FileIO, Ui
 from palm_tracer.UI.BaseNapariWidget import BaseNapariWidget
 from palm_tracer.UI.GraphViewerWidget import GraphViewerWidget
 from palm_tracer.UI.Viewer3DWidget import create_viewer3d
@@ -25,9 +24,6 @@ from palm_tracer.UI.ViewerHRWidget import create_viewerhr
 
 try: from napari.qt.threading import thread_worker, FunctionWorker  # .		   Chemin public, à préférer
 except ImportError: from superqt.utils import thread_worker, FunctionWorker  # Très rare fallback
-
-CONFIG_DIR = Path.home() / ".palm_tracer"
-SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
 
 ##################################################
@@ -178,8 +174,8 @@ class PALMTracerWidget(BaseNapariWidget):
 	##################################################
 	def _on_startup(self):
 		"""Action lors du démarrage après l'initialisation de l'UI."""
-		CONFIG_DIR.mkdir(parents=True, exist_ok=True)  # Création du dossier de config s'il n'existe pas
-		self._load_setting(SETTINGS_FILE)
+		FileIO.CONFIG_DIR.mkdir(parents=True, exist_ok=True)  # Création du dossier de config s'il n'existe pas
+		self._load_setting(FileIO.USER_SETTINGS_FILE)
 
 	##################################################
 	@staticmethod
@@ -240,7 +236,7 @@ class PALMTracerWidget(BaseNapariWidget):
 	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
-		Démarre un traitement long dans un thread séparé et met à jour l'interface.
+		Démarre un traitement long dans un thread séparé et mets à jour l'interface.
 
 		Cette méthode désactive l'interface utilisateur (UI) et change le curseur en "attente" pendant l'exécution de la fonction passée en paramètre.
 		Elle vérifie si un fichier est en cours de prévisualisation avant de lancer le traitement.
@@ -281,7 +277,7 @@ class PALMTracerWidget(BaseNapariWidget):
 	##################################################
 	def _process_done(self):
 		"""
-		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
+		Finalise un traitement en réactivant l'interface et mets à jour l'affichage.
 
 		Cette méthode est appelée lorsque le traitement est terminé.
 		Elle réactive l'interface utilisateur (UI), restaure le curseur et effectue les mises à jour nécessaires sur l'interface principale.
@@ -315,7 +311,7 @@ class PALMTracerWidget(BaseNapariWidget):
 			try:
 				# Bloque les signaux, agrège les multiples .emit() potentiels :
 				with self.pt.settings.signal_blocked():
-					cfg = open_json(str(filename))
+					cfg = FileIO.open_json(str(filename))
 					show_info(f"Loading the setting file '{filename}'.")
 					self.pt.settings.update_from_compact_dict(cfg)
 					self.pt.settings.localization["Preview"].value = False
@@ -339,7 +335,7 @@ class PALMTracerWidget(BaseNapariWidget):
 	def _on_change_setting(self):
 		"""Met à jour le fichier de paramètres général."""
 		# Save settings
-		save_json(str(SETTINGS_FILE), self.pt.settings.to_compact_dict())
+		FileIO.save_json(str(FileIO.USER_SETTINGS_FILE), self.pt.settings.to_compact_dict())
 
 	# ==================================================
 	# endregion Fonctions de rappel des paramètres
@@ -379,11 +375,11 @@ class PALMTracerWidget(BaseNapariWidget):
 
 		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
-			self._current_stack = open_tif(selected_file)
+			self._current_stack = FileIO.open_tif(selected_file)
 			_, height, width = self._current_stack.shape
 			self.pt.settings.rois.set_size(width, height)
 			self.update_layer(self._layers[self.LAYERS_NAME[0]], self._current_stack)
-			self._layers[self.LAYERS_NAME[0]].reset_contrast_limits()  # .			   Réinitialisation du contrast si la Pile Change
+			self._layers[self.LAYERS_NAME[0]].reset_contrast_limits()  # .			   Reinitialisation du contrast si la Pile Change
 			self.viewer.reset_view()  # .											   Recentrer et ajuster la vue
 			self.pt.load(str(Path(selected_file).with_suffix("")) + "_PALM_Tracer")  # load() attend le dossier des résultats, et non le chemin du TIFF.
 			try:

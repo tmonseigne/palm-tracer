@@ -21,6 +21,9 @@ from palm_tracer.Tools import Ui
 MAX_UI_8 = np.iinfo(np.uint8).max
 MAX_UI_16 = np.iinfo(np.uint16).max
 DLL_PATH = Path(__file__).parent.parent / "DLL"
+CONFIG_DIR = Path.home() / ".palm_tracer"
+USER_SETTINGS_FILE = CONFIG_DIR / "settings.json"
+USER_ASTIGMATISM_MODEL = CONFIG_DIR / "astigmatism_3d_model.csv"
 
 
 # ==================================================
@@ -259,8 +262,7 @@ def save_tif(stack: np.ndarray, filename: str | Path):
 
 ##################################################
 def read_tif_shape(filename: str | Path) -> tuple[int, int, int]:
-	"""
-	Lit les dimensions d'une pile TIFF sans charger ses pixels.
+	"""Lit les dimensions d'une pile TIFF sans charger ses pixels.
 
 	Une image 2D est considérée comme une pile d'un seul plan, comme dans :func:`open_tif`.
 

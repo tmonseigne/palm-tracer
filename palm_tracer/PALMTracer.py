@@ -182,8 +182,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def load(self, path: str = ""):
-		"""
-		Charge les précédents résultats du fichier courant sans chargement imbriqué.
+		"""Charge les précédents résultats du fichier courant sans chargement imbriqué.
 
 		La restauration des paramètres peut déclencher un nouvel appel via les widgets
 		connectés au Batch. Cet appel est ignoré pour préserver le dossier et le timestamp
@@ -198,8 +197,7 @@ class PALMTracer:
 
 	##################################################
 	def _load_results(self, path: str):
-		"""
-		Effectue le chargement des paramètres, des résultats et de la pile.
+		"""Effectue le chargement des paramètres, des résultats et de la pile.
 
 		:param path: Dossier des résultats, ou chaîne vide pour utiliser le premier dossier du Batch.
 		"""
@@ -238,7 +236,7 @@ class PALMTracer:
 
 	##################################################
 	def process(self):
-		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
+		"""Lance le process de PALM selon les éléments en paramètres."""
 
 		if not self.is_dll_valid():
 			Ui.print_warning("Process not completed due to missing DLLs.")
@@ -326,7 +324,7 @@ class PALMTracer:
 	##################################################
 	def _process_step(self, step: Step, previous_settings: Settings | None, pipeline_dirty: bool) -> bool:
 		"""
-		Effectue une étape du pipeline.
+		Éffectue une étape du pipeline.
 
 		:param step: Étape du pipeline.
 		:param previous_settings: Paramètres du précédent pipeline.
@@ -442,7 +440,7 @@ class PALMTracer:
 
 		La fonction tente de lire le fichier spécifié par ``path``.
 		Si ce chemin n'est pas valide, elle cherche automatiquement un fichier nommé ``astigmatism_3d_model.csv`` dans :
-		le dossier ``self._path``, puis dans le dossier parent de ``self._path``.
+		le dossier ``self._path``, puis dans le dossier parent de ``self._path``, et enfin dans le dossier utilisateur ``~/.palm_tracer``.
 
 		Si aucun fichier valide n'est trouvé, ou si le fichier est invalide, une DataFrame vide est retournée.
 
@@ -454,18 +452,20 @@ class PALMTracer:
 		        Le fichier doit respecter la forme attendue définie par ``Parsing.SHAPE_MODEL``.
 		        Si ce n'est pas le cas, le modèle est considéré comme invalide.
 
-		.. tip:: Permet de rendre l'appel robuste en cas de chemin utilisateur invalide, en utilisant automatiquement des emplacements par défaut du projet.
+		.. tip:: En cas de chemin inexistant, les emplacements locaux sont prioritaires sur le dernier modèle sauvegardé dans le dossier utilisateur.
 		"""
 		res = pd.DataFrame()
-		final_path = Path(path)
+		final_path = Path(path)  # .								Chemin du modèle défini directement.
 
 		if not final_path.is_file():
 			model_name = "astigmatism_3d_model.csv"
 			_path = Path(self._path)
-			final_path = _path / model_name
+			final_path = _path / model_name  # .					Dossier de résultat de la pile.
 			if not final_path.is_file():
-				final_path = _path.parent / model_name
-				if not final_path.is_file(): return pd.DataFrame()
+				final_path = _path.parent / model_name  # .			Dossier de la pile.
+				if not final_path.is_file():
+					final_path = FileIO.USER_ASTIGMATISM_MODEL  # .	Dossier user.
+					if not final_path.is_file(): return pd.DataFrame()
 
 		try:
 			res = pd.read_csv(final_path, index_col=0)
@@ -509,7 +509,7 @@ class PALMTracer:
 
 	##################################################
 	def _blinking_reconnection(self):
-		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
+		"""Lance le tracking à partir des paramètres de l'interface."""
 		df = self.results["trc"]  # Récupère le DataFrame du suivi non filtré (si jamais il existe)
 		if df.empty:
 			self._logger.add("\tNo tracking data calculated, no additional calculations can be performed.")
@@ -612,7 +612,7 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def _gallery(self):
-		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
+		"""Lance la génération d'une galerie à partir des paramètres passés en paramètres."""
 		s = self.settings.gallery.settings
 		loc = self.results.localizations
 		if loc.empty:
@@ -638,7 +638,7 @@ class PALMTracer:
 		xlabel, ylabel = graph_data.get("xlabel", ""), graph_data.get("ylabel", "")
 		# TODO : avertir avant l'affichage de plusieurs millions de valeurs.
 
-		# Sélection du graphique à afficher
+		# Selection du graphique à afficher
 		# --- Histogramme ---
 		if mode == 0:
 			bins = graph_data.get("bins", bins)
@@ -952,7 +952,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_graph(self):
-		"""Lance la création d'une visualisation graphique à partir des paramètres."""
+		"""Lance la creation d'une visualisation graphique à partir des paramètres."""
 		s = self.settings.graph.settings
 		name = f"graph_{self.settings.graph['Type'].value}_{cast(Combo, self.settings.graph['Source']).current_text}"
 		self.graph().write_html(self._output_name(name, ext=".html"))
@@ -1190,7 +1190,7 @@ class PALMTracer:
 
 	##################################################
 	def _visualization_hr(self):
-		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
+		"""Lance la creation d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		name = self.output_viz_name()
 		viz = self.hr()["visualization"]
 		self._logger.add("\tSaving high-resolution visualization.")
