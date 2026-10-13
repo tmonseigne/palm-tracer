@@ -145,12 +145,13 @@ _output/**
 *.docx
 *_PALM_Tracer/
 
+tests/input/big input/
+tests/input/tmp
+tests/output/**
+!tests/input/ref/**
+!tests/input/stack.PT/*.log
+!tests/input/stack.log
 scripts_tests/
 !docs/reports/
 
 AGENTS.md
-
-/palm_tracer/_tests/output/
-/palm_tracer/_tests/input/tmp/
-/palm_tracer/_tests/input/big input/
-!/palm_tracer/_tests/input/ref/**
