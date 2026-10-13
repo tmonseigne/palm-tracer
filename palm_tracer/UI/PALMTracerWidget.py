@@ -16,8 +16,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QPushButton, QSizePolicy, QTabWidget, QVBoxLayout, QWidget
 
 from palm_tracer.Settings.Types import FileList
-from palm_tracer.Tools import Ui
-from palm_tracer.Tools.FileIO import open_json, open_tif, save_json
+from palm_tracer.Tools import FileIO, Ui
 from palm_tracer.UI.BaseNapariWidget import BaseNapariWidget
 from palm_tracer.UI.GraphViewerWidget import GraphViewerWidget
 from palm_tracer.UI.Viewer3DWidget import create_viewer3d
@@ -25,9 +24,6 @@ from palm_tracer.UI.ViewerHRWidget import create_viewerhr
 
 try: from napari.qt.threading import thread_worker, FunctionWorker  # .		   Chemin public, à préférer
 except ImportError: from superqt.utils import thread_worker, FunctionWorker  # Très rare fallback
-
-CONFIG_DIR = Path.home() / ".palm_tracer"
-SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
 
 ##################################################
@@ -94,7 +90,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		self._connect_signal()
 		self._on_startup()
 
-	##################################################
+	# --------------------------------------------------
 	def _init_ui(self):
 		"""Initialisation de l'interface utilisateur du widget."""
 		# Base
@@ -149,7 +145,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		action_widget.setLayout(btn_action_row)
 		self.layout().addWidget(action_widget)
 
-	##################################################
+	# --------------------------------------------------
 	def _connect_signal(self):
 		"""Connecte les signaux UI aux callbacks."""
 		# Boutons QT classiques
@@ -175,13 +171,13 @@ class PALMTracerWidget(BaseNapariWidget):
 		# Update de preview en changeant de plan
 		self.viewer.dims.events.current_step.connect(self._preview)
 
-	##################################################
+	# --------------------------------------------------
 	def _on_startup(self):
-		"""Action lors du démarrage après l'initialisation de l'UI."""
-		CONFIG_DIR.mkdir(parents=True, exist_ok=True)  # Création du dossier de config s'il n'existe pas
-		self._load_setting(SETTINGS_FILE)
+		"""Crée le dossier utilisateur si nécessaire et charge les derniers paramètres enregistrés après l'initialisation de l'interface."""
+		FileIO.CONFIG_DIR.mkdir(parents=True, exist_ok=True)  # Création du dossier de config s'il n'existe pas
+		self._load_setting(FileIO.USER_SETTINGS_FILE)
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _create_tab(widgets: list[QWidget]) -> QWidget:
 		"""
@@ -221,7 +217,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		"""
 		return not self._processing
 
-	##################################################
+	# --------------------------------------------------
 	def _drop_files(self, paths: list[str]):
 		"""
 		Ajoute les fichiers déposés au Batch de l'interface principale.
@@ -278,7 +274,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		w.errored.connect(lambda e: show_error(f"Error in thread: {e}"))
 		w.start()
 
-	##################################################
+	# --------------------------------------------------
 	def _process_done(self):
 		"""
 		Finalise un traitement en réactivant l'interface et met à jour l'affichage.
@@ -291,7 +287,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		self._processing = False
 		self._freeze_ui(False)
 
-	##################################################
+	# --------------------------------------------------
 	def _freeze_ui(self, on: bool):
 		"""Gèle/réactive proprement l'UI sans casser la géométrie."""
 		self.setDisabled(on)  # .		  Au lieu de self.layout().setEnabled(False/True)
@@ -310,12 +306,16 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	##################################################
 	def _load_setting(self, filename: Path):
-		"""Chargement d'un fichier de paramètres."""
+		"""
+		Charge les paramètres enregistrés, puis désactive la prévisualisation et les filtres.
+
+		:param filename: Chemin du fichier JSON à charger ; un fichier absent est ignoré.
+		"""
 		if filename.exists():
 			try:
 				# Bloque les signaux, agrège les multiples .emit() potentiels :
 				with self.pt.settings.signal_blocked():
-					cfg = open_json(str(filename))
+					cfg = FileIO.open_json(str(filename))
 					show_info(f"Loading the setting file '{filename}'.")
 					self.pt.settings.update_from_compact_dict(cfg)
 					self.pt.settings.localization["Preview"].value = False
@@ -324,22 +324,22 @@ class PALMTracerWidget(BaseNapariWidget):
 			except Exception as e:
 				show_warning(f"Error loading file '{filename}': {e}")
 
-	##################################################
+	# --------------------------------------------------
 	def _on_load_setting_btn(self):
 		"""Action lors d'un clic sur le bouton Load setting."""
 		filename, _ = QFileDialog.getOpenFileName(None, "Select a settings file", ".", "JSON files (*.json)")
 		self._load_setting(Path(filename))
 
-	##################################################
+	# --------------------------------------------------
 	def _on_reset_setting_btn(self):
 		"""Action lors d'un clic sur le bouton Reset setting."""
 		self.pt.settings.reset()
 
-	##################################################
+	# --------------------------------------------------
 	def _on_change_setting(self):
-		"""Met à jour le fichier de paramètres général."""
-		# Save settings
-		save_json(str(SETTINGS_FILE), self.pt.settings.to_compact_dict())
+		"""Enregistre les paramètres courants dans le fichier utilisateur persistant."""
+		# Sauvegarde des paramètres dans le dossier utilisateur.
+		FileIO.save_json(str(FileIO.USER_SETTINGS_FILE), self.pt.settings.to_compact_dict())
 
 	# ==================================================
 	# endregion Fonctions de rappel des paramètres
@@ -360,7 +360,7 @@ class PALMTracerWidget(BaseNapariWidget):
 			self.update_layer(self._layers[self.LAYERS_NAME[5]], self.EMPTY_PREVIEW)
 		if roi: self.update_layer(self._layers[self.LAYERS_NAME[6]], [])
 
-	##################################################
+	# --------------------------------------------------
 	def _reset_layer(self):
 		"""Lors de la mise à jour du batch, le fichier en preview dans Napari est mis à jour."""
 		self.pt.settings.localization["Preview"].value = False
@@ -379,7 +379,7 @@ class PALMTracerWidget(BaseNapariWidget):
 
 		# Chargez le fichier TIFF sélectionné comme un layer Raw dans le viewer
 		try:
-			self._current_stack = open_tif(selected_file)
+			self._current_stack = FileIO.open_tif(selected_file)
 			_, height, width = self._current_stack.shape
 			self.pt.settings.rois.set_size(width, height)
 			self.update_layer(self._layers[self.LAYERS_NAME[0]], self._current_stack)
@@ -395,7 +395,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		except Exception as e:
 			show_error(f"Error loading {selected_file}: {e}")
 
-	##################################################
+	# --------------------------------------------------
 	def _add_preview_layers(self):
 		"""Ajoute des calques à Napari pour les localisations sur le plan actuel, précédent et suivant."""
 		self._clean_layer(False, True, False)
@@ -429,7 +429,7 @@ class PALMTracerWidget(BaseNapariWidget):
 			self.update_layer(layer, (rois, [s_type] * n_rois), edge_color=[args["color"]] * n_rois,
 							  edge_width=[args["edge"]] * n_rois, face_color=["transparent"] * n_rois)
 
-	##################################################
+	# --------------------------------------------------
 	def _get_actual_image(self, time: int = 0) -> Optional[np.ndarray]:
 		"""
 		Récupère l'image actuelle plus ou moins un temps indiqué en paramètres.
@@ -443,7 +443,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		plane = self._current_stack[plane_idx]  # .			   Récupération des données du plan affiché
 		return np.asarray(plane, dtype=np.uint16)  # .		   Renvoie sous le format numpy
 
-	##################################################
+	# --------------------------------------------------
 	def _preview(self):
 		"""Action lors d'un clic sur le bouton de preview."""
 		if not self.pt.settings.localization["Preview"].value:
@@ -502,7 +502,7 @@ class PALMTracerWidget(BaseNapariWidget):
 
 		self._add_preview_layers()
 
-	##################################################
+	# --------------------------------------------------
 	def _auto_threshold(self):
 		"""Action lors d'un clic sur le bouton auto du seuillage."""
 		image = self._get_actual_image()
@@ -526,14 +526,14 @@ class PALMTracerWidget(BaseNapariWidget):
 			self.viewer_hr, self.viewer_hr_widget = create_viewerhr(self.pt)
 			self._bind_viewer_lifecycle("viewer_hr")
 
-	##################################################
+	# --------------------------------------------------
 	def _open_3d_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre une instance Napari avec le Viewer 3D, si elle n'existe pas déjà."""
 		if self.viewer_3d is None:
 			self.viewer_3d, self.viewer_3d_widget = create_viewer3d()
 			self._bind_viewer_lifecycle("viewer_3d")
 
-	##################################################
+	# --------------------------------------------------
 	def _open_graph_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre la visionneuse de graphiques, s'il n'existe pas déjà."""
 		if self.viewer_graph is None:
@@ -549,7 +549,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		self.viewer_graph.raise_()
 		self.viewer_graph.activateWindow()
 
-	##################################################
+	# --------------------------------------------------
 	def _bind_viewer_lifecycle(self, viewer_attr: str):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Connecte la destruction de la fenêtre Qt d'un viewer Napari à la remise à None."""
 		viewer = getattr(self, viewer_attr, None)
@@ -572,7 +572,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		qt_window.destroyed.connect(_on_close)  # .							 Quand la fenêtre est détruite, on invalide le pointeur Python.
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import napari
 
