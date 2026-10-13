@@ -24,7 +24,7 @@ from palm_tracer.Tools import FileIO, Logger, Ui
 MAX_UI_16 = np.iinfo(np.uint16).max
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class PALMTracer:
 	"""
@@ -83,7 +83,7 @@ class PALMTracer:
 				# Step("high-resolution visualization", "visualization_hr", ["hr"], self._visualization_hr),
 				]
 
-	##################################################
+	# --------------------------------------------------
 	def is_dll_valid(self) -> bool:
 		"""
 		Vérifie la validité de la DLL utilisée par le plugin.
@@ -92,7 +92,7 @@ class PALMTracer:
 		"""
 		return self.palm.is_valid()
 
-	##################################################
+	# --------------------------------------------------
 	def clean_ui(self, name: str = "default"):
 		"""
 		Supprime l'interface Qt associée au nom donné pour les résultats et les paramètres.
@@ -115,19 +115,19 @@ class PALMTracer:
 		"""Dossier de sortie pour le fichier en cours de traitement."""
 		return self._path
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def stack(self) -> np.ndarray:
 		"""Pile en cours de traitement."""
 		return self._stack
 
-	##################################################
+	# --------------------------------------------------
 	@property
 	def suffix(self) -> str:
 		"""Suffixe des fichiers pour un traitement (timestamp au format ``YYYYMMDD_HHMMSS``)."""
 		return self._timestamp
 
-	##################################################
+	# --------------------------------------------------
 	def _output_name(self, name: str, ext: str = "csv", previous: bool = False) -> Path:
 		"""
 		Indique le nom du fichier à enregistrer CHEMIN / name-Timestamp.extension.
@@ -139,7 +139,7 @@ class PALMTracer:
 		"""
 		return Path(self._path).resolve() / f"{name}-{self._timestamp_previous if previous else self._timestamp}.{ext}"
 
-	##################################################
+	# --------------------------------------------------
 	def save_setting_group(self, group_name: Literal["HR", "Filters"]):
 		"""
 		Met à jour un seul groupe dans le fichier de paramètres du traitement courant.
@@ -155,7 +155,7 @@ class PALMTracer:
 		data["PALM Tracer Settings"][group_name] = group.to_compact_dict()
 		FileIO.save_json(settings_filename, data)
 
-	##################################################
+	# --------------------------------------------------
 	def output_viz_name(self) -> Path:
 		"""
 		Indique le nom du fichier de visualisation à enregistrer CHEMIN / name-Timestamp.extension.
@@ -196,7 +196,7 @@ class PALMTracer:
 		try: self._load_results(path)
 		finally: self._loading = False
 
-	##################################################
+	# --------------------------------------------------
 	def _load_results(self, path: str):
 		"""
 		Effectue le chargement des paramètres, des résultats et de la pile.
@@ -236,7 +236,7 @@ class PALMTracer:
 		except Exception as e:
 			print(f"\tError loading stack: {e}")
 
-	##################################################
+	# --------------------------------------------------
 	def process(self):
 		"""Lance le pipeline PALM selon les paramètres sélectionnés."""
 
@@ -308,7 +308,7 @@ class PALMTracer:
 			self._logger.close()
 			FileIO.cleanup_process(self._path, self._timestamp_previous)
 
-	##################################################
+	# --------------------------------------------------
 	def save_meta(self):
 		"""Sauvegarde le fichier méta (Création du DataFrame et sauvegarde en CSV si différent du précédent)."""
 		prev_name = Path(self._output_name("meta", previous=True))
@@ -323,7 +323,7 @@ class PALMTracer:
 		else: meta.to_csv(name, index=False)
 		self._logger.add("Meta file saved.")
 
-	##################################################
+	# --------------------------------------------------
 	def _process_step(self, step: Step, previous_settings: Settings | None, pipeline_dirty: bool) -> bool:
 		"""
 		Effectue une étape du pipeline.
@@ -403,7 +403,7 @@ class PALMTracer:
 
 		return pipeline_dirty
 
-	##################################################
+	# --------------------------------------------------
 	def _localization(self):
 		"""Lance la localisation à partir des paramètres de l'interface."""
 		# Parse settings
@@ -420,7 +420,7 @@ class PALMTracer:
 
 		# Estimation du Z.
 		if not self.results["loc"].empty and fit in (3, 4) and s["Gaussian Fit Z"]:
-			model = self._get_astigmatism_model(Path(s["Gaussian Fit Model"]))
+			model = self._get_astigmatism_model(Path(s["Gaussian Fit Model"]), s["Gaussian Fit Use default model"])
 
 			if model.empty:
 				self._logger.add("\tNo valid astigmatism model file for Z Estimation "
@@ -435,37 +435,46 @@ class PALMTracer:
 		self._logger.add(f"\tSaving the localization file ({len(self.results['loc'])} localization(s) found).")
 		self.results.save("loc", self._path, self._timestamp)
 
-	##################################################
-	def _get_astigmatism_model(self, path: Path) -> pd.DataFrame:
+	# --------------------------------------------------
+	def _get_astigmatism_model(self, path: Path, use_default: bool = False) -> pd.DataFrame:
 		"""
 		Charge un modèle d'astigmatisme 3D depuis un fichier CSV.
 
 		La fonction tente de lire le fichier spécifié par ``path``.
 		Si ce chemin n'est pas valide, elle cherche automatiquement un fichier nommé ``astigmatism_3d_model.csv`` dans :
-		le dossier ``self._path``, puis dans le dossier parent de ``self._path``.
+		le dossier ``self._path``, puis dans le dossier parent de ``self._path``, et enfin dans le dossier utilisateur ``~/.palm_tracer``.
+		Si ``use_default`` est activé, seul le fichier :data:`~palm_tracer.Tools.FileIO.DEFAULT_ASTIGMATISM_MODEL` est consulté.
+		Son absence ou son invalidité ne déclenche aucune recherche de secours.
 
-		Si aucun fichier valide n'est trouvé, ou si le fichier est invalide, une DataFrame vide est retournée.
+		Si aucun fichier n'est trouvé, si sa lecture échoue ou si sa forme diffère de ``(2, 5)``, un DataFrame vide est retourné.
 
 		:param path: Chemin vers un fichier CSV contenant le modèle d'astigmatisme.
+		:param use_default: Charge exclusivement le modèle par défaut, sans recherche de secours.
 		:return: DataFrame contenant le modèle si valide, sinon une DataFrame vide.
-		:raises Exception: Aucune exception n'est propagée. En cas d'erreur de lecture, un message est affiché via ``Ui.print_error``.
+
+		Les erreurs de lecture sont signalées par ``Ui.print_error`` et ne sont pas propagées.
 
 		.. note::
 		        Le fichier doit respecter la forme attendue définie par ``Parsing.SHAPE_MODEL``.
 		        Si ce n'est pas le cas, le modèle est considéré comme invalide.
 
-		.. tip:: Permet de rendre l'appel robuste en cas de chemin utilisateur invalide, en utilisant automatiquement des emplacements par défaut du projet.
+		.. tip:: En cas de chemin inexistant, les emplacements locaux sont prioritaires sur le dernier modèle sauvegardé dans le dossier utilisateur.
 		"""
 		res = pd.DataFrame()
-		final_path = Path(path)
+		final_path = Path(path)  # .								Chemin du modèle défini directement.
 
-		if not final_path.is_file():
+		if use_default:
+			final_path = FileIO.DEFAULT_ASTIGMATISM_MODEL
+			if not final_path.is_file(): return res
+		elif not final_path.is_file():
 			model_name = "astigmatism_3d_model.csv"
 			_path = Path(self._path)
-			final_path = _path / model_name
+			final_path = _path / model_name  # .					Dossier de résultat de la pile.
 			if not final_path.is_file():
-				final_path = _path.parent / model_name
-				if not final_path.is_file(): return pd.DataFrame()
+				final_path = _path.parent / model_name  # .			Dossier de la pile.
+				if not final_path.is_file():
+					final_path = FileIO.USER_ASTIGMATISM_MODEL  # .	Dossier user.
+					if not final_path.is_file(): return res
 
 		try:
 			res = pd.read_csv(final_path, index_col=0)
@@ -474,7 +483,7 @@ class PALMTracer:
 
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def _beads_extraction(self):
 		"""Extrait les billes des localisations."""
 		df = self.results.localizations  # Récupère automatiquement le "bon" DataFrame (filtré ou non)
@@ -492,7 +501,7 @@ class PALMTracer:
 		self._logger.add(f"\tSaving the beads file ({self.results['bds'].iloc[-1, 0]} beads(s) found).")
 		self.results.save("bds", self._path, self._timestamp)
 
-	##################################################
+	# --------------------------------------------------
 	def _tracking(self):
 		"""Lance le suivi à partir des paramètres de l'interface."""
 		df = self.results.localizations  # Récupère automatiquement le "bon" DataFrame (filtré ou non)
@@ -507,7 +516,7 @@ class PALMTracer:
 		self._logger.add(f"\tSaving the tracking file ({len(self.results['trc'])} point(s) found).")
 		self.results.save("trc", self._path, self._timestamp)
 
-	##################################################
+	# --------------------------------------------------
 	def _blinking_reconnection(self):
 		"""Reconnecte les trajectoires interrompues par le clignotement à partir des paramètres de l'interface."""
 		df = self.results["trc"]  # Récupère le DataFrame du suivi non filtré (si jamais il existe)
@@ -521,7 +530,7 @@ class PALMTracer:
 		self._logger.add(f"\tSaving the reconnected tracking file ({len(self.results['blk'])} point(s) found).")
 		self.results.save("blk", self._path, self._timestamp)
 
-	##################################################
+	# --------------------------------------------------
 	def _track_analysis(self):
 		"""Lance les analyses des trajectoires à partir des paramètres de l'interface."""
 		df = self.results.tracks  # Récupère automatiquement le "bon" DataFrame (blinking et filtré ou non)
@@ -558,12 +567,12 @@ class PALMTracer:
 	# ==================================================
 	##################################################
 	def reset_filtered(self):
-		"""Vide entièrement les DataFrames filtrés dans ``df``."""
+		"""Désactive les filtres, vide les résultats filtrés et enregistre les paramètres du groupe Filters pour le traitement courant."""
 		with self.settings.signal_blocked(): self.settings.filters.deactivate_filters()
 		self.results.reset_filtered()
 		self.save_setting_group("Filters")
 
-	##################################################
+	# --------------------------------------------------
 	def update_filtered(self, last: bool = True):
 		"""
 		Recalcule les filtres sur le dernier DataFrame disponible pour chacun si last est sélectionné, sinon sur l'original.
@@ -590,14 +599,18 @@ class PALMTracer:
 		if self.settings.filters["Save"].value: self.save_filtered()
 		self.save_setting_group("Filters")
 
-	##################################################
+	# --------------------------------------------------
 	def save_filtered(self):
 		"""Enregistre tous les fichiers filtrés s'ils ne sont pas vides."""
 		self.results.save_filtered(self._path, "")
 
-	##################################################
+	# --------------------------------------------------
 	def connect_filters_button(self, ui_name: str = "default"):
-		"""Connecte les boutons d'une interface de filtre."""
+		"""
+		Connecte les boutons de réinitialisation, de mise à jour et de sauvegarde des filtres.
+
+		:param ui_name: Nom de l'interface dans le dictionnaire.
+		"""
 		filters = self.settings.filters
 		filters.connect_button(self.reset_filtered, ui_name, "reset")
 		filters.connect_button(self.update_filtered, ui_name, "update")
@@ -623,7 +636,7 @@ class PALMTracer:
 		FileIO.save_tif(gallery, self._output_name(f"gallery_{s['ROI Size']}_{s['ROIs Per Line']}", "tif"))
 
 	# ==================== Graph ====================
-	##################################################
+	# --------------------------------------------------
 	def graph(self) -> go.Figure:
 		"""Construit la figure Plotly courante en fonction du domaine et de la source."""
 		s = self.settings.graph.settings
@@ -653,7 +666,7 @@ class PALMTracer:
 		return self._grapher.cloud(data, title, xlabel=xlabel, ylabel=ylabel, limit=limit, show_sigma=sigma, kde=kde, gaussian=gauss,
 								   poissonnian=poiss, exponential=expo)
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _log_data(data: np.ndarray, log: bool) -> np.ndarray:
 		"""
@@ -665,7 +678,7 @@ class PALMTracer:
 		"""
 		with np.errstate(divide='ignore', invalid='ignore'): return np.where(data > 0, np.log10(data), np.nan) if log else data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_graph_data(self) -> dict[str, Any]:
 		"""
 		Récupère et prépare les données pour l'affichage.
@@ -693,7 +706,7 @@ class PALMTracer:
 
 		return graph_data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_graph_data_from_src(self, src_type: int, src: str, log_scale: bool = False, with_track_ids: bool = False) -> dict[str, Any]:
 		"""
 		Oriente la préparation d'une source vers le domaine et le mode concernés.
@@ -710,7 +723,7 @@ class PALMTracer:
 		if mode == 1: return self._get_track_scatter_data(src, log_scale)
 		return self._get_track_graph_data(src, log_scale, with_track_ids)
 
-	##################################################
+	# --------------------------------------------------
 	def _get_localization_graph_data(self, src: str, mode: int, log_scale: bool) -> dict[str, Any]:
 		"""
 		Prépare les valeurs individuelles, les comptes ou les moyennes par plan des localisations.
@@ -753,7 +766,7 @@ class PALMTracer:
 		graph_data["title"] += " Mean per Plane"
 		return graph_data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_track_scatter_data(self, src: str, log_scale: bool) -> dict[str, Any]:
 		"""
 		Prépare les courbes individuelles ou moyennes des trajectoires, ou leurs trois comptages par plan.
@@ -807,7 +820,7 @@ class PALMTracer:
 		else: graph_data["data"] = np.stack((np.broadcast_to(steps, values.shape), self._log_data(values, log_scale)), axis=1)
 		return graph_data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_track_graph_data(self, src: str, log_scale: bool, with_track_ids: bool) -> dict[str, Any]:
 		"""
 		Prépare une grandeur de trajectoire pour l'histogramme ou le Dual Source.
@@ -851,7 +864,7 @@ class PALMTracer:
 		graph_data["data"] = data[np.isfinite(data).all(axis=1)]
 		return graph_data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_track_length_data(self, src: str, with_track_ids: bool) -> np.ndarray:
 		"""
 		Calcule les durées totales, présentes (On) ou absentes (Off) des trajectoires actives.
@@ -889,7 +902,7 @@ class PALMTracer:
 		if with_track_ids: return np.asarray(lengths_by_track) if lengths_by_track else np.empty((0, 2))
 		return np.asarray(lengths, dtype=int)
 
-	##################################################
+	# --------------------------------------------------
 	def _get_track_intensity_data(self, mean: bool, log_scale: bool) -> np.ndarray:
 		"""
 		Prépare les intensités par trajectoire ou leur moyenne par plan réel.
@@ -924,7 +937,7 @@ class PALMTracer:
 		for i, curve in enumerate(curves): data[i, :, :curve.shape[1]] = curve
 		return data
 
-	##################################################
+	# --------------------------------------------------
 	def _get_track_count_data(self, log_scale: bool) -> np.ndarray:
 		"""
 		Compte par plan les trajectoires en cours, présentes et absentes, dans cet ordre.
@@ -950,7 +963,7 @@ class PALMTracer:
 		counts = np.vstack((in_progress, present, in_progress - present))
 		return np.stack((np.broadcast_to(planes, counts.shape), self._log_data(counts, log_scale)), axis=1)
 
-	##################################################
+	# --------------------------------------------------
 	def _visualization_graph(self):
 		"""Lance la création d'une visualisation graphique à partir des paramètres."""
 		s = self.settings.graph.settings
@@ -959,7 +972,7 @@ class PALMTracer:
 		self._logger.add(f"\tSaving Graph ({s}).")
 
 	# ==================== HR ====================
-	##################################################
+	# --------------------------------------------------
 	def hr(self) -> dict[str, np.ndarray]:
 		"""
 		Génère une représentation en haute résolution des données.
@@ -1032,7 +1045,7 @@ class PALMTracer:
 		data["visualization"] = self._renderer.tracks(viz_data, color_mode, bg_color)
 		return data
 
-	##################################################
+	# --------------------------------------------------
 	def _prepare_hr_data(self, tracks: bool, dimension: int, source: str, color_scaling: float, upscale: float,
 						 limits: tuple[int, int, int, int]) -> tuple[Optional[np.ndarray], dict[str, np.ndarray], float]:
 		"""
@@ -1129,7 +1142,7 @@ class PALMTracer:
 		else: plot["plot_data"] = plot_data
 		return viz_data, plot, uniform_z_step
 
-	##################################################
+	# --------------------------------------------------
 	def _correct_drift(self, data: pd.DataFrame) -> pd.DataFrame:
 		"""
 		Vérifie si la correction de drift est activé, faisable et l'applique.
@@ -1146,7 +1159,7 @@ class PALMTracer:
 		if s["Smooth Drift"].value: drift[["X", "Y", "Z"]] = Drift.median_filter_centered(drift[["X", "Y", "Z"]].to_numpy())
 		return Drift.remove_drift(data, drift, is_3d=False)
 
-	##################################################
+	# --------------------------------------------------
 	def crop(self, img: np.ndarray, margin: int = 5) -> np.ndarray:
 		"""
 		Recadre automatiquement l'image (ou le volume) en supprimant les zones nulles autour, avec une marge configurable.
@@ -1177,7 +1190,7 @@ class PALMTracer:
 
 		return img[tuple(slices)]
 
-	##################################################
+	# --------------------------------------------------
 	def _get_uniform_z_step(self) -> float:
 		"""
 		Calcule le pas en nanomètre sur Z pour une échelle uniforme.
@@ -1188,7 +1201,7 @@ class PALMTracer:
 		upscale = self.settings.hr["Ratio"].value
 		return pixel_size / upscale
 
-	##################################################
+	# --------------------------------------------------
 	def _visualization_hr(self):
 		"""Lance la création d'une visualisation haute résolution à partir des paramètres passés en paramètres."""
 		name = self.output_viz_name()
