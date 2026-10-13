@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from napari.components import ViewerModel
 from qtpy.compat import isalive
-from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QObject, QPoint, QPointF, Qt, QUrl
+from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QObject, QPointF, Qt, QUrl
 from qtpy.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QShowEvent
 from qtpy.QtWidgets import QApplication, QDockWidget, QMainWindow, QVBoxLayout, QWidget
 
@@ -18,17 +18,20 @@ from palm_tracer.UI import BaseNapariWidget
 class _DropReceiver(QWidget):
 	"""Enregistre les événements que le filtre laisse au destinataire habituel."""
 
+	# --------------------------------------------------
 	def __init__(self):
 		"""Initialise l'acceptation des dépôts et leur historique."""
 		super().__init__()
 		self.received = []
 		self.setAcceptDrops(True)
 
+	# --------------------------------------------------
 	def dragEnterEvent(self, event):
 		"""Accepte le glissement non intercepté."""
 		self.received.append("enter")
 		event.acceptProposedAction()
 
+	# --------------------------------------------------
 	def dropEvent(self, event):
 		"""Enregistre le dépôt non intercepté."""
 		self.received.append("drop")
@@ -52,8 +55,8 @@ def drop_widget(qtbot, monkeypatch):
 # --------------------------------------------------
 def send_file_drop(receiver, mime):
 	"""Envoie la séquence Qt complète d'entrée, de déplacement et de dépôt."""
-	enter = QDragEnterEvent(QPoint(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-	move = QDragMoveEvent(QPoint(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+	enter = QDragEnterEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+	move = QDragMoveEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
 	drop = QDropEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
 	for event in (enter, move, drop): QApplication.sendEvent(receiver, event)
 	return enter, move, drop
@@ -63,6 +66,14 @@ def send_file_drop(receiver, mime):
 class _DummyLayer:
 	"""Simule un calque et mémorise sa visibilité lors des affectations."""
 
+	visible: bool  #: Visibilité courante du calque.
+	data: str  #: Données représentées par le calque simulé.
+	invalid_property: str  #: Propriété dont l'affectation doit échouer.
+	updates_visibility: list[bool]  #: Visibilité observée lors de chaque mise à jour.
+	face_color: str  #: Couleur affectée par la mise à jour du calque.
+	blending: str  #: Mode de mélange affecté par la mise à jour du calque.
+
+	# --------------------------------------------------
 	def __init__(self, visible: bool, invalid_property: str = ""):
 		"""
 		Initialise le calque avec l'état demandé.
@@ -75,6 +86,7 @@ class _DummyLayer:
 		object.__setattr__(self, "invalid_property", invalid_property)
 		object.__setattr__(self, "updates_visibility", [])
 
+	# --------------------------------------------------
 	def __setattr__(self, name, value):
 		"""Mémorise la visibilité courante ou refuse la propriété utilisée pour simuler une erreur."""
 		if name == self.invalid_property:
@@ -86,13 +98,13 @@ class _DummyLayer:
 # ==================================================
 # region Initialisation
 # ==================================================
-##################################################
 @pytest.mark.parametrize("shared", [False, True], ids=["new-instance", "shared-instance"])
 def test_initialization_preserves_references(qtbot, monkeypatch, shared):
 	"""Vérifie l'identité des références et l'absence de création supplémentaire en mode partagé."""
 	viewer, pt = ViewerModel(), PALMTracer()
 	created = []
 
+	# --------------------------------------------------
 	def create_palmtracer():
 		"""Observe la création de l'instance par défaut."""
 		created.append(pt)
@@ -114,7 +126,6 @@ def test_initialization_preserves_references(qtbot, monkeypatch, shared):
 # ==================================================
 # region Glisser-déposer
 # ==================================================
-##################################################
 @pytest.mark.parametrize("floating", [False, True], ids=["docked", "floating"])
 def test_drop_target_preserves_root_window(qtbot, floating):
 	"""Vérifie que la fenêtre Napari reste la cible lorsque le dock est détaché."""
@@ -242,7 +253,7 @@ def test_drop_ignores_inactive_target(qtbot, tmp_path, monkeypatch, scenario):
 	mime = QMimeData()
 	mime.setUrls([QUrl.fromLocalFile(str(path))])
 	drop = QDropEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-	calls = []
+	calls: list[list[str]] = []
 	monkeypatch.setattr(widget, "_drop_files", calls.append)
 
 	# Le filtre a déjà été retiré après masquage ; on simule directement l'événement tardif.
@@ -305,7 +316,6 @@ def test_drop_requires_specialized_handler(qtbot, tmp_path):
 # ==================================================
 # region Calques
 # ==================================================
-##################################################
 @pytest.mark.parametrize("initial_visibility, visible, expected_visibility", [
 		pytest.param(False, None, False, id="preserve-hidden"),
 		pytest.param(True, None, True, id="preserve-visible"),
