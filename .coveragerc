@@ -12,7 +12,7 @@ omit =
 	*/shibokensupport/*      ; shiboken créer des fichiers virtuels qui n'existent pas
     */signature_bootstrap.py ; idem
     */pyscript*              ; idem
-    palm_tracer/_tests/*
+    tests/*
     examples/*
     main.py
     conftest.py

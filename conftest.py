@@ -1,5 +1,7 @@
 """Configure les fixtures et les hooks Pytest communs à la suite de tests."""
 
+from __future__ import annotations
+
 import json
 import os
 import platform
@@ -15,8 +17,8 @@ from napari._vispy.canvas import VispyCanvas
 from pytest_metadata.plugin import metadata_key
 from qtpy.QtWidgets import QApplication
 
+from tests.Monitoring import Monitoring
 from palm_tracer.Tools import Ui
-from palm_tracer._tests.Monitoring import Monitoring
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_OPENGL"] = "software"
@@ -132,7 +134,7 @@ def fake_qfiledialog(monkeypatch):
 	return _factory
 
 
-##################################################
+# --------------------------------------------------
 @pytest.fixture
 def patched_napari_viewer(monkeypatch, qtbot):
 	"""
@@ -243,7 +245,7 @@ def _is_qt_or_napari_test(item) -> bool:
 				or "napari" in nodeid or "qt" in nodeid or "gui" in nodeid)
 
 
-##################################################
+# --------------------------------------------------
 def cpu_infos() -> str:
 	"""
 	Collecte les informations relatives au processeur.
@@ -268,7 +270,7 @@ def cpu_infos() -> str:
 	return res
 
 
-##################################################
+# --------------------------------------------------
 def add_to_json(path, datas_name, datas):
 	"""
 	Ajoute des données à un fichier JSON.
@@ -284,7 +286,7 @@ def add_to_json(path, datas_name, datas):
 	except FileNotFoundError: Ui.print_warning("Json File not found.")
 
 
-##################################################
+# --------------------------------------------------
 # Fonction pour configurer les métadonnées du rapport
 @pytest.hookimpl
 def pytest_metadata(metadata):
@@ -300,7 +302,7 @@ def pytest_metadata(metadata):
 
 	## Ajout de la carte graphique si disponible
 	try:
-		from pynvml import nvmlInit, nvmlShutdown, nvmlDeviceGetHandleByIndex, nvmlDeviceGetName, nvmlDeviceGetMemoryInfo, nvmlDeviceGetCount
+		from pynvml import nvmlDeviceGetCount, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlDeviceGetName, nvmlInit, nvmlShutdown
 
 		nvmlInit()
 		count = nvmlDeviceGetCount()
@@ -317,7 +319,7 @@ def pytest_metadata(metadata):
 		metadata["GPU"] = f"Error detecting GPU: {str(e)}"
 
 
-##################################################
+# --------------------------------------------------
 @pytest.hookimpl(tryfirst=True)
 def pytest_sessionstart(session):
 	"""
@@ -329,7 +331,7 @@ def pytest_sessionstart(session):
 	all_tests_monitoring.start(0.1)
 
 
-##################################################
+# --------------------------------------------------
 @pytest.hookimpl(tryfirst=True)
 def pytest_sessionfinish(session, exitstatus):
 	"""
@@ -346,7 +348,7 @@ def pytest_sessionfinish(session, exitstatus):
 	add_to_json("reports/test_report.json", "metadata", session.config.stash[metadata_key])
 
 
-##################################################
+# --------------------------------------------------
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_protocol(item, nextitem):
 	"""Capture les informations sur chaque test."""
@@ -355,7 +357,7 @@ def pytest_runtest_protocol(item, nextitem):
 	return None
 
 
-##################################################
+# --------------------------------------------------
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
 	"""À l'initialisation de chaque test."""
@@ -363,7 +365,7 @@ def pytest_runtest_setup(item):
 	if _is_qt_or_napari_test(item) and all_tests_monitoring.is_running: all_tests_monitoring.pause()
 
 
-##################################################
+# --------------------------------------------------
 @pytest.hookimpl(trylast=True)
 def pytest_runtest_teardown(item, nextitem):
 	"""Au nettoyage de chaque test."""
