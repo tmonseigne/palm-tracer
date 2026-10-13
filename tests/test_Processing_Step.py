@@ -1,6 +1,6 @@
 """Teste les étapes et les transitions du pipeline de traitement."""
 
-from typing import Callable
+from collections.abc import Callable
 
 import pandas as pd
 import pytest
@@ -23,6 +23,7 @@ def test_filter_aliases(name: str, expected):
 def test_object_creation():
 	"""Vérifie la création des étapes et l'accès aux actions du pipeline."""
 
+	# --------------------------------------------------
 	def f():
 		"""Retourne la valeur utilisée par le scénario de test."""
 		return

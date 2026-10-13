@@ -1,18 +1,19 @@
 """Teste l'organisation et la sérialisation des paramètres."""
 
 import copy
-from typing import List
 
 import pytest
 import tifffile as tiff
 
-from tests.Utils import *
+from palm_tracer.Settings import Groups as sg
 from palm_tracer.Settings import Settings
-from palm_tracer.Settings.Groups import *
 from palm_tracer.Tools import FileIO
+from tests.Utils import *
 
 
-###################################################
+# ==================================================
+# region Initialisation
+# ==================================================
 def test_settings(qtbot, capsys):
 	"""Vérifie la classe (constructeur, getter, setter)."""
 	settings = Settings()
@@ -32,42 +33,7 @@ def test_settings(qtbot, capsys):
 	assert len(lines) == 135
 
 
-# ==================================================
-# region Accesseurs
-# ==================================================
-###################################################
-def test_settings_group_getter(qtbot):
-	"""Vérifie la récupération des différents groupes de paramètres."""
-	settings = Settings()
-	s = settings.batch
-	assert isinstance(s, Batch), "Récupération du groupe incorrecte."
-	s = settings.calibration
-	assert isinstance(s, Calibration), "Récupération du groupe incorrecte."
-	s = settings.localization
-	assert isinstance(s, Localization), "Récupération du groupe incorrecte."
-	s = settings.beads
-	assert isinstance(s, BeadsExtraction), "Récupération du groupe incorrecte."
-	s = settings.tracking
-	assert isinstance(s, Tracking), "Récupération du groupe incorrecte."
-	s = settings.blinking
-	assert isinstance(s, BlinkingReconnection), "Récupération du groupe incorrecte."
-	s = settings.track_analysis
-	assert isinstance(s, TrackAnalysis), "Récupération du groupe incorrecte."
-	s = settings.gallery
-	assert isinstance(s, Gallery), "Récupération du groupe incorrecte."
-	s = settings.graph
-	assert isinstance(s, Graph), "Récupération du groupe incorrecte."
-	s = settings.hr
-	assert isinstance(s, HR), "Récupération du groupe incorrecte."
-	s = settings.filters
-	assert isinstance(s, Filters), "Récupération du groupe incorrecte."
-
-
-# ==================================================
-# endregion Accesseurs
-# ==================================================
-
-###################################################
+# --------------------------------------------------
 @pytest.mark.parametrize("mode, selected, expected", [
 		pytest.param(0, 0, 3, id="first-stack"),
 		pytest.param(0, 1, 5, id="selected-stack"),
@@ -117,10 +83,11 @@ def test_settings_batch_reuses_tif_metadata(qtbot, tmp_path, monkeypatch):
 	read_shape = FileIO.read_tif_shape
 	read_paths = []
 
-	def count_read(path):
+	# --------------------------------------------------
+	def count_read(p):
 		"""Compte les lectures de métadonnées TIFF."""
-		read_paths.append(str(path))
-		return read_shape(path)
+		read_paths.append(str(p))
+		return read_shape(p)
 
 	monkeypatch.setattr(FileIO, "read_tif_shape", count_read)
 	settings = Settings()
@@ -135,14 +102,35 @@ def test_settings_batch_reuses_tif_metadata(qtbot, tmp_path, monkeypatch):
 
 
 # ==================================================
+# endregion Initialisation
+# ==================================================
+
+# ==================================================
+# region Accesseurs
+# ==================================================
+@pytest.mark.parametrize("attribute, group_type", [
+		pytest.param("batch", sg.Batch, id="batch"), pytest.param("calibration", sg.Calibration, id="calibration"),
+		pytest.param("localization", sg.Localization, id="localization"), pytest.param("beads", sg.BeadsExtraction, id="beads"),
+		pytest.param("tracking", sg.Tracking, id="tracking"), pytest.param("blinking", sg.BlinkingReconnection, id="blinking"),
+		pytest.param("track_analysis", sg.TrackAnalysis, id="track-analysis"), pytest.param("gallery", sg.Gallery, id="gallery"),
+		pytest.param("graph", sg.Graph, id="graph"), pytest.param("hr", sg.HR, id="high-resolution"), pytest.param("filters", sg.Filters, id="filters")])
+def test_settings_group_getter(qtbot, attribute, group_type):
+	"""Vérifie que chaque accesseur renvoie le groupe de paramètres attendu."""
+	assert isinstance(getattr(Settings(), attribute), group_type), "Récupération du groupe incorrecte."
+
+
+# ==================================================
+# endregion Accesseurs
+# ==================================================
+
+# ==================================================
 # region Signaux
 # ==================================================
-###################################################
 def test_settings_signal(qtbot):
 	"""Vérifie Connexion d'un slot Python, blocage et émission."""
 	settings = Settings()
 
-	received: List[Any] = []
+	received: list[Any] = []
 	settings.connect(lambda v: received.append(v))
 	with settings.signal_blocked(): pass
 	settings.disconnect()

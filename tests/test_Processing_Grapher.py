@@ -7,10 +7,10 @@ import plotly.graph_objects as go
 import pytest
 from scipy.stats import expon, gaussian_kde, norm, poisson
 
-from tests.Utils import *
 from palm_tracer.Processing import Grapher
 from palm_tracer.Processing.Astigmatism3D import sigma_model
 from palm_tracer.Processing.GaussianMixture import GaussianMixture
+from tests.Utils import *
 
 SIZE = 1000
 rng = np.random.default_rng(42)  # Générateur propre au jeu de données de ce module.
@@ -40,7 +40,6 @@ def _save_output(res: go.Figure, path: Path):
 # ==================================================
 # region Figures statistiques
 # ==================================================
-##################################################
 def test_blank():
 	"""Vérifie la création d'une figure vide."""
 	g = Grapher()
@@ -95,6 +94,7 @@ def test_histogram_curves(args, kwargs, filename):
 	if options.get("exponential"): expected_names.append("Exponential")
 	assert [trace.name for trace in figure.data] == expected_names
 	for trace in figure.data[1:]:
+		assert isinstance(trace, go.Scatter)
 		assert len(trace.x) == len(trace.y) > 1
 		assert np.isfinite(trace.y).all()
 		assert (np.asarray(trace.y) >= 0).all()
@@ -119,6 +119,8 @@ def test_histogram_fit_limit(distribution, name, density, cumulative, fit_limit)
 	points = np.concatenate(([-1.0, fit_limit, fit_limit], valid, [np.nan, np.inf]))
 	figure = Grapher().histogram(points, bins=4, density=density, cumulative=cumulative, fit_limit=fit_limit, **{distribution: True})
 	histogram, curve = figure.data
+	assert isinstance(histogram, go.Histogram)
+	assert isinstance(curve, go.Scatter)
 	assert curve.name == name
 	np.testing.assert_array_equal(histogram.x, points[:7])
 	assert histogram.cumulative.enabled == cumulative
@@ -147,10 +149,12 @@ def test_histogram_fit_limit_without_distribution(points, fit_limit):
 	"""Conserve l'histogramme seul quand les données admissibles ne permettent aucun ajustement."""
 	figure = Grapher().histogram(points, fit_limit=fit_limit, kde=True, gaussian=True, gaussian_mixture=True, poissonnian=True, exponential=True)
 	assert len(figure.data) == 1
-	np.testing.assert_array_equal(figure.data[0].x, points)
+	histogram = figure.data[0]
+	assert isinstance(histogram, go.Histogram)
+	np.testing.assert_array_equal(histogram.x, points)
 
 
-##################################################
+# --------------------------------------------------
 @pytest.mark.parametrize("cumulative", [
 		pytest.param(False, id="density"),
 		pytest.param(True, id="cumulative")])
@@ -161,6 +165,7 @@ def test_histogram_gaussian_mixture_components(cumulative, fit_limit, monkeypatc
 	fit = GaussianMixture.fit
 	fit_inputs = []
 
+	# --------------------------------------------------
 	def capture_fit(data, n_component):
 		"""Conserve les données transmises à l'ajustement réel."""
 		fit_inputs.append(data.copy())
@@ -169,10 +174,15 @@ def test_histogram_gaussian_mixture_components(cumulative, fit_limit, monkeypatc
 	monkeypatch.setattr(GaussianMixture, "fit", capture_fit)
 	figure = Grapher().histogram(points, gaussian_mixture=True, density=True, cumulative=cumulative, fit_limit=fit_limit)
 	component_1, component_2, mixture = figure.data[1:]
+	assert isinstance(component_1, go.Scatter)
+	assert isinstance(component_2, go.Scatter)
+	assert isinstance(mixture, go.Scatter)
+	histogram = figure.data[0]
+	assert isinstance(histogram, go.Histogram)
 
 	assert len(fit_inputs) == 1
 	np.testing.assert_array_equal(fit_inputs[0], points[points > fit_limit])
-	np.testing.assert_array_equal(figure.data[0].x, points)
+	np.testing.assert_array_equal(histogram.x, points)
 	assert [trace.name for trace in figure.data[1:]] == ["Gaussian component 1", "Gaussian component 2", "Gaussian mixture"]
 	assert np.allclose(np.asarray(component_1.y) + np.asarray(component_2.y), np.asarray(mixture.y))
 	if cumulative: assert mixture.y[-1] == pytest.approx(fit_inputs[0].size / points.size)
@@ -212,8 +222,12 @@ def test_scatter_multiple_curves(names, expected_names):
 	assert figure.layout.xaxis.title.text == "Plane"
 	assert figure.layout.yaxis.title.text == "Intensity"
 	assert list(figure.layout.yaxis.range) == [10, 80]
-	assert figure.data[0].line.color != figure.data[1].line.color
+	first_curve, second_curve = figure.data
+	assert isinstance(first_curve, go.Scatter)
+	assert isinstance(second_curve, go.Scatter)
+	assert first_curve.line.color != second_curve.line.color
 	for trace, index in zip(figure.data, [0, 2]):
+		assert isinstance(trace, go.Scatter)
 		expected_x = points[index, 0].copy()
 		expected_y = points[index, 1].copy()
 		expected_y[~np.isfinite(expected_x)] = np.nan
@@ -286,7 +300,6 @@ def test_cloud_invalid(args, kwargs):
 # ==================================================
 # region Figure d'astigmatisme
 # ==================================================
-##################################################
 @pytest.mark.parametrize("args, kwargs, filename, reference", [
 		pytest.param((np.array([[-100, 100, 0, 0, 30], [100, 100, 0, 0, 30]], dtype=float), None, 'Astigmatism 3D',),
 					 {'pixel_size': 100, 'z_max': 100, 'mode': 'curve', 'n_points': 100}, 'grapher_astigmatism3d_curve.json',
@@ -337,16 +350,23 @@ def test_astigmatism3d_filters_z_limits(mode, z_max):
 	model_trace_count = 2 if mode == "cross" else 1
 	assert len(figure.data) == 2 * model_trace_count
 	for trace in figure.data[:model_trace_count]:
+		assert isinstance(trace, go.Scatter)
 		assert trace.mode == "lines"
 		np.testing.assert_array_equal(np.asarray(trace.x)[[0, -1]], [-z_max, z_max])
 	for trace in figure.data[model_trace_count:2 * model_trace_count]:
+		assert isinstance(trace, go.Scatter)
 		assert trace.mode == "markers"
 		np.testing.assert_array_equal(trace.x, valid_points[:, 2])
 	if mode == "cross":
-		np.testing.assert_array_equal(figure.data[2].y, valid_points[:, 0])
-		np.testing.assert_array_equal(figure.data[3].y, valid_points[:, 1])
+		x_trace, y_trace = figure.data[model_trace_count:]
+		assert isinstance(x_trace, go.Scatter)
+		assert isinstance(y_trace, go.Scatter)
+		np.testing.assert_array_equal(x_trace.y, valid_points[:, 0])
+		np.testing.assert_array_equal(y_trace.y, valid_points[:, 1])
 	else:
-		np.testing.assert_array_equal(figure.data[1].y, valid_points[:, 0] - valid_points[:, 1])
+		difference_trace = figure.data[1]
+		assert isinstance(difference_trace, go.Scatter)
+		np.testing.assert_array_equal(difference_trace.y, valid_points[:, 0] - valid_points[:, 1])
 	np.testing.assert_array_equal(points, original)
 
 
@@ -364,10 +384,12 @@ def test_astigmatism3d_without_valid_points(mode, points):
 	model_trace_count = 2 if mode == "cross" else 1
 	assert len(figure.data) == 2 * model_trace_count
 	for trace in figure.data[:model_trace_count]:
+		assert isinstance(trace, go.Scatter)
 		assert trace.mode == "lines"
 		assert len(trace.x) == 11
 		assert len(trace.y) == 11
 	for trace in figure.data[model_trace_count:2 * model_trace_count]:
+		assert isinstance(trace, go.Scatter)
 		assert trace.mode == "markers"
 		assert len(trace.x) == 0
 		assert len(trace.y) == 0
@@ -406,11 +428,11 @@ def test_astigmatism3d_cross_guides(model, expected_minima):
 # ==================================================
 # region Rendus spéciaux
 # ==================================================
-##################################################
 def test_histogram_poisson_distribution():
 	"""Exporte une distribution de Poisson et sa courbe ajustée pour comparaison visuelle."""
 	# Des classes centrées sur les entiers permettent de comparer les barres aux probabilités de Poisson.
-	points = rng.poisson(lam=4.0, size=10000)
+	gen = np.random.default_rng(42)
+	points = gen.poisson(lam=4.0, size=10000)
 	figure = Grapher().histogram(points, "Poisson distribution (lambda = 4)", poissonnian=True, density=True, bins=-1)
 	_save_output(figure, OUTPUT_DIR / "grapher_visual_poisson.json")
 
@@ -419,7 +441,8 @@ def test_histogram_poisson_distribution():
 def test_histogram_exponential_distribution():
 	"""Exporte une exponentielle décroissante et sa courbe ajustée pour comparaison visuelle."""
 	# La courbe du Grapher estime la moyenne d'une loi exponentielle non décalée, définie à partir de zéro.
-	points = rng.exponential(scale=2.0, size=10000)
+	gen = np.random.default_rng(42)
+	points = gen.exponential(scale=2.0, size=10000)
 	figure = Grapher().histogram(points, "Exponential distribution (mean = 2)", exponential=True, density=True, bins=80)
 	_save_output(figure, OUTPUT_DIR / "grapher_visual_exponential.json")
 
@@ -428,7 +451,8 @@ def test_histogram_exponential_distribution():
 def test_histogram_gaussian_mixture_distribution():
 	"""Exporte un mélange de deux gaussiennes et sa courbe ajustée pour comparaison visuelle."""
 	# Les poids, moyennes et écarts-types distincts rendent les deux composantes visibles.
-	points = np.concatenate((rng.normal(-2.0, 0.5, 3500), rng.normal(3.0, 0.8, 6500)))
+	gen = np.random.default_rng(42)
+	points = np.concatenate((gen.normal(-2.0, 0.5, 3500), gen.normal(3.0, 0.8, 6500)))
 	figure = Grapher().histogram(points, "Gaussian mixture (35% / 65%)", gaussian_mixture=True, density=True, bins=80)
 	_save_output(figure, OUTPUT_DIR / "grapher_visual_gaussian_mixture.json")
 

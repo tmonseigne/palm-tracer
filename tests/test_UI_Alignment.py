@@ -2,8 +2,8 @@
 
 from qtpy.QtCore import Qt
 
-from tests.Utils import *
 from palm_tracer.UI.AlignmentWidget import AlignmentWidget  # Classe
+from tests.Utils import *
 
 SIZE_X, SIZE_Y, INTENSITY, RATIO = 100, 50, 1000, 10
 SIZE = int(SIZE_X * np.sqrt(SIZE_Y))
@@ -14,7 +14,6 @@ POINTS = np.stack([rng.uniform(1, SIZE_Y - 1, size=SIZE), rng.uniform(1, SIZE_X 
 # ==================================================
 # region Initialisation
 # ==================================================
-##################################################
 def test_widget_creation(qtbot):
 	"""Vérifie la création du widget."""
 	w = AlignmentWidget()
@@ -32,7 +31,10 @@ def test_widget_creation(qtbot):
 # ==================================================
 # region Fonctions de rappel
 # ==================================================
-##################################################
+
+# ==================================================
+# region Chargement des TIFF et calcul des coefficients
+# ==================================================
 def test_bad_load_tif(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Vérifie la gestion des erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = AlignmentWidget()
@@ -58,7 +60,54 @@ def test_bad_load_tif(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w.close()
 
 
-##################################################
+# --------------------------------------------------
+def test_bad_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
+	"""Vérifie la création du widget."""
+	w = AlignmentWidget()
+	qtbot.addWidget(w)
+	w.resize(500, 250)
+	w.show()
+	qtbot.waitExposed(w)
+
+	# Compute sans Tif
+	qtbot.mouseClick(w._btn_compute_coeffs, Qt.MouseButton.LeftButton)
+	lines = get_lines_output(capsys)
+	assert "Can't Compute alignment coefficients without correct tif file." in lines[0]
+	w.close()
+
+
+# --------------------------------------------------
+def test_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
+	"""Vérifie la création du widget."""
+	w = AlignmentWidget()
+	qtbot.addWidget(w)
+	w.resize(500, 250)
+	w.show()
+	qtbot.waitExposed(w)
+
+	# Chargement du fichier Tif
+	fake_qfiledialog(AlignmentWidget, f"{INPUT_DIR}/stack.tif")
+	qtbot.mouseClick(w._btn_load_tif_compute, Qt.MouseButton.LeftButton)
+	lines = get_lines_output(capsys)
+	assert f"Selected file: {INPUT_DIR}/stack.tif" in lines[0]
+	assert "TIFF loaded successfully. Shape=(10, 128, 256), dtype=uint16" in lines[1]
+	assert w._stack is not None
+
+	# Lancement du calcul
+	qtbot.mouseClick(w._btn_compute_coeffs, Qt.MouseButton.LeftButton)
+	lines = get_lines_output(capsys)
+	assert "Compute alignment coefficients isn't implemented yet. Use original PALMTracer." in lines[0]
+
+	w.close()
+
+
+# ==================================================
+# endregion Chargement des TIFF et calcul des coefficients
+# ==================================================
+
+# ==================================================
+# region Chargement des coefficients et alignement
+# ==================================================
 def test_bad_load_coef(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Vérifie la gestion des erreurs avec la boîte de dialogue d'ouverture de fichier."""
 	w = AlignmentWidget()
@@ -92,48 +141,7 @@ def test_bad_load_coef(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w.close()
 
 
-##################################################
-def test_bad_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Vérifie la création du widget."""
-	w = AlignmentWidget()
-	qtbot.addWidget(w)
-	w.resize(500, 250)
-	w.show()
-	qtbot.waitExposed(w)
-
-	# Compute sans Tif
-	qtbot.mouseClick(w._btn_compute_coeffs, Qt.MouseButton.LeftButton)
-	lines = get_lines_output(capsys)
-	assert "Can't Compute alignment coefficients without correct tif file." in lines[0]
-	w.close()
-
-
-##################################################
-def test_compute(qtbot, capsys, monkeypatch, fake_qfiledialog):
-	"""Vérifie la création du widget."""
-	w = AlignmentWidget()
-	qtbot.addWidget(w)
-	w.resize(500, 250)
-	w.show()
-	qtbot.waitExposed(w)
-
-	# Chargement du fichier Tif
-	fake_qfiledialog(AlignmentWidget, f"{INPUT_DIR}/stack.tif")
-	qtbot.mouseClick(w._btn_load_tif_compute, Qt.MouseButton.LeftButton)
-	lines = get_lines_output(capsys)
-	assert f"Selected file: {INPUT_DIR}/stack.tif" in lines[0]
-	assert "TIFF loaded successfully. Shape=(10, 128, 256), dtype=uint16" in lines[1]
-	assert w._stack is not None
-
-	# Lancement du calcul
-	qtbot.mouseClick(w._btn_compute_coeffs, Qt.MouseButton.LeftButton)
-	lines = get_lines_output(capsys)
-	assert "Compute alignment coefficients isn't implemented yet. Use original PALMTracer." in lines[0]
-
-	w.close()
-
-
-##################################################
+# --------------------------------------------------
 def test_bad_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	"""Vérifie la création du widget."""
 	w = AlignmentWidget()
@@ -162,8 +170,8 @@ def test_bad_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	w.close()
 
 
-##################################################
-def test_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
+# --------------------------------------------------
+def test_align(qtbot, capsys, monkeypatch, fake_qfiledialog, input_stack):
 	"""Vérifie la création du widget."""
 	w = AlignmentWidget()
 	qtbot.addWidget(w)
@@ -172,10 +180,10 @@ def test_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	qtbot.waitExposed(w)
 
 	# Chargement du fichier Tif
-	fake_qfiledialog(AlignmentWidget, f"{INPUT_DIR}/stack.tif")
+	fake_qfiledialog(AlignmentWidget, str(input_stack))
 	qtbot.mouseClick(w._btn_load_tif_apply, Qt.MouseButton.LeftButton)
 	lines = get_lines_output(capsys)
-	assert f"Selected file: {INPUT_DIR}/stack.tif" in lines[0]
+	assert f"Selected file: {input_stack}" in lines[0]
 	assert "TIFF loaded successfully. Shape=(10, 128, 256), dtype=uint16" in lines[1]
 	assert w._stack is not None
 
@@ -191,8 +199,13 @@ def test_align(qtbot, capsys, monkeypatch, fake_qfiledialog):
 	lines = get_lines_output(capsys)
 	assert f"File saved at {w._output_filename} (upscale=1)." in lines[0]
 	output = Path(w._output_filename)
-	output.unlink(missing_ok=True)
+	assert output.parent == input_stack.parent
 	w.close()
+
+# ==================================================
+# endregion Chargement des coefficients et alignement
+# ==================================================
+
 
 # ==================================================
 # endregion Fonctions de rappel

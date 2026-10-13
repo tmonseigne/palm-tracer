@@ -2,16 +2,17 @@
 
 import pytest
 
-from tests.Utils import *
 from palm_tracer.Processing import Filtering
 from palm_tracer.Settings import ROIManager
 from palm_tracer.Settings.Groups import Filters
 from palm_tracer.Settings.Types import CheckInt, SpinInt
+from tests.Utils import *
 
 OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
 OUTPUT_FOLDER_2 = INPUT_DIR / "stack_quadrant_PALM_Tracer"
 
 
+# --------------------------------------------------
 @pytest.fixture
 def f() -> Filtering:
 	"""Construit un gestionnaire avec une sélection active et un ratio HR de 4."""
@@ -24,7 +25,6 @@ def f() -> Filtering:
 # ==================================================
 # region Entrées vides
 # ==================================================
-##################################################
 @pytest.mark.parametrize("method", [
 		pytest.param("localization", id="localizations"), pytest.param("tracking", id="tracks"),
 		pytest.param("track_analysis", id="track-analysis")])
@@ -44,7 +44,6 @@ def test_filter_bad(qtbot, f, method):
 # ==================================================
 # region Localisations
 # ==================================================
-##################################################
 def test_localization(qtbot, f):
 	"""Vérifie le filtrage complet."""
 	src = pd.read_csv(INPUT_DIR / "ref" / "stack-localizations-103.6_True_4_1.0_0.0_7.csv")
@@ -52,32 +51,35 @@ def test_localization(qtbot, f):
 	f.filters["Plane"].value = [1, 9]  # Exclusion du dernier plan.
 	fl = f.filters.localization
 	fl["Intensity"].active = True
-	fl["Intensity"].value = [100, 20000]  # 391/411 : 20 suppression(s)
+	fl["Intensity"].value = [100, 20000]
 	fl["Sigma X"].active = True
 	fl["Sigma X"].value = [0, 10]  # .		Aucune suppression
 	fl["Sigma Y"].active = True
 	fl["Sigma Y"].value = [0, 10]  # .		Aucune suppression
 	fl["Circularity"].active = True  # .	Aucune suppression
 	fl["Theta"].active = True
-	fl["Theta"].value = [-60, 60]  # .		346/391 : 45 suppression(s)
+	fl["Theta"].value = [-60, 60]
 	fl["Z"].active = True  # .				Aucune suppression
 	fl["MSE XY"].active = True
-	fl["MSE XY"].value = [0.05, 10]  # .	345/346 : 1 suppression(s)
+	fl["MSE XY"].value = [0.05, 10]
 	# fl["MSE Z"].active = True # .			La colonne est à -1 le filtre est forcément sur un nombre positif donc on passerait à 0 éléments
-	f.rois.set_xy_roi(0, 128, 0, 128)  # .	183/345
+	f.rois.set_xy_roi(0, 128, 0, 128)
 	f.filters["ROI"].active = True
 	f.filters["ROI"].value = 1
 
 	res = f.localization(src)
 
-	ref = [["Plane", 1, 9], ["X", 0, 128], ["Y", 0, 128], ["Integrated Intensity", 100, 20000], ["MSE XY", 0.01, 10],
+	ref = [["Plane", 1, 9], ["X", 0, 128], ["Y", 0, 128], ["Integrated Intensity", 100, 20000], ["MSE XY", 0.05, 10],
 		   ["Sigma X", 0, 10], ["Sigma Y", 0, 10], ["Theta", -60, 60],
 		   ["Circularity", 0, 1], ["Z", -1, 1]]
 	for r in ref:
 		assert res[r[0]].between(r[1], r[2]).all(), f"Le DataFrame contient des valeurs hors [{r[1]}:{r[2]}] dans la colonne {r[0]}."
 
-	res, ref = len(res), 183
-	assert res == ref, f"Résultat incorrect.\tAttendu : {ref}\tObtenu : {res}"
+	# Contrôle aussi les lignes omises : les seules bornes sur la sortie ne suffisent pas.
+	expected = src
+	for column, lower, upper in ref:
+		expected = expected[expected[column].between(lower, upper)]
+	pd.testing.assert_frame_equal(res, expected)
 
 	fl["MSE Z"].active = True  # .			La colonne est à -1 le filtre est forcément sur un nombre positif donc on passerait à 0 éléments
 	res = f.localization(src)
@@ -96,7 +98,6 @@ def test_localization(qtbot, f):
 # ==================================================
 # region Trajectoires
 # ==================================================
-##################################################
 @pytest.mark.parametrize("select_tracks, select_length, active, expected", [
 		pytest.param(True, False, True, 66, id="track-ids"),
 		pytest.param(False, True, True, 166, id="length"),
@@ -203,7 +204,6 @@ def test_tracking_ignores_roi_without_percentage(qtbot, f, length_active):
 # ==================================================
 # region Analyse des trajectoires
 # ==================================================
-##################################################
 @pytest.mark.parametrize("scenario, expected", [
 		pytest.param("intersection", [47, 9, 9, 9], id="intersection-without-criteria"),
 		pytest.param("filtered", [16, 3, 3, 3], id="active-criteria"),

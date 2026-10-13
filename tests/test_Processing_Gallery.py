@@ -1,8 +1,8 @@
 """Teste la construction des galeries d'images."""
 
-from tests.Utils import *
 from palm_tracer.Processing import Gallery
 from palm_tracer.Tools import FileIO
+from tests.Utils import *
 
 
 # --------------------------------------------------
