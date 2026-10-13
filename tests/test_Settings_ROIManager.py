@@ -13,6 +13,7 @@ from palm_tracer.Settings import ROI, ROIManager
 from palm_tracer.Settings.Types import CheckInt, CheckRangeInt, SpinInt
 
 
+# --------------------------------------------------
 @pytest.fixture
 def manager() -> ROIManager:
 	"""Construit un gestionnaire avec une sélection active et un ratio HR de 4."""
@@ -22,7 +23,15 @@ def manager() -> ROIManager:
 # ==================================================
 # region Accesseurs
 # ==================================================
-##################################################
+def test_layer(manager: ROIManager):
+	"""Vérifie la synchronisation du calque de zones d'intérêt."""
+	assert manager.layer_main is None and manager.layer_hr is None
+	manager.layer_main = Shapes()
+	manager.layer_hr = Shapes()
+	assert isinstance(manager.layer_main, Shapes) and isinstance(manager.layer_hr, Shapes)
+
+
+# --------------------------------------------------
 def test_rois(manager: ROIManager):
 	"""Vérifie la gestion de la collection de zones d'intérêt."""
 	manager.rois = [ROI("rectangle", np.zeros((4, 2)))]
@@ -47,15 +56,6 @@ def test_set_xy_roi(manager: ROIManager):
 	assert len(manager.rois) == 2
 
 
-##################################################
-def test_layer(manager: ROIManager):
-	"""Vérifie la synchronisation du calque de zones d'intérêt."""
-	assert manager.layer_main is None and manager.layer_hr is None
-	manager.layer_main = Shapes()
-	manager.layer_hr = Shapes()
-	assert isinstance(manager.layer_main, Shapes) and isinstance(manager.layer_hr, Shapes)
-
-
 # ==================================================
 # endregion Accesseurs
 # ==================================================
@@ -63,7 +63,6 @@ def test_layer(manager: ROIManager):
 # ==================================================
 # region Synchronisation
 # ==================================================
-##################################################
 @pytest.mark.parametrize("source", [pytest.param("main", id="main-layer"), pytest.param("hr", id="hr-layer")])
 @pytest.mark.parametrize("types_count, data_count", [
 		pytest.param(1, 0, id="missing-data"), pytest.param(0, 1, id="missing-type")])
@@ -122,7 +121,6 @@ def test_update_roi_selection(manager: ROIManager):
 # ==================================================
 # region Entrées-sorties
 # ==================================================
-##################################################
 def test_dict(manager: ROIManager):
 	"""Vérifie la sérialisation du gestionnaire de zones d'intérêt."""
 	manager.rois = [ROI("rectangle", np.zeros((4, 2)))]  # Ajout d'une forme
@@ -144,7 +142,10 @@ def test_dict(manager: ROIManager):
 # ==================================================
 # region Divers
 # ==================================================
-##################################################
+
+# ==================================================
+# region Limites des ROI
+# ==================================================
 def test_roi_limits(manager: ROIManager):
 	"""Vérifie le calcul des limites des zones d'intérêt."""
 	manager.set_size(100, 80)
@@ -179,7 +180,37 @@ def test_hr_limits(manager: ROIManager, limits: list[int], expected: tuple[int, 
 	assert manager.hr_box == (20, 40, 10, 30)
 
 
-##################################################
+# --------------------------------------------------
+@pytest.mark.parametrize("data_box, expected", [
+		pytest.param((0, 25, 0, 20), (20, 25, 10, 20), id="image-edge"),
+		pytest.param((60, 70, 60, 70), (20, 40, 10, 30), id="disjoint")])
+def test_hr_data_intersection(manager: ROIManager, data_box, expected):
+	"""Accepte les bords nuls et conserve un domaine valide si les cadres sont disjoints."""
+	manager.set_size(100, 80)
+	manager.set_xy_roi(20, 40, 10, 30)
+	manager.roi_selection.active = True
+	manager.data_box = data_box
+	assert manager.get_hr_limits() == expected
+	assert manager.hr_box == expected
+
+
+# --------------------------------------------------
+def test_hr_box(manager: ROIManager):
+	"""Vérifie le calcul de la boîte haute résolution."""
+	manager.set_size(100, 80)
+	manager.rois = [ROI("rectangle", np.array([[-5.2, -10.8], [-5.2, 120.4], [90.7, 120.4], [90.7, -10.8]]))]
+	assert manager.hr_box == (0, 1, 0, 1)
+	assert manager.get_hr_limits() == (0, 100, 0, 80)
+	assert manager.hr_box == (0, 100, 0, 80)
+
+
+# ==================================================
+# endregion Limites des ROI
+# ==================================================
+
+# ==================================================
+# region Cadrage des données
+# ==================================================
 @pytest.mark.parametrize("gaussian, expected", [
 		pytest.param(None, (15, 35, 15, 35), id="spots"),
 		pytest.param({"Shape": 0, "Size": 2}, (9, 41, 9, 41), id="fixed-size"),
@@ -236,21 +267,7 @@ def test_update_data_box_invalid_gaussian(manager: ROIManager, sigmas, gaussian)
 	assert manager.get_hr_limits() == (10, 50, 10, 50)
 
 
-##################################################
-@pytest.mark.parametrize("data_box, expected", [
-		pytest.param((0, 25, 0, 20), (20, 25, 10, 20), id="image-edge"),
-		pytest.param((60, 70, 60, 70), (20, 40, 10, 30), id="disjoint")])
-def test_hr_data_intersection(manager: ROIManager, data_box, expected):
-	"""Accepte les bords nuls et conserve un domaine valide si les cadres sont disjoints."""
-	manager.set_size(100, 80)
-	manager.set_xy_roi(20, 40, 10, 30)
-	manager.roi_selection.active = True
-	manager.data_box = data_box
-	assert manager.get_hr_limits() == expected
-	assert manager.hr_box == expected
-
-
-##################################################
+# --------------------------------------------------
 def test_data_box_intersection_and_reset(manager: ROIManager):
 	"""Le cadrage HR ne filtre pas les données et disparaît au changement de pile."""
 	manager.set_size(100, 80)
@@ -269,20 +286,13 @@ def test_data_box_intersection_and_reset(manager: ROIManager):
 	assert manager.data_box == (-1, -1, -1, -1)
 
 
-##################################################
-def test_hr_box(manager: ROIManager):
-	"""Vérifie le calcul de la boîte haute résolution."""
-	manager.set_size(100, 80)
-	manager.rois = [ROI("rectangle", np.array([[-5.2, -10.8], [-5.2, 120.4], [90.7, 120.4], [90.7, -10.8]]))]
-	assert manager.hr_box == (0, 1, 0, 1)
-	assert manager.get_hr_limits() == (0, 100, 0, 80)
-	assert manager.hr_box == (0, 100, 0, 80)
-
+# ==================================================
+# endregion Cadrage des données
+# ==================================================
 
 # ==================================================
 # region Filtrage spatial
 # ==================================================
-##################################################
 def test_filtering_dataframe(manager: ROIManager):
 	"""Vérifie le filtrage spatial d'un DataFrame."""
 	manager.set_size(10, 10)

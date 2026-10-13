@@ -6,20 +6,17 @@ from types import SimpleNamespace
 
 import pytest
 from napari.components import ViewerModel
-from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
+from qtpy.QtCore import QCoreApplication, QEvent, QMimeData, QPointF, Qt, QUrl
 from qtpy.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 from qtpy.QtWidgets import QApplication, QDockWidget, QMainWindow, QPushButton
 
-from tests.Utils import *
 from palm_tracer.Settings.Types import BaseUIType, ButtonGroup, FileList
 from palm_tracer.Tools import FileIO
 from palm_tracer.UI import BaseNapariWidget, PALMTracerWidget, ViewerHRWidget
-
-INPUT_FILE = INPUT_DIR / "stack.tif"
-OUTPUT_FOLDER = INPUT_DIR / "stack_PALM_Tracer"
+from tests.Utils import *
 
 
-##################################################
+# --------------------------------------------------
 @pytest.fixture
 def stack_drop_widget(qtbot, monkeypatch):
 	"""Crée une fenêtre HR et observe le chargement puis l'actualisation sans génération de rendu."""
@@ -45,8 +42,8 @@ def stack_drop_widget(qtbot, monkeypatch):
 # --------------------------------------------------
 def send_stack_drop(receiver, mime):
 	"""Envoie les événements Qt d'entrée, de déplacement et de dépôt d'une pile."""
-	enter = QDragEnterEvent(QPoint(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-	move = QDragMoveEvent(QPoint(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+	enter = QDragEnterEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+	move = QDragMoveEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
 	drop = QDropEvent(QPointF(1, 1), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
 	for event in (enter, move, drop): QApplication.sendEvent(receiver, event)
 	return enter, move, drop
@@ -54,16 +51,18 @@ def send_stack_drop(receiver, mime):
 
 # --------------------------------------------------
 @pytest.fixture
-def generated_widget(qtbot, capsys):
+def generated_widget(qtbot, capsys, input_stack, output_folder):
 	"""Charge la pile et les résultats de référence pour les scénarios de génération HR."""
+	# Initialisation du dossier de résultats à partir de la pile temporaire.
 	viewer = ViewerModel()
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
-	add_basic_file(pt)
+	add_basic_file(pt, [str(input_stack)])
 	pt.process()  # Process vide pour créer le dossier et les paramètres de base.
-	shutil.copy2(INPUT_DIR / "localizations.csv", OUTPUT_FOLDER / f"localizations-{pt._timestamp}.csv")
-	shutil.copy2(INPUT_DIR / "tracking.csv", OUTPUT_FOLDER / f"tracking-{pt._timestamp}.csv")
-	shutil.copy2(INPUT_DIR / "beads.csv", OUTPUT_FOLDER / f"beads-{pt._timestamp}.csv")
+	# Ajout des résultats de référence sous les noms attendus par le chargement du pipeline.
+	shutil.copy2(INPUT_DIR / "localizations.csv", output_folder / f"localizations-{pt._timestamp}.csv")
+	shutil.copy2(INPUT_DIR / "tracking.csv", output_folder / f"tracking-{pt._timestamp}.csv")
+	shutil.copy2(INPUT_DIR / "beads.csv", output_folder / f"beads-{pt._timestamp}.csv")
+	# Rechargement des fichiers préparés et adaptation des intensités pour les rendus HR.
 	pt.load()
 	pt.results["loc"]["Integrated Intensity"] *= 100
 	assert pt.stack is not None
@@ -86,15 +85,14 @@ def flush_qt_delete_events():
 # ==================================================
 # region Initialisation
 # ==================================================
-##################################################
-def test_widget_creation(qtbot):
+def test_widget_creation(qtbot, input_stack):
 	"""Vérifie la création du widget."""
 	viewer = ViewerModel()
-	w = ViewerHRWidget(viewer, get_fake_pt())
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))
 	qtbot.addWidget(w)
 
 
-##################################################
+# --------------------------------------------------
 def test_layer_styles_follow_shared_configuration(qtbot, monkeypatch, tmp_path):
 	"""Vérifie les styles personnalisés à la création, puis lors de la régénération des points HR."""
 	styles = deepcopy(BaseNapariWidget.LAYER_ARGS)
@@ -140,15 +138,15 @@ def test_layer_styles_follow_shared_configuration(qtbot, monkeypatch, tmp_path):
 		np.testing.assert_allclose(layer.border_color, np.tile(border, (count, 1)))
 		np.testing.assert_allclose(layer.size, styles[state]["size"])
 		np.testing.assert_allclose(layer.border_width, styles[state]["border"])
-		assert not layer.out_of_slice_display
+		assert layer.projection_mode == "none"
 		assert not layer.editable and layer.locked
 
 
-##################################################
-def test_results_status_automatic_update(qtbot):
+# --------------------------------------------------
+def test_results_status_automatic_update(qtbot, input_stack):
 	"""Vérifie que les statuts sont actualisés directement par Results."""
 	viewer = ViewerModel()
-	w = ViewerHRWidget(viewer, get_fake_pt())
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))
 	qtbot.addWidget(w)
 	results_ui = w.pt.results.get_ui(w.UI_NAME)
 
@@ -159,14 +157,14 @@ def test_results_status_automatic_update(qtbot):
 	assert results_ui.labels["Beads"].text() == "Yes (2 localizations)"
 
 
-##################################################
-def test_widget_double_creation(qtbot):
+# --------------------------------------------------
+def test_widget_double_creation(qtbot, input_stack):
 	"""
 	Vérifie Permettant de gérer la création en doublon de la même UI.
 	Reproduit le cas où une UI Qt cachée dans un dict survit à la destruction C++.
 	"""
 	viewer = ViewerModel()
-	pt = get_fake_pt()
+	pt = get_fake_pt(input_stack)
 
 	w = ViewerHRWidget(viewer, pt)
 	w.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
@@ -194,29 +192,28 @@ def test_widget_double_creation(qtbot):
 # ==================================================
 # region Glisser-déposer
 # ==================================================
-##################################################
-def test_stack_drop_loads_latest_results_and_actualizes(stack_drop_widget):
+def test_stack_drop_loads_latest_results_and_actualizes(stack_drop_widget, input_stack, output_folder):
 	"""Vérifie l'ajout d'une pile, sa sélection, puis le chargement et l'actualisation dans cet ordre."""
 	widget, receiver, calls = stack_drop_widget
 	mime = QMimeData()
-	mime.setUrls([QUrl.fromLocalFile(str(INPUT_FILE))])
+	mime.setUrls([QUrl.fromLocalFile(str(input_stack))])
 
 	events = send_stack_drop(receiver, mime)
 
 	assert all(event.isAccepted() for event in events)
 	assert receiver.received == []
-	assert [Path(path) for path in widget.pt.settings.batch["Files"].items] == [INPUT_FILE]
-	assert calls == [("load", OUTPUT_FOLDER), ("actualize", INPUT_FILE)]
+	assert [Path(path) for path in widget.pt.settings.batch["Files"].items] == [input_stack]
+	assert calls == [("load", output_folder), ("actualize", input_stack)]
 	assert all(button.text() != "Add Stack" for button in widget.findChildren(QPushButton))
 
 
 # --------------------------------------------------
 @pytest.mark.parametrize("scenario", ["multiple", "mixed"], ids=["multiple-files", "local-and-remote"])
-def test_stack_drop_rejects_multiple_urls(stack_drop_widget, scenario):
+def test_stack_drop_rejects_multiple_urls(stack_drop_widget, scenario, input_stack):
 	"""Vérifie qu'un dépôt refusé ne modifie pas le Batch et ne charge aucun résultat."""
 	widget, receiver, calls = stack_drop_widget
-	urls = {"multiple": [QUrl.fromLocalFile(str(INPUT_FILE))] * 2,
-			"mixed": [QUrl.fromLocalFile(str(INPUT_FILE)), QUrl("https://example.com/stack.tif")]}
+	urls = {"multiple": [QUrl.fromLocalFile(str(input_stack))] * 2,
+			"mixed":    [QUrl.fromLocalFile(str(input_stack)), QUrl("https://example.com/stack.tif")]}
 	mime = QMimeData()
 	mime.setUrls(urls[scenario])
 
@@ -231,13 +228,13 @@ def test_stack_drop_rejects_multiple_urls(stack_drop_widget, scenario):
 # --------------------------------------------------
 @pytest.mark.parametrize("mode", [0, 1, 2], ids=["only-one", "each-file", "all-in-one"])
 @pytest.mark.parametrize("shared_main", [False, True], ids=["standalone-hr", "shared-main-widget"])
-def test_stack_drop_loads_latest_results_from_dropped_stack(stack_drop_widget, tmp_path, monkeypatch, qtbot, mode, shared_main):
+def test_stack_drop_loads_latest_results_from_dropped_stack(stack_drop_widget, tmp_path, monkeypatch, qtbot, mode, shared_main, input_stack):
 	"""Charge réellement les derniers résultats de la pile déposée malgré une autre pile déjà dans le Batch."""
 	widget, receiver, calls = stack_drop_widget
 	pt = widget.pt
 	files = cast(FileList, pt.settings.batch["Files"])
 	first_stack, dropped_stack = tmp_path / "first.tif", tmp_path / "dropped.tif"
-	for stack in (first_stack, dropped_stack): shutil.copy2(INPUT_FILE, stack)
+	for stack in (first_stack, dropped_stack): shutil.copy2(input_stack, stack)
 	first_folder, dropped_folder = tmp_path / "first_PALM_Tracer", tmp_path / "dropped_PALM_Tracer"
 	for folder in (first_folder, dropped_folder): folder.mkdir()
 
@@ -260,6 +257,7 @@ def test_stack_drop_loads_latest_results_from_dropped_stack(stack_drop_widget, t
 	monkeypatch.setattr(pt, "is_dll_valid", lambda: True)
 	load_calls = []
 
+	# --------------------------------------------------
 	def load_results(path=""):
 		"""Observe les chemins transmis sans remplacer le véritable chargement."""
 		load_calls.append(Path(path))
@@ -290,8 +288,8 @@ def test_stack_drop_loads_latest_results_from_dropped_stack(stack_drop_widget, t
 	assert load_calls and all(path == dropped_folder for path in load_calls)
 
 
-##################################################
-def test_stack_drop_preserves_active_load_context(stack_drop_widget, monkeypatch):
+# --------------------------------------------------
+def test_stack_drop_preserves_active_load_context(stack_drop_widget, monkeypatch, input_stack):
 	"""Vérifie qu'un chargement imbriqué ne remplace pas le dossier ni le timestamp actifs."""
 	widget, _, calls = stack_drop_widget
 	pt = widget.pt
@@ -299,35 +297,36 @@ def test_stack_drop_preserves_active_load_context(stack_drop_widget, monkeypatch
 	pt._path, pt._timestamp = "active_PALM_Tracer", "20260102_000000"
 	pt._loading = True
 	try:
-		pt.load(str(INPUT_FILE))
+		pt.load(str(input_stack))
 		assert pt.path == "active_PALM_Tracer"
 		assert pt._timestamp == "20260102_000000"
 		assert calls == []
 	finally: pt._loading = False
 
 
-##################################################
-def test_stack_drop_releases_load_guard_after_error(stack_drop_widget, monkeypatch):
+# --------------------------------------------------
+def test_stack_drop_releases_load_guard_after_error(stack_drop_widget, monkeypatch, input_stack, output_folder):
 	"""Vérifie qu'une erreur de lecture n'empêche pas un chargement ultérieur sur la même instance."""
 	widget, _, calls = stack_drop_widget
 	pt = widget.pt
 	monkeypatch.setattr(pt, "load", PALMTracer.load.__get__(pt))
 
+	# --------------------------------------------------
 	def fail_load(_path):
 		"""Simule une erreur de lecture pendant le chargement protégé."""
 		raise OSError("Unreadable settings")
 
 	monkeypatch.setattr(pt, "_load_results", fail_load)
 	with pytest.raises(OSError, match="Unreadable settings"):
-		widget._add_stack(str(INPUT_FILE))
+		widget._add_stack(str(input_stack))
 	assert not pt._loading
 	assert calls == []
 
-	loaded_folders = []
+	loaded_folders: list[str] = []
 	monkeypatch.setattr(pt, "_load_results", loaded_folders.append)
-	widget._add_stack(str(INPUT_FILE))
-	assert [Path(path) for path in loaded_folders] == [OUTPUT_FOLDER]
-	assert calls == [("actualize", INPUT_FILE)]
+	widget._add_stack(str(input_stack))
+	assert [Path(path) for path in loaded_folders] == [output_folder]
+	assert calls == [("actualize", input_stack)]
 	assert not pt._loading
 
 
@@ -338,11 +337,10 @@ def test_stack_drop_releases_load_guard_after_error(stack_drop_widget, monkeypat
 # ==================================================
 # region Liaison avec PALMTracer
 # ==================================================
-##################################################
-def test_check_beads(qtbot):
+def test_check_beads(qtbot, input_stack):
 	"""Vérifie le widget."""
 	viewer = ViewerModel()
-	w = ViewerHRWidget(viewer, get_fake_pt())
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))
 	qtbot.addWidget(w)
 
 	ui: BaseUIType = w.pt.settings.hr["Remove Beads"].get_ui(w.UI_NAME)
@@ -353,16 +351,15 @@ def test_check_beads(qtbot):
 	assert not ui.boxes[0].isHidden()
 
 
-##################################################
-def test_add_stack(qtbot, capsys):
+# --------------------------------------------------
+def test_add_stack(qtbot, capsys, input_stack):
 	"""Vérifie le chargement d'une pile sans résultat enregistré."""
 	viewer = ViewerModel()
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
 	w = ViewerHRWidget(viewer, pt)
 	qtbot.addWidget(w)
 
-	w._add_stack(str(INPUT_FILE))
+	w._add_stack(str(input_stack))
 	lines = get_lines_output(capsys)
 	assert "No valid settings file to load." in lines[0]
 
@@ -380,15 +377,15 @@ def test_actualize(qtbot):
 	qtbot.mouseClick(w._btn_actualize, Qt.MouseButton.LeftButton)
 
 
-##################################################
-def test_save(qtbot):
+# --------------------------------------------------
+def test_save(qtbot, input_stack):
 	"""Vérifie la création du widget."""
 	res_2d, res_3d = OUTPUT_DIR / "HR.png", OUTPUT_DIR / "HR.tif"
 	res_2d.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
 	res_3d.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
 
 	viewer = ViewerModel()
-	w = ViewerHRWidget(viewer, get_fake_pt())
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))
 	qtbot.addWidget(w)
 
 	w._filename = ""
@@ -406,21 +403,22 @@ def test_save(qtbot):
 	res_2d.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
 
 
-##################################################
-def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, monkeypatch):
+# --------------------------------------------------
+def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, monkeypatch, input_stack):
 	"""Vérifie le bouton de capture et l'appel à l'API du viewer graphique, sans exécuter le rendu OpenGL."""
 	res = OUTPUT_DIR / "HR.png"
 	res.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
 	viewer = make_napari_viewer()  # .	Créer un viewer à l'aide de la fixture.
 
 	# --- Mock screenshot ---
+	# --------------------------------------------------
 	def _fake_screenshot(self, path, canvas_only=True):
 		"""Fake screenshot : écrit un faux PNG."""
 		Path(path).write_bytes(b"fake png")
 
 	monkeypatch.setattr(type(viewer), "screenshot", _fake_screenshot, raising=True)
 
-	w = ViewerHRWidget(viewer, get_fake_pt())  # .	Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))  # .	Créer notre widget, en passant par le viewer.
 	qtbot.addWidget(w)
 
 	w._screenshot_filename = ""
@@ -433,11 +431,11 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, monkeypatc
 	res.unlink(missing_ok=True)  # .							Suppression du fichier de résultat s'il existe.
 
 
-##################################################
-def test_change_type(qtbot):
+# --------------------------------------------------
+def test_change_type(qtbot, input_stack):
 	"""Vérifie le widget."""
 	viewer = ViewerModel()
-	w = ViewerHRWidget(viewer, get_fake_pt())  # Créer notre widget, en passant par le viewer.
+	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))  # .	Créer notre widget, en passant par le viewer.
 	qtbot.addWidget(w)
 
 	ui: BaseUIType = cast(ButtonGroup, w.pt.settings.hr["Type"]).get_ui(w.UI_NAME)
@@ -458,11 +456,9 @@ def test_change_type(qtbot):
 # ==================================================
 # region Génération des rendus
 # ==================================================
-##################################################
-def test_generate_bad(qtbot, capsys):
+def test_generate_bad(qtbot, capsys, input_stack):
 	"""Vérifie le widget."""
 	viewer = ViewerModel()
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
 	w = ViewerHRWidget(viewer, pt)  # .				Créer notre widget, en passant par le viewer.
 	qtbot.addWidget(w)
@@ -473,7 +469,7 @@ def test_generate_bad(qtbot, capsys):
 	assert "WARNING: No stack processed loaded." in lines[0]
 
 	# Chargement d'une pile, mais aucun process
-	w._add_stack(str(INPUT_FILE))
+	w._add_stack(str(input_stack))
 	lines = get_lines_output(capsys)
 	assert "No valid settings file to load." in lines[0]
 
@@ -547,7 +543,7 @@ def test_generate_filtered_points(generated_widget, dimension, key, remove_beads
 	expected_z = 0 if dimension == 0 else 1
 	np.testing.assert_allclose(layer.data, [[expected_z, (31 - y0) * 2, (21 - x0) * 2]])
 	np.testing.assert_allclose(layer.face_color, [[1, 0, 0, 1]])
-	assert not layer.out_of_slice_display
+	assert layer.projection_mode == "none"
 	assert not layer.editable and layer.locked
 	pd.testing.assert_frame_equal(pt.results[key], before)
 
@@ -652,8 +648,7 @@ def test_generate_restores_box_without_image(generated_widget, capsys):
 # ==================================================
 # region Transitions de rendu et ROI
 # ==================================================
-##################################################
-def test_generate_render_and_roi_transitions(qtbot):
+def test_generate_render_and_roi_transitions(qtbot, input_stack):
 	"""
 	Enchaîne tous les rendus sur les mêmes viewers pour détecter une dérive du repère des ROI.
 
@@ -661,9 +656,8 @@ def test_generate_render_and_roi_transitions(qtbot):
 	Les deux ViewerModel utilisent les vrais calques et événements Napari sans canvas OpenGL ; seul le widget HR nécessite Qt.
 	La ROI vide conserve sa taille ; le track stack sans dessin retourne actuellement un volume gris, même si le fond raw est demandé.
 	"""
-	shutil.rmtree(OUTPUT_FOLDER, ignore_errors=True)
 	pt = PALMTracer()
-	add_basic_file(pt)
+	add_basic_file(pt, [str(input_stack)])
 	pt.process()  # Initialise le dossier et les paramètres associés à la pile de référence.
 	pt.load()
 	assert pt.stack is not None
@@ -805,10 +799,10 @@ def test_generate_render_and_roi_transitions(qtbot):
 				z = source.loc[inside, "Z"].to_numpy()
 				z_step = s.hr_3d["Z Step"].value or pt._get_uniform_z_step()
 				np.testing.assert_array_equal(plot[:, 0], np.floor((z - z.min()) / z_step), err_msg=context)
-				assert not w._layers[w.LAYERS_NAME[1]].out_of_slice_display, context
+				assert w._layers[w.LAYERS_NAME[1]].projection_mode == "none", context
 			if track_mode:
 				points_layer = w._layers[w.LAYERS_NAME[1]]
-				assert points_layer.visible and not points_layer.out_of_slice_display, context
+				assert points_layer.visible and points_layer.projection_mode == "none", context
 				if expected_xy.shape[0] == 0:
 					assert points_layer.data.shape == (0, 3), context
 				else:
@@ -859,7 +853,6 @@ def test_rotation_preserves_hidden_roi(generated_widget):
 # ==================================================
 # region Mise à jour des calques
 # ==================================================
-##################################################
 def test_visualization_layer_rgb_transitions():
 	"""Vérifie les axes des rendus 2D et 3D lors des transitions, sans fenêtres ni OpenGL."""
 	viewer = ViewerModel()
