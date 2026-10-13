@@ -21,9 +21,13 @@ from palm_tracer.Tools import Ui
 MAX_UI_8 = np.iinfo(np.uint8).max
 MAX_UI_16 = np.iinfo(np.uint16).max
 DLL_PATH = Path(__file__).parent.parent / "DLL"
+#: Dossier utilisateur contenant les paramètres persistants et les modèles d'astigmatisme.
 CONFIG_DIR = Path.home() / ".palm_tracer"
+#: Fichier des derniers paramètres enregistrés par le widget principal.
 USER_SETTINGS_FILE = CONFIG_DIR / "settings.json"
+#: Dernier modèle calculé, utilisé en dernier recours par la recherche automatique.
 USER_ASTIGMATISM_MODEL = CONFIG_DIR / "astigmatism_3d_model.csv"
+#: Modèle enregistré explicitement comme défaut, exclu de la recherche automatique.
 DEFAULT_ASTIGMATISM_MODEL = CONFIG_DIR / "astigmatism_3d_model_default.csv"
 
 
@@ -44,7 +48,7 @@ def add_extension(filename: str, extension: str) -> str:
 	return filename
 
 
-##################################################
+# --------------------------------------------------
 def add_suffix(filename: str, suffix: str) -> str:
 	"""
 	Ajoute un suffixe à un nom de fichier (gère la possibilité d'une extension ou non au nom de fichier).
@@ -60,7 +64,7 @@ def add_suffix(filename: str, suffix: str) -> str:
 	return f"{filename}{suffix}"
 
 
-##################################################
+# --------------------------------------------------
 def get_timestamp_for_files(with_hour: bool = True) -> str:
 	"""
 	Créé un horodatage au format -AAAAMMJJ_HHMMSS pour un nom de fichier.
@@ -72,7 +76,7 @@ def get_timestamp_for_files(with_hour: bool = True) -> str:
 	return datetime.now().strftime("%Y%m%d")  # .					 Formater la date
 
 
-##################################################
+# --------------------------------------------------
 def get_last_file(path: str | Path, name: str, sort_mode: Literal["time", "alpha"] = "alpha") -> str:
 	"""
 	Récupère le dernier fichier (le plus récent) qui contient le paramètre ``name`` dans son nom dans le chemin ``path``.
@@ -95,7 +99,7 @@ def get_last_file(path: str | Path, name: str, sort_mode: Literal["time", "alpha
 		return ""
 
 
-##################################################
+# --------------------------------------------------
 def extract_suffix(filename: str | Path, separator: str = "-") -> str:
 	"""
 	Récupère le suffixe d'un fichier (partie après le séparateur ou après sa dernière occurrence en cas de présence multiple).
@@ -109,7 +113,7 @@ def extract_suffix(filename: str | Path, separator: str = "-") -> str:
 	return parts[1] if len(parts) == 2 else ""
 
 
-##################################################
+# --------------------------------------------------
 def cleanup_process(path: str | Path, timestamp: str):
 	"""
 	Supprime les derniers fichiers résiduels d'un ancien process si toutes ses sorties ont été consommées/renommées.
@@ -138,7 +142,7 @@ def cleanup_process(path: str | Path, timestamp: str):
 		except OSError as e: Ui.print_error(f"Unable to delete previous process file '{file.name}': {e}")
 
 
-##################################################
+# --------------------------------------------------
 def load_dll(name: str) -> Optional[ctypes.CDLL]:
 	"""
 	Charge une DLL, si elle existe.
@@ -182,7 +186,7 @@ def _compact_value_arrays(text: str) -> str:
 	return pattern.sub(replacer, text)
 
 
-##################################################
+# --------------------------------------------------
 def _compact_value_scalars(text: str) -> str:
 	"""Compacte les dictionnaires du type {"value": x} sur une seule ligne, pour les valeurs scalaires JSON : nombre, booléen, null, chaîne."""
 	pattern = re.compile(r'\{\s*"value"\s*:\s*(true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|"(?:\\.|[^"\\])*")\s*\}', flags=re.MULTILINE)
@@ -200,7 +204,7 @@ def _compact_value_scalars(text: str) -> str:
 	return pattern.sub(replacer, text)
 
 
-##################################################
+# --------------------------------------------------
 def save_json(filename: str | Path, data: dict[str, Any]):
 	"""
 	Enregistre un dictionnaire au format JSON.
@@ -216,7 +220,7 @@ def save_json(filename: str | Path, data: dict[str, Any]):
 	path.write_text(text, encoding="utf-8")
 
 
-##################################################
+# --------------------------------------------------
 def open_json(filename: str | Path) -> dict[str, Any]:
 	"""
 	Ouvre un fichier JSON et récupère le dictionnaire.
@@ -261,9 +265,10 @@ def save_tif(stack: np.ndarray, filename: str | Path):
 		raise ValueError("Le tableau doit être 2D, 3D scalaire ou 4D RGB (plans, hauteur, largeur, 3).")
 
 
-##################################################
+# --------------------------------------------------
 def read_tif_shape(filename: str | Path) -> tuple[int, int, int]:
-	"""Lit les dimensions d'une pile TIFF sans charger ses pixels.
+	"""
+	Lit les dimensions d'une pile TIFF sans charger ses pixels.
 
 	Une image 2D est considérée comme une pile d'un seul plan, comme dans :func:`open_tif`.
 
@@ -281,7 +286,7 @@ def read_tif_shape(filename: str | Path) -> tuple[int, int, int]:
 	raise ValueError(f"Dimension inattendue pour un TIFF : {len(shape)}D (attendu 2D ou 3D).")
 
 
-##################################################
+# --------------------------------------------------
 def open_tif(filename: str | Path) -> np.ndarray:
 	"""
 	Ouvre un fichier TIFF en tant que pile 3D (frames x hauteur x largeur).
@@ -334,7 +339,7 @@ def save_png(image: np.ndarray, filename: str | Path, normalization: bool = True
 	im.save(filename)  # .						   Enregistrement
 
 
-##################################################
+# --------------------------------------------------
 def grayscale_to_color(data: np.ndarray, color_map: str = "viridis") -> np.ndarray:
 	"""
 	Convertie une image 2D Niveau de gris en tableau 3D (pour la couleur RGB) selon la color map. Le format est compatible avec Pillow et Napari.
