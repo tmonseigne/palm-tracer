@@ -20,7 +20,7 @@ C_IMG, C_TAB_DBL, C_TAB_UINT = ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(c
 C_UINT, C_BOOL, C_DBL = ctypes.c_uint64, ctypes.c_bool, ctypes.c_double
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Palm:
 	"""
@@ -43,7 +43,7 @@ class Palm:
 		self._dll = FileIO.load_dll(self._type)
 		self._bind()
 
-	##################################################
+	# --------------------------------------------------
 	def is_valid(self) -> bool:
 		"""
 		Vérifie la validité de la DLL utilisée pour PALM.
@@ -52,7 +52,7 @@ class Palm:
 		"""
 		return self._dll is not None
 
-	##################################################
+	# --------------------------------------------------
 	def _bind(self):
 		"""Déclare les signatures ctypes (argtypes/restype) une seule fois."""
 
@@ -129,7 +129,7 @@ class Palm:
 			if writeable: a.setflags(write=True)  # .	Rend modifiable ou non
 		return a
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def max_allocation_bytes(fraction_available: float = 0.5, safety_gb: int = 1) -> int:
 		"""
@@ -210,7 +210,7 @@ class Palm:
 
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def auto_threshold(self, image: np.ndarray, fit_params: np.ndarray) -> float:
 		"""
 		Calcule un seuil automatique basé sur la segmentation de l'image.
@@ -224,7 +224,7 @@ class Palm:
 		height, width = img.shape  # .													 Récupère les dimensions
 		return float(self._dll.AutoThreshold(img.ctypes.data_as(C_IMG), C_UINT(height), C_UINT(width), params.ctypes.data_as(C_TAB_DBL)))
 
-	##################################################
+	# --------------------------------------------------
 	def tracking(self, localizations: pd.DataFrame, max_distance: float) -> pd.DataFrame:
 		"""
 		Exécute l'algorithme de tracking sur les points localisés.
@@ -254,7 +254,7 @@ class Palm:
 		res = localizations.loc[localizations["Track"] > 0, Parsing.FILES_COLUMNS["Tracking"]["columns"]]  # On ne conserve qu'une partie des colonnes
 		return res.sort_values(by=["Track", "Plane"], ascending=[True, True]).reset_index(drop=True)  # .	 On trie le résultat final
 
-	##################################################
+	# --------------------------------------------------
 	def blinking_reconnection(self, tracks: pd.DataFrame, pixel_size: float, mode: int, max_duration: int, max_speed: float) -> pd.DataFrame:
 		"""
 		Exécute l'algorithme de reconnexion des trajectoires sur celles déjà localisées.
@@ -283,7 +283,7 @@ class Palm:
 
 		return Parsing.parse_result(out[:count], "Tracking")
 
-	##################################################
+	# --------------------------------------------------
 	def track_analysis(self, tracks: pd.DataFrame, is_msd: bool, is_ind: bool, is_3d: bool,
 					   pixel_size: float, exposure_time: float, fit_mode: int, fit_params: np.ndarray) -> dict[str, pd.DataFrame]:
 		"""
@@ -328,7 +328,7 @@ class Palm:
 		if fit_mode != 0: res["Fit"] = Parsing.parse_result(o_fit[:n], "Fit", fit_mode)
 		return res
 
-	##################################################
+	# --------------------------------------------------
 	def align(self, stack: np.ndarray, factors: np.ndarray, upsampling: int = 1) -> np.ndarray:
 		"""
 		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
@@ -349,7 +349,7 @@ class Palm:
 							params.ctypes.data_as(C_TAB_DBL), C_UINT(upsampling))
 		return out
 
-	##################################################
+	# --------------------------------------------------
 	def wavelet(self, stack: np.ndarray, level: int = 2) -> np.ndarray:
 		"""
 		Exécute un traitement d'image avec une DLL PALM externe pour détecter des points dans une pile ou une image.
@@ -367,15 +367,15 @@ class Palm:
 		self._dll.Wavelett(stk.ctypes.data_as(C_IMG), out.ctypes.data_as(C_TAB_DBL), C_UINT(height), C_UINT(width), C_UINT(planes), C_UINT(level))
 		return out
 
-	##################################################
+	# --------------------------------------------------
 	def astigmatism_3d_calibration(self, points: np.ndarray, pixel_size: float, center: bool = True) -> pd.DataFrame:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour calibrer un modèle d'astigmatisme permettant d'estimer une position axiale.
 
-		:param points: Ensemble des points nécessaire à la calibration sous forme de tableau NumPy 2D avec pour colonnes [Sigma X, Sigma Y, Z].
+		:param points: Tableau (N, 3) contenant les colonnes [SigmaX, SigmaY, Z], avec les sigmas en pixels et Z en nanomètres.
 		:param pixel_size: Taille des pixels en nanomètres.
-		:param center: Permet de centrer le modèle pour que si :math:`\\sigma_x(0) \\approx \\sigma_y(0)`.
-		:return: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
+		:param center: Centre le modèle afin que :math:`\\sigma_x(0) \\approx \\sigma_y(0)`.
+		:return: DataFrame de forme (2, 5), indexé par axe, contenant les coefficients [Z0, W, C3, C4, A].
 		"""
 		pts = self._as_c_contig(points, np.dtype(float), writeable=False)
 		out = np.empty(Parsing.SHAPE_MODEL, dtype=float, order="C")
@@ -384,16 +384,16 @@ class Palm:
 		self._dll.Astigmatism3DCalibration(pts.ctypes.data_as(C_TAB_DBL), out.ctypes.data_as(C_TAB_DBL), C_UINT(n), C_DBL(pixel_size), C_BOOL(center))
 		return Parsing.parse_result(out, "Astigmatism 3D Model")
 
-	##################################################
+	# --------------------------------------------------
 	def astigmatism_3d_estimation(self, sigmas: np.ndarray, pixel_size: float, model: np.ndarray, z_max: float = 800) -> np.ndarray:
 		"""
 		Exécute un traitement avec une DLL PALM externe pour estimer une position axiale à partir d'un modèle.
 
-		:param sigmas: Ensemble des points à estimer sous forme de tableau NumPy 2D avec pour colonnes [sigma_x, sigma_y].
+		:param sigmas: Tableau (N, 2) contenant les colonnes [SigmaX, SigmaY] en pixels.
 		:param pixel_size: Taille des pixels en nanomètres.
-		:param model: Modèle d'astigmatisme (un tableau NumPy 2D de 2 lignes et 5 paramètres par ligne).
+		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param z_max: Distance absolue maximale sur Z par rapport à l'origine.
-		:return: Ensemble des Z estimés pour chaque point.
+		:return: Tableau (N, 2) contenant, pour chaque point, Z en nanomètres et l'erreur quadratique du modèle sur les deux sigmas en pixels carrés.
 		"""
 
 		n = len(sigmas)

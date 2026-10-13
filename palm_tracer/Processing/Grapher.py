@@ -23,7 +23,7 @@ _MARGIN = dict(l=60, r=30, t=60, b=50)
 MESH_SIZE = 128
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Grapher:
 	"""
@@ -48,7 +48,7 @@ class Grapher:
 		fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS, margin=_MARGIN)
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def histogram(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False,
 				  show_sigma: bool = False, kde: bool = False, gaussian: bool = False, poissonnian: bool = False, exponential: bool = False,
 				  density: bool = True, cumulative: bool = False, bins: int = 0, gaussian_mixture: bool = False, fit_limit: float = -np.inf) -> go.Figure:
@@ -168,7 +168,7 @@ class Grapher:
 						  hovermode="x", showlegend=True, bargap=0.15, bargroupgap=0.05)
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def scatter(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False,
 				names: list[str] | None = None) -> go.Figure:
 		"""
@@ -226,7 +226,7 @@ class Grapher:
 
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def cloud(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False,
 			  kde: bool = False, gaussian: bool = False, poissonnian: bool = False, exponential: bool = False) -> go.Figure:
 		"""
@@ -349,10 +349,10 @@ class Grapher:
 		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
-		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
+		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur maximale (en valeur absolue) de l’intervalle Z : :math:`Z \\in [-z_{max}, z_{max}]`.
 		:param mode: Mode de visualisation : ``"curve"`` : σX vs σY (paramétré par Z), ``"cross"`` : σX(Z) et σY(Z), ``"slope"`` : σX(Z) - σY(Z).
-		:param n_points: Nombre de points utilisés pour échantillonner la courbe. Plus la valeur est élevée, plus la courbe est lisse (coût négligeable).
+		:param n_points: Nombre de points utilisés pour échantillonner la courbe et repérer ses minima ; une valeur élevée améliore la résolution axiale.
 		:return: Objet Plotly :class:`go.Figure <plotly.graph_objects.Figure>` prêt à être affiché.
 		:raises ValueError: Si les dimensions du modèle ne correspondent pas à celles attendues (2x5).
 		"""
@@ -423,7 +423,7 @@ class Grapher:
 		bins = int(np.ceil(np.log2(n_values) + 1))  # .Règle de Sturges
 		return max(limits[0], min(bins, limits[1]))  # Bornes pour éviter des valeurs extrêmes
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _get_range(data: np.ndarray, limit: bool) -> tuple[np.ndarray, list[float], float, float]:
 		"""
@@ -442,7 +442,7 @@ class Grapher:
 			limits = [float(np.min(data)), float(np.max(data))]
 		return data, limits, mu, sigma
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _scale_curve(x_grid: np.ndarray, y_pdf: np.ndarray, n: int, bin_width: float, density: bool = False, cumulative: bool = False, discrete: bool = False):
 		"""
@@ -473,7 +473,7 @@ class Grapher:
 		if density: return y_pdf  # Non cumulatif et densité, aucune mise à l'échelle
 		return y_pdf * n if discrete else y_pdf * n * bin_width  # Convertir la densité en comptes ~ dens * N * bin_width
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _draw_sigma(fig, mu, sigma, x_axis: bool = True):
 		"""
@@ -493,7 +493,7 @@ class Grapher:
 		else:
 			for p in params: fig.add_hline(y=p[0], line_color=p[1], line_dash="dot", line_width=1.5, name=p[2])
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _axis_dict(title: str, limits: Optional[list] = None) -> dict:
 		"""
