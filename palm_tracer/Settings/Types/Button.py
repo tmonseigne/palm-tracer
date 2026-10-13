@@ -22,8 +22,7 @@ class Button(BaseSettingType):
 
 	# --------------------------------------------------
 	def reset(self):
-		"""Réinitialise le paramètre à sa valeur par défaut."""
-		pass
+		"""Ne modifie aucun état : un bouton d'action ne possède pas de valeur à réinitialiser."""
 
 	# --------------------------------------------------
 	def get_ui(self, name: str = "default") -> BaseUIType:
@@ -42,7 +41,8 @@ class Button(BaseSettingType):
 # --------------------------------------------------
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout
+
+	from qtpy.QtWidgets import QApplication, QFormLayout, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()

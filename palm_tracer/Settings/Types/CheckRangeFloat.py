@@ -42,7 +42,6 @@ class CheckRangeFloat(BaseCheckSetting):
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
@@ -148,7 +147,6 @@ class CheckRangeFloat(BaseCheckSetting):
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		"""Renvoie la valeur, les limites et l'état actif du paramètre."""
 		return {**super().to_compact_dict(), "limits": self.limits}
@@ -166,7 +164,6 @@ class CheckRangeFloat(BaseCheckSetting):
 	# ==================================================
 	# region Fonctions de rappel
 	# ==================================================
-	##################################################
 	def set_min(self, value: float):
 		"""S'assure que min ≤ max."""
 		self.min = value
@@ -180,7 +177,8 @@ class CheckRangeFloat(BaseCheckSetting):
 # --------------------------------------------------
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout, QPushButton
+
+	from qtpy.QtWidgets import QApplication, QFormLayout, QPushButton, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()
@@ -191,6 +189,7 @@ if __name__ == "__main__":
 	counter = 0
 
 
+	# --------------------------------------------------
 	def add_setting_ui():
 		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter

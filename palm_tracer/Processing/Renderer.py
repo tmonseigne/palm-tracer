@@ -35,7 +35,6 @@ class Renderer:
 	# ==================================================
 	# region Configuration
 	# ==================================================
-	##################################################
 	def set_size(self, width: int, height: int, ratio: int):
 		"""
 		Met à jour les tailles pour le rendu.
@@ -53,7 +52,6 @@ class Renderer:
 	# ==================================================
 	# region Rendus
 	# ==================================================
-	##################################################
 	def localizations(self, loc: np.ndarray, color_mode: int = 0, bg_color: int = 0, gaussian: dict[str, Any] | None = None) -> np.ndarray:
 		"""
 		Construit une image haute résolution à partir d'un ensemble de localisations.
@@ -328,7 +326,7 @@ class Renderer:
 
 		# --- Initialisation : intensités non pré-multipliées et masque alpha flottant. ---
 		init_value = 0.0 if color_mode == 0 else (-np.inf if color_mode == 1 else np.inf)
-		res = np.full((n_planes, self._h, self._w), init_value, dtype=float)
+		res: np.ndarray = np.full((n_planes, self._h, self._w), init_value, dtype=float)
 		alpha_mask = np.zeros_like(res, dtype=float)
 		# L'alpha vaut zéro hors dessin. Ne pas utiliser draw_line tel quel : il mélange déjà la couleur et écrit True dans le masque.
 
@@ -355,7 +353,6 @@ class Renderer:
 	# ==================================================
 	# region Manipulation du résultat
 	# ==================================================
-	##################################################
 	def blank_rendering(self, bg_color: int = 0, is_3d: bool = False):
 		"""
 		Crée une image ou un volume vide rempli avec la couleur de fond.
@@ -390,7 +387,7 @@ class Renderer:
 		"""
 		init_value = 0.0 if color_mode == 0 else (-np.inf if color_mode == 1 else np.inf)  # Valeur initiale du fond.
 		shape = (depth, height, width) if depth > 0 else (height, width)  # .				 Forme du Tableau (2D ou 3D).
-		img = np.full(shape, init_value, dtype=float)  # .									 Tableau de résultat.
+		img: np.ndarray = np.full(shape, init_value, dtype=float)  # .						 Tableau de résultat.
 		mask = np.zeros_like(img, dtype=bool)  # .											 Masque pour le fond.
 		return img, mask
 
@@ -414,8 +411,8 @@ class Renderer:
 		:return: Nouvelle image ou nouveau volume de même forme que ``img`` et de type :class:`~numpy.uint16`.
 		"""
 		img[~bg_mask] = bg_color  # .					Remplace les éléments identifiés comme fond par la couleur choisie.
-		if clip: img = img.clip(0, MAX_UI_16)  # .		Limite les valeurs entre 0 et la valeur maximale possible pour un uint16.
-		else: img = np.remainder(img, MAX_UI_16 + 1)  # Rend cyclique les valeurs entre 0 et la valeur maximale pour un uint16.
+		# Limiter ou rendre cycliques les valeurs dans l'intervalle représentable par un uint16.
+		img = img.clip(0, MAX_UI_16) if clip else np.remainder(img, MAX_UI_16 + 1)
 		return img.astype(np.uint16)  # .				Conversion de l'image en np.uint16.
 
 	# --------------------------------------------------
@@ -520,7 +517,6 @@ class Renderer:
 	# ==================================================
 	# region Préparation des données
 	# ==================================================
-	##################################################
 	@staticmethod
 	def add_colors_to_localizations(loc: pd.DataFrame, col: str = "", max_value: float = 0) -> pd.DataFrame:
 		"""
@@ -547,8 +543,7 @@ class Renderer:
 		if loc.empty: return loc
 
 		# Extraction directe en numpy pour éviter les copies/alignements pandas inutiles.
-		if col in loc.columns: colors = loc[col].to_numpy(dtype=float, copy=True)
-		else: colors = np.ones(len(loc), dtype=float)
+		colors = loc[col].to_numpy(dtype=float, copy=True) if col in loc.columns else np.ones(len(loc), dtype=float)
 
 		# Post-traitement des couleurs.
 		color_min = np.min(colors)
@@ -727,7 +722,6 @@ class Renderer:
 	# ==================================================
 	# region Dessin
 	# ==================================================
-	##################################################
 	@staticmethod
 	def _line_spans(shape: tuple[int, int], x0: int, y0: int, x1: int, y1: int, width: int = 1) -> tuple[int, np.ndarray, np.ndarray]:
 		"""
@@ -895,6 +889,8 @@ class Renderer:
 			if x_min > x_max or y_min > y_max: continue  # Arrive uniquement si l'entièreté de l'intervalle est hors dimensions.
 
 			x_grid, y_grid = np.arange(x_min, x_max + 1, dtype=float), np.arange(y_min, y_max + 1, dtype=float)
+			xx: np.ndarray
+			yy: np.ndarray
 			xx, yy = np.meshgrid(x_grid, y_grid)
 
 			dx, dy = xx - xc, yy - yc
@@ -959,6 +955,9 @@ class Renderer:
 			x_grid = np.arange(x_min, x_max + 1, dtype=float)
 			y_grid = np.arange(y_min, y_max + 1, dtype=float)
 			z_grid = np.arange(z_min, z_max + 1, dtype=float)
+			zz: np.ndarray
+			yy: np.ndarray
+			xx: np.ndarray
 			zz, yy, xx = np.meshgrid(z_grid, y_grid, x_grid, indexing="ij")
 
 			dx, dy, dz = xx - xc, yy - yc, zz - zc

@@ -52,7 +52,6 @@ class ColorMap(Combo):
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		"""
 		Renvoie une interface existante ou crée une liste déroulante avec les aperçus.
@@ -83,7 +82,6 @@ class ColorMap(Combo):
 	# --------------------------------------------------
 	@property
 	def items(self) -> list[str]:
-		"""Récupère la liste des éléments."""
 		return self._items
 
 	# --------------------------------------------------
@@ -150,7 +148,7 @@ class ColorMap(Combo):
 		if max_value < 0:
 			raise ValueError("La valeur maximale de la LUT doit être positive ou nulle.")
 
-		lut = np.zeros((max_value + 1, 3), dtype=np.uint8)
+		lut: np.ndarray = np.zeros((max_value + 1, 3), dtype=np.uint8)
 		if max_value == 0: return lut
 
 		positions = np.linspace(0.0, 1.0, max_value, dtype=float)
@@ -168,7 +166,6 @@ class ColorMap(Combo):
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		"""
 		Renvoie le paramètre sans inclure la colormap personnalisée temporaire.
@@ -188,7 +185,6 @@ class ColorMap(Combo):
 	# ==================================================
 	# region Aperçus
 	# ==================================================
-	##################################################
 	def _populate_box(self, box: QComboBox):
 		"""
 		Remplit une liste déroulante avec les noms et aperçus des colormaps.
@@ -295,6 +291,7 @@ if __name__ == "__main__":
 	counter = 0
 
 
+	# --------------------------------------------------
 	def add_setting_ui():
 		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter

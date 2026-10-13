@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import suppress
 from pathlib import Path
 from typing import Optional
 
@@ -66,10 +67,9 @@ class BasePlotlyWidget(QWidget):
 	# ==================================================
 	# region Widget Web Plotly
 	# ==================================================
-	##################################################
 	def _make_web_widget(self):
 		"""
-		Créé un Widget pour intégrer plotly.
+		Crée le widget d'affichage Plotly, avec une solution de repli textuelle.
 
 		:return: QWebEngineView ou QTextBrowser si indisponible.
 		"""
@@ -180,7 +180,7 @@ class BasePlotlyWidget(QWidget):
 		try: html = self._build_plotly_shell_html()
 		except FileNotFoundError as error:
 			print_warning(str(error))
-			self._web.setText(f"<b>Plotly unavailable</b><br>{error}")
+			self._web.setHtml(f"<b>Plotly unavailable</b><br>{error}")
 			return
 
 		self._web.setHtml(html, QUrl.fromLocalFile(str(Path(__file__).resolve().parent)))
@@ -260,7 +260,6 @@ class BasePlotlyWidget(QWidget):
 	# ==================================================
 	# region Export Plotly
 	# ==================================================
-	##################################################
 	def _export_via_plotly_download(self, path: Path, fmt: str):
 		"""Export via Plotly.downloadImage (même mécanisme que le bouton caméra). Requiert QtWebEngine + QWebEngineView."""
 		if not (_HAS_WEBENGINE and isinstance(self._web, QWebEngineView)):
@@ -339,8 +338,7 @@ class BasePlotlyWidget(QWidget):
 					self._web.setHtml("")  # Optionnel: libère le contenu HTML pour réduire l'activité pendant le teardown.
 
 					# Déconnecte proprement le signal de download (évite callbacks tardifs).
-					try: page.profile().downloadRequested.disconnect(self._on_download_requested)
-					except Exception: pass
+					with suppress(Exception): page.profile().downloadRequested.disconnect(self._on_download_requested)
 
 					# Destruction différée (Qt-safe).
 					page.deleteLater()

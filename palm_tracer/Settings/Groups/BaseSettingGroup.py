@@ -39,7 +39,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self.initialize()
@@ -65,7 +64,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		"""
 		Retourne une interface (:class:`~palm_tracer.Settings.Groups.BaseUIGroup.BaseUIGroup`) existante ou en crée une si nécessaire.
@@ -180,7 +178,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Visibilité
 	# ==================================================
-	##################################################
 	def hide(self):
 		"""Cache le paramètre."""
 		for ui in self._uis.values(): ui.hide()
@@ -197,7 +194,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		"""Renvoie un dictionnaire minimal contenant la valeur du setting."""
 		return {"active": self.active, "settings": {name: setting.to_compact_dict() for name, setting in self._settings.items()}}
@@ -207,7 +203,7 @@ class BaseSettingGroup:
 		"""Met à jour la classe à partir d'un dictionnaire minimal."""
 		self.active = data.get("active", False)
 		settings = data["settings"]
-		for key, value in self.setting_list.items():  # Appelle update_from_compact_dict pour chaque élément de setting_list
+		for key in self.setting_list:  # Appelle update_from_compact_dict pour chaque élément de setting_list.
 			if key in settings: self._settings[key].update_from_compact_dict(settings[key])
 
 	# --------------------------------------------------
@@ -221,7 +217,7 @@ class BaseSettingGroup:
 		msg = f"{line_prefix}- Activate : {self.active}\n"
 		for key, setting in self._settings.items():
 			if isinstance(setting, BaseSettingGroup): msg += f"{line_prefix}- {key} :\n{setting.tostring(f'{line_prefix}  ')}"
-			elif isinstance(setting, CheckRangeFloat | CheckRangeInt):
+			elif isinstance(setting, (CheckRangeFloat, CheckRangeInt)):
 				msg += f"{line_prefix}- {key} : {'Activate' if setting.active else 'Deactivate'} {setting.value}\n"
 			else: msg += f"{line_prefix}- {key} : {setting.value}\n"
 		return msg
@@ -242,7 +238,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Fonctions de rappel
 	# ==================================================
-	##################################################
 	def set_active(self, state: int):
 		"""Met à jour l'état actif du groupe lorsque la checkbox est modifiée."""
 		self.active = bool(state)
@@ -254,7 +249,6 @@ class BaseSettingGroup:
 	# ==================================================
 	# region Signaux
 	# ==================================================
-	##################################################
 	def connect(self, f: Any):
 		"""
 		Connecte une fonction ou un slot à tous les éléments du groupe.
@@ -278,6 +272,7 @@ class BaseSettingGroup:
 		"""Blocage des signaux pour tout le groupe (récursif). Retourne un context manager utilisable avec ``with ...:``."""
 		if not self._settings: return nullcontext()
 
+		# noinspection PyAbstractClass
 		stack = ExitStack()
 		for setting in self._settings.values(): stack.enter_context(setting.signal_blocked())  # Chaque enfant doit lui-même retourner un context manager
 		return stack

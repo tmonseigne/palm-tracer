@@ -70,7 +70,6 @@ TRACK_ANALYSIS_MIN = 1e-5  # .															  Valeur minimale au niveau des Ana
 # ==================================================
 # region Manipulation de DataFrame
 # ==================================================
-##################################################
 def apply_dataframe_type(data: pd.DataFrame, columns: list[str], numeric_type: str = "int32"):
 	"""
 	Force les colonnes en paramètres à adopter un type numérique.
@@ -131,7 +130,6 @@ def log10_dataframe(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 # ==================================================
 # region Gestion des angles
 # ==================================================
-##################################################
 def degrees_to_radians(angle_deg: np.ndarray | pd.Series | float | list) -> np.ndarray:
 	"""
 	Convertit des angles en degrés vers des radians.
@@ -197,7 +195,6 @@ def manage_theta(theta: np.ndarray | pd.Series | float | list) -> np.ndarray:
 # ==================================================
 # region Analyse
 # ==================================================
-##################################################
 def get_meta(data: list | np.ndarray) -> pd.DataFrame:
 	"""
 	Créer le DataFrame pour les informations meta (dimensions du fichier et calibration).
@@ -262,7 +259,7 @@ def parse_irregular_array(data: np.ndarray) -> pd.DataFrame:
 	if not rows: return pd.DataFrame()  # Aucun bloc valide avant un L<=0 ou tableau vide
 
 	max_len = max(len(r) for r in rows)
-	out = np.full((len(rows), max_len), np.nan, dtype=float)
+	out: np.ndarray = np.full((len(rows), max_len), np.nan, dtype=float)
 	for r_idx, r in enumerate(rows):
 		if r.size: out[r_idx, :r.size] = r
 

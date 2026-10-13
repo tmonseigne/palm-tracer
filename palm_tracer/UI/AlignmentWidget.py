@@ -16,7 +16,7 @@ from palm_tracer.Processing import Palm
 from palm_tracer.Tools import Ui
 from palm_tracer.Tools.FileIO import open_tif, save_tif
 
-_windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
+_windows: list[QWidget] = []  # Conserve une référence globale pour éviter le ramasse-miettes
 
 
 class AlignmentWidget(QWidget):
@@ -34,7 +34,6 @@ class AlignmentWidget(QWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, parent: Optional[QWidget] = None):
 		"""
 		Construit le widget et initialise l'interface.

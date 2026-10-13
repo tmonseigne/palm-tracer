@@ -18,7 +18,7 @@ from palm_tracer.UI.BasePlotlyWidget import BasePlotlyWidget
 
 DLL_REQUIRED_COLS = ["Sigma X", "Sigma Y", "Z"]
 
-_windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
+_windows: list[QWidget] = []  # Conserve une référence globale pour éviter le ramasse-miettes
 
 
 class Astigmatism3DWidget(BasePlotlyWidget):
@@ -43,13 +43,8 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, parent: Optional[QWidget] = None):
-		"""
-		Construit le widget et initialise l'interface.
-
-		:param parent: Widget parent Qt, ou :obj:`None` si widget racine.
-		"""
+		"""Initialise les onglets de calibration et d'estimation axiale ainsi que le graphique vide."""
 		super().__init__(parent)
 		self.setWindowTitle("Astigmatism 3D Tool")
 
@@ -290,7 +285,6 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Interface utilisateur
 	# ==================================================
-	##################################################
 	def _update_sanity_values(self, points: np.ndarray, model: np.ndarray, pixel_size: float):
 		"""
 		Mise à jour de l'onglet Sanity Check.
@@ -343,7 +337,6 @@ class Astigmatism3DWidget(BasePlotlyWidget):
 	# ==================================================
 	# region Fonctions de rappel
 	# ==================================================
-	##################################################
 	def _check_loc(self):
 		"""Vérifie la validité du fichier de localisation et modifie les options sélectionnables en conséquence."""
 		if "Plane" not in self._loc.columns:

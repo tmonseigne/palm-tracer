@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -70,8 +71,8 @@ class Logger:
 			# Fin de fichier propre.
 			self.file_handle.write("\n")
 			self.file_handle.flush()
-			try: os.fsync(self.file_handle.fileno())
-			except Exception: pass  # fsync peut ne pas être disponible sur certains backends ; non bloquant.
+			# fsync peut ne pas être disponible sur certains backends ; non bloquant.
+			with suppress(Exception): os.fsync(self.file_handle.fileno())
 			self.file_handle.close()
 			print(f"[{self._get_time()}] Log closed : {self.filename}")
 		except Exception as e:
@@ -93,8 +94,7 @@ class Logger:
 		try:
 			self.file_handle.write(timestamped_msg + "\n")
 			self.file_handle.flush()  # S'assure que les données sont écrites immédiatement
-			try: os.fsync(self.file_handle.fileno())
-			except Exception: pass
+			with suppress(Exception): os.fsync(self.file_handle.fileno())
 		except Exception as e:
 			Ui.print_error(f"Error writing to file {self.filename} : {e}")
 
@@ -115,8 +115,7 @@ class Logger:
 
 		.. note:: Ne doit jamais lever d'exception.
 		"""
-		try: self.close()
-		except Exception: pass
+		with suppress(Exception): self.close()
 
 	# --------------------------------------------------
 	@staticmethod

@@ -235,7 +235,7 @@ class GaussianMixture:
 			quantiles = (np.arange(n_component, dtype=float) + 0.5) / n_component
 			return np.asarray(np.quantile(data, quantiles), dtype=float)
 
-		centers = np.empty(n_component, dtype=float)
+		centers: np.ndarray = np.empty(n_component, dtype=float)
 		centers[0] = data[rng.integers(data.size)]
 		minimum_distances = (data - centers[0]) ** 2
 		for component_id in range(1, n_component):
@@ -300,7 +300,7 @@ class GaussianMixture:
 		weights = np.maximum(counts / data.size, np.finfo(float).eps)
 		weights /= np.sum(weights)
 		means = centers.copy()
-		sigmas = np.full(centers.size, global_sigma, dtype=float)
+		sigmas: np.ndarray = np.full(centers.size, global_sigma, dtype=float)
 		for component_id in range(centers.size):
 			component = data[labels == component_id]
 			if component.size > 1: sigmas[component_id] = max(float(np.std(component)), sigma_min)
