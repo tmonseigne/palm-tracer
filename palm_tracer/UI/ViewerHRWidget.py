@@ -53,7 +53,6 @@ class ViewerHRWidget(BaseNapariWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, viewer: napari.Viewer, palmtracer: PALMTracer | None = None):
 		"""
 		Initialise le widget et configure l'interface graphique (boutons, champs numériques, checkbox).
@@ -189,7 +188,6 @@ class ViewerHRWidget(BaseNapariWidget):
 	# ==================================================
 	# region Glisser-déposer
 	# ==================================================
-	##################################################
 	def _drop_files(self, paths: list[str]):
 		"""
 		Charge la pile unique acceptée par le filtre de la classe mère.
@@ -205,7 +203,6 @@ class ViewerHRWidget(BaseNapariWidget):
 	# ==================================================
 	# region Liaison avec PALMTracer
 	# ==================================================
-	##################################################
 	def _check_beads(self):
 		"""
 		Affiche ou masque les élements liés aux billes si des données sont présentes ou non.
@@ -267,7 +264,6 @@ class ViewerHRWidget(BaseNapariWidget):
 	# ==================================================
 	# region Dessin
 	# ==================================================
-	##################################################
 	def _generate(self):
 		"""Crée ou mets à jour le calque de points/trajectoires HR l'image de visualisation dans le viewer Napari."""
 		self._filename = ""
@@ -297,7 +293,7 @@ class ViewerHRWidget(BaseNapariWidget):
 
 		# Remplace systématiquement les données des calques vectoriels pour éviter les résidus entre modes.
 		points, tracks = np.empty((0, 3), dtype=float), np.zeros((1, 4), dtype=float)
-		filtered_points = np.empty((0, 3), dtype=float)
+		filtered_points: np.ndarray = np.empty((0, 3), dtype=float)
 		if self._hr_settings["Dimension"].value == 2:  # .				 Rotation 3D
 			point_layer.visible = tracks_layer.visible = False
 			filtered_layer.visible = False
@@ -310,7 +306,7 @@ class ViewerHRWidget(BaseNapariWidget):
 			if plot_data.shape[0] > 0: tracks = plot_data
 		for layer, data, state in ((point_layer, points, "Present"), (filtered_layer, filtered_points, "Filtered")):
 			args = self.LAYER_ARGS[state]
-			self.update_layer(layer, data, size=args["size"], face_color=args["face"], out_of_slice_display=False, editable=False, locked=True)
+			self.update_layer(layer, data, size=args["size"], face_color=args["face"], projection_mode="none", editable=False, locked=True)
 		self.update_layer(tracks_layer, tracks, blending="translucent")  # Napari refuse les tracks vides : conserve le point fictif de l'initialisation.
 
 		self._update_visualization_layer()

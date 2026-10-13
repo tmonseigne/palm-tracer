@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from colorama import Fore, Style
 from qtpy.QtCore import Qt
@@ -25,7 +25,7 @@ CONFIG_PLOTLY: dict[str, Any] = {
 		"displaylogo":            False,
 		"modeBarButtonsToRemove": ["zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d",
 								   "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian"],
-		"toImageButtonOptions":   dict(format="png", height=1200, width=1200, scale=2)}
+		"toImageButtonOptions":   {"format": "png", "height": 1200, "width": 1200, "scale": 2}}
 
 # Espace par défaut de l'interface (espacement interne, marge...).
 COMMON_SPACE: int = 5
@@ -38,7 +38,6 @@ COMMON_SPACE: int = 5
 # ==================================================
 # region Construction de l'interface
 # ==================================================
-##################################################
 def add_setting_row(form: QFormLayout, label: str, widget: QWidget, space: int = 0, margin: int = 0, *, tooltip: str = ""):
 	"""
 	Ajoute une ligne de paramètre dans un :class:`QFormLayout`.
@@ -121,12 +120,12 @@ def make_group(parent: QWidget | None = None, name: str = "", space: int = COMMO
 # --------------------------------------------------
 def make_exclusive_btn_group(labels: list[str], space: int = COMMON_SPACE) -> tuple[QHBoxLayout, QButtonGroup, dict[str, QPushButton]]:
 	"""
-	Crée un :class:`QGroupBox` avec un layout vertical configuré.
+	Crée des boutons exclusifs dans un layout horizontal et sélectionne le premier.
 
-	:param labels: Titres affiché dans les boutons.
+	:param labels: Titres affichés dans les boutons ; la liste doit contenir au moins un élément.
 	:param space: Valeur (en pixels) utilisée pour l'espacement du layout. Par défaut : ``COMMON_SPACE``.
 
-	:return: Un tuple ``(group, layout)`` où : ``group`` est le :class:`QGroupBox` créé et ``layout`` son calque.
+	:return: Layout horizontal, groupe exclusif et dictionnaire des boutons indexé par titre.
 	"""
 	layout = QHBoxLayout()
 	layout.setSpacing(space)
@@ -134,13 +133,11 @@ def make_exclusive_btn_group(labels: list[str], space: int = COMMON_SPACE) -> tu
 	group.setExclusive(True)
 	buttons: dict[str, QPushButton] = {label: QPushButton(label) for label in labels}
 
-	i = 0
-	for _, button in buttons.items():
+	for i, button in enumerate(buttons.values()):
 		button.setCheckable(True)
 		button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Évite le rectangle de focus
 		layout.addWidget(button)
 		group.addButton(button, i)  # Insertion dans le groupe exclusif
-		i += 1
 
 	buttons[labels[0]].setChecked(True)
 
@@ -212,10 +209,9 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 	if size == 3:    layout.setColumnStretch(2, 0)  # .				Unité
 
 	row = 2
-	for key, item in elements.items():
-		lbl: QLabel = item["label"]
-		val: QLabel = item["value"]
-		lbl.setToolTip(item.get("tips", ""))  # .					Infobulle associée au libellé
+	for item in elements.values():
+		lbl, val = cast(QLabel, item["label"]), cast(QLabel, item["value"])
+		lbl.setToolTip(cast(str, item.get("tips", "")))  # .		Infobulle associée au libellé
 
 		# Alignements : gauche | droite | gauche (si une unité)
 		val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -224,7 +220,7 @@ def make_info_grid(elements: dict[str, dict[str, QLabel | str]], title: str, siz
 		layout.addWidget(val, row, 1)
 
 		if size == 3:
-			unit: QLabel = item["unit"]
+			unit = cast(QLabel, item["unit"])
 			unit.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 			layout.addWidget(unit, row, 2)
 
@@ -364,6 +360,7 @@ def make_spin(parent: QWidget | None = None, minimum: int | float = 0, maximum: 
 	:param buttons: Affiche ou non les boutons up/down.
 	:return: La spinbox configurée (:class:`QSpinBox` ou :class:`QDoubleSpinBox`).
 	"""
+	spin: QSpinBox | QDoubleSpinBox
 	if decimals <= 0:
 		spin = QSpinBox(parent, minimum=minimum, maximum=maximum, singleStep=step, value=value)
 		spin.setStyleSheet("QSpinBox { padding: 0; }")  # .								 Suppression de l'espacement interne
@@ -411,7 +408,6 @@ def set_spin_width(spin: QSpinBox | QDoubleSpinBox):
 # ==================================================
 # region Fonctions de rappel
 # ==================================================
-##################################################
 def sync_button_group(target: QButtonGroup, value: int):
 	"""
 	Synchronise un groupe de boutons exclusif avec un autre via son id.
@@ -475,7 +471,6 @@ def update_spin_limits(spin: QDoubleSpinBox | QSpinBox, minimum: float | int | N
 # ==================================================
 # region Affichages
 # ==================================================
-##################################################
 def print_error(msg: str):
 	"""
 	Affiche un message avec une couleur rouge.

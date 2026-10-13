@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, cast, Optional
+from typing import Any, Optional, cast
 
 from qtpy.QtWidgets import QFormLayout, QPushButton
 
@@ -39,7 +39,6 @@ class BaseSettingType:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self.value = self.default
@@ -56,7 +55,6 @@ class BaseSettingType:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		"""
 		Renvoie une interface (:class:`~palm_tracer.Settings.Types.BaseUIType.BaseUIType`) existante ou en crée une si nécessaire.
@@ -75,7 +73,13 @@ class BaseSettingType:
 		"""
 		self._uis.pop(name, None)
 
-	##################################################
+	# --------------------------------------------------
+	@property
+	def uis(self) -> dict[str, BaseUIType]:
+		"""Dictionnaire des interfaces qui ont été créées pour ce paramètre."""
+		return self._uis
+
+	# --------------------------------------------------
 	@property
 	def value(self) -> Any:
 		"""Valeur actuelle du paramètre (:class:`str`, :class:`int`, :class:`float`...)."""
@@ -85,9 +89,8 @@ class BaseSettingType:
 	@value.setter
 	def value(self, value: Any):
 		"""Valeur actuelle du paramètre (:class:`str`, :class:`int`, :class:`float`...)."""
-		pass
 
-	##################################################
+	# --------------------------------------------------
 	def set_value_from_ui(self, value: Any):
 		"""Met à jour la valeur à chaque modification de l'UI (appelle le setter)."""
 		self.value = value
@@ -99,7 +102,6 @@ class BaseSettingType:
 	# ==================================================
 	# region Interface et visibilité
 	# ==================================================
-	##################################################
 	def hide(self):
 		"""Cache le paramètre."""
 		for ui in self._uis.values(): ui.hide()
@@ -126,7 +128,6 @@ class BaseSettingType:
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		"""Renvoie un dictionnaire minimal contenant la valeur du setting."""
 		return {"value": self.value}
@@ -143,7 +144,6 @@ class BaseSettingType:
 	# ==================================================
 	# region Signaux et synchronisation
 	# ==================================================
-	##################################################
 	def connect_button(self, f: Any, ui_name: str = "default", n: int = 0):
 		"""
 		Connecte un bouton directement et non le paramètre en lui-même.
@@ -206,6 +206,7 @@ class BaseSettingType:
 		:param other: Autre paramètre à synchroniser.
 		"""
 
+		# --------------------------------------------------
 		def sync(setting: "BaseSettingType", value: Any):
 			"""
 			Propage la valeur vers le paramètre synchronisé.

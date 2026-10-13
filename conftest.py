@@ -5,8 +5,12 @@ from __future__ import annotations
 import json
 import os
 import platform
+import shutil
 import sys
 import types
+from contextlib import suppress
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 
 import cpuinfo
 import napari
@@ -17,8 +21,8 @@ from napari._vispy.canvas import VispyCanvas
 from pytest_metadata.plugin import metadata_key
 from qtpy.QtWidgets import QApplication
 
+from palm_tracer.Tools import FileIO, Ui
 from tests.Monitoring import Monitoring
-from palm_tracer.Tools import Ui
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_OPENGL"] = "software"
@@ -31,7 +35,114 @@ all_tests_monitoring = Monitoring()
 # ==================================================
 # region Fixtures pytest
 # ==================================================
-##################################################
+@pytest.fixture
+def import_without_dependency(monkeypatch):
+	"""
+	Fournit une fabrique important une copie isolée d'un module sans une dépendance optionnelle.
+
+	:param monkeypatch: Fixture restaurant les importations et le registre des modules après le test.
+	:return: Fabrique renvoyant le module chargé avec son mécanisme de repli.
+	"""
+
+	# --------------------------------------------------
+	def _import(module_name: str, dependency: str):
+		"""
+		Simule une dépendance absente uniquement pendant l'importation de la copie.
+
+		:param module_name: Nom du module applicatif déjà chargé.
+		:param dependency: Nom exact de l'importation devant lever :class:`ImportError`.
+		:return: Copie du module, sans remplacer le module applicatif original.
+		"""
+		alias = f"_test_{module_name.replace('.', '_')}"
+		spec = spec_from_file_location(alias, sys.modules[module_name].__file__)
+		assert spec is not None and spec.loader is not None
+		module = module_from_spec(spec)
+		original_import = __import__
+
+		# --------------------------------------------------
+		def _missing_import(name, global_vars=None, local_vars=None, fromlist=(), level=0):
+			"""Refuse la dépendance ciblée et délègue toutes les autres importations."""
+			if name == dependency: raise ImportError(f"Unavailable dependency: {dependency}")
+			return original_import(name, global_vars, local_vars, fromlist, level)
+
+		# Le patch d'import reste limité à l'exécution du module pour ne pas affecter les callbacks Qt.
+		with monkeypatch.context() as context:
+			context.setitem(sys.modules, alias, module)
+			context.setattr("builtins.__import__", _missing_import)
+			spec.loader.exec_module(module)
+		return module
+
+	return _import
+
+
+# --------------------------------------------------
+@pytest.fixture(autouse=True)
+def isolated_user_config(monkeypatch, tmp_path):
+	"""
+	Isole les paramètres et modèles utilisateur de chaque test.
+
+	:param monkeypatch: Fixture remplaçant temporairement les chemins de configuration.
+	:param tmp_path: Dossier temporaire propre au test.
+	:return: Dossier de configuration temporaire, créé uniquement par le code testé.
+	"""
+	folder = tmp_path / ".palm_tracer"
+	monkeypatch.setattr(FileIO, "CONFIG_DIR", folder)
+	for name in ("USER_SETTINGS_FILE", "USER_ASTIGMATISM_MODEL", "DEFAULT_ASTIGMATISM_MODEL"):
+		monkeypatch.setattr(FileIO, name, folder / getattr(FileIO, name).name)
+	return folder
+
+
+# --------------------------------------------------
+@pytest.fixture
+def user_model_path(isolated_user_config):
+	"""Fournit le chemin temporaire du modèle astigmatique utilisateur."""
+	return isolated_user_config / "astigmatism_3d_model.csv"
+
+
+# --------------------------------------------------
+@pytest.fixture
+def copy_input(tmp_path):
+	"""
+	Fournit une fabrique copiant une entrée de référence dans le dossier temporaire du test.
+
+	:param tmp_path: Dossier temporaire propre au test.
+	:return: Fabrique renvoyant le chemin de la copie, fichier ou dossier.
+	"""
+	folder = Path(__file__).parent / "tests" / "input"
+
+	# --------------------------------------------------
+	def _copy(name: str) -> Path:
+		"""
+		Copie une entrée en conservant son nom et ses éventuels sous-dossiers.
+
+		:param name: Chemin relatif de l'entrée dans ``tests/input``.
+		:return: Chemin de la copie temporaire.
+		"""
+		source, destination = folder / name, tmp_path / name
+		if not destination.exists():
+			destination.parent.mkdir(parents=True, exist_ok=True)
+			if source.is_dir(): shutil.copytree(source, destination)
+			else: shutil.copy2(source, destination)
+		return destination
+
+	return _copy
+
+
+# --------------------------------------------------
+@pytest.fixture
+def input_stack(copy_input):
+	"""Fournit une copie temporaire de la pile principale."""
+	return copy_input("stack.tif")
+
+
+# --------------------------------------------------
+@pytest.fixture
+def output_folder(input_stack):
+	"""Fournit le dossier de résultats associé à la pile temporaire, sans le créer."""
+	return input_stack.with_name(f"{input_stack.stem}_PALM_Tracer")
+
+
+# --------------------------------------------------
 @pytest.fixture
 def fake_qfiledialog(monkeypatch):
 	"""
@@ -52,6 +163,7 @@ def fake_qfiledialog(monkeypatch):
 	:return: Fabrique configurant les réponses simulées d'un :class:`QFileDialog`.
 	"""
 
+	# --------------------------------------------------
 	def _factory(target, filename: str | list[str] | None, filter_str: str = "TIFF images (*.tif *.tiff)"):
 		"""
 		Configure un faux QFileDialog.<method> dans le module donné.
@@ -62,13 +174,14 @@ def fake_qfiledialog(monkeypatch):
 		"""
 
 		# 1) Déterminer le module à partir de target
-		if isinstance(target, types.ModuleType): module = target
-		else: module = sys.modules[target.__module__]  # La cible est probablement une classe : on remonte à son module
+		# Pour une classe, retrouve le module qui la définit.
+		module = target if isinstance(target, types.ModuleType) else sys.modules[target.__module__]
 
 		# Sanity check : QFileDialog doit exister dans ce module
 		if not hasattr(module, "QFileDialog"):
 			raise AttributeError(f"Le module {module.__name__!r} ne contient pas 'QFileDialog'.")
 
+		# --------------------------------------------------
 		def _fake_get_open_file_name(parent=None, caption="", directory="", *args, **kwargs):
 			"""
 			Simule la sélection d'un fichier à ouvrir.
@@ -83,6 +196,7 @@ def fake_qfiledialog(monkeypatch):
 			if filename is None: return "", ""  # Cas où l'utilisateur clique sur "Annuler"
 			return filename, filter_str
 
+		# --------------------------------------------------
 		def _fake_get_open_file_names(parent=None, caption="", directory="", *args, **kwargs):
 			"""
 			Simule la sélection de plusieurs fichiers à ouvrir.
@@ -97,6 +211,7 @@ def fake_qfiledialog(monkeypatch):
 			if filename is None: return [], ""  # Cas où l'utilisateur clique sur "Annuler"
 			return ([filename] if isinstance(filename, str) else filename), filter_str
 
+		# --------------------------------------------------
 		def _fake_get_existing_directory(parent=None, caption="", directory="", *args, **kwargs):
 			"""
 			Simule la sélection d'un dossier existant.
@@ -111,6 +226,7 @@ def fake_qfiledialog(monkeypatch):
 			if filename is None: return ""  # Cas où l'utilisateur clique sur "Annuler"
 			return filename
 
+		# --------------------------------------------------
 		def _fake_get_save_file_name(parent=None, caption="", directory="", *args, **kwargs):
 			"""
 			Simule la sélection d'un fichier à enregistrer.
@@ -154,14 +270,14 @@ def patched_napari_viewer(monkeypatch, qtbot):
 	:param qtbot: Fixture pytest-qt utilisée pour gérer l'environnement Qt du test.
 	"""
 
+	# --------------------------------------------------
 	def _cleanup():
 		"""Ferme les viewers/fenêtres Napari et les top-level widgets Qt restants."""
 		try:
 			# Selon les versions, _instances peut être un WeakSet ou assimilé.
 			instances = list(getattr(napari.viewer.Viewer, "_instances", []))
 			for viewer in instances:
-				try: viewer.close()
-				except Exception: pass
+				with suppress(Exception): viewer.close()
 		except Exception: pass
 
 		# 2) Fermer toutes les fenêtres/top-level widgets Qt restantes
@@ -169,8 +285,7 @@ def patched_napari_viewer(monkeypatch, qtbot):
 			app = QApplication.instance()
 			if app is not None:
 				for widget in list(app.topLevelWidgets()):
-					try: widget.close()
-					except Exception: pass
+					with suppress(Exception): widget.close()
 				app.processEvents()
 		except Exception: pass
 
@@ -186,9 +301,9 @@ def patched_napari_viewer(monkeypatch, qtbot):
 	monkeypatch.setattr("napari._vispy.canvas.get_max_texture_sizes", lambda: (4096, 4096), raising=True)
 	monkeypatch.setattr("napari._vispy.canvas.VispyCanvas._clean_and_update_scenegraph", lambda self: None, raising=True)
 	monkeypatch.setattr("napari._vispy.canvas.VispyCanvas._resume_scene_graph_update", lambda self: None, raising=True)
-	try: monkeypatch.setattr("vispy.app.backends._qt.get_physical_dpi", lambda *args, **kwargs: 96, raising=True)
-	except Exception: pass
+	with suppress(Exception): monkeypatch.setattr("vispy.app.backends._qt.get_physical_dpi", lambda *args, **kwargs: 96, raising=True)
 
+	# --------------------------------------------------
 	def _fake_add_layer(self, layer):
 		"""
 		Simule l'ajout d'un calque à la liste.
@@ -198,6 +313,7 @@ def patched_napari_viewer(monkeypatch, qtbot):
 		"""
 		return None  # Ignore la création réelle du visuel VisPy associé à un layer.
 
+	# --------------------------------------------------
 	def _fake_remove_layer(self, event):
 		"""
 		Simule le retrait d'un calque de la liste.
@@ -207,6 +323,7 @@ def patched_napari_viewer(monkeypatch, qtbot):
 		"""
 		return None  # Ignore la suppression réelle du visuel VisPy associé à un layer.
 
+	# --------------------------------------------------
 	def _fake_reorder_layers(self):
 		"""
 		Simule la réorganisation des calques.
@@ -232,7 +349,6 @@ def patched_napari_viewer(monkeypatch, qtbot):
 # ==================================================
 # region Hooks pytest
 # ==================================================
-##################################################
 def _is_qt_or_napari_test(item) -> bool:
 	"""Indique si le test utilise Qt ou Napari."""
 	if item is None: return False
@@ -288,6 +404,7 @@ def add_to_json(path, datas_name, datas):
 
 # --------------------------------------------------
 # Fonction pour configurer les métadonnées du rapport
+# --------------------------------------------------
 @pytest.hookimpl
 def pytest_metadata(metadata):
 	"""
