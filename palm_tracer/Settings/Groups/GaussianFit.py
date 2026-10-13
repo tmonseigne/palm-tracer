@@ -10,7 +10,7 @@ from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
 from palm_tracer.Settings.Types import BrowseFile, CheckBox, Combo, SpinFloat, SpinInt
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class GaussianFit(BaseSettingGroup):
 	"""
@@ -27,6 +27,7 @@ class GaussianFit(BaseSettingGroup):
 	  par défaut : ``500`` nm.
 	- ``Model`` (:class:`~palm_tracer.Settings.Types.BrowseFile.BrowseFile`) : modèle d'astigmatisme spécifique à utiliser.
 	- ``Use default model`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : utilise exclusivement le modèle utilisateur défini par défaut.
+	  La sélection du modèle spécifique est grisée et aucun modèle de secours n'est recherché si le fichier par défaut est absent ou invalide.
 	"""
 
 	label: str = "Gaussian Fit"
@@ -44,7 +45,7 @@ class GaussianFit(BaseSettingGroup):
 	mode: int = 2
 	"""Mode d'affichage du groupe dans l'interface."""
 
-	##################################################
+	# --------------------------------------------------
 	def initialize(self):
 		"""Initialise les connexions entre les paramètres."""
 		super().initialize()
@@ -52,7 +53,7 @@ class GaussianFit(BaseSettingGroup):
 		self._settings["Z"].connect(self.toggle_z_estimate)
 		self._settings["Use default model"].connect(self.toggle_default_model)
 
-	##################################################
+	# --------------------------------------------------
 	def get_ui(self, name: str = "default", mode: int = -1) -> BaseUIGroup:
 		ui = super().get_ui(name, mode)
 		self.toggle_fit_mode(self._settings["Mode"].value)
@@ -60,18 +61,26 @@ class GaussianFit(BaseSettingGroup):
 		self.toggle_default_model(self._settings["Use default model"].value)
 		return ui
 
-	##################################################
+	# --------------------------------------------------
 	def toggle_fit_mode(self, mode: int):
-		"""Change le mode d'ajustement."""
+		"""
+		Masque et désactive l'estimation axiale lorsque les deux sigmas ne sont pas ajustés séparément.
+
+		:param mode: Indice du mode d'ajustement gaussien sélectionné.
+		"""
 		if mode in (0, 1):  # L'estimation de Z nécessite l'ajustement séparé de Sigma X et Sigma Y.
 			self._settings["Z"].value = False
 			self._settings["Z"].hide()
 		else:
 			self._settings["Z"].show()
 
-	##################################################
+	# --------------------------------------------------
 	def toggle_z_estimate(self, mode: bool):
-		"""Change le mode d'ajustement."""
+		"""
+		Affiche ou masque les paramètres de l'estimation axiale.
+
+		:param mode: Active l'affichage lorsque l'estimation de Z est sélectionnée.
+		"""
 		if mode:
 			self._settings["Z max"].show()
 			self._settings["Model"].show()
@@ -81,16 +90,20 @@ class GaussianFit(BaseSettingGroup):
 			self._settings["Model"].hide()
 			self._settings["Use default model"].hide()
 
-	##################################################
+	# --------------------------------------------------
 	def toggle_default_model(self, active: bool):
-		"""Grise la sélection du modèle spécifique lorsque le modèle par défaut est demandé."""
+		"""
+		Grise la sélection du modèle spécifique lorsque le modèle par défaut est demandé.
+
+		:param active: Indique si le modèle par défaut est sélectionné.
+		"""
 		model = cast(BrowseFile, self._settings["Model"])
 		for ui in model._uis.values():
 			if ui.label is not None: ui.label.setEnabled(not active)
 			for box in ui.boxes: box.setEnabled(not active)
 
 
-##################################################
+# --------------------------------------------------
 if __name__ == "__main__":
 	import sys
 
