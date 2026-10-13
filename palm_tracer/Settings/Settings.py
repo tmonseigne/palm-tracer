@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional, cast
+from typing import Any, Optional, cast
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
@@ -43,7 +44,6 @@ class Settings:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self._settings = dict[str, BaseSettingGroup]()
@@ -76,7 +76,6 @@ class Settings:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> dict[str, BaseUIGroup]:
 		"""
 		Retourne un dictionnaire d'objets :class:`.BaseUIGroup` (un par groupe de paramètres), existants ou les créés si nécessaire.
@@ -171,7 +170,6 @@ class Settings:
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
 		"""Renvoie un dictionnaire minimal contenant la valeur du setting."""
 		res = {"PALM Tracer Settings": {name: obj.to_compact_dict() for name, obj in self._settings.items()}}
@@ -194,7 +192,6 @@ class Settings:
 	# ==================================================
 	# region Entrées-sorties
 	# ==================================================
-	##################################################
 	def tostring(self) -> str:
 		"""
 		Retourne une chaîne de caractères correspondant à la liste des paramètres.
@@ -222,7 +219,6 @@ class Settings:
 	# ==================================================
 	# region Signaux
 	# ==================================================
-	##################################################
 	def connect(self, f: Any):
 		"""
 		Connecte une fonction ou un slot à l'intégralité des paramètres.

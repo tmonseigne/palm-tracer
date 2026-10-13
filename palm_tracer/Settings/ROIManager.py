@@ -65,7 +65,6 @@ class ROIManager:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	@property
 	def layer_main(self) -> Optional[Shapes]:
 		"""Calque de l'interface principale."""
@@ -161,14 +160,15 @@ class ROIManager:
 	# ==================================================
 	# region Synchronisation
 	# ==================================================
-	##################################################
 	def update_from_main(self):
 		"""Met à jour la liste des ROI à partir du calque principal (callback appelé à chaque modification dans le calque principal)."""
 		if self._layer_main is None or self._is_synchronizing: return
+		if len(self._layer_main.shape_type) != len(self._layer_main.data):
+			raise ValueError("Shape types and ROI data must have the same length.")
 		self._is_synchronizing = True
 
 		self.rois = [ROI(type=self._shape_to_str(s_type), data=np.array(s_data, copy=True))
-					 for s_type, s_data in zip(self._layer_main.shape_type, self._layer_main.data, strict=True)]
+					 for s_type, s_data in zip(self._layer_main.shape_type, self._layer_main.data)]
 		self.update_hr()
 
 		self._is_synchronizing = False
@@ -177,6 +177,8 @@ class ROIManager:
 	def update_from_hr(self):
 		"""Met à jour la liste des ROI à partir du calque haute résolution (callback appelé à chaque modification dans le calque haute résolution)."""
 		if self._layer_hr is None or self._is_synchronizing: return
+		if len(self._layer_hr.shape_type) != len(self._layer_hr.data):
+			raise ValueError("Shape types and ROI data must have the same length.")
 		self._is_synchronizing = True
 
 		upscale = self.hr_ratio.value  # .		Ratio d'agrandissement
@@ -184,7 +186,7 @@ class ROIManager:
 		translation = np.array([y0_crop, x0_crop], dtype=float)
 		rois: list[ROI] = []
 
-		for shape_type, data in zip(self._layer_hr.shape_type, self._layer_hr.data, strict=True):
+		for shape_type, data in zip(self._layer_hr.shape_type, self._layer_hr.data):
 			coord = np.asarray(data.data, dtype=float).copy()  # Coordonnées des ROIS
 			coord[:, -2:] = (coord[:, -2:] / upscale) + translation  # Transformation des coordonnées (Napari utilise l'ordre (..., Y, X)).
 			rois.append(ROI(type=self._shape_to_str(shape_type), data=coord, ))
@@ -262,7 +264,6 @@ class ROIManager:
 	# ==================================================
 	# region Entrées-sorties
 	# ==================================================
-	##################################################
 	def from_dict_list(self, rois: list[dict[str, Any]]):
 		"""
 		Importe une liste de dictionnaires de formes depuis un enregistrement json.
@@ -287,7 +288,6 @@ class ROIManager:
 	# ==================================================
 	# region Divers
 	# ==================================================
-	##################################################
 	@staticmethod
 	def _shape_to_str(shape_type: Any) -> str:
 		"""

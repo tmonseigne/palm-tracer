@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from enum import auto, Enum
-from typing import Callable, TypeAlias
+from enum import Enum, auto
 
 import pandas as pd
 
 from palm_tracer.Settings.Groups import BaseSettingGroup
 
-##################################################
-FilterSingle: TypeAlias = Callable[[pd.DataFrame], pd.DataFrame]  # Fonction avec un DataFrame et qui en retourne un.
-FilterTrackAnalysis: TypeAlias = Callable[  # Fonction spécifique à l'analyse des trajectoires
+# --------------------------------------------------
+FilterSingle = Callable[[pd.DataFrame], pd.DataFrame]  # Fonction avec un DataFrame et qui en retourne un.
+FilterTrackAnalysis = Callable[  # Fonction spécifique à l'analyse des trajectoires
 	[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]]
 
 
