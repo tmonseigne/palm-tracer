@@ -23,7 +23,7 @@ _MARGIN = dict(l=60, r=30, t=60, b=50)
 MESH_SIZE = 128
 
 
-##################################################
+# --------------------------------------------------
 @dataclass
 class Grapher:
 	"""
@@ -48,7 +48,7 @@ class Grapher:
 		fig.update_layout(title=title, template=_TEMPLATE, annotations=_BLANK_ANNOTATIONS, margin=_MARGIN)
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def histogram(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False,
 				  show_sigma: bool = False, kde: bool = False, gaussian: bool = False, poissonnian: bool = False, exponential: bool = False,
 				  density: bool = True, cumulative: bool = False, bins: int = 0, gaussian_mixture: bool = False, fit_limit: float = -np.inf) -> go.Figure:
@@ -168,7 +168,7 @@ class Grapher:
 						  hovermode="x", showlegend=True, bargap=0.15, bargroupgap=0.05)
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def scatter(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False,
 				names: list[str] | None = None) -> go.Figure:
 		"""
@@ -226,7 +226,7 @@ class Grapher:
 
 		return fig
 
-	##################################################
+	# --------------------------------------------------
 	def cloud(self, data: np.ndarray, title: str = "", xlabel: str = "", ylabel: str = "", limit: bool = False, show_sigma: bool = False,
 			  kde: bool = False, gaussian: bool = False, poissonnian: bool = False, exponential: bool = False) -> go.Figure:
 		"""
@@ -342,15 +342,17 @@ class Grapher:
 		- ``"slope"`` : Courbe de la différence σx(z) - σy(z), utile pour estimer la monotonie et la sensibilité du modèle autour de Z = 0.
 
 		Si des données expérimentales sont fournies, elles sont superposées sous forme de points (sans interaction hover)
-		dans les modes ``"cross"`` et ``"slope"``.
+		dans les modes ``"cross"`` et ``"slope"``. Les points dont Z atteint ou dépasse les bornes ±``z_max`` sont exclus de l'affichage.
+		Dans ces deux modes, la légende permet d'afficher ou de masquer chaque courbe et chaque série de points indépendamment.
+		Le mode ``"cross"`` ajoute deux repères verticaux rouges en tirets aux minima de σx et σy.
 
 		:param model: Modèle d'astigmatisme de forme (2, 5) : paramètres X puis Y, chaque ligne = [Z0, W, C3, C4, A].
 		:param data: Données expérimentales optionnelles de forme (N, 3) : ``[σx, σy, Z]``.
 		:param title: Titre du graphe.
-		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm). Utilisé pour l’évaluation du modèle.
+		:param pixel_size: Taille du pixel dans les mêmes unités que Z (ex. nm).
 		:param z_max: Valeur maximale (en valeur absolue) de l’intervalle Z : :math:`Z \\in [-z_{max}, z_{max}]`.
 		:param mode: Mode de visualisation : ``"curve"`` : σX vs σY (paramétré par Z), ``"cross"`` : σX(Z) et σY(Z), ``"slope"`` : σX(Z) - σY(Z).
-		:param n_points: Nombre de points utilisés pour échantillonner la courbe. Plus la valeur est élevée, plus la courbe est lisse (coût négligeable).
+		:param n_points: Nombre de points utilisés pour échantillonner la courbe et repérer ses minima ; une valeur élevée améliore la résolution axiale.
 		:return: Objet Plotly :class:`go.Figure <plotly.graph_objects.Figure>` prêt à être affiché.
 		:raises ValueError: Si les dimensions du modèle ne correspondent pas à celles attendues (2x5).
 		"""
@@ -370,25 +372,33 @@ class Grapher:
 
 			fig.update_layout(xaxis=self._axis_dict("σX"), yaxis=self._axis_dict("σY"))
 		elif mode == "cross":
-			fig.add_trace(go.Scatter(x=z, y=sx, mode="lines", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="σx(%{x:.3f})=%{y:.3f}<extra></extra>"))
-			fig.add_trace(go.Scatter(x=z, y=sy, mode="lines", line=dict(color=_SEABORN_DEEP[1]), hovertemplate="σy(%{x:.3f})=%{y:.3f}<extra></extra>"))
+			fig.add_trace(go.Scatter(x=z, y=sx, mode="lines", name="Model σX", line=dict(color=_SEABORN_DEEP[0]),
+									 hovertemplate="σx(%{x:.3f})=%{y:.3f}<extra></extra>"))
+			fig.add_trace(go.Scatter(x=z, y=sy, mode="lines", name="Model σY", line=dict(color=_SEABORN_DEEP[1]),
+									 hovertemplate="σy(%{x:.3f})=%{y:.3f}<extra></extra>"))
+			fig.add_vline(x=float(z[np.argmin(sx)]), line_color="red", line_dash="dash", line_width=0.75, name="Min σX", showlegend=True)
+			fig.add_vline(x=float(z[np.argmin(sy)]), line_color="red", line_dash="dash", line_width=0.75, name="Min σY", showlegend=True)
 
 			if data is not None:
-				x, y, z = data.T
-				fig.add_trace(go.Scatter(x=z, y=x, mode="markers", marker=dict(color=_SEABORN_DEEP[0], size=6, symbol="circle"), hoverinfo="skip"))
-				fig.add_trace(go.Scatter(x=z, y=y, mode="markers", marker=dict(color=_SEABORN_DEEP[1], size=6, symbol="circle"), hoverinfo="skip"))
+				x, y, z = data[(data[:, 2] > -z_max) & (data[:, 2] < z_max)].T
+				fig.add_trace(go.Scatter(x=z, y=x, mode="markers", name="Data σX", marker=dict(color=_SEABORN_DEEP[0], size=6, symbol="circle"),
+										 hoverinfo="skip"))
+				fig.add_trace(go.Scatter(x=z, y=y, mode="markers", name="Data σY", marker=dict(color=_SEABORN_DEEP[1], size=6, symbol="circle"),
+										 hoverinfo="skip"))
 
 			fig.update_layout(xaxis=self._axis_dict("Z (nm)"), yaxis=self._axis_dict("σX/Y"))
 		elif mode == "slope":
-			fig.add_trace(go.Scatter(x=z, y=sx - sy, mode="lines", line=dict(color=_SEABORN_DEEP[0]), hovertemplate="σx-σy(%{x:.3f})=%{y:.3f}<extra></extra>"))
+			fig.add_trace(go.Scatter(x=z, y=sx - sy, mode="lines", name="Model", line=dict(color=_SEABORN_DEEP[0]),
+									 hovertemplate="σx-σy(%{x:.3f})=%{y:.3f}<extra></extra>"))
 
 			if data is not None:
-				x, y, z = data.T
-				fig.add_trace(go.Scatter(x=z, y=x - y, mode="markers", marker=dict(color=_SEABORN_DEEP[0], size=6, symbol="circle"), hoverinfo="skip"))
+				x, y, z = data[(data[:, 2] > -z_max) & (data[:, 2] < z_max)].T
+				fig.add_trace(go.Scatter(x=z, y=x - y, mode="markers", name="Data", marker=dict(color=_SEABORN_DEEP[0], size=6, symbol="circle"),
+										 hoverinfo="skip"))
 
 			fig.update_layout(xaxis=self._axis_dict("Z (nm)"), yaxis=self._axis_dict("σX - σY"))
 
-		fig.update_layout(title=title, template=_TEMPLATE, margin=_MARGIN, hovermode="closest", showlegend=False)
+		fig.update_layout(title=title, template=_TEMPLATE, margin=_MARGIN, hovermode="closest", showlegend=mode in ("cross", "slope"))
 		return fig
 
 	# ==================================================
@@ -413,7 +423,7 @@ class Grapher:
 		bins = int(np.ceil(np.log2(n_values) + 1))  # .Règle de Sturges
 		return max(limits[0], min(bins, limits[1]))  # Bornes pour éviter des valeurs extrêmes
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _get_range(data: np.ndarray, limit: bool) -> tuple[np.ndarray, list[float], float, float]:
 		"""
@@ -432,7 +442,7 @@ class Grapher:
 			limits = [float(np.min(data)), float(np.max(data))]
 		return data, limits, mu, sigma
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _scale_curve(x_grid: np.ndarray, y_pdf: np.ndarray, n: int, bin_width: float, density: bool = False, cumulative: bool = False, discrete: bool = False):
 		"""
@@ -463,7 +473,7 @@ class Grapher:
 		if density: return y_pdf  # Non cumulatif et densité, aucune mise à l'échelle
 		return y_pdf * n if discrete else y_pdf * n * bin_width  # Convertir la densité en comptes ~ dens * N * bin_width
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _draw_sigma(fig, mu, sigma, x_axis: bool = True):
 		"""
@@ -483,7 +493,7 @@ class Grapher:
 		else:
 			for p in params: fig.add_hline(y=p[0], line_color=p[1], line_dash="dot", line_width=1.5, name=p[2])
 
-	##################################################
+	# --------------------------------------------------
 	@staticmethod
 	def _axis_dict(title: str, limits: Optional[list] = None) -> dict:
 		"""
