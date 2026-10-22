@@ -10,7 +10,7 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from palm_tracer.Processing.Parsing import FILES_COLUMNS, get_meta, MODEL_ROWS, N_COL_META
+from palm_tracer.Processing.Parsing import FILES_COLUMNS, MODEL_ROWS, N_COL_META, get_meta
 from palm_tracer.Tools import FileIO, Ui
 
 
@@ -65,7 +65,6 @@ class FileMigrator:
 	# ==================================================
 	# region Analyse et orchestration
 	# ==================================================
-	##################################################
 	def open(self, folder: Path):
 		"""
 		Sélectionne le dossier d'entrée contenant les résultats PALMTracer.
@@ -152,7 +151,6 @@ class FileMigrator:
 	# ==================================================
 	# region Migration des fichiers
 	# ==================================================
-	##################################################
 	def make_meta(self):
 		"""Écriture du fichier méta uniquement si au moins une valeur est différente de -1."""
 		if (self.meta != -1).any().any(): self.meta.to_csv(self.output_folder / f"meta-{self.suffix}.csv", index=False)
@@ -341,7 +339,6 @@ class FileMigrator:
 	# ==================================================
 	# region Outils de conversion
 	# ==================================================
-	##################################################
 	@staticmethod
 	def open_old_file(file: Path, header: bool = True, skiprows: int = 2, sep: str = "\t") -> tuple[pd.DataFrame, list[str]]:
 		"""

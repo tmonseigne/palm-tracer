@@ -98,6 +98,7 @@ gettext_compact = False
 # sphinx-build -b html -D language=fr docs docs/_build/html
 # sphinx-build -b html -D language=en docs docs/_build/html/en
 
+# --------------------------------------------------
 def copy_dir(src: str | Path, dst: str | Path):
 	"""Copie récursivement un dossier source vers un dossier destination."""
 	src, dst = Path(src), Path(dst)
@@ -106,8 +107,8 @@ def copy_dir(src: str | Path, dst: str | Path):
 	shutil.copytree(src, dst, dirs_exist_ok=True)  # Copie récursivement les fichiers du dossier source vers le dossier de destination.
 
 
-copy_dir("reports", "_build/html/reports")
-copy_dir("reports", "_build/html/en/reports")
+copy_dir(root / "docs" / "reports", root / "docs" / "_build" / "html" / "reports")
+copy_dir(root / "docs" / "reports", root / "docs" / "_build" / "html" / "en" / "reports")
 
 default_language_code = "fr"
 
@@ -135,10 +136,13 @@ class ImageLinkHTMLTranslator(HTML5Translator):
 		super().depart_reference(node)
 
 
+# --------------------------------------------------
 def setup(app):
-	"""Ajoute des variables de contexte HTML (Jinja) en fonction de la langue réellement utilisée."""
+	"""Configure les liens d'images et ajoute le contexte de langue au rendu HTML."""
+
 	app.set_translator("html", ImageLinkHTMLTranslator)
 
+	# --------------------------------------------------
 	def _inject_context(app_, pagename, template, context, doctree):
 		"""
 		Ajoute les informations de langue au contexte du gabarit.

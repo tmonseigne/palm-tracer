@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, cast, Optional
+from typing import Any, Optional, cast
 
 from qtpy.QtCore import QSignalBlocker
 from qtpy.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
@@ -29,7 +29,7 @@ class FileList(BaseSettingType):
 	_value: int = field(init=False, default=-1)
 	"""Valeur (position dans la liste) actuelle du paramètre (:class:`int`)."""
 
-	_items: list[str] = field(init=False, default_factory=lambda: [])
+	_items: list[str] = field(init=False, default_factory=list)
 	"""Liste des fichiers actuels (:class:`list[str]`)."""
 
 	# --------------------------------------------------
@@ -40,7 +40,6 @@ class FileList(BaseSettingType):
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
@@ -120,12 +119,17 @@ class FileList(BaseSettingType):
 	# ==================================================
 	# region Sérialisation
 	# ==================================================
-	##################################################
 	def to_compact_dict(self) -> dict[str, Any]:
+		"""Renvoie l'indice sélectionné et la liste des fichiers pour la sauvegarde compacte."""
 		return {"value": self._value, "items": self._items}
 
 	# --------------------------------------------------
 	def update_from_compact_dict(self, data: dict[str, Any]):
+		"""
+		Restaure les fichiers avant l'indice sélectionné depuis une sauvegarde compacte.
+
+		:param data: Dictionnaire contenant les clés ``items`` et ``value``.
+		"""
 		self.items = data["items"]  # Récupération de la liste des éléments avant de mettre à jour la valeur
 		self.value = data["value"]
 
@@ -137,7 +141,6 @@ class FileList(BaseSettingType):
 	# region Fonctions de rappel
 	# ==================================================
 
-	##################################################
 	def add_file(self):
 		"""Ajoute des fichiers à la liste via un :class:`QFileDialog`."""
 		# Déterminer le répertoire initial pour la boîte de dialogue
@@ -186,7 +189,8 @@ class FileList(BaseSettingType):
 # --------------------------------------------------
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QApplication, QWidget, QFormLayout
+
+	from qtpy.QtWidgets import QApplication, QFormLayout, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()
@@ -197,6 +201,7 @@ if __name__ == "__main__":
 	counter = 0
 
 
+	# --------------------------------------------------
 	def add_setting_ui():
 		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter

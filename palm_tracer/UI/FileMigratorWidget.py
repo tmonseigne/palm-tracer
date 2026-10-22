@@ -9,7 +9,7 @@ from qtpy.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton, QVBox
 
 from palm_tracer.Tools import FileMigrator, Ui
 
-_windows = []  # Conserve une référence globale pour éviter le ramasse-miettes
+_windows: list[QWidget] = []  # Conserve une référence globale pour éviter le ramasse-miettes.
 
 
 class FileMigratorWidget(QWidget):
@@ -22,7 +22,6 @@ class FileMigratorWidget(QWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, parent: Optional[QWidget] = None):
 		"""
 		Construit le widget et initialise l'interface.
@@ -79,7 +78,6 @@ class FileMigratorWidget(QWidget):
 	# ==================================================
 	# region Fonctions de rappel
 	# ==================================================
-	##################################################
 	def _update_filelist(self):
 		"""Mise à jour de la liste des fichiers."""
 		for key, item in self._fm.files.items():

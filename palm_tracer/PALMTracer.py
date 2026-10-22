@@ -67,7 +67,6 @@ class PALMTracer:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __post_init__(self):
 		"""Méthode appelée automatiquement après l'initialisation du dataclass."""
 		self.filtering = Filtering(self.settings.filters, self.settings.rois)
@@ -109,7 +108,6 @@ class PALMTracer:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	@property
 	def path(self) -> str:
 		"""Dossier de sortie pour le fichier en cours de traitement."""
@@ -180,7 +178,6 @@ class PALMTracer:
 	# ==================================================
 	# region Traitements
 	# ==================================================
-	##################################################
 	def load(self, path: str = ""):
 		"""
 		Charge les précédents résultats du fichier courant sans chargement imbriqué.
@@ -420,7 +417,7 @@ class PALMTracer:
 
 		# Estimation du Z.
 		if not self.results["loc"].empty and fit in (3, 4) and s["Gaussian Fit Z"]:
-			model = self._get_astigmatism_model(Path(s["Gaussian Fit Model"]), s["Gaussian Fit Use default model"])
+			model = self._get_astigmatism_model(Path(s["Gaussian Fit Model"]), s["Gaussian Fit Default Model"])
 
 			if model.empty:
 				self._logger.add("\tNo valid astigmatism model file for Z Estimation "
@@ -565,7 +562,6 @@ class PALMTracer:
 	# ==================================================
 	# region Filtrage
 	# ==================================================
-	##################################################
 	def reset_filtered(self):
 		"""Désactive les filtres, vide les résultats filtrés et enregistre les paramètres du groupe Filters pour le traitement courant."""
 		with self.settings.signal_blocked(): self.settings.filters.deactivate_filters()
@@ -623,7 +619,6 @@ class PALMTracer:
 	# ==================================================
 	# region Visualisation
 	# ==================================================
-	##################################################
 	def _gallery(self):
 		"""Génère une galerie à partir des localisations disponibles et des paramètres de l'interface."""
 		s = self.settings.gallery.settings
@@ -745,7 +740,7 @@ class PALMTracer:
 		if df.empty: return graph_data
 		if src == "Count per Plane":
 			plane = df["Plane"].astype(int)
-			planes = np.arange(int(plane.min()), int(plane.max()) + 1, dtype=int)
+			planes: np.ndarray = np.arange(int(plane.min()), int(plane.max()) + 1, dtype=int)
 			counts = plane.groupby(plane).size().reindex(pd.Index(planes), fill_value=0).to_numpy(dtype=int)
 			graph_data["data"] = np.vstack((planes, counts))
 			return graph_data
@@ -807,7 +802,7 @@ class PALMTracer:
 		if not mean: graph_data["names"] = [f"Track {track}" for track in df["Track"].astype(int)]  # Plusieurs courbes identifiées
 		columns = [col for col in df.columns if col.startswith(prefix) and col[len(prefix):].isdigit() and int(col[len(prefix):]) > 0]
 		if not columns: return graph_data
-		steps = np.arange(1, max(int(col[len(prefix):]) for col in columns) + 1, dtype=int)
+		steps: np.ndarray = np.arange(1, max(int(col[len(prefix):]) for col in columns) + 1, dtype=int)
 		values = df.reindex(columns=[f"{prefix}{step}" for step in steps]).to_numpy(dtype=float)
 		valid = np.isfinite(values) & (values >= 0)
 		values = np.where(valid, values, np.nan)
@@ -921,7 +916,7 @@ class PALMTracer:
 		points = values.groupby([df["Track"], df["Plane"].astype(int)], sort=False).mean()
 		if mean:
 			means = points.groupby(level=1, sort=True).mean()
-			planes = np.arange(int(means.index.min()), int(means.index.max()) + 1, dtype=int)
+			planes: np.ndarray = np.arange(int(means.index.min()), int(means.index.max()) + 1, dtype=int)
 			return np.vstack((planes, self._log_data(means.reindex(pd.Index(planes)).to_numpy(dtype=float), log_scale)))
 
 		curves: list[np.ndarray] = []
@@ -953,9 +948,9 @@ class PALMTracer:
 		if df.empty or not {"Track", "Plane"}.issubset(df.columns): return np.empty(0)
 		points = df[["Track", "Plane"]].drop_duplicates()
 		bounds = points.groupby("Track", sort=False)["Plane"].agg(["min", "max"])
-		planes = np.arange(int(bounds["min"].min()), int(bounds["max"].max()) + 1, dtype=int)
+		planes: np.ndarray = np.arange(int(bounds["min"].min()), int(bounds["max"].max()) + 1, dtype=int)
 		# Somme cumulative des débuts et fins : évite de parcourir tous les plans de toutes les trajectoires.
-		changes = np.zeros(planes.size + 1, dtype=int)
+		changes: np.ndarray = np.zeros(planes.size + 1, dtype=int)
 		np.add.at(changes, bounds["min"].to_numpy(dtype=int) - planes[0], 1)
 		np.add.at(changes, bounds["max"].to_numpy(dtype=int) - planes[0] + 1, -1)
 		in_progress = np.cumsum(changes[:-1])

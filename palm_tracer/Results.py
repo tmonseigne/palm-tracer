@@ -52,7 +52,6 @@ class Results:
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	@staticmethod
 	def output_name(name: str, path: str | Path, timestamp: str, ext: str = "csv") -> Path:
 		"""
@@ -131,7 +130,6 @@ class Results:
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def __getitem__(self, key: str) -> pd.DataFrame:
 		"""Retourne le DataFrame associé à la clé indiquée."""
 		return self._data[key]
@@ -280,9 +278,12 @@ class Results:
 		else: return f"{yes} Filtered ({n_filt}/{n_init} {name})"
 
 	# ==================================================
-	# region Entrées-sorties
+	# endregion Accesseurs
 	# ==================================================
-	##################################################
+
+	# ==================================================
+	# region Entrées / sorties
+	# ==================================================
 	def save(self, key: str, path: str | Path, timestamp: str):
 		"""
 		Enregistre un résultat dans un fichier CSV.
@@ -303,7 +304,7 @@ class Results:
 		:param path: Dossier de destination.
 		:param timestamp: Suffixe identifiant le traitement ; généré automatiquement lorsqu'il est vide.
 		"""
-		timestamp = FileIO.get_timestamp_for_files() if not timestamp else timestamp
+		timestamp = timestamp if timestamp else FileIO.get_timestamp_for_files()
 		for key in self.KEYS_TO_FILE:
 			# Il s'agit d'un filtre, il n'est pas vide et il a une taille différente de l'original
 			if key.startswith("f_") and not self._data[key].empty and len(self._data[key]) != len(self._data[key[2:]]): self.save(key, path, timestamp)
@@ -315,7 +316,6 @@ class Results:
 	# ==================================================
 	# region Interface
 	# ==================================================
-	##################################################
 	def _open_results_folder(self):
 		"""Ouvre le dossier courant dans l'explorateur du système lorsqu'il existe."""
 		from qtpy.QtCore import QUrl
