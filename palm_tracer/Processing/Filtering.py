@@ -55,7 +55,7 @@ class Filtering:
 				   [f["MSE XY"], "MSE XY"], [f["MSE Z"], "MSE Z"]]
 
 		for filt, col in filters:
-			if isinstance(filt, CheckRangeFloat | CheckRangeInt) and filt.active:
+			if isinstance(filt, (CheckRangeFloat, CheckRangeInt)) and filt.active:
 				limits = filt.value
 				res = res[res[col].between(limits[0], limits[1])]  # Bornes incluses
 		return res
@@ -87,7 +87,7 @@ class Filtering:
 
 		# Filtre sur les identifiants de trajectoire
 		if track_filter.active and not res.empty:
-			mask = np.zeros(len(res), dtype=bool)
+			mask: np.ndarray = np.zeros(len(res), dtype=bool)
 			for minimum, maximum in track_filter.ranges: mask |= res["Track"].between(minimum, maximum).to_numpy()
 			res = res[mask]
 
@@ -175,7 +175,7 @@ class Filtering:
 						[f["Confinement"], "Confinement Radius (μm)"]]
 
 				for filt, col in filters:
-					if col in o_fit.columns and isinstance(filt, CheckRangeFloat | CheckRangeInt) and filt.active:
+					if col in o_fit.columns and isinstance(filt, (CheckRangeFloat, CheckRangeInt)) and filt.active:
 						limits = filt.value
 						o_fit = o_fit[o_fit[col].between(limits[0], limits[1])]  # Bornes incluses
 

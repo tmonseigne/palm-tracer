@@ -4,8 +4,10 @@ Fournit le widget principal de configuration et d'exécution de PALM Tracer.
 .. todo:: Rendre interruptibles les prévisualisations sans bloquer l'interface Napari.
 """
 
+from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
-from typing import Callable, Optional, cast
+from typing import Optional, cast
 
 import napari
 import numpy as np
@@ -22,11 +24,13 @@ from palm_tracer.UI.GraphViewerWidget import GraphViewerWidget
 from palm_tracer.UI.Viewer3DWidget import create_viewer3d
 from palm_tracer.UI.ViewerHRWidget import create_viewerhr
 
-try: from napari.qt.threading import thread_worker, FunctionWorker  # .		   Chemin public, à préférer
-except ImportError: from superqt.utils import thread_worker, FunctionWorker  # Très rare fallback
+try:
+	from napari.qt.threading import FunctionWorker, thread_worker  # Chemin public, à préférer.
+except ImportError:
+	from superqt.utils import FunctionWorker, thread_worker  # Repli pour les versions antérieures.
 
 
-##################################################
+# --------------------------------------------------
 class PALMTracerWidget(BaseNapariWidget):
 	"""
 	Fournit l'interface Napari principale de PALM Tracer.
@@ -49,7 +53,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Initialisation
 	# ==================================================
-	##################################################
 	def __init__(self, viewer: "napari.viewer.Viewer"):
 		"""
 		Initialise le widget principal de l'interface utilisateur.
@@ -207,7 +210,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Glisser-déposer
 	# ==================================================
-	##################################################
 	def _can_drop_files(self, paths: list[str]) -> bool:
 		"""
 		Refuse les dépôts pendant un traitement PALM Tracer.
@@ -233,7 +235,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Threads
 	# ==================================================
-	##################################################
 	def _thread_process(self, compute_func: Callable[[], None], post_func: Optional[Callable[[], None]] = None):
 		"""
 		Démarre un traitement long dans un thread séparé et met à jour l'interface.
@@ -250,6 +251,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		self._processing = True
 		self._freeze_ui(True)
 
+		# --------------------------------------------------
 		@thread_worker(start_thread=False)
 		def _run_background():
 			"""Exécute le traitement dans le worker d'arrière-plan."""
@@ -261,6 +263,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		# S'exécute dans le thread de l'interface
 		if post_func is not None: w.returned.connect(lambda _ok: post_func())
 
+		# --------------------------------------------------
 		def _finish(*_args: object):  # UI thread : fin propre
 			"""
 			Libère le worker puis finalise le traitement.
@@ -294,8 +297,8 @@ class PALMTracerWidget(BaseNapariWidget):
 		self.setUpdatesEnabled(not on)  # Stoppe/reprend les repaints
 		if on: QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
 		else:
-			try: QApplication.restoreOverrideCursor()
-			except RuntimeError: pass  # .	Aucun curseur à restaurer
+			# Aucun curseur à restaurer : ignorer l'erreur Qt correspondante.
+			with suppress(RuntimeError): QApplication.restoreOverrideCursor()
 
 	# ==================================================
 	# endregion Threads
@@ -304,7 +307,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Fonctions de rappel des paramètres
 	# ==================================================
-	##################################################
 	def _load_setting(self, filename: Path):
 		"""
 		Charge les paramètres enregistrés, puis désactive la prévisualisation et les filtres.
@@ -348,7 +350,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Fonctions de rappel des calques
 	# ==================================================
-	##################################################
 	def _clean_layer(self, raw: bool = True, preview: bool = True, roi: bool = True):
 		"""Vide les calques sans les supprimer."""
 		if raw: self.update_layer(self._layers[self.LAYERS_NAME[0]], self._current_stack)
@@ -447,7 +448,7 @@ class PALMTracerWidget(BaseNapariWidget):
 	def _preview(self):
 		"""Action lors d'un clic sur le bouton de preview."""
 		if not self.pt.settings.localization["Preview"].value:
-			self._preview_locs = {state: self.EMPTY_PREVIEW for state in self.LAYER_ARGS}
+			self._preview_locs = dict.fromkeys(self.LAYER_ARGS, self.EMPTY_PREVIEW)
 			self._clean_layer(False, True, False)
 			return
 
@@ -459,6 +460,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		except Exception: raise
 		plane_number = self.viewer.dims.current_step[0] + 1
 
+		# --------------------------------------------------
 		def localize_preview(image: np.ndarray, number: int) -> tuple[pd.DataFrame, pd.DataFrame]:
 			"""Renvoie les localisations brutes et filtrées d'un plan de la pile."""
 			locations = self.pt.palm.localization(image, t, w, f, fp)
@@ -519,7 +521,6 @@ class PALMTracerWidget(BaseNapariWidget):
 	# ==================================================
 	# region Visualiseurs externes
 	# ==================================================
-	##################################################
 	def _open_hr_viewer(self):  # pragma: no cover — Aucun lancement de fenêtre sans contrôle en CI
 		"""Ouvre une instance Napari avec le Viewer Haute Résolution, si elle n'existe pas déjà."""
 		if self.viewer_hr is None:
@@ -555,6 +556,7 @@ class PALMTracerWidget(BaseNapariWidget):
 		viewer = getattr(self, viewer_attr, None)
 		if viewer is None: return
 
+		# --------------------------------------------------
 		def _on_close(*_):
 			"""
 			Nettoie les références lorsque la visionneuse est fermée.
