@@ -32,7 +32,6 @@ class BrowseFile(BaseSettingType):
 	# ==================================================
 	# region Accesseurs
 	# ==================================================
-	##################################################
 	def get_ui(self, name: str = "default") -> BaseUIType:
 		if name in self._uis: return self._uis[name]
 
@@ -78,7 +77,6 @@ class BrowseFile(BaseSettingType):
 	# ==================================================
 	# region Fonctions de rappel
 	# ==================================================
-	##################################################
 	def browse_file(self):
 		"""Ouvre un dialogue de sélection de fichiers et mets à jour la boîte avec le chemin sélectionné."""
 		current = Path(self.value)
@@ -92,7 +90,8 @@ class BrowseFile(BaseSettingType):
 # --------------------------------------------------
 if __name__ == "__main__":
 	import sys
-	from qtpy.QtWidgets import QWidget, QFormLayout
+
+	from qtpy.QtWidgets import QFormLayout, QWidget
 
 	app = QApplication(sys.argv)
 	w = QWidget()
@@ -103,6 +102,7 @@ if __name__ == "__main__":
 	counter = 0
 
 
+	# --------------------------------------------------
 	def add_setting_ui():
 		"""Ajoute une nouvelle interface du paramètre au formulaire."""
 		global counter
