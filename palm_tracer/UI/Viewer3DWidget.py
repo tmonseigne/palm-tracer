@@ -49,6 +49,7 @@ class Viewer3DWidget(QWidget):
 
 		# Bouton de chargement CSV
 		btn = QPushButton("Load CSV")
+		btn.setToolTip("Load localizations containing X and Y in pixels, Z in nanometers (nm), and Integrated Intensity.")
 		btn.clicked.connect(self.load_csv)
 		layout.addWidget(btn)
 
@@ -126,7 +127,7 @@ def create_viewer3d() -> tuple[napari.Viewer, QWidget]:
 # --------------------------------------------------
 def open_viewer3d(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
 	"""
-	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > Viewer 3D.
+	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > 3D Viewer.
 
 	- Ignore le viewer courant.
 	- Crée une nouvelle fenêtre Napari 3D dédiée.
