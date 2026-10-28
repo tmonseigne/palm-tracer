@@ -15,7 +15,7 @@ from qtpy.QtWidgets import QApplication, QGroupBox, QHBoxLayout, QPushButton, QV
 
 from palm_tracer.PALMTracer import PALMTracer
 from palm_tracer.Settings.Groups import HR
-from palm_tracer.Settings.Types import FileList
+from palm_tracer.Settings.Types import Combo, FileList
 from palm_tracer.Tools import FileIO, Ui
 from palm_tracer.UI.BaseNapariWidget import BaseNapariWidget
 from palm_tracer.UI.Napari import get_current_palmtracer
@@ -34,7 +34,7 @@ class ViewerHRWidget(BaseNapariWidget):
 	Affiche les résultats PALM en haute résolution dans Napari.
 
 	Le widget charge les résultats, configure la taille et la coloration des points, affiche les trajectoires et permet d'enregistrer la visualisation
-	sous forme d'image PNG.
+	sous forme d’image PNG ou TIFF.
 
 	:param viewer: Visionneuse Napari recevant les calques.
 	:param palmtracer: Instance principale à laquelle le widget est associé.
@@ -117,7 +117,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		ui = self._hr_settings.get_ui(self.UI_NAME)
 		ui.body_layout.setContentsMargins(5, 15, 5, 5)
 		grp_source.setLayout(ui.body_layout)
-		self._hr_settings["Source"].get_ui(self.UI_NAME).boxes[0].setMinimumWidth(200)
+		cast(Combo, self._hr_settings["Source"]).get_ui(self.UI_NAME).boxes[0].setMinimumWidth(200)
 
 		# --- Bloc Filtres ---
 		grp_filters, vbox_filters = Ui.make_group(self, "Filters")
@@ -230,12 +230,12 @@ class ViewerHRWidget(BaseNapariWidget):
 
 	# --------------------------------------------------
 	def _actualize(self):
-		"""Actualise les statuts des fichiers/données depuis l'état PALMTracer."""
+		"""Synchronise les options liées aux billes puis reconstruit une seule fois la visualisation."""
 		self._check_beads()
 
 	# --------------------------------------------------
 	def _save(self):
-		"""Créé une image PNG de la visualisation actuelle."""
+		"""Enregistre la reconstruction recadrée en PNG ou TIFF, selon le nom de fichier choisi."""
 		if self._filename:
 			crop = self.pt.crop(self.visualization)
 			if self._filename[-3:] == "png": FileIO.save_png(crop, self._filename, False)
@@ -244,7 +244,7 @@ class ViewerHRWidget(BaseNapariWidget):
 
 	# --------------------------------------------------
 	def _screenshot(self):  # pragma: no cover — Accès au canevas
-		"""Créé une image PNG de l'aperçu de la visualisation actuelle (avec les réglages de color map, contraste)."""
+		"""Enregistre une capture PNG du canevas avec sa palette de couleurs et son contraste courants."""
 		if self._screenshot_filename:
 			self.viewer.screenshot(self._screenshot_filename, canvas_only=True)
 			self.notify_info("Screenshot saved successfully.")
@@ -257,7 +257,7 @@ class ViewerHRWidget(BaseNapariWidget):
 		:param btn_id: Identifiant du bouton domaine sélectionné (0=Localization, 1=Tracking).
 		"""
 		if btn_id == 0: self._filters.show_part(self.UI_NAME, localization=True, tracking=False)  # Localisation
-		else: self._filters.show_part(self.UI_NAME, localization=False, tracking=True)  # Tracking
+		else: self._filters.show_part(self.UI_NAME, localization=False, tracking=True)  # Trajectoires
 
 	# ==================================================
 	# endregion Liaison avec PALMTracer
@@ -267,7 +267,7 @@ class ViewerHRWidget(BaseNapariWidget):
 	# region Dessin
 	# ==================================================
 	def _generate(self):
-		"""Crée ou mets à jour le calque de points/trajectoires HR l'image de visualisation dans le viewer Napari."""
+		"""Reconstruit l'image haute résolution et actualise les calques de points, de billes et de trajectoires en conservant leurs styles."""
 		self._filename = ""
 		path, stack, suffix = self.pt.path, self.pt.stack, self.pt.suffix
 
@@ -365,7 +365,7 @@ def create_viewerhr(palmtracer: PALMTracer | None = None) -> tuple[napari.Viewer
 
 
 # --------------------------------------------------
-def open_viewerhr(_viewer: "napari.viewer.Viewer" = None, ) -> QWidget:
+def open_viewerhr(_viewer: napari.viewer.Viewer = None, ) -> QWidget:
 	"""
 	Callable utilisé par Napari pour le menu Plugins > PALM Tracer > HR Viewer.
 
