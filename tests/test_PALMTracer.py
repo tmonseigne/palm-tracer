@@ -96,7 +96,6 @@ def add_fakeprocess(pt: PALMTracer, localisation: bool, tracking: bool, output_f
 	Prépare les fichiers d'un traitement précédent pour vérifier leur réutilisation.
 
 	:param pt: Instance du pipeline dont les paramètres sont enregistrés.
-	:param localisation: Indique si les résultats de localisation sont préparés.
 	:param tracking: Indique si les résultats de suivi sont préparés.
 	:param output_folder: Dossier temporaire des résultats de la pile.
 	"""
@@ -1826,7 +1825,7 @@ def test_hr_stress():
 	s["Drift Correction"].value = False
 
 	# Bille qui part en diagonale du haut à droite vers le bas à gauche
-	bead_x, bead_y = np.linspace(n_x - 0.5, 0, n_p, dtype=float), np.linspace(0, n_y - 0.5, n_p, dtype=float)
+	bead_x, bead_y = np.linspace(n_x - 0.5, 0.0, n_p, dtype=float), np.linspace(0.0, n_y - 0.5, n_p, dtype=float)
 
 	beads = pd.DataFrame({"Bead":  np.ones(n_p, dtype=int),
 						  "Plane": np.arange(1, n_p + 1, dtype=int),
