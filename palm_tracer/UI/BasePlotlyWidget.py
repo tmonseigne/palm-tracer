@@ -365,6 +365,5 @@ if __name__ == "__main__":
 
 	app = QApplication(sys.argv)
 	w = BasePlotlyWidget()
-	w.resize(1280, 720)
-	w.show()
+	w.show_standalone()
 	sys.exit(app.exec_())
