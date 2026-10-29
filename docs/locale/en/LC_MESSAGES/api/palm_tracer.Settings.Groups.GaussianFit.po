@@ -1,10 +1,11 @@
+
 msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-13 11:40+0200\n"
 "PO-Revision-Date: 2026-10-13 09:48+0000\n"
-"Last-Translator: Codex\n"
+"Last-Translator: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>\n"
 "Language: en\n"
 "Language-Team: English\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
