@@ -1,10 +1,10 @@
-"""Fournit une abstraction des signaux Qt avec regroupement des émissions bloquées."""
+"""Fournit des signaux Qt avec regroupement des émissions et transfert vers le thread propriétaire."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import suppress
-from typing import Any, Optional
+from typing import Any
 
 from qtpy.QtCore import QObject, Signal
 
@@ -44,7 +44,7 @@ class SignalWrapper(QObject):
 		self._slots.append(f)
 
 	# --------------------------------------------------
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None) -> int:
+	def disconnect(self, f: Callable[[Any], None] | None = None) -> int:
 		"""
 		Déconnecte ``f`` si fourni, sinon **tous** les slots. Retourne le nombre de déconnectés.
 
@@ -128,7 +128,7 @@ class SignalWrapper(QObject):
 	# --------------------------------------------------
 	def blocked(self, emit_last: bool = True) -> "BlockCtx":
 		"""
-		Retourne un contexte de blocage des signaux.
+		Retourne un contexte de regroupement des émissions.
 
 		:param emit_last: Si ``True``, émet la dernière valeur à la fin du blocage. Si ``False``, ignore toutes les émissions reçues pendant le blocage.
 		:return: Gestionnaire de contexte contrôlant le blocage des signaux.
