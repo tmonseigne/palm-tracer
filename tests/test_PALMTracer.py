@@ -56,8 +56,8 @@ def sequential_timestamps(monkeypatch):
 
 
 # --------------------------------------------------
-def check_output(folder: Path, csv: Optional[list[int]] = None, log: Optional[list[int]] = None, json: Optional[list[int]] = None,
-				 tif: Optional[list[int]] = None, png: Optional[list[int]] = None, html: Optional[list[int]] = None, clean: bool = True):
+def check_output(folder: Path, csv: list[int] | None = None, log: list[int] | None = None, json: list[int] | None = None,
+				 tif: list[int] | None = None, png: list[int] | None = None, html: list[int] | None = None, clean: bool = True):
 	"""Vérifie si la sortie correspond à ce qui est attendu."""
 	if not folder.is_dir(): pytest.fail("Dossier invalide.")
 
@@ -2158,7 +2158,7 @@ def test_hr_tracks_data_crop(dimension, raw, head, width, with_roi):
 # region Recadrage et sauvegarde
 # ==================================================
 def test_crop(input_stack):
-	"""Vérifie la création du widget."""
+	"""Vérifie le recadrage des images et volumes, avec ou sans marge et lorsque le recadrage est désactivé."""
 
 	pt = get_fake_pt(input_stack)
 	img: np.ndarray = np.zeros((1, 1), dtype=np.uint16)

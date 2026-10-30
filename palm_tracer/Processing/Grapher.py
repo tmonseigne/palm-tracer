@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, Optional
+from typing import Literal
 
 import numpy as np
 import plotly.graph_objects as go
@@ -101,7 +101,7 @@ class Grapher:
 						  cumulative={"enabled": cumulative}, marker={"color": _SEABORN_DEEP[0], "line": {"width": 0}},
 						  opacity=0.75, name="Histogram", hovertemplate="(%{x:.2f}, %{y:.2f})<extra></extra>")
 
-		# Les distributions utilisent les valeurs admissibles ; les statistiques de l'histogramme restent inchangées.
+		# Réutilise les statistiques initiales seulement si aucun des deux filtres n'a retiré de valeur.
 		fit_data = x[x > fit_limit]
 		fit_mu, fit_sigma = mu, sigma
 		if 0 < fit_data.size < x.size: fit_mu, fit_sigma = float(np.mean(fit_data)), float(np.std(fit_data))
@@ -494,7 +494,7 @@ class Grapher:
 
 	# --------------------------------------------------
 	@staticmethod
-	def _axis_dict(title: str, limits: Optional[list] = None) -> dict:
+	def _axis_dict(title: str, limits: list | None = None) -> dict:
 		"""
 		Construit la configuration commune d'un axe Plotly.
 

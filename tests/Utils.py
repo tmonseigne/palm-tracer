@@ -6,7 +6,7 @@ import os
 import re
 import shutil as shutil
 from pathlib import Path
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -147,14 +147,14 @@ def is_closed(a: float, b: float, tol: float = 1e-5) -> bool:
 
 # --------------------------------------------------
 def compare_points(a: pd.DataFrame, b: pd.DataFrame, tol: float = 1e-5,
-				   group_cols: Optional[list[str]] = None, compare_cols: Optional[list[str]] = None) -> bool:
+				   group_cols: list[str] | None = None, compare_cols: list[str] | None = None) -> bool:
 	"""
 	Compare deux DataFrames de localisation en tenant compte de la proximité spatiale.
 
 	Laisser par défaut les colonnes pour des fichiers de localisation issues de plan-tracer python.
 
 	Changer les colonnes à comparer si la localisation vient de Metamorph.
-	        ["X", "Y", "Integrated Intensity", "Sigma X", "Sigma Y", "Theta", "MSE XY", "MSE Z", "Pair Distance"]
+	        ["X", "Y", "Integrated Intensity", "Sigma X", "Sigma Y", "Theta", "XY Quality", "Z Quality", "Pair Distance"]
 
 	Changer les colonnes pour le Tracking
 	        sort = ["Track"]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack
 from dataclasses import dataclass, field
-from typing import Any, Optional, cast
+from typing import Any, cast
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
@@ -39,7 +39,7 @@ class Settings:
 	_uis: dict[str, dict[str, BaseUIGroup]] = field(init=False, default_factory=lambda: dict[str, dict[str, BaseUIGroup]]())
 	"""Dictionnaire des interfaces qui ont été créées pour ce groupe de paramètres."""
 	rois: ROIManager = field(init=False)
-	"""Manager des zones d'intérêts."""
+	"""Gestionnaire des zones d’intérêt."""
 
 	# ==================================================
 	# region Initialisation
@@ -190,7 +190,7 @@ class Settings:
 	# ==================================================
 
 	# ==================================================
-	# region Entrées-sorties
+	# region Entrées / sorties
 	# ==================================================
 	def tostring(self) -> str:
 		"""
@@ -213,7 +213,7 @@ class Settings:
 		return self.tostring()
 
 	# ==================================================
-	# endregion Entrées-sorties
+	# endregion Entrées / sorties
 	# ==================================================
 
 	# ==================================================
@@ -228,7 +228,7 @@ class Settings:
 		for _, setting in self._settings.items(): setting.connect(f)
 
 	# --------------------------------------------------
-	def disconnect(self, f: Optional[Callable[[Any], None]] = None):
+	def disconnect(self, f: Callable[[Any], None] | None = None):
 		"""
 		Déconnecte une fonction ou un slot à tous les éléments du groupe.
 
