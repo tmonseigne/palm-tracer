@@ -34,8 +34,13 @@ def stack_drop_widget(qtbot, monkeypatch):
 	calls = []
 	files = cast(FileList, widget.pt.settings.batch["Files"])
 	monkeypatch.setattr(ViewerHRWidget, "_generate", lambda self: None)
-	monkeypatch.setattr(widget.pt, "load", lambda path="": calls.append(("load", Path(path))))
-	monkeypatch.setattr(widget, "_actualize", lambda: calls.append(("actualize", Path(files.current_text))))
+	def load_results(path=""):
+		"""Simule un chargement qui remplace les résultats et notifie les vues."""
+		calls.append(("load", Path(path)))
+		widget.pt.results.reset()
+
+	monkeypatch.setattr(widget.pt, "load", load_results)
+	monkeypatch.setattr(widget, "_check_beads", lambda: calls.append(("actualize", Path(files.current_text))))
 	window.show()
 	return widget, receiver, calls
 
@@ -329,7 +334,7 @@ def test_stack_drop_releases_load_guard_after_error(stack_drop_widget, monkeypat
 # region Liaison avec PALMTracer
 # ==================================================
 def test_check_beads(qtbot, input_stack):
-	"""Vérifie la visibilité de l’option de retrait des billes selon les résultats disponibles."""
+	"""Vérifie le widget."""
 	viewer = ViewerModel()
 	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))
 	qtbot.addWidget(w)
@@ -356,21 +361,34 @@ def test_add_stack(qtbot, input_stack):
 
 
 # --------------------------------------------------
-def test_actualize(qtbot):
-	"""Vérifie le widget."""
+def test_results_refresh_bead_options(qtbot, monkeypatch):
+	"""Vérifie la synchronisation des options des billes et une seule reconstruction par action."""
+	generate = Mock()
+	monkeypatch.setattr(ViewerHRWidget, "_generate", generate)
 	viewer = ViewerModel()
 	w = ViewerHRWidget(viewer, PALMTracer())
 	qtbot.addWidget(w)
+	generate.reset_mock()
+	options = [w._hr_settings[key].get_ui(w.UI_NAME) for key in ("Remove Beads", "Drift Correction", "Smooth Drift")]
 
-	qtbot.mouseClick(w._btn_actualize, Qt.MouseButton.LeftButton)
+	w.pt.results["bds"] = pd.DataFrame({"Bead": [1]})
+	qtbot.waitUntil(lambda: generate.call_count == 1)
+	assert all(not option.boxes[0].isHidden() for option in options)
+	generate.reset_mock()
 
-	w.pt._stack = np.zeros((1, 1, 1), dtype=np.uint16)
-	qtbot.mouseClick(w._btn_actualize, Qt.MouseButton.LeftButton)
+	with w.pt.results.signal_blocked():
+		w.pt.results.get_ui(w.UI_NAME).clear_buttons["Beads"].click()
+		w.pt.reset_filtered()
+	qtbot.waitUntil(lambda: generate.call_count == 1)
+	QCoreApplication.processEvents()
+	assert generate.call_count == 1
+	assert all(option.boxes[0].isHidden() for option in options)
+	assert all(button.text() != "Actualize" for button in w.findChildren(QPushButton))
 
 
 # --------------------------------------------------
 def test_save(qtbot, input_stack):
-	"""Vérifie l’enregistrement de la reconstruction en PNG et TIFF, ainsi que l’absence de nom de fichier."""
+	"""Vérifie la création du widget."""
 	res_2d, res_3d = OUTPUT_DIR / "HR.png", OUTPUT_DIR / "HR.tif"
 	res_2d.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
 	res_3d.unlink(missing_ok=True)  # .	Suppression du fichier de résultat s'il existe.
@@ -424,7 +442,7 @@ def test_screenshot(make_napari_viewer, patched_napari_viewer, qtbot, monkeypatc
 
 # --------------------------------------------------
 def test_change_type(qtbot, input_stack):
-	"""Vérifie la sélection des localisations et des trajectoires depuis les boutons du viewer HR."""
+	"""Vérifie le widget."""
 	viewer = ViewerModel()
 	w = ViewerHRWidget(viewer, get_fake_pt(input_stack))  # .	Créer notre widget, en passant par le viewer.
 	qtbot.addWidget(w)
@@ -448,7 +466,7 @@ def test_change_type(qtbot, input_stack):
 # region Génération des rendus
 # ==================================================
 def test_generate_bad(qtbot, capsys, input_stack):
-	"""Vérifie les avertissements lorsque la reconstruction est demandée sans pile traitée."""
+	"""Vérifie le widget."""
 	viewer = ViewerModel()
 	pt = PALMTracer()
 	w = ViewerHRWidget(viewer, pt)  # .				Créer notre widget, en passant par le viewer.
@@ -479,7 +497,7 @@ def test_generate_bad(qtbot, capsys, input_stack):
 
 # --------------------------------------------------
 def test_generate(generated_widget, capsys):
-	"""Vérifie les calques reconstruits et la sauvegarde des seuls paramètres HR."""
+	"""Vérifie le widget."""
 	viewer, pt, w = generated_widget
 
 	settings_file = Path(pt.path) / f"settings-{pt.suffix}.json"
