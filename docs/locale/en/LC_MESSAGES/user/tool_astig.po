@@ -64,8 +64,8 @@ msgid "Affichage du chemin complet du fichier."
 msgstr "Display of the full file path."
 
 #: ../../user/tool_astig.rst:61
-msgid "Pour déduire Z de la colonne ``Plane``, activez :guilabel:`Get Z from plane` et renseignez le pas d'acquisition dans :guilabel:`Plane Interval (nm)`. Décochez cette option pour utiliser les valeurs de la colonne ``Z``. :guilabel:`Flip Z` permet d'inverser le signe de Z selon le sens du balayage, de haut en bas ou de bas en haut. :guilabel:`Center Z` place l'origine près du croisement des deux courbes de largeur. Activez :guilabel:`Only one bead` si la calibration ne comporte qu'une bille et que plusieurs points sont détectés sur certains plans."
-msgstr "To derive Z from the ``Plane`` column, enable :guilabel:`Get Z from plane` and enter the acquisition step in :guilabel:`Plane Interval (nm)`. Clear this option to use the values in the ``Z`` column. Use :guilabel:`Flip Z` to reverse the sign of Z according to the scan direction, from top to bottom or bottom to top. :guilabel:`Center Z` places the origin near the intersection of the two width curves. Enable :guilabel:`Only one bead` if the calibration contains one bead and some frames have multiple detections."
+msgid "Pour déduire Z de la colonne ``Plane``, activez :guilabel:`Get Z from plane` et renseignez le pas d'acquisition dans :guilabel:`Plane Interval (nm)`. Décochez cette option pour utiliser les valeurs de la colonne ``Z``. :guilabel:`Flip Z` permet d'inverser le signe de Z selon le sens du balayage, de haut en bas ou de bas en haut. :guilabel:`Center Z` place l'origine près du croisement des deux courbes de largeur. Si Z est déduit des plans, le recentrage est automatique et la case est masquée. Activez :guilabel:`Only one bead` si la calibration ne comporte qu'une bille et que plusieurs points sont détectés sur certains plans."
+msgstr "To derive Z from the ``Plane`` column, enable :guilabel:`Get Z from plane` and enter the acquisition step in :guilabel:`Plane Interval (nm)`. Clear this option to use the values in the ``Z`` column. Use :guilabel:`Flip Z` to reverse the sign of Z according to the scan direction, from top to bottom or bottom to top. :guilabel:`Center Z` places the origin near the intersection of the two width curves. When Z is derived from the frames, centering is automatic and the checkbox is hidden. Enable :guilabel:`Only one bead` if the calibration contains one bead and some frames have multiple detections."
 
 #: ../../user/tool_astig.rst:67
 msgid "Le modèle est recalculé au chargement et lors des changements de paramètres. Il est enregistré dans :file:`astigmatism_3d_model.csv`, à côté du CSV de calibration. :guilabel:`Set as default model` l'enregistre aussi comme modèle par défaut dans le dossier de configuration de l'utilisateur."
@@ -134,6 +134,10 @@ msgstr "PNG export icon at the top right of the plot."
 #: ../../user/tool_astig.rst:116
 msgid "Export de la figure en PNG."
 msgstr "Exporting the figure as a PNG."
+
+#: ../../user/tool_astig.rst:118
+msgid "Le bouton :guilabel:`Export figure` ouvre une boîte de dialogue où choisir le format de la figure affichée. Les formats disponibles sont PNG, SVG (vectoriel), WebP, HTML (interactif) et PDF."
+msgstr ":guilabel:`Export figure` opens a dialog where you can choose the file format for the displayed figure. Available formats are PNG, SVG (vector), WebP, HTML (interactive), and PDF."
 
 #: ../../user/tool_astig.rst:122
 msgid "Contrôle du modèle"
