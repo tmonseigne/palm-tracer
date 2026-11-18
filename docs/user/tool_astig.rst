@@ -61,7 +61,7 @@ Le fichier doit contenir les colonnes ``Sigma X``, ``Sigma Y`` et ``Z``. Renseig
 Pour déduire Z de la colonne ``Plane``, activez :guilabel:`Get Z from plane` et renseignez le pas d'acquisition dans :guilabel:`Plane Interval (nm)`.
 Décochez cette option pour utiliser les valeurs de la colonne ``Z``.
 :guilabel:`Flip Z` permet d'inverser le signe de Z selon le sens du balayage, de haut en bas ou de bas en haut.
-:guilabel:`Center Z` place l'origine près du croisement des deux courbes de largeur.
+:guilabel:`Center Z` place l'origine près du croisement des deux courbes de largeur. Si Z est déduit des plans, le recentrage est automatique et la case est masquée.
 Activez :guilabel:`Only one bead` si la calibration ne comporte qu'une bille et que plusieurs points sont détectés sur certains plans.
 
 Le modèle est recalculé au chargement et lors des changements de paramètres.
@@ -114,6 +114,9 @@ Cliquez sur l'icône |camera| en haut à droite du graphique pour l'exporter rap
    :width: 60%
 
    Export de la figure en PNG.
+
+Le bouton :guilabel:`Export figure` ouvre une boîte de dialogue où choisir le format de la figure affichée.
+Les formats disponibles sont PNG, SVG (vectoriel), WebP, HTML (interactif) et PDF.
 
 Contrôle du modèle
 ^^^^^^^^^^^^^^^^^^
