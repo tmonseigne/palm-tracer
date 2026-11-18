@@ -415,7 +415,7 @@ class PALMTracer:
 	# --------------------------------------------------
 	def _localization(self):
 		"""Lance la localisation à partir des paramètres de l'interface."""
-		# Parse settings
+		# Lecture des paramètres de localisation.
 		s = self.settings.localization.settings
 		filters = self.settings.filters
 		# Filtre sur les plans
@@ -1215,7 +1215,7 @@ class PALMTracer:
 		if beads.empty: return data
 		# Application de la correction de drift
 		drift = Drift.get_drift(beads, is_3d=False)
-		if s["Smooth Drift"].value: drift[["X", "Y", "Z"]] = Drift.median_filter_centered(drift[["X", "Y", "Z"]].to_numpy())
+		# if s["Smooth Drift"].value: drift[["X", "Y", "Z"]] = Drift.median_filter_centered(drift[["X", "Y", "Z"]].to_numpy())
 		return Drift.remove_drift(data, drift, is_3d=False)
 
 	# --------------------------------------------------
