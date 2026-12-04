@@ -75,7 +75,7 @@ class PALMTracer:
 				Step("beads", ["bds"], self._beads_extraction, lambda x: x, allow_dirty=True, apply_filter=False),
 				Step("tracking", ["trc"], self._tracking, self.filtering.tracking),
 				Step("blinking", ["blk"], self._blinking_reconnection, self.filtering.tracking),
-				Step("track_analysis", ["MSD", "InD", "Fit"], self._track_analysis, self.filtering.track_analysis),
+				Step("track_analysis", ["MSD", "InD", "InV", "Fit"], self._track_analysis, self.filtering.track_analysis),
 				# Step("gallery", "gallery", ["gallery"], self._gallery),
 				# Step("graphical visualization", "visualization_graph", ["graph"], self._visualization_graph),
 				# Step("high-resolution visualization", "visualization_hr", ["hr"], self._visualization_hr),
@@ -394,20 +394,20 @@ class PALMTracer:
 			n_init = len(self.results["MSD"])
 			o_name = self.results.get_tracks_key()
 			if "f_" not in o_name: o_name = f"f_{o_name}"  # Si aucun filtre la clé sera sans le f_ devant
-			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_Fit"] \
-				= step.filter_func(self.results.tracks, self.results["MSD"], self.results["InD"], self.results["Fit"])
+			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_InV"], self.results["f_Fit"] \
+				= step.filter_func(self.results.tracks, self.results["MSD"], self.results["InD"], self.results["InV"], self.results["Fit"])
 
 			n_end = len(self.results["f_MSD"])
 			if n_init != n_end:
 				self._logger.add(f"\t\tFiltering of files {Ui.format_number(n_end)} row(s) instead of {Ui.format_number(n_init)}: "
 								 f"{Ui.format_number(n_init - n_end)} deletion(s)")
 				if self.settings.filters["Save"].value:
-					for key, name in [(o_name, "tracking"), ("f_MSD", "MSD"), ("f_InD", "Instant Diffusion"), ("f_Fit", "Fit")]:
+					for key, name in [(o_name, "tracking"), ("f_MSD", "MSD"), ("f_InD", "Instant Diffusion"), ("f_InV", "Instant V"), ("f_Fit", "Fit")]:
 						if not self.results[key].empty:
 							self._logger.add(f"\t\tSaving the filtered {name} file.")
 							self.results.save(key, self._path, self._timestamp)
 			else:
-				for key in ["f_MSD", "f_InD", "f_Fit"]: self.results[key] = pd.DataFrame()
+				for key in ["f_MSD", "f_InD", "f_InV", "f_Fit"]: self.results[key] = pd.DataFrame()
 
 		return pipeline_dirty
 
@@ -598,7 +598,7 @@ class PALMTracer:
 		"""
 		with self.results.signal_blocked():
 			df = {}
-			for key in ["loc", "dft", "trc", "blk", "MSD", "InD", "Fit"]:
+			for key in ["loc", "dft", "trc", "blk", "MSD", "InD", "InV", "Fit"]:
 				df[key] = self.results[key] if self.results[f"f_{key}"].empty or not last else self.results[f"f_{key}"]
 
 			self.results["f_loc"] = self.filtering.localization(df["loc"])
@@ -607,8 +607,8 @@ class PALMTracer:
 			self.results["f_blk"] = self.filtering.tracking(df["blk"])
 
 			o_name = "f_trc" if self.results["f_blk"].empty else "f_blk"
-			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_Fit"] \
-				= self.filtering.track_analysis(self.results.tracks, df["MSD"], df["InD"], df["Fit"])
+			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_InV"], self.results["f_Fit"] \
+				= self.filtering.track_analysis(self.results.tracks, df["MSD"], df["InD"], df["InV"], df["Fit"])
 
 			for key in ["loc", "dft", "trc", "blk"]:
 				f_key = f"f_{key}"
@@ -799,7 +799,7 @@ class PALMTracer:
 		graph_data: dict[str, Any] = {"data": np.empty(0), "title": f"Tracks {src}"}
 		mean, source = src.endswith(" Mean"), src.removesuffix(" Mean")
 		labels = {"Track Count": ("Plane", "Track Count"), "Integrated Intensity": ("Plane", "Integrated Intensity"),
-				  "MSD":         ("Step (planes)", "MSD (μm²)"), "Instant D": ("Window", "Instant D (μm²/s)")}
+				  "MSD":         ("Step (planes)", "MSD (μm²)"), "Instant D": ("Window", "Instant D (μm²/s)"), "Instant V": ("Window", "Instant V (µm/s)")}
 		if source not in labels or (mean and source == "Track Count"): return graph_data
 		xlabel, ylabel = labels[source]
 		graph_data["xlabel"], graph_data["ylabel"] = xlabel, f"log10({ylabel})" if log_scale else ylabel
@@ -817,15 +817,18 @@ class PALMTracer:
 			graph_data["data"] = self._get_track_intensity_data(mean, log_scale)
 			return graph_data
 
-		# MSD et Instant Diffusion
-		key, prefix = ("InD", "Window ") if source == "Instant D" else ("MSD", "Step ")
+		# MSD, Instant D et Instant V
+		key = {"Instant D": "InD", "Instant V": "InV"}.get(source, "MSD")
+		prefix = "Step " if key == "MSD" else "Window "
+		suffix = " (µm/s)" if key == "InV" else ""
 		df = self.results.track_analysis[key]
 		if df.empty or "Track" not in df.columns: return graph_data
 		if not mean: graph_data["names"] = [f"Track {track}" for track in df["Track"].astype(int)]  # Plusieurs courbes identifiées
-		columns = [col for col in df.columns if col.startswith(prefix) and col[len(prefix):].isdigit() and int(col[len(prefix):]) > 0]
+		indices = [col.removeprefix(prefix).removesuffix(suffix) for col in df.columns if col.startswith(prefix) and col.endswith(suffix)]
+		columns = [int(index) for index in indices if index.isdigit() and int(index) > 0]
 		if not columns: return graph_data
-		steps: np.ndarray = np.arange(1, max(int(col[len(prefix):]) for col in columns) + 1, dtype=int)
-		values = df.reindex(columns=[f"{prefix}{step}" for step in steps]).to_numpy(dtype=float)
+		steps: np.ndarray = np.arange(1, max(columns) + 1, dtype=int)
+		values = df.reindex(columns=[f"{prefix}{step}{suffix}" for step in steps]).to_numpy(dtype=float)
 		valid = np.isfinite(values) & (values >= 0)
 		values = np.where(valid, values, np.nan)
 		if mean:  # Moyenne des trajectoires
@@ -862,8 +865,10 @@ class PALMTracer:
 			return graph_data
 
 		analysis = self.results.track_analysis
-		if src == "Instant D":
-			values = analysis["InD"].drop(columns=["Track"], errors="ignore").to_numpy().ravel()  # Mélange de toutes les valeurs
+		if src in {"Instant D", "Instant V"}:
+			key = "InD" if src == "Instant D" else "InV"
+			values = analysis[key].drop(columns=["Track"], errors="ignore").to_numpy().ravel()  # Mélange de toutes les valeurs
+			if key == "InV": values = values[values >= 0]
 			values = self._log_data(values, log_scale)
 			graph_data["data"] = values[np.isfinite(values)]
 			return graph_data

@@ -29,12 +29,12 @@ class Results:
 	"""
 
 	_data: dict[str, pd.DataFrame] = field(init=False, default_factory=lambda: {
-			"loc":   pd.DataFrame(), "dft": pd.DataFrame(), "bds": pd.DataFrame(),  # .	   Localisations.
-			"trc":   pd.DataFrame(), "blk": pd.DataFrame(),  # .						   Trajectoires.
-			"MSD":   pd.DataFrame(), "InD": pd.DataFrame(), "Fit": pd.DataFrame(),  # .	   Analyses des trajectoires.
-			"f_loc": pd.DataFrame(), "f_dft": pd.DataFrame(),  # .						   Localisations filtrées.
-			"f_trc": pd.DataFrame(), "f_blk": pd.DataFrame(),  # .						   Trajectoires filtrées.
-			"f_MSD": pd.DataFrame(), "f_InD": pd.DataFrame(), "f_Fit": pd.DataFrame()})  # Analyses des trajectoires filtrées.
+			"loc":   pd.DataFrame(), "dft": pd.DataFrame(), "bds": pd.DataFrame(),  # .								Localisations.
+			"trc":   pd.DataFrame(), "blk": pd.DataFrame(),  # .													Trajectoires.
+			"MSD":   pd.DataFrame(), "InD": pd.DataFrame(), "InV": pd.DataFrame(), "Fit": pd.DataFrame(),  # .		Analyses des trajectoires.
+			"f_loc": pd.DataFrame(), "f_dft": pd.DataFrame(),  # .													Localisations filtrées.
+			"f_trc": pd.DataFrame(), "f_blk": pd.DataFrame(),  # .													Trajectoires filtrées.
+			"f_MSD": pd.DataFrame(), "f_InD": pd.DataFrame(), "f_InV": pd.DataFrame(), "f_Fit": pd.DataFrame()})  # Analyses des trajectoires filtrées.
 	"""Résultats des différents calculs."""
 
 	_uis: dict[str, ResultsUI] = field(init=False, default_factory=dict)
@@ -59,6 +59,7 @@ class Results:
 			"blk": "tracking_reconnected", "f_blk": "tracking_reconnected_filtered",
 			"MSD": "tracking_MSD", "f_MSD": "tracking_MSD_filtered",
 			"InD": "tracking_InstantD", "f_InD": "tracking_InstantD_filtered",
+			"InV": "tracking_InstantV", "f_InV": "tracking_InstantV_filtered",
 			"Fit": "tracking_Fit", "f_Fit": "tracking_Fit_filtered"})
 	"""Alias entre les noms de fichiers et les clés dans le dictionnaire de DataFrames."""
 
@@ -232,7 +233,7 @@ class Results:
 	# --------------------------------------------------
 	def get_track_analysis_key(self) -> list[str]:
 		"""Clés des analyses des trajectoires, en privilégiant leurs variantes filtrées."""
-		return [self._get_active_key(("MSD", "f_MSD")), self._get_active_key(("InD", "f_InD")), self._get_active_key(("Fit", "f_Fit"))]
+		return [self._get_active_key((key, f"f_{key}")) for key in ("MSD", "InD", "InV", "Fit")]
 
 	# --------------------------------------------------
 	@property
@@ -257,7 +258,7 @@ class Results:
 	def track_analysis(self) -> dict[str, pd.DataFrame]:
 		"""Analyses actives des trajectoires, éventuellement filtrés (:class:`~pandas.DataFrame`)."""
 		keys = self.get_track_analysis_key()
-		return {"MSD": self._data[keys[0]], "InD": self._data[keys[1]], "Fit": self._data[keys[2]]}
+		return {key: self._data[active] for key, active in zip(("MSD", "InD", "InV", "Fit"), keys, strict=True)}
 
 	# --------------------------------------------------
 	def get_status(self) -> dict[str, tuple[str, str]]:
@@ -273,6 +274,7 @@ class Results:
 			   "Tracks Reconnected": self.get_df_status(self._data["blk"], self._data["f_blk"], "tracks", "Reconnected"),
 			   "MSD":                self.get_df_status(self._data["MSD"], self._data["f_MSD"], "tracks"),
 			   "Instant D":          self.get_df_status(self._data["InD"], self._data["f_InD"], "tracks"),
+			   "Instant V":          self.get_df_status(self._data["InV"], self._data["f_InV"], "tracks"),
 			   "MSD Fit":            self.get_df_status(self._data["Fit"], self._data["f_Fit"], "tracks")}
 
 		return res
@@ -386,6 +388,7 @@ class Results:
 				"Tracks Reconnected": ("blk", "f_blk"),
 				"MSD":                ("MSD", "f_MSD"),
 				"Instant D":          ("InD", "f_InD"),
+				"Instant V":          ("InV", "f_InV"),
 				"MSD Fit":            ("Fit", "f_Fit"),
 				}
 		for category, keys in categories.items():

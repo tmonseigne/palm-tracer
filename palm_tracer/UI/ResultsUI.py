@@ -18,6 +18,7 @@ _STATUS_TOOLTIPS = {
 		"Tracks Reconnected": "Tracking after blinking reconnection on the current stack.",
 		"MSD":                "Mean Square Displacement of tracks on the current stack.",
 		"Instant D":          "Instant Diffusion of tracks on the current stack.",
+		"Instant V":          "Net speed of tracks over each window.",
 		"MSD Fit":            "Fit of tracks on the current stack.",
 		}
 
