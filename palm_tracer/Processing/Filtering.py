@@ -112,29 +112,31 @@ class Filtering:
 		return res
 
 	# --------------------------------------------------
-	def track_analysis(self, tracks: pd.DataFrame, msd: pd.DataFrame, instant_d: pd.DataFrame,
-					   fit: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+	def track_analysis(self, tracks: pd.DataFrame, msd: pd.DataFrame, instant_d: pd.DataFrame, instant_v: pd.DataFrame,
+					   fit: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 		"""
 		Filtre un DataFrame d'analyse des trajectoires.
 
 		:param tracks: DataFrame de trajectoires.
 		:param msd: DataFrame de calcul des MSD.
 		:param instant_d: DataFrame de calcul de la diffusion instantanée.
+		:param instant_v: DataFrame de calcul de la vitesse instantanée.
 		:param fit: DataFrame de calcul de l'ajustement.
 		:return: DataFrames filtrés.
 		"""
 		o_trc = self.tracking(tracks)
 		o_msd = msd.copy()
 		o_ind = instant_d.copy()
+		o_inv = instant_v.copy()
 		o_fit = fit.copy()
-		if not self.filters.active: return o_trc, o_msd, o_ind, o_fit
-		if o_trc.empty: return o_trc, o_msd.iloc[0:0], o_ind.iloc[0:0], o_fit.iloc[0:0]
+		if not self.filters.active: return o_trc, o_msd, o_ind, o_inv, o_fit
+		if o_trc.empty: return o_trc, o_msd.iloc[0:0], o_ind.iloc[0:0], o_inv.iloc[0:0], o_fit.iloc[0:0]
 
 		f = self.filters.tracking
 
-		# ----- Base : IDs présents dans les 4 DataFrames (donc une intersection) -----
+		# ----- Base : Identifiants communs aux séries disponibles -----
 		id_sets: list[set[int]] = []
-		for df in (o_trc, o_msd, o_ind, o_fit):
+		for df in (o_trc, o_msd, o_ind, o_inv, o_fit):
 			# Évite d'ajouter un ensemble vide qui annulerait l'intersection
 			if not df.empty and "Track" in df.columns: id_sets.append(set(df["Track"].unique().tolist()))
 		keep_ids = set.intersection(*id_sets)
@@ -185,5 +187,6 @@ class Filtering:
 		if not o_trc.empty: o_trc = o_trc[o_trc["Track"].isin(keep_ids)]
 		if not o_msd.empty: o_msd = o_msd[o_msd["Track"].isin(keep_ids)]
 		if not o_ind.empty: o_ind = o_ind[o_ind["Track"].isin(keep_ids)]
+		if not o_inv.empty: o_inv = o_inv[o_inv["Track"].isin(keep_ids)]
 		if not o_fit.empty: o_fit = o_fit[o_fit["Track"].isin(keep_ids)]
-		return o_trc, o_msd, o_ind, o_fit
+		return o_trc, o_msd, o_ind, o_inv, o_fit

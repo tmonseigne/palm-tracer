@@ -13,7 +13,7 @@ from palm_tracer.Settings.Groups import BaseSettingGroup
 # --------------------------------------------------
 FilterSingle = Callable[[pd.DataFrame], pd.DataFrame]  # Fonction avec un DataFrame et qui en retourne un.
 FilterTrackAnalysis = Callable[  # Fonction spécifique à l'analyse des trajectoires
-	[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]]
+	[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]]
 
 
 # --------------------------------------------------
