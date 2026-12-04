@@ -13,11 +13,11 @@ from palm_tracer.Settings.Types import BaseSettingType, ButtonGroup, Combo, Spin
 DATA_SRC: dict[str, list] = {
 		"Localization":     ["Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta",
 							 "X", "Y", "Z", "Surface", "XY Quality", "Z Quality", "Count per Plane"],
-		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D",
+		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D", "Instant V",
 							 "Total Intensity", "D(0) (μm²/s)", "MSD(0) (μm²)", "MSE(0)", "A (μm²/s)", "B (μm²)", "MSE",
 							 "Alpha", "Average Speed (Last-First)(μm/s)", "A (μm²)", "B (s)", "C (μm²)", "Confinement Radius (μm)"],
-		"No Dual":          ["Count per Plane", "MSD"],
-		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean", "Track Count"],
+		"No Dual":          ["Count per Plane", "MSD", "Instant V"],
+		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean", "Instant V", "Instant V Mean", "Track Count"],
 		}
 
 
