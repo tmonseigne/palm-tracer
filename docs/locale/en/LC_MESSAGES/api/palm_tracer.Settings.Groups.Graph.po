@@ -44,8 +44,8 @@ msgid "``Source B`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : seconde
 msgstr "``Source B`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`): second quantity to display when ``Dual`` mode is active."
 
 #: of palm_tracer.Settings.Groups.Graph.Graph:10
-msgid "``MSD Step`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : décalage temporel sélectionné pour le MSD."
-msgstr "``MSD Step`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`): time lag selected for the MSD."
+msgid "``MSD Lag`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : décalage temporel sélectionné pour le MSD."
+msgstr "``MSD Lag`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`): time lag selected for the MSD."
 
 #: of palm_tracer.Settings.Groups.Graph.Graph:11
 msgid "``Display`` (:class:`~palm_tracer.Settings.Groups.GraphDisplay.GraphDisplay`) : options de rendu du graphique."

@@ -156,8 +156,8 @@ msgid "Nuage de points comparant Sigma X et Sigma Y."
 msgstr "Point cloud comparing Sigma X and Sigma Y."
 
 #: ../../user/viewer_graph.rst:120
-msgid "Avec :guilabel:`Tracks` en mode :guilabel:`Histogram`, la source :guilabel:`MSD` permet de choisir le retard temporel dans :guilabel:`MSD Step`, en plans. En mode :guilabel:`Scatter`, :guilabel:`MSD Mean` montre la moyenne des trajectoires en fonction de ce retard."
-msgstr "With :guilabel:`Tracks` in :guilabel:`Histogram` mode, select :guilabel:`MSD` and set the time lag in frames with :guilabel:`MSD Step`. In :guilabel:`Scatter` mode, :guilabel:`MSD Mean` shows the average across tracks as a function of this lag."
+msgid "Avec :guilabel:`Tracks` en mode :guilabel:`Histogram`, la source :guilabel:`MSD` permet de choisir le retard temporel dans :guilabel:`MSD Lag`, en plans. En mode :guilabel:`Scatter`, :guilabel:`MSD Mean` montre la moyenne des trajectoires en fonction de ce retard."
+msgstr "With :guilabel:`Tracks` in :guilabel:`Histogram` mode, select :guilabel:`MSD` and set the time lag in frames with :guilabel:`MSD Lag`. In :guilabel:`Scatter` mode, :guilabel:`MSD Mean` shows the average across tracks as a function of this lag."
 
 #: ../../user/viewer_graph.rst:124
 msgid "Options d'affichage"

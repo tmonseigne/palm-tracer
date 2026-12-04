@@ -38,8 +38,8 @@ Ordre des calculs et du filtrage
    **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la longueur et le pourcentage de points dans la ROI.
 #. :guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de longueur
    aurait écartés. **Après la reconnexion**, le pipeline applique les mêmes critères de filtrage aux trajectoires reconnectées.
-#. :guilabel:`Track Analysis` calcule le :term:`MSD <MSD (Mean Squared Displacement)>`, la :term:`diffusion instantanée <Diffusion instantanée>`
-   ou un ajustement du mouvement. Elle cherche successivement un tableau non vide parmi les trajectoires reconnectées et filtrées,
+#. :guilabel:`Track Analysis` calcule le :term:`MSD <MSD (Mean Squared Displacement)>`, les ajustements du mouvement et les mesures
+   :ref:`Instant D et Instant V <track-analysis-instant>`. L'analyse utilise le premier tableau non vide parmi les trajectoires reconnectées et filtrées,
    les trajectoires reconnectées, le suivi filtré, puis le suivi non filtré.
    **Après les analyses**, le pipeline applique les critères de filtrage des trajectoires et les filtres activés sur les mesures disponibles,
    puis conserve les mêmes identifiants de trajectoire dans les tableaux filtrés de suivi et d'analyse.
