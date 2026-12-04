@@ -2,12 +2,11 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer \n"
-"Report-Msgid-Bugs-To: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>"
-"POT-Creation-Date: 2026-10-22 13:56+0200\n"
-"Last-Translator: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>"
-"Language: en\n"
+"Report-Msgid-Bugs-To: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>POT-Creation-Date: 2026-10-22 13:56+0200\n"
+"POT-Creation-Date: 2026-12-04 10:29+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>Language: en\n"
 "Language-Team: English\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,7 +36,8 @@ msgstr "Initialization"
 msgid "Vérifie la validité de la DLL utilisée pour PALM."
 msgstr "Checks the validity of the DLL used for PALM."
 
-#: ../../api/palm_tracer.Processing.Palm.rst
+#: ../../api/palm_tracer.Processing.Palm.rst of
+#: palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation
 msgid "Renvoie"
 msgstr "Returns"
 
@@ -45,7 +45,8 @@ msgstr "Returns"
 msgid "True si la DLL est valide, False sinon."
 msgstr "True if the DLL is valid, False otherwise."
 
-#: ../../api/palm_tracer.Processing.Palm.rst
+#: ../../api/palm_tracer.Processing.Palm.rst of
+#: palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation
 msgid "Type renvoyé"
 msgstr "Return type"
 
@@ -57,7 +58,8 @@ msgstr "Argument analysis"
 msgid "Permet de calculer la quantité de mémoire disponible au maximum pour une allocation."
 msgstr "Allows you to calculate the maximum amount of memory available for allocation."
 
-#: ../../api/palm_tracer.Processing.Palm.rst
+#: ../../api/palm_tracer.Processing.Palm.rst of
+#: palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation
 msgid "Paramètres"
 msgstr "Parameters"
 
@@ -161,7 +163,6 @@ msgid "Distance maximale autorisée entre deux points pour les relier entre deux
 msgstr "Maximum allowed distance between two points to connect them across two successive planes."
 
 #: of palm_tracer.Processing.Palm.Palm.blinking_reconnection:9
-#: palm_tracer.Processing.Palm.Palm.track_analysis:11
 #: palm_tracer.Processing.Palm.Palm.tracking:8
 msgid ":class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées."
 msgstr ":class:`DataFrame <pandas.DataFrame>` containing the detected tracks."
@@ -177,7 +178,6 @@ msgid "Taille des pixels en nanomètres."
 msgstr "Pixel size in nanometers."
 
 #: of palm_tracer.Processing.Palm.Palm.blinking_reconnection:4
-#: palm_tracer.Processing.Palm.Palm.track_analysis:3
 msgid "Liste des points déjà suivis sous forme de DataFrame contenant toutes les informations reçues de la DLL."
 msgstr "List of already tracked points in the form of a DataFrame containing all information received from the DLL."
 
@@ -194,40 +194,37 @@ msgid "Vitesse maximale d'un point entre deux plans (en pixel)."
 msgstr "Maximum speed of a point between two planes (in pixels)."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:1
-msgid "Exécute l'algorithme d'analyse des trajectoires."
-msgstr "Runs the track analysis algorithm."
+msgid "Calcule le MSD, Instant D, Instant V et le tableau commun des fits en un seul appel natif."
+msgstr ""
+
+#: of palm_tracer.Processing.Palm.Palm.track_analysis:3
+msgid "Détections groupées par trajectoire et triées par plan, avec une détection au plus par plan."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:4
-msgid "Calcul MSD."
-msgstr "MSD calculation."
+msgid "Indique si Z, exprimé en µm, intervient dans les distances."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:5
-msgid "Calcul de la diffusion instantanée."
-msgstr "Instantaneous diffusion computes."
+#, fuzzy
+msgid "Taille du pixel XY en µm."
+msgstr "Pixel size in nanometers."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:6
-msgid "Calcul sur la 3D."
-msgstr "3D calculation."
+msgid "Temps entre deux plans consécutifs, en secondes."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:7
-msgid "Taille des pixels en micromètre."
-msgstr "Pixel size in micrometers."
+msgid "Nombre d'écarts du fit initial et durée en plans des fenêtres instantanées."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:8
-msgid "Calibration temporelle utile pour les calculs."
-msgstr "Time calibration useful for computes."
+msgid "Nombre de plus grands écarts à écarter des fits globaux."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:9
-msgid "Mode d'ajustement."
-msgstr "Fitting mode."
-
-#: of palm_tracer.Processing.Palm.Palm.track_analysis:10
-msgid "Paramètres de l'ajustement (pour le moment uniquement fit length)."
-msgstr "Fitting settings (currently only fit length)."
-
-#: of palm_tracer.Processing.Palm.Palm.track_analysis:13
-msgid "Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px)."
-msgstr "To obtain diffusion values in **µm²**, the ``pixel_size`` parameter must be expressed in micrometers per pixel (µm/px)."
+msgid "Les quatre tableaux, indexés par MSD, InD, InV et Fit."
+msgstr ""
 
 #: of palm_tracer.Processing.Palm.Palm.align:4
 msgid "Facteurs d'alignement."
@@ -301,6 +298,33 @@ msgstr ""
 msgid "Un écart relatif RMS de 20 % donne 0.5 ; une largeur non finie ou non positive donne 0. Ce score n'est ni un R², ni une probabilité, ni une précision axiale en nanomètres. Il ne pénalise pas explicitement une saturation à la borne et ne détecte pas les Z ambigus. La plage de recherche peut changer le Z retenu, mais ne normalise pas le score."
 msgstr "A relative RMS deviation of 20 percent gives 0.5; a non-finite or non-positive width gives 0. This score is neither an R², a probability, nor an axial precision in nanometers. It does not explicitly penalize a solution at a search boundary and does not detect ambiguous Z values. The search range may change the selected Z, but does not normalize the score."
 
-#: of palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation:25
+#: of palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation:23
 msgid "La seconde valeur est enregistrée dans la colonne ``Z Quality``. Elle atteint 1 lorsque les largeurs mesurées concordent exactement avec le modèle à la position estimée."
 msgstr "The second value is stored in the ``Z Quality`` column. It reaches 1 when the measured widths agree exactly with the model at the estimated position."
+
+#~ msgid "Exécute l'algorithme d'analyse des trajectoires."
+#~ msgstr "Runs the track analysis algorithm."
+
+#~ msgid "Calcul MSD."
+#~ msgstr "MSD calculation."
+
+#~ msgid "Calcul de la diffusion instantanée."
+#~ msgstr "Instantaneous diffusion computes."
+
+#~ msgid "Calcul sur la 3D."
+#~ msgstr "3D calculation."
+
+#~ msgid "Taille des pixels en micromètre."
+#~ msgstr "Pixel size in micrometers."
+
+#~ msgid "Calibration temporelle utile pour les calculs."
+#~ msgstr "Time calibration useful for computes."
+
+#~ msgid "Mode d'ajustement."
+#~ msgstr "Fitting mode."
+
+#~ msgid "Paramètres de l'ajustement (pour le moment uniquement fit length)."
+#~ msgstr "Fitting settings (currently only fit length)."
+
+#~ msgid "Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px)."
+#~ msgstr "To obtain diffusion values in **µm²**, the ``pixel_size`` parameter must be expressed in micrometers per pixel (µm/px)."
