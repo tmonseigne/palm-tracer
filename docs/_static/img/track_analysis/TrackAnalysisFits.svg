@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="542" viewBox="0 0 900 542" role="img" aria-labelledby="titre description">
+<title id="titre">Exemples des quatre ajustements du MSD</title>
+<desc id="description">Une ligne par modèle indique l’ajustement, les marqueurs pleins les points utilisés et les marqueurs creux les points hors ajustement.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#23374a}.panel{font-size:19px;font-weight:bold}.label{font-size:15px}.tick{font-size:14px;fill:#53667a}.grid{stroke:#dbe4ec}.axis{stroke:#8090a2}.key{font-size:15px}</style>
+<rect width="900" height="542" fill="white"/>
+<circle cx="91.00" cy="26.00" r="4" fill="#185f99"/>
+<text x="103" y="31" class="key" text-anchor="start" >MSD utilisé</text>
+<circle cx="232.00" cy="26.00" r="4" fill="white" stroke="#53667a" stroke-width="1.5"/>
+<text x="244" y="31" class="key" text-anchor="start" >MSD hors ajustement</text>
+<line x1="420" y1="26" x2="448" y2="26" stroke="#23374a" stroke-width="3" />
+<text x="456" y="31" class="key" text-anchor="start" >Courbe ajustée</text>
+<text x="91" y="59" class="panel" text-anchor="start" >Linéaire initial</text>
+<line x1="91" y1="75" x2="91" y2="231" class="grid"/>
+<text x="91" y="249" class="tick" text-anchor="middle" >0</text>
+<line x1="161.31578947368422" y1="75" x2="161.31578947368422" y2="231" class="grid"/>
+<text x="161.31578947368422" y="249" class="tick" text-anchor="middle" >4</text>
+<line x1="231.6315789473684" y1="75" x2="231.6315789473684" y2="231" class="grid"/>
+<text x="231.6315789473684" y="249" class="tick" text-anchor="middle" >8</text>
+<line x1="301.9473684210526" y1="75" x2="301.9473684210526" y2="231" class="grid"/>
+<text x="301.9473684210526" y="249" class="tick" text-anchor="middle" >12</text>
+<line x1="372.2631578947368" y1="75" x2="372.2631578947368" y2="231" class="grid"/>
+<text x="372.2631578947368" y="249" class="tick" text-anchor="middle" >16</text>
+<line x1="425" y1="75" x2="425" y2="231" class="grid"/>
+<text x="425" y="249" class="tick" text-anchor="middle" >19</text>
+<line x1="91" y1="231" x2="425" y2="231" class="grid"/>
+<text x="82" y="235" class="tick" text-anchor="end" >0</text>
+<line x1="91" y1="192" x2="425" y2="192" class="grid"/>
+<text x="82" y="196" class="tick" text-anchor="end" >0,3</text>
+<line x1="91" y1="153" x2="425" y2="153" class="grid"/>
+<text x="82" y="157" class="tick" text-anchor="end" >0,6</text>
+<line x1="91" y1="113.99999999999999" x2="425" y2="113.99999999999999" class="grid"/>
+<text x="82" y="117.99999999999999" class="tick" text-anchor="end" >0,9</text>
+<line x1="91" y1="75" x2="425" y2="75" class="grid"/>
+<text x="82" y="79" class="tick" text-anchor="end" >1,2</text>
+<line x1="91" y1="75" x2="91" y2="231" class="axis"/>
+<line x1="91" y1="231" x2="425" y2="231" class="axis"/>
+<text x="258" y="270" class="label" text-anchor="middle" >Lag k (plans)</text>
+<text x="38" y="153" class="label" text-anchor="middle" transform="rotate(-90 38 153)">MSD (µm²)</text>
+<line x1="170.10526315789474" y1="231" x2="170.10526315789474" y2="75" stroke="#53667a" stroke-dasharray="4 4"/>
+<polyline points="91.00,228.92 91.74,228.78 92.48,228.65 93.22,228.51 93.96,228.37 94.70,228.24 95.44,228.10 96.18,227.96 96.92,227.83 97.66,227.69 98.40,227.55 99.14,227.41 99.88,227.28 100.62,227.14 101.36,227.00 102.10,226.87 102.84,226.73 103.58,226.59 104.32,226.46 105.06,226.32 105.80,226.18 106.54,226.05 107.28,225.91 108.02,225.77 108.76,225.64 109.50,225.50 110.24,225.36 110.98,225.23 111.72,225.09 112.46,224.95 113.20,224.81 113.95,224.68 114.69,224.54 115.43,224.40 116.17,224.27 116.91,224.13 117.65,223.99 118.39,223.86 119.13,223.72 119.87,223.58 120.61,223.45 121.35,223.31 122.09,223.17 122.83,223.04 123.57,222.90 124.31,222.76 125.05,222.63 125.79,222.49 126.53,222.35 127.27,222.21 128.01,222.08 128.75,221.94 129.49,221.80 130.23,221.67 130.97,221.53 131.71,221.39 132.45,221.26 133.19,221.12 133.93,220.98 134.67,220.85 135.41,220.71 136.15,220.57 136.89,220.44 137.63,220.30 138.37,220.16 139.11,220.03 139.85,219.89 140.59,219.75 141.33,219.61 142.07,219.48 142.81,219.34 143.55,219.20 144.29,219.07 145.03,218.93 145.77,218.79 146.51,218.66 147.25,218.52 147.99,218.38 148.73,218.25 149.47,218.11 150.21,217.97 150.95,217.84 151.69,217.70 152.43,217.56 153.17,217.43 153.91,217.29 154.65,217.15 155.39,217.01 156.13,216.88 156.87,216.74 157.61,216.60 158.36,216.47 159.10,216.33 159.84,216.19 160.58,216.06 161.32,215.92" fill="none" stroke="#185f99" stroke-width="2.8" />
+<circle cx="108.58" cy="225.67" r="3.3" fill="#185f99" stroke="white" stroke-width=".9"/>
+<circle cx="126.16" cy="222.42" r="3.3" fill="#185f99" stroke="white" stroke-width=".9"/>
+<circle cx="143.74" cy="219.17" r="3.3" fill="#185f99" stroke="white" stroke-width=".9"/>
+<circle cx="161.32" cy="215.92" r="3.3" fill="#185f99" stroke="white" stroke-width=".9"/>
+<circle cx="178.89" cy="212.37" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="196.47" cy="208.22" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="214.05" cy="203.48" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="231.63" cy="198.14" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="249.21" cy="192.19" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="266.79" cy="185.66" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="284.37" cy="178.52" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="301.95" cy="170.78" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="319.53" cy="162.45" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="337.11" cy="153.52" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="354.68" cy="143.99" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="372.26" cy="133.86" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="389.84" cy="123.14" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="407.42" cy="111.82" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="425.00" cy="99.90" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<text x="196.4736842105263" y="103.6" class="tick" text-anchor="start" >Fit Length = 4</text>
+<text x="526" y="59" class="panel" text-anchor="start" >Linéaire global</text>
+<line x1="526" y1="75" x2="526" y2="231" class="grid"/>
+<text x="526" y="249" class="tick" text-anchor="middle" >0</text>
+<line x1="596.3157894736842" y1="75" x2="596.3157894736842" y2="231" class="grid"/>
+<text x="596.3157894736842" y="249" class="tick" text-anchor="middle" >4</text>
+<line x1="666.6315789473684" y1="75" x2="666.6315789473684" y2="231" class="grid"/>
+<text x="666.6315789473684" y="249" class="tick" text-anchor="middle" >8</text>
+<line x1="736.9473684210526" y1="75" x2="736.9473684210526" y2="231" class="grid"/>
+<text x="736.9473684210526" y="249" class="tick" text-anchor="middle" >12</text>
+<line x1="807.2631578947369" y1="75" x2="807.2631578947369" y2="231" class="grid"/>
+<text x="807.2631578947369" y="249" class="tick" text-anchor="middle" >16</text>
+<line x1="860" y1="75" x2="860" y2="231" class="grid"/>
+<text x="860" y="249" class="tick" text-anchor="middle" >19</text>
+<line x1="526" y1="231" x2="860" y2="231" class="grid"/>
+<text x="517" y="235" class="tick" text-anchor="end" >0</text>
+<line x1="526" y1="192" x2="860" y2="192" class="grid"/>
+<text x="517" y="196" class="tick" text-anchor="end" >0,15</text>
+<line x1="526" y1="153" x2="860" y2="153" class="grid"/>
+<text x="517" y="157" class="tick" text-anchor="end" >0,3</text>
+<line x1="526" y1="113.99999999999999" x2="860" y2="113.99999999999999" class="grid"/>
+<text x="517" y="117.99999999999999" class="tick" text-anchor="end" >0,45</text>
+<line x1="526" y1="75" x2="860" y2="75" class="grid"/>
+<text x="517" y="79" class="tick" text-anchor="end" >0,6</text>
+<line x1="526" y1="75" x2="526" y2="231" class="axis"/>
+<line x1="526" y1="231" x2="860" y2="231" class="axis"/>
+<text x="693" y="270" class="label" text-anchor="middle" >Lag k (plans)</text>
+<text x="473" y="153" class="label" text-anchor="middle" transform="rotate(-90 473 153)">MSD (µm²)</text>
+<line x1="798.4736842105262" y1="231" x2="798.4736842105262" y2="75" stroke="#53667a" stroke-dasharray="4 4"/>
+<polyline points="526.00,224.50 528.78,223.39 531.55,222.28 534.33,221.17 537.10,220.07 539.88,218.96 542.65,217.85 545.43,216.74 548.20,215.63 550.98,214.52 553.76,213.42 556.53,212.31 559.31,211.20 562.08,210.09 564.86,208.98 567.63,207.87 570.41,206.77 573.19,205.66 575.96,204.55 578.74,203.44 581.51,202.33 584.29,201.22 587.06,200.11 589.84,199.01 592.61,197.90 595.39,196.79 598.17,195.68 600.94,194.57 603.72,193.46 606.49,192.36 609.27,191.25 612.04,190.14 614.82,189.03 617.60,187.92 620.37,186.81 623.15,185.71 625.92,184.60 628.70,183.49 631.47,182.38 634.25,181.27 637.02,180.16 639.80,179.05 642.58,177.95 645.35,176.84 648.13,175.73 650.90,174.62 653.68,173.51 656.45,172.40 659.23,171.30 662.01,170.19 664.78,169.08 667.56,167.97 670.33,166.86 673.11,165.75 675.88,164.65 678.66,163.54 681.43,162.43 684.21,161.32 686.99,160.21 689.76,159.10 692.54,157.99 695.31,156.89 698.09,155.78 700.86,154.67 703.64,153.56 706.42,152.45 709.19,151.34 711.97,150.24 714.74,149.13 717.52,148.02 720.29,146.91 723.07,145.80 725.84,144.69 728.62,143.59 731.40,142.48 734.17,141.37 736.95,140.26 739.72,139.15 742.50,138.04 745.27,136.93 748.05,135.83 750.83,134.72 753.60,133.61 756.38,132.50 759.15,131.39 761.93,130.28 764.70,129.18 767.48,128.07 770.25,126.96 773.03,125.85 775.81,124.74 778.58,123.63 781.36,122.53 784.13,121.42 786.91,120.31 789.68,119.20" fill="none" stroke="#11776b" stroke-width="2.8" />
+<circle cx="543.58" cy="217.48" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="561.16" cy="210.46" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="578.74" cy="203.44" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="596.32" cy="196.42" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="613.89" cy="189.40" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="631.47" cy="182.38" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="649.05" cy="175.36" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="666.63" cy="168.34" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="684.21" cy="161.32" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="701.79" cy="154.30" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="719.37" cy="147.28" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="736.95" cy="140.26" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="754.53" cy="133.24" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="772.11" cy="126.22" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="789.68" cy="119.20" r="3.3" fill="#11776b" stroke="white" stroke-width=".9"/>
+<circle cx="807.26" cy="112.18" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="824.84" cy="105.16" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="842.42" cy="98.14" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="860.00" cy="91.12" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<text x="631.4736842105264" y="87.99999999999997" class="tick" text-anchor="start" >Last to Exclude = 4</text>
+<text x="91" y="316" class="panel" text-anchor="start" >Puissance · transport dirigé</text>
+<line x1="91" y1="332" x2="91" y2="488" class="grid"/>
+<text x="91" y="506" class="tick" text-anchor="middle" >0</text>
+<line x1="161.31578947368422" y1="332" x2="161.31578947368422" y2="488" class="grid"/>
+<text x="161.31578947368422" y="506" class="tick" text-anchor="middle" >4</text>
+<line x1="231.6315789473684" y1="332" x2="231.6315789473684" y2="488" class="grid"/>
+<text x="231.6315789473684" y="506" class="tick" text-anchor="middle" >8</text>
+<line x1="301.9473684210526" y1="332" x2="301.9473684210526" y2="488" class="grid"/>
+<text x="301.9473684210526" y="506" class="tick" text-anchor="middle" >12</text>
+<line x1="372.2631578947368" y1="332" x2="372.2631578947368" y2="488" class="grid"/>
+<text x="372.2631578947368" y="506" class="tick" text-anchor="middle" >16</text>
+<line x1="425" y1="332" x2="425" y2="488" class="grid"/>
+<text x="425" y="506" class="tick" text-anchor="middle" >19</text>
+<line x1="91" y1="488" x2="425" y2="488" class="grid"/>
+<text x="82" y="492" class="tick" text-anchor="end" >0</text>
+<line x1="91" y1="449" x2="425" y2="449" class="grid"/>
+<text x="82" y="453" class="tick" text-anchor="end" >0,25</text>
+<line x1="91" y1="410" x2="425" y2="410" class="grid"/>
+<text x="82" y="414" class="tick" text-anchor="end" >0,5</text>
+<line x1="91" y1="371" x2="425" y2="371" class="grid"/>
+<text x="82" y="375" class="tick" text-anchor="end" >0,75</text>
+<line x1="91" y1="332" x2="425" y2="332" class="grid"/>
+<text x="82" y="336" class="tick" text-anchor="end" >1</text>
+<line x1="91" y1="332" x2="91" y2="488" class="axis"/>
+<line x1="91" y1="488" x2="425" y2="488" class="axis"/>
+<text x="258" y="527" class="label" text-anchor="middle" >Lag k (plans)</text>
+<text x="38" y="410" class="label" text-anchor="middle" transform="rotate(-90 38 410)">MSD (µm²)</text>
+<line x1="363.4736842105263" y1="488" x2="363.4736842105263" y2="332" stroke="#53667a" stroke-dasharray="4 4"/>
+<polyline points="91.00,484.88 93.78,484.87 96.55,484.84 99.33,484.79 102.10,484.72 104.88,484.64 107.65,484.53 110.43,484.40 113.20,484.26 115.98,484.09 118.76,483.91 121.53,483.70 124.31,483.48 127.08,483.24 129.86,482.97 132.63,482.69 135.41,482.39 138.19,482.07 140.96,481.73 143.74,481.37 146.51,480.99 149.29,480.59 152.06,480.17 154.84,479.74 157.61,479.28 160.39,478.80 163.17,478.31 165.94,477.79 168.72,477.26 171.49,476.70 174.27,476.13 177.04,475.54 179.82,474.92 182.60,474.29 185.37,473.64 188.15,472.97 190.92,472.28 193.70,471.57 196.47,470.84 199.25,470.09 202.02,469.32 204.80,468.54 207.58,467.73 210.35,466.90 213.13,466.06 215.90,465.19 218.68,464.31 221.45,463.40 224.23,462.48 227.01,461.54 229.78,460.57 232.56,459.59 235.33,458.59 238.11,457.57 240.88,456.53 243.66,455.47 246.43,454.39 249.21,453.29 251.99,452.17 254.76,451.03 257.54,449.88 260.31,448.70 263.09,447.50 265.86,446.29 268.64,445.05 271.42,443.80 274.19,442.53 276.97,441.23 279.74,439.92 282.52,438.59 285.29,437.24 288.07,435.87 290.84,434.48 293.62,433.07 296.40,431.64 299.17,430.19 301.95,428.72 304.72,427.23 307.50,425.73 310.27,424.20 313.05,422.65 315.83,421.09 318.60,419.50 321.38,417.90 324.15,416.27 326.93,414.63 329.70,412.97 332.48,411.29 335.25,409.59 338.03,407.86 340.81,406.12 343.58,404.36 346.36,402.58 349.13,400.79 351.91,398.97 354.68,397.13" fill="none" stroke="#694ba0" stroke-width="2.8" />
+<circle cx="108.58" cy="484.49" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="126.16" cy="483.32" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="143.74" cy="481.37" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="161.32" cy="478.64" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="178.89" cy="475.13" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="196.47" cy="470.84" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="214.05" cy="465.77" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="231.63" cy="459.92" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="249.21" cy="453.29" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="266.79" cy="445.88" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="284.37" cy="437.69" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="301.95" cy="428.72" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="319.53" cy="418.97" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="337.11" cy="408.44" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="354.68" cy="397.13" r="3.3" fill="#694ba0" stroke="white" stroke-width=".9"/>
+<circle cx="372.26" cy="385.04" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="389.84" cy="372.17" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="407.42" cy="358.52" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="425.00" cy="344.09" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<text x="126.15789473684211" y="360.08000000000004" class="tick" text-anchor="start" >α = 2</text>
+<text x="526" y="316" class="panel" text-anchor="start" >Exponentiel · confinement</text>
+<line x1="526" y1="332" x2="526" y2="488" class="grid"/>
+<text x="526" y="506" class="tick" text-anchor="middle" >0</text>
+<line x1="596.3157894736842" y1="332" x2="596.3157894736842" y2="488" class="grid"/>
+<text x="596.3157894736842" y="506" class="tick" text-anchor="middle" >4</text>
+<line x1="666.6315789473684" y1="332" x2="666.6315789473684" y2="488" class="grid"/>
+<text x="666.6315789473684" y="506" class="tick" text-anchor="middle" >8</text>
+<line x1="736.9473684210526" y1="332" x2="736.9473684210526" y2="488" class="grid"/>
+<text x="736.9473684210526" y="506" class="tick" text-anchor="middle" >12</text>
+<line x1="807.2631578947369" y1="332" x2="807.2631578947369" y2="488" class="grid"/>
+<text x="807.2631578947369" y="506" class="tick" text-anchor="middle" >16</text>
+<line x1="860" y1="332" x2="860" y2="488" class="grid"/>
+<text x="860" y="506" class="tick" text-anchor="middle" >19</text>
+<line x1="526" y1="488" x2="860" y2="488" class="grid"/>
+<text x="517" y="492" class="tick" text-anchor="end" >0</text>
+<line x1="526" y1="449" x2="860" y2="449" class="grid"/>
+<text x="517" y="453" class="tick" text-anchor="end" >0,2</text>
+<line x1="526" y1="410" x2="860" y2="410" class="grid"/>
+<text x="517" y="414" class="tick" text-anchor="end" >0,4</text>
+<line x1="526" y1="371" x2="860" y2="371" class="grid"/>
+<text x="517" y="375" class="tick" text-anchor="end" >0,6</text>
+<line x1="526" y1="332" x2="860" y2="332" class="grid"/>
+<text x="517" y="336" class="tick" text-anchor="end" >0,8</text>
+<line x1="526" y1="332" x2="526" y2="488" class="axis"/>
+<line x1="526" y1="488" x2="860" y2="488" class="axis"/>
+<text x="693" y="527" class="label" text-anchor="middle" >Lag k (plans)</text>
+<text x="473" y="410" class="label" text-anchor="middle" transform="rotate(-90 473 410)">MSD (µm²)</text>
+<line x1="798.4736842105262" y1="488" x2="798.4736842105262" y2="332" stroke="#53667a" stroke-dasharray="4 4"/>
+<line x1="526" y1="350.52500000000003" x2="860" y2="350.52500000000003" stroke="#a94727" opacity=".6" stroke-dasharray="5 5"/>
+<polyline points="526.00,481.18 528.78,477.11 531.55,473.18 534.33,469.37 537.10,465.67 539.88,462.09 542.65,458.62 545.43,455.26 548.20,452.01 550.98,448.85 553.76,445.80 556.53,442.84 559.31,439.97 562.08,437.19 564.86,434.49 567.63,431.88 570.41,429.35 573.19,426.90 575.96,424.53 578.74,422.23 581.51,420.00 584.29,417.84 587.06,415.75 589.84,413.72 592.61,411.75 595.39,409.85 598.17,408.01 600.94,406.22 603.72,404.49 606.49,402.81 609.27,401.19 612.04,399.61 614.82,398.09 617.60,396.61 620.37,395.17 623.15,393.79 625.92,392.44 628.70,391.14 631.47,389.88 634.25,388.65 637.02,387.47 639.80,386.32 642.58,385.21 645.35,384.13 648.13,383.08 650.90,382.07 653.68,381.09 656.45,380.14 659.23,379.22 662.01,378.33 664.78,377.46 667.56,376.63 670.33,375.82 673.11,375.03 675.88,374.27 678.66,373.53 681.43,372.81 684.21,372.12 686.99,371.45 689.76,370.80 692.54,370.17 695.31,369.56 698.09,368.97 700.86,368.39 703.64,367.84 706.42,367.30 709.19,366.78 711.97,366.27 714.74,365.78 717.52,365.31 720.29,364.85 723.07,364.40 725.84,363.97 728.62,363.56 731.40,363.15 734.17,362.76 736.95,362.38 739.72,362.01 742.50,361.65 745.27,361.31 748.05,360.97 750.83,360.65 753.60,360.33 756.38,360.03 759.15,359.73 761.93,359.45 764.70,359.17 767.48,358.90 770.25,358.64 773.03,358.39 775.81,358.14 778.58,357.91 781.36,357.68 784.13,357.45 786.91,357.24 789.68,357.03" fill="none" stroke="#a94727" stroke-width="2.8" />
+<circle cx="543.58" cy="457.49" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="561.16" cy="438.10" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="578.74" cy="422.23" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="596.32" cy="409.23" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="613.89" cy="398.59" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="631.47" cy="389.88" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="649.05" cy="382.74" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="666.63" cy="376.90" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="684.21" cy="372.12" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="701.79" cy="368.21" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="719.37" cy="365.00" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="736.95" cy="362.38" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="754.53" cy="360.23" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="772.11" cy="358.47" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="789.68" cy="357.03" r="3.3" fill="#a94727" stroke="white" stroke-width=".9"/>
+<circle cx="807.26" cy="355.85" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="824.84" cy="354.89" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="842.42" cy="354.09" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<circle cx="860.00" cy="353.45" r="3.3" fill="white" stroke="#53667a" stroke-width="1.2"/>
+<text x="736.9473684210526" y="343.52500000000003" class="tick" text-anchor="start" >Plateau A</text>
+<text x="543.578947368421" y="482.175" class="tick" text-anchor="start" >B</text>
+<line x1="613.8947368421052" y1="488" x2="613.8947368421052" y2="398.58844898904897" stroke="#a94727" stroke-dasharray="4 4"/>
+<line x1="526" y1="398.58844898904897" x2="613.8947368421052" y2="398.58844898904897" stroke="#a94727" stroke-dasharray="4 4"/>
+<circle cx="613.89" cy="398.59" r="4" fill="#a94727" stroke="white"/>
+<text x="621.8947368421052" y="414.58844898904897" class="tick" text-anchor="start" >τ (plans)</text>
+</svg>

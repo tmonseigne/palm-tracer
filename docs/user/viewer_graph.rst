@@ -117,7 +117,7 @@ Les trois exemples ci-dessous utilisent des données simulées.
 
           :guilabel:`Dual Source`
 
-Avec :guilabel:`Tracks` en mode :guilabel:`Histogram`, la source :guilabel:`MSD` permet de choisir le retard temporel dans :guilabel:`MSD Step`, en plans.
+Avec :guilabel:`Tracks` en mode :guilabel:`Histogram`, la source :guilabel:`MSD` permet de choisir le retard temporel dans :guilabel:`MSD Lag`, en plans.
 En mode :guilabel:`Scatter`, :guilabel:`MSD Mean` montre la moyenne des trajectoires en fonction de ce retard.
 
 Options d'affichage
