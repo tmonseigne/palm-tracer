@@ -5,17 +5,20 @@ Teste l'orchestration complète des traitements par la classe :class:`PALMTracer
 """
 
 import shutil
+from collections.abc import Mapping
 from contextlib import suppress
 from datetime import datetime, timedelta
 from itertools import count
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 from unittest.mock import Mock
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import pytest
+from numpy.typing import NDArray
+from scipy.optimize import least_squares
 
 from palm_tracer import PALMTracer
 from palm_tracer.Processing import Parsing
@@ -25,6 +28,19 @@ from palm_tracer.Settings.Groups.Graph import DATA_SRC
 from palm_tracer.Settings.Types import Combo
 from palm_tracer.Tools import FileIO
 from tests.Utils import INPUT_DIR, OUTPUT_DIR, REF_DIR, add_basic_file, get_fake_pt, get_lines_output
+
+
+if TYPE_CHECKING:
+	from matplotlib.figure import Figure
+
+
+TRACK_ANALYSIS_RENDER_INPUTS = {
+		"linear":      ("Diffusion libre", INPUT_DIR / "track-analysis-linear.csv"),
+		"power":       ("Vitesse constante", INPUT_DIR / "track-analysis-power.csv"),
+		"exponential": ("Diffusion confinée", INPUT_DIR / "track-analysis-exponential.csv"),
+		}
+TRACK_ANALYSIS_RENDER_MODELS = {"linear": "Fit linéaire", "power": "Fit puissance", "exponential": "Fit exponentiel"}
+TRACK_ANALYSIS_RENDER_TIME_STEP = 0.05  # Pas temporel de la simulation, en secondes.
 
 
 # --------------------------------------------------
@@ -332,7 +348,7 @@ def test_load(capsys, pt, input_stack, output_folder):
 	assert pt.results["f_loc"].empty, "Le Dataframe de localizations filtré devrait être vide."
 
 	lines = get_lines_output(capsys)
-	assert len(lines) == 18
+	assert len(lines) == 20
 	assert "File 'localizations' loaded successfully." in lines[2]
 	assert "File 'localizations_filtered' not found." in lines[3]
 	assert "File 'localizations_corrected' not found." in lines[4]
@@ -346,9 +362,11 @@ def test_load(capsys, pt, input_stack, output_folder):
 	assert "File 'tracking_MSD_filtered' not found." in lines[12]
 	assert "File 'tracking_InstantD' not found." in lines[13]
 	assert "File 'tracking_InstantD_filtered' not found." in lines[14]
-	assert "File 'tracking_Fit' not found." in lines[15]
-	assert "File 'tracking_Fit_filtered' not found." in lines[16]
-	assert "Stack loaded successfully (size: (10, 128, 256))." in lines[17]
+	assert "File 'tracking_InstantV' not found." in lines[15]
+	assert "File 'tracking_InstantV_filtered' not found." in lines[16]
+	assert "File 'tracking_Fit' not found." in lines[17]
+	assert "File 'tracking_Fit_filtered' not found." in lines[18]
+	assert "Stack loaded successfully (size: (10, 128, 256))." in lines[19]
 
 	# Un fichier méta + un localization
 	check_output(output_folder, csv=[2], log=[1], json=[1])
@@ -552,17 +570,14 @@ def test_process_all(capsys, pt, input_stack, output_folder):
 	pt.settings.blinking.active = True
 	pt.settings.blinking["Max Duration"].value = 4
 	pt.settings.track_analysis.active = True
-	pt.settings.track_analysis["MSD"].value = True
-	pt.settings.track_analysis["Instant Diffusion"].value = True
-	pt.settings.track_analysis["Fit"].value = 1
 	pt.settings.gallery.active = True
 	pt.settings.graph.active = True
 	pt.settings.hr.active = True
 	add_basic_file(pt, [str(input_stack)])
 	pt.process()
 
-	check_output(output_folder, csv=[7], log=[1], json=[1], tif=[1], png=[1], html=[1])
-	check_capsys(capsys, 26, [5, 7, 9, 11, 13, 18, 20, 22])
+	check_output(output_folder, csv=[8], log=[1], json=[1], tif=[1], png=[1], html=[1])
+	check_capsys(capsys, 27, [5, 7, 9, 11, 13, 19, 21, 23])
 
 
 # --------------------------------------------------
@@ -855,41 +870,26 @@ def test_process_tracking_blinking(capsys, pt, input_stack, output_folder):
 
 
 # --------------------------------------------------
-def test_process_track_analysis(capsys, pt, sequential_timestamps, input_stack, output_folder):
-	"""Vérifie le process de tracking."""
-
+def test_process_track_analysis(pt, sequential_timestamps, input_stack, output_folder):
+	"""Le pipeline exporte les quatre tableaux et recalcule les fits quand la coupure change."""
 	add_basic_file(pt, [str(input_stack)])
-	add_fake_process(pt, False, True, output_folder)  # Ajout d'un fichier de Tracking
-
+	add_fake_process(pt, False, True, output_folder)
 	ta = pt.settings.track_analysis
 	ta.active = True
 	pt.process()
 
-	# Aucun fichier Ajouté juste meta et le tracking copié
-	check_output(output_folder, csv=[2], log=[1], json=[1], clean=False)
-	check_capsys(capsys, 17, [5, 6, 7, 9, 10, 12, 13, 14])
-
-	ta["MSD"].value = True
-	pt.process()
-	# Chaque trajectoire d'au moins deux points fournit une ligne de MSD.
 	tracks = pd.read_csv(INPUT_DIR / "ref" / "stack-tracking-103.6_True_4_1.0_0.0_7-5.csv")
-	lengths = tracks.groupby("Track").size()
-	expected_msd_ids = set(lengths[lengths >= 2].index)
-	assert set(pt.results["MSD"]["Track"]) == expected_msd_ids
-	assert len(pt.results["Fit"]) == 3  # Seules 3 trajectoires sont éligibles
-	# Ajout de fichier MSD (ainsi qu'un fit minimal, un meta, un json et un log)
-	check_output(output_folder, csv=[4], log=[1], json=[1], clean=False)
-	check_capsys(capsys, 19, [5, 6, 7, 9, 10, 14, 15, 16])
+	spans = tracks.groupby("Track")["Plane"].agg(lambda planes: planes.max() - planes.min())
+	assert set(pt.results["MSD"]["Track"]) == set(spans[spans > 0].index)
+	assert set(pt.results["InD"]["Track"]) == set(pt.results["InV"]["Track"]) == set(spans[spans >= 4].index)
+	assert set(pt.results["Fit"]["Track"]) == set(spans.index)
+	for key in ("MSD", "InD", "InV", "Fit"):
+		path = pt.results.output_name_by_key(key, output_folder, pt._timestamp)
+		pd.testing.assert_frame_equal(pd.read_csv(path), pt.results[key], obj=key)
 
-	ta["MSD"].value = False
-	ta["Instant Diffusion"].value = True
-	ta["Fit"].value = 1
+	ta["Last to Exclude"].value = int(spans.max())
 	pt.process()
-	assert len(pt.results["MSD"]) == 0  # MSD désactivé, il est conservé
-	assert len(pt.results["InD"]) == 3  # Seules 3 trajectoires sont éligibles
-	assert len(pt.results["Fit"]) == 3  # Seules 3 trajectoires sont éligibles
-	check_output(output_folder, csv=[6], log=[2], json=[2])  # Il a conservé le msd précédent mais à renommé le meta
-	check_capsys(capsys, 18, [5, 6, 7, 9, 10, 13, 14, 15])
+	assert (pt.results["Fit"].iloc[:, 6:] == -1).all().all()
 
 
 # --------------------------------------------------
@@ -902,15 +902,14 @@ def test_track_analysis_physical_units(pt, monkeypatch, is_3d, expected_msd, exp
 	tracks = pd.DataFrame({"Track": 1, "Plane": planes, "Id": planes, "X": planes.astype(float), "Y": 0.0,
 						   "Z":     120.0 * planes, "Integrated Intensity": 1.0, "Surface": 1})
 	pt.results["trc"] = tracks
-	pt.settings.track_analysis["MSD"].value = True
-	pt.settings.track_analysis["Fit"].value = 2
 	pt.settings.track_analysis["3D"].value = is_3d
 	monkeypatch.setattr(pt.results, "save", Mock())
 
 	pt._track_analysis()
 
 	assert pt.results["MSD"].iloc[0, 1] == pytest.approx(expected_msd)
-	assert pt.results["Fit"]["Average Speed (Last-First)(μm/s)"].iloc[0] == pytest.approx(expected_speed)
+	assert pt.results["Fit"]["Pow V (µm/s)"].iloc[0] == pytest.approx(expected_speed)
+	assert pt.results["InV"]["Window 1 (µm/s)"].iloc[0] == pytest.approx(expected_speed)
 	np.testing.assert_array_equal(pt.results["trc"]["Z"], 120.0 * planes)
 
 
@@ -976,12 +975,14 @@ def test_reset_filtered(capsys, pt):
 	pt.results["trc"] = pd.DataFrame([1, 5])
 	pt.results["MSD"] = pd.DataFrame([1, 6])
 	pt.results["InD"] = pd.DataFrame([1, 7])
+	pt.results["InV"] = pd.DataFrame([1, 7])
 	pt.results["Fit"] = pd.DataFrame([1, 8])
 	pt.results["f_loc"] = pd.DataFrame([1, 9])
 	pt.results["f_blk"] = pd.DataFrame([1, 10])
 	pt.results["f_trc"] = pd.DataFrame([1, 11])
 	pt.results["f_MSD"] = pd.DataFrame([1, 12])
 	pt.results["f_InD"] = pd.DataFrame([1, 13])
+	pt.results["f_InV"] = pd.DataFrame([1, 13])
 	pt.results["f_Fit"] = pd.DataFrame([1, 14])
 
 	pt.reset_filtered()
@@ -1017,10 +1018,10 @@ def test_reset_filtered_saves_only_filters(pt, tmp_path):
 def test_update_filtered_publishes_once(pt, monkeypatch, last):
 	"""Vérifie que les résultats de tous les filtres sont publiés ensemble après leur mise à jour."""
 	data = pd.DataFrame({"Value": [1, 2]})
-	for key in ("loc", "trc", "MSD", "InD", "Fit"): pt.results[key] = data.copy()
+	for key in ("loc", "trc", "MSD", "InD", "InV", "Fit"): pt.results[key] = data.copy()
 	monkeypatch.setattr(pt.filtering, "localization", lambda frame: frame.iloc[:1].copy())
 	monkeypatch.setattr(pt.filtering, "tracking", lambda frame: frame.iloc[:1].copy())
-	monkeypatch.setattr(pt.filtering, "track_analysis", lambda tracks, msd, ind, fit: (tracks, msd, ind, fit))
+	monkeypatch.setattr(pt.filtering, "track_analysis", lambda tracks, msd, ind, inv, fit: (tracks, msd, ind, inv, fit))
 	monkeypatch.setattr(pt, "save_setting_group", Mock())
 	states: list[tuple[int, int]] = []
 	pt.results.connect(lambda _: states.append((len(pt.results["f_loc"]), len(pt.results["f_trc"]))))
@@ -1149,16 +1150,13 @@ def test_filter_localization(capsys, pt, sequential_timestamps, input_stack, out
 
 
 # --------------------------------------------------
-def test_filter_track_analysis(capsys, pt, sequential_timestamps, input_stack, output_folder):
+def test_filter_track_analysis(pt, sequential_timestamps, input_stack, output_folder):
 	"""Vérifie le filtrage complet lors de l'exécution."""
 
 	add_basic_file(pt, [str(input_stack)])
 	add_fake_process(pt, False, True, output_folder)  # Ajout d'un fichier de tracking
 
 	pt.settings.track_analysis.active = True
-	pt.settings.track_analysis["MSD"].value = True
-	pt.settings.track_analysis["Instant Diffusion"].value = True
-	pt.settings.track_analysis["Fit"].value = 1
 	pt.settings.track_analysis["Fit Length"].value = 2
 
 	ft = pt.settings.filters.tracking
@@ -1174,29 +1172,53 @@ def test_filter_track_analysis(capsys, pt, sequential_timestamps, input_stack, o
 	ft["Confinement"].value = [-10, 10]
 	pt.process()
 
-	check_output(output_folder, csv=[5], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
-	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
+	check_output(output_folder, csv=[6], log=[1], json=[1], clean=False)  # Il n'a pas enregistré le résultat du filtre
 
 	pt.settings.filters["Save"].value = True
 	pt.process()
 	# Vérifié indépendamment avec les deux premiers lags du MSD et les fenêtres de trois points :
-	# D(0) entre 1 et 5 µm²/s et au plus 50 % des diffusions instantanées hors ]0,01 ; 5[.
+	# Diffusion initiale entre 1 et 5 µm²/s et au plus 50 % des diffusions instantanées hors ]0,01 ; 5[.
 	expected_ids = {36, 89, 139, 183}
 	tracks = pd.read_csv(INPUT_DIR / "ref" / "stack-tracking-103.6_True_4_1.0_0.0_7-5.csv")
 	expected_tracks = tracks[tracks["Track"].isin(expected_ids)]
 	pd.testing.assert_frame_equal(pt.results.tracks, expected_tracks)
-	assert set(pt.results.track_analysis["MSD"]["Track"]) == expected_ids
+	assert all(set(table["Track"]) == expected_ids for table in pt.results.track_analysis.values())
 
-	check_output(output_folder, csv=[9], log=[1], json=[1], clean=False)  # Track + 2 analyses de trajectoires, leurs versions filtrées et le meta = 9
-	check_capsys(capsys, 26, [5, 6, 7, 11, 12, 21, 22, 23])
+	check_output(output_folder, csv=[11], log=[1], json=[1], clean=False)  # Track + 2 analyses de trajectoires, leurs versions filtrées et le meta = 9
 
 	# Filtre massif plus rien à la sortie
 	pt.settings.filters["Tracks"]["Length"].value = [42, 10000]
 	pt.process()
 	assert len(pt.results["f_trc"]) == 0, f"Il reste {len(pt.results.tracks)} points au lieu de 0 sur les trajectoires."
 	assert len(pt.results["f_MSD"]) == 0, f"Il reste {len(pt.results.track_analysis['MSD'])} trajectoires au lieu de 0."
-	check_output(output_folder, csv=[9], log=[2], json=[2])  # Il ne va pas réenregistrer les éléments filtrés
-	check_capsys(capsys, 21, [5, 6, 7, 10, 11, 16, 17, 18])
+	assert pt.results["f_InV"].empty
+	assert all(table.empty for table in pt.results.track_analysis.values())
+
+
+# --------------------------------------------------
+def test_filter_track_analysis_skips_csv_without_columns(pt, tmp_path):
+	"""Vérifie que seuls les résultats filtrés disposant de colonnes sont exportés."""
+	timestamp = "20260101_000000"
+	pt._path = str(tmp_path)
+	pt._timestamp = timestamp
+	pt.settings.track_analysis.active = True
+	pt.settings.filters["Save"].value = True
+	track_filter = pt.settings.filters.tracking["Track"]
+	track_filter.active = True
+	track_filter.value = "1"
+	tracks = pd.DataFrame({"Track": [1, 2], "Plane": [1, 1]})
+	fits = pd.DataFrame({"Track": [1, 2], "Length": [1, 1]})
+	pt.results["trc"] = tracks
+	pt.results["Fit"] = fits
+	step = Step("track_analysis", ["MSD", "InD", "InV", "Fit"], Mock(), pt.filtering.track_analysis)
+
+	pt._process_step(step, None, False)
+
+	for key, expected in (("f_trc", tracks.iloc[:1]), ("f_Fit", fits.iloc[:1])):
+		path = pt.results.output_name_by_key(key, tmp_path, timestamp)
+		pd.testing.assert_frame_equal(pd.read_csv(path), expected)
+	for key in ("f_MSD", "f_InD", "f_InV"):
+		assert not pt.results.output_name_by_key(key, tmp_path, timestamp).exists()
 
 
 # ==================================================
@@ -1244,9 +1266,10 @@ def test_graph(mode, source_type, source, input_stack):
 	pt = get_fake_pt(input_stack)
 	# Les points et leurs analyses partagent les mêmes identifiants ; toutes les grandeurs d'ajustement sont disponibles.
 	pt.results["f_blk"] = pd.DataFrame({"Track": [7, 7, 12, 12], "Plane": [1, 3, 2, 3], "Integrated Intensity": [10, 30, 20, 40]})
-	pt.results["MSD"] = pd.DataFrame({"Track": [7, 12], "Step 1": [1.0, 3.0], "Step 2": [2.0, 4.0]})
-	pt.results["InD"] = pd.DataFrame({"Track": [7, 12], "Window 1": [1.0, 3.0], "Window 2": [2.0, 4.0]})
-	fit_columns = {name: [1.0, 2.0] for name in DATA_SRC["Tracking"] if name not in {"Length", "Length On", "Length Off", "MSD", "Instant D"}}
+	pt.results["MSD"] = pd.DataFrame({"Track": [7, 12], "Lag 1 (µm²)": [1.0, 3.0], "Lag 2 (µm²)": [2.0, 4.0]})
+	pt.results["InD"] = pd.DataFrame({"Track": [7, 12], "Window 1 (µm²/s)": [1.0, 3.0], "Window 2 (µm²/s)": [2.0, 4.0]})
+	pt.results["InV"] = pd.DataFrame({"Track": [7, 12], "Window 1 (µm/s)": [-1.0, 3.0], "Window 2 (µm/s)": [0.0, 4.0]})
+	fit_columns = {name: [1.0, 2.0] for name in DATA_SRC["Tracking"] if name not in {"Length", "Length On", "Length Off", "MSD", "Instant D", "Instant V"}}
 	pt.results["Fit"] = pd.DataFrame({"Track": [7, 12], **fit_columns})
 	s = pt.settings.graph
 	s["Mode"].value, s["Type"].value = mode, source_type
@@ -1306,30 +1329,30 @@ def test_get_graph_data_dual_tracks(source, expected, input_stack):
 	"""Vérifie la mise en correspondance des données par identifiant de trajectoire."""
 	pt = get_fake_pt(input_stack)
 	pt.results["f_blk"] = pd.DataFrame({"Track": [1, 1, 1, 1, 1, 2, 2, 2, 3, 3], "Plane": [1, 2, 5, 6, 7, 10, 12, 20, 4, 5], })
-	pt.results["Fit"] = pd.DataFrame({"Track": [2, 1, 4], "MSE(0)": [20.0, 10.0, 40.0]})
+	pt.results["Fit"] = pd.DataFrame({"Track": [2, 1, 4], "Init Quality": [20.0, 10.0, 40.0]})
 
 	s = pt.settings.graph
 	s["Type"].value = 1
 	s["Mode"].value = 2
 	source_a = cast(Combo, s["Source"])
 	source_b = cast(Combo, s["Source B"])
-	source_b.value = source_b.items.index("MSE(0)")
+	source_b.value = source_b.items.index("Init Quality")
 
 	source_a.value = source_a.items.index(source)
 	graph_data = pt._get_graph_data()
-	assert graph_data["title"] == f"Tracks {source} / MSE(0)"
+	assert graph_data["title"] == f"Tracks {source} / Init Quality"
 	assert graph_data["xlabel"] == source
-	assert graph_data["ylabel"] == "MSE(0)"
+	assert graph_data["ylabel"] == "Init Quality"
 	np.testing.assert_array_equal(graph_data["data"], np.asarray(expected).T)
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("source_b", [pytest.param("Instant D", id="incompatible-dimensions"), pytest.param("MSE(0)", id="no-common-track")])
+@pytest.mark.parametrize("source_b", [pytest.param("Instant D", id="incompatible-dimensions"), pytest.param("Init Quality", id="no-common-track")])
 def test_get_graph_data_dual_tracks_empty(pt, source_b):
 	"""Renvoie des données vides quand les sources ne peuvent pas être associées."""
 	pt.results["trc"] = pd.DataFrame({"Track": [1, 1], "Plane": [1, 2]})
-	pt.results["Fit"] = pd.DataFrame({"Track": [2], "MSE(0)": [1.0]})
-	pt.results["InD"] = pd.DataFrame({"Track": [1], "Window 1": [1.0]})
+	pt.results["Fit"] = pd.DataFrame({"Track": [2], "Init Quality": [1.0]})
+	pt.results["InD"] = pd.DataFrame({"Track": [1], "Window 1 (µm²/s)": [1.0]})
 	s = pt.settings.graph
 	s["Type"].value, s["Mode"].value = 1, 2
 	s["Source"].value = cast(Combo, s["Source"]).items.index("Length")
@@ -1408,16 +1431,16 @@ def test_get_localization_graph_data_missing_column(pt):
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("source, key, prefix, xlabel, ylabel", [
-		pytest.param("MSD", "MSD", "Step", "Step (planes)", "MSD (μm²)", id="msd"),
-		pytest.param("Instant D", "InD", "Window", "Window", "Instant D (μm²/s)", id="instant-diffusion")])
+@pytest.mark.parametrize("source, key, prefix, unit, xlabel, ylabel", [
+		pytest.param("MSD", "MSD", "Lag", "µm²", "Lag (planes)", "MSD (µm²)", id="msd"),
+		pytest.param("Instant D", "InD", "Window", "µm²/s", "Window", "Instant D (µm²/s)", id="instant-diffusion")])
 @pytest.mark.parametrize("mean", [pytest.param(False, id="per-track"), pytest.param(True, id="mean")])
 @pytest.mark.parametrize("log_scale", [pytest.param(False, id="linear"), pytest.param(True, id="logarithmic")])
-def test_get_track_scatter_data(pt, source, key, prefix, xlabel, ylabel, mean, log_scale):
+def test_get_track_scatter_data(pt, source, key, prefix, unit, xlabel, ylabel, mean, log_scale):
 	"""Vérifie l'ordre des steps/fenêtres, les absences et la moyenne avant logarithme."""
 	third_value = 6.0 if source == "MSD" else 1e-5
-	pt.results[key] = pd.DataFrame({"Track":       [12, 7], f"{prefix} 3": [third_value, -1.0], f"{prefix} 1": [0.0, 2.0],
-									f"{prefix} 4": [np.inf, np.nan], f"{prefix} 0": [99, 99], "Unrelated": [99, 99]})
+	pt.results[key] = pd.DataFrame({"Track":                [12, 7], f"{prefix} 3 ({unit})": [third_value, -1.0], f"{prefix} 1 ({unit})": [0.0, 2.0],
+									f"{prefix} 4 ({unit})": [np.inf, np.nan], f"{prefix} 0 ({unit})": [99, 99], "Unrelated": [99, 99]})
 	src = source + (" Mean" if mean else "")
 	graph_data = pt._get_track_scatter_data(src, log_scale)
 	values = np.array([1, np.nan, third_value, np.nan] if mean else [[0, np.nan, third_value, np.nan], [2, np.nan, np.nan, np.nan]])
@@ -1472,8 +1495,10 @@ def test_get_track_scatter_data_empty(pt, source):
 
 # --------------------------------------------------
 @pytest.mark.parametrize("source, columns", [
-		pytest.param("MSD", {"Track": [1], "Unrelated": [2]}, id="missing-step"),
-		pytest.param("Instant D", {"Window 1": [2]}, id="missing-track-id"),
+		pytest.param("MSD", {"Track": [1], "Unrelated": [2]}, id="missing-lag"),
+		pytest.param("MSD", {"Track": [1], "Step 1": [2]}, id="old-msd-header"),
+		pytest.param("Instant D", {"Track": [1], "Window 1": [2]}, id="unitless-diffusion-header"),
+		pytest.param("Instant D", {"Window 1 (µm²/s)": [2]}, id="missing-track-id"),
 		pytest.param("Integrated Intensity", {"Track": [1], "Plane": [1]}, id="missing-intensity"),
 		pytest.param("Track Count", {"Track": [1]}, id="missing-plane")])
 def test_get_track_scatter_data_missing_columns(pt, source, columns):
@@ -1495,24 +1520,24 @@ def test_get_track_scatter_data_unknown_source(pt, source):
 
 # --------------------------------------------------
 @pytest.mark.parametrize("source, msd_step, expected_title, expected_data", [
-		pytest.param("MSD", 5, "Tracks MSD Step 5", [[81, 0.14]], id="msd-step-5"),
+		pytest.param("MSD", 5, "Tracks MSD Lag 5", [[81, 0.14]], id="msd-step-5"),
 		pytest.param("Instant D", 1, "Tracks Instant D", [4.51, 1.37, 3.04, 1.13, 1e-06, 1.99, 1e-06, 2.34, 0.81, 4.02,
 														  4.26, 1.31, 6.37, 0.60, 2.22, 4.83, 0.27, 0.96, 5.41, 9.19, 0.60, 1.24, 0.54, 2.43, 2.23, 1.61,
 														  3.05],
 					 id="instant-diffusion"),
-		pytest.param("MSE(0)", 1, "Tracks MSE(0)", [[35, 1], [37, 1], [66, 1], [75, 1], [81, 1], [83, 1], [102, 1], [114, 1],
-													[131, 1], [152, 1], [158, 1], [165, 1], [176, 1], [220, 1]], id="fit-error")])
+		pytest.param("Init Quality", 1, "Tracks Init Quality", [[35, 1], [37, 1], [66, 1], [75, 1], [81, 1], [83, 1], [102, 1], [114, 1],
+																[131, 1], [152, 1], [158, 1], [165, 1], [176, 1], [220, 1]], id="fit-error")])
 def test_get_track_graph_data(source, msd_step, expected_title, expected_data, input_stack):
 	"""Vérifie les valeurs des analyses utilisées en histogramme ou en Dual."""
 	pt = get_fake_pt(input_stack)
-	pt.settings.graph["MSD Step"].value = msd_step
+	pt.settings.graph["MSD Lag"].value = msd_step
 	graph_data = pt._get_track_graph_data(source, False, False)
 	assert graph_data["title"] == expected_title
 	np.testing.assert_array_equal(graph_data["data"], expected_data)
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("source", [pytest.param("MSD", id="msd"), pytest.param("Instant D", id="diffusion"), pytest.param("MSE(0)", id="fit")])
+@pytest.mark.parametrize("source", [pytest.param("MSD", id="msd"), pytest.param("Instant D", id="diffusion"), pytest.param("Init Quality", id="fit")])
 def test_get_track_graph_data_empty(pt, source):
 	"""Accepte des analyses de trajectoire vides."""
 	graph_data = pt._get_track_graph_data(source, False, False)
@@ -1522,12 +1547,12 @@ def test_get_track_graph_data_empty(pt, source):
 
 # --------------------------------------------------
 @pytest.mark.parametrize("source, msd_step, expected_title", [
-		pytest.param("MSD", 9, "Tracks MSD Step 9", id="missing-msd-step"),
+		pytest.param("MSD", 9, "Tracks MSD Lag 9", id="missing-msd-step"),
 		pytest.param("Unknown", 1, "Tracks Unknown", id="missing-fit-column")])
 def test_get_track_graph_data_missing_column(source, msd_step, expected_title, input_stack):
 	"""Renvoie des données vides si le step ou la colonne d'analyse n'existe pas."""
 	pt = get_fake_pt(input_stack)
-	pt.settings.graph["MSD Step"].value = msd_step
+	pt.settings.graph["MSD Lag"].value = msd_step
 	graph_data = pt._get_track_graph_data(source, False, False)
 	assert graph_data["data"].shape == (0,)
 	assert graph_data["title"] == expected_title
@@ -1536,11 +1561,11 @@ def test_get_track_graph_data_missing_column(source, msd_step, expected_title, i
 # --------------------------------------------------
 @pytest.mark.parametrize("source, expected_limit, expected_bins", [
 		pytest.param("Instant D", 1e-5, None, id="instant-diffusion"),
-		pytest.param("D(0) (μm²/s)", 1e-5, None, id="diffusion"),
-		pytest.param("A (μm²/s)", 1e-5, None, id="diffusion-slope"),
+		pytest.param("Init D (µm²/s)", 1e-5, None, id="diffusion"),
+		pytest.param("Lin D (µm²/s)", 1e-5, None, id="diffusion-slope"),
 		pytest.param("MSD", -1.0, None, id="msd"),
 		pytest.param("Length", None, -1, id="length"),
-		pytest.param("MSE(0)", None, None, id="fit-error")])
+		pytest.param("Init Quality", None, None, id="fit-error")])
 @pytest.mark.parametrize("mode", [pytest.param(0, id="histogram"), pytest.param(2, id="dual")])
 @pytest.mark.parametrize("log_scale", [pytest.param(False, id="linear"), pytest.param(True, id="logarithmic")])
 def test_get_track_graph_data_options(pt, source, expected_limit, expected_bins, mode, log_scale):
@@ -1554,15 +1579,15 @@ def test_get_track_graph_data_options(pt, source, expected_limit, expected_bins,
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("source, expected_data", [
-		pytest.param("Length Scatter", [[1, 99], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]], id="legacy-track-duration-pairs"),
-		pytest.param("Length", [99, 2, 2, 2, 2, 2, 2, 2, 2], id="total-duration"),
-		pytest.param("Length On", [1, 1, 2, 2, 2, 2, 2, 2, 2, 2], id="present-segments"),
-		pytest.param("Length Off", [97], id="absent-segments")])
-def test_get_track_length_data(source, expected_data, input_stack):
-	"""Vérifie les durées totales, les segments On/Off et l'ancien format avec identifiants."""
+@pytest.mark.parametrize("source, with_track_ids, expected_data", [
+		pytest.param("Length", True, [[1, 99], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]], id="total-duration-with-track-ids"),
+		pytest.param("Length", False, [99, 2, 2, 2, 2, 2, 2, 2, 2], id="total-duration"),
+		pytest.param("Length On", False, [1, 1, 2, 2, 2, 2, 2, 2, 2, 2], id="present-segments"),
+		pytest.param("Length Off", False, [97], id="absent-segments")])
+def test_get_track_length_data(source, with_track_ids, expected_data, input_stack):
+	"""Vérifie les durées totales, les segments On/Off et les durées associées aux identifiants."""
 	pt = get_fake_pt(input_stack)
-	np.testing.assert_array_equal(pt._get_track_length_data(source, False), expected_data)
+	np.testing.assert_array_equal(pt._get_track_length_data(source, with_track_ids), expected_data)
 
 
 # --------------------------------------------------
@@ -2480,4 +2505,134 @@ def test_process_visualization_hr(capsys, pt, sequential_timestamps, input_stack
 
 # ==================================================
 # endregion Visualisation
+# ==================================================
+
+
+# ==================================================
+# region Rendus spéciaux
+# ==================================================
+# --------------------------------------------------
+def _fit_mean_msd(lags: NDArray[np.float64], mean_msd: NDArray[np.float64], time_step: float):
+	"""
+	Ajuste les trois modèles sur le MSD moyen, avec un temps caractéristique exprimé en plans.
+
+	:param lags: Écarts entre les détections, en plans.
+	:param mean_msd: Moyenne des MSD des trajectoires, en µm².
+	:param time_step: Temps entre deux plans, en secondes.
+	:return: Prédictions et scores pour le rendu, puis diffusion, exposant, vitesse et rayon ajustés.
+	"""
+	slope, intercept = np.polyfit(lags, mean_msd, 1)
+	linear = slope * lags + intercept
+
+	# Les trois modèles utilisent les mêmes écarts et les définitions du cœur natif.
+	def power_model(x, alpha, scale, offset):
+		"""Évalue la loi de puissance avec son ordonnée à l'origine."""
+		return scale * x**alpha + offset
+
+	initial_alpha = np.log2(mean_msd[1] / mean_msd[0])
+	power_fit = least_squares(lambda params: power_model(lags, *params) - mean_msd, (initial_alpha, mean_msd[0], 0), method="lm")
+	alpha, scale, _ = power_fit.x
+	power = power_model(lags, *power_fit.x)
+
+	def exponential_model(x, plateau, tau, origin):
+		"""Évalue la montée vers le plateau."""
+		return origin - (plateau - origin) * np.expm1(-x / tau)
+
+	tau = lags[-1] / 3
+	plateau = mean_msd[-1]
+	origin = plateau + (mean_msd[0] - plateau) * np.exp(lags[0] / tau)
+	exponential_fit = least_squares(
+			lambda params: exponential_model(lags, *params) - mean_msd, (plateau, tau, origin),
+			bounds=([-np.inf, lags[0], -np.inf], [np.inf, lags[-1], np.inf]))
+	plateau, _, origin = exponential_fit.x
+	exponential = exponential_model(lags, *exponential_fit.x)
+
+	fits = {name: (prediction, float(np.corrcoef(mean_msd, prediction)[0, 1]**2))
+			for name, prediction in (("linear", linear), ("power", power), ("exponential", exponential))}
+	if not power_fit.success: fits["power"] = (power, -1.0)
+	radius = np.nan
+	# Une borne imposée ne démontre pas de transition vers un plateau dans la plage mesurée.
+	if not exponential_fit.success or exponential_fit.active_mask[1] != 0:
+		fits["exponential"] = (exponential, -1.0)
+	elif plateau > origin: radius = np.sqrt(plateau - origin)
+	return fits, slope / (4 * time_step), alpha, np.sqrt(max(0, scale)) / time_step, radius
+
+
+# --------------------------------------------------
+def _make_track_analysis_figure(time: NDArray[np.float64],
+							   msd: Mapping[str, NDArray[np.float64]],
+							   fits: Mapping[tuple[str, str], tuple[NDArray[np.float64], float]]) -> "Figure":
+	"""
+	Construit la matrice de comparaison des mouvements et des modèles.
+
+	:param time: Temps en secondes entre les deux positions, commun aux trois mouvements.
+	:param msd: Pour chaque mouvement, tableau en µm² avec une ligne par trajectoire et une colonne par écart.
+	:param fits: Pour chaque couple mouvement et modèle, prédiction du MSD moyen en µm² sur cet axe et score du fit.
+	:return: Figure 3 × 3 à exporter par le test, avec une échelle verticale commune aux panneaux de chaque mouvement.
+	"""
+	from matplotlib.backends.backend_agg import FigureCanvasAgg
+	from matplotlib.figure import Figure
+
+	figure = Figure(figsize=(13, 9), dpi=180, layout="constrained")
+	FigureCanvasAgg(figure)
+	axes = figure.subplots(3, 3, sharex=True, sharey="row")
+	figure.suptitle("Trois mouvements et trois modèles du MSD", fontsize=17, weight="bold")
+
+	for row, (motion, (motion_label, _)) in enumerate(TRACK_ANALYSIS_RENDER_INPUTS.items()):
+		trajectories = msd[motion]
+		mean_msd = trajectories.mean(axis=0)
+		for column, (model, model_label) in enumerate(TRACK_ANALYSIS_RENDER_MODELS.items()):
+			axis = axes[row, column]
+			prediction, quality = fits[motion, model]
+			# Toutes les courbes pâles partagent une seule entrée dans la légende.
+			lines = axis.plot(time, trajectories.T, color="#7796a8", alpha=0.28, lw=0.8)
+			lines[0].set_label("MSD individuels")
+			axis.plot(time, mean_msd, color="#12344a", lw=2.1, label="MSD moyen")
+			if quality >= 0:
+				axis.plot(time, prediction, color="#a74230", lw=1.8, ls="--", label="Fit du MSD moyen")
+				quality_label = f"Qualité {quality:.3f}".replace(".", ",")
+			else: quality_label = "Fit inexploitable"
+			axis.text(0.97, 0.06, quality_label, transform=axis.transAxes, ha="right", fontsize=9,
+					  bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.86})
+			axis.grid(alpha=0.19)
+			axis.set_xlim(0, 5)
+			if row == 0: axis.set_title(model_label, fontsize=12, weight="bold")
+			if column == 0: axis.set_ylabel(f"{motion_label}\nMSD (µm²)", fontsize=10)
+			if row == len(TRACK_ANALYSIS_RENDER_INPUTS) - 1: axis.set_xlabel("Écart temporel (s)")
+
+	axes[0, 0].legend(loc="upper left", fontsize=8, framealpha=0.94)
+	return figure
+
+
+# --------------------------------------------------
+def test_track_analysis_render(pt):
+	"""Exporte les MSD et leurs ajustements pour les trois mouvements de référence."""
+	indices = range(1, 100)
+	lags = np.arange(indices.start, indices.stop, dtype=float)
+	msd = {}
+	fits = {}
+	for motion, (_, path) in TRACK_ANALYSIS_RENDER_INPUTS.items():
+		tracks = pd.read_csv(path)
+		result = pt.palm.track_analysis(tracks, False, pixel_size=1, time_step=TRACK_ANALYSIS_RENDER_TIME_STEP, fit_length=4)
+		table = result["MSD"]
+		columns = Parsing.track_series_columns(table, "MSD")
+		assert sorted(columns) == list(indices)
+		msd[motion] = table[[columns[index] for index in indices]].to_numpy(dtype=float)
+		assert msd[motion].shape == (10, 99)
+		assert np.isfinite(msd[motion]).all() and (msd[motion] >= 0).all()
+		models, diffusion, alpha, speed, radius = _fit_mean_msd(lags, msd[motion].mean(axis=0), TRACK_ANALYSIS_RENDER_TIME_STEP)
+		for model, fit in models.items(): fits[motion, model] = fit
+		if motion == "linear": assert diffusion == pytest.approx(0.02, abs=0.004)
+		elif motion == "power":
+			assert models[motion][1] == pytest.approx(1)
+			assert alpha == pytest.approx(2, abs=1e-8)
+			assert speed == pytest.approx(0.2, abs=1e-8)
+		else: assert radius == pytest.approx(0.5, abs=0.04)
+
+	figure = _make_track_analysis_figure(lags * TRACK_ANALYSIS_RENDER_TIME_STEP, msd, fits)
+	figure.savefig(OUTPUT_DIR / "track-analysis-models.png")
+
+
+# ==================================================
+# endregion Rendus spéciaux
 # ==================================================

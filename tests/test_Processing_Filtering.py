@@ -32,7 +32,7 @@ def f() -> Filtering:
 def test_filter_bad(qtbot, f, method):
 	"""Vérifie le retour vide pour chaque type de résultat sans données."""
 	if method == "track_analysis":
-		res = f.track_analysis(pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+		res = f.track_analysis(pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
 		assert all(frame.empty for frame in res)
 	else:
 		assert getattr(f, method)(pd.DataFrame()).empty
@@ -211,7 +211,8 @@ def test_tracking_ignores_roi_without_percentage(qtbot, f, length_active):
 		pytest.param("filtered", [16, 3, 3, 3], id="active-criteria"),
 		pytest.param("no_msd", [16, 0, 3, 3], id="missing-msd"),
 		pytest.param("no_ind", [16, 3, 0, 3], id="missing-instant-diffusion"),
-		pytest.param("no_fit", [21, 4, 4, 0], id="missing-fit"),
+		# Les trajectoires 38 et 49 n’ont aucune fenêtre valide pour le filtre Instant D.
+		pytest.param("no_fit", [31, 6, 6, 0], id="missing-fit"),
 		pytest.param("restrictive", [0, 0, 0, 0], id="overly-restrictive-length"),
 		pytest.param("disjoint", [0, 0, 0, 0], id="no-common-tracks"),
 		pytest.param("disabled", [435, 111, 11, 13], id="filters-disabled")])
@@ -241,8 +242,8 @@ def test_track_analysis(qtbot, f, scenario, expected):
 		instant_d.loc[:, "Track"] += 2000
 		fit.loc[:, "Track"] += 3000
 	f.filters.active = scenario != "disabled"
-	res = f.track_analysis(tracks, msd, instant_d, fit)
-	assert [len(frame) for frame in res] == expected
+	res = f.track_analysis(tracks, msd, instant_d, pd.DataFrame(), fit)
+	assert [len(frame) for frame in res] == [*expected[:3], 0, expected[3]]
 
 # ==================================================
 # endregion Analyse des trajectoires
