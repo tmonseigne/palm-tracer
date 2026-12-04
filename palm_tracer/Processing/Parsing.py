@@ -55,6 +55,20 @@ FILES_COLUMNS: dict[str, dict[str, list[str]]] = {
 				},
 		}
 
+TRACK_FIT_COLUMNS = [
+		"Track", "Length", "Total Intensity",
+		"Init D (µm²/s)", "Init B (µm²)", "Init Quality",
+		"Lin D (µm²/s)", "Lin B (µm²)", "Lin Quality",
+		"Pow α", "Pow K (µm²/plan^α)", "Pow V (µm/s)", "Pow Quality",
+		"Exp A (µm²)", "Exp τ (s)", "Exp B (µm²)", "Exp Radius (µm)", "Exp Quality",
+		]
+
+TRACK_SERIES_COLUMNS = {
+		"MSD": ("Lag", "µm²"),
+		"InD": ("Window", "µm²/s"),
+		"InV": ("Window", "µm/s"),
+		}
+
 COLS_FOR_TRACKING = ["Id", "Plane", "X", "Y"]
 COLS_FOR_FITTING = ["Id", "Plane", "X", "Y", "Intensity", "Surface"]
 MODEL_ROWS = ["X", "Y"]
@@ -315,6 +329,53 @@ def parse_result(data: np.ndarray, file_type: str = "Localization", fit_mode: in
 
 	apply_dataframe_type(res, types)
 	return res
+
+
+# --------------------------------------------------
+def parse_track_analysis(msd: np.ndarray, instant_d: np.ndarray, instant_v: np.ndarray, fits: np.ndarray) -> dict[str, pd.DataFrame]:
+	"""
+	Décode les quatre tableaux de la nouvelle API en conservant les valeurs brutes.
+
+	:param msd: Déplacements quadratiques moyens par écart de plans, en µm².
+	:param instant_d: Diffusion par fenêtre, en µm²/s.
+	:param instant_v: Vitesse nette par fenêtre, en µm/s.
+	:param fits: Métadonnées et paramètres des quatre ajustements par trajectoire.
+	:return: Résultats indexés par clé de tableau.
+	"""
+	result = {}
+	for key, buffer in (("MSD", msd), ("InD", instant_d), ("InV", instant_v)):
+		prefix, unit = TRACK_SERIES_COLUMNS[key]
+		data = parse_irregular_array(buffer)
+		if data.empty: data = pd.DataFrame(columns=["Track"])
+		else: data.columns = ["Track"] + [f"{prefix} {i} ({unit})" for i in range(1, data.shape[1])]
+		apply_dataframe_type(data, ["Track"], "int64")
+		result[key] = data
+	fit = parse_irregular_array(fits)
+	if fit.empty: fit = pd.DataFrame(columns=TRACK_FIT_COLUMNS)
+	else: fit.columns = TRACK_FIT_COLUMNS
+	apply_dataframe_type(fit, ["Track", "Length"], "int64")
+	result["Fit"] = fit
+	return result
+
+
+# --------------------------------------------------
+def track_series_columns(data: pd.DataFrame, key: str) -> dict[int, str]:
+	"""
+	Repère les colonnes d'une série par numéro d'écart ou de fenêtre et unité.
+
+	:param data: Tableau d'analyse exporté ou relu.
+	:param key: Clé du tableau d'analyse, MSD, InD ou InV.
+	:return: Noms des colonnes par numéro d'écart ou de fenêtre.
+	"""
+	prefix, unit = TRACK_SERIES_COLUMNS[key]
+	columns = {}
+	for column in data.columns:
+		parts = str(column).split(maxsplit=2)
+		if len(parts) == 3 and parts[0] == prefix and parts[2] == f"({unit})" and parts[1].isdecimal() and int(parts[1]) > 0:
+			columns[int(parts[1])] = column
+	return columns
+
+
 # ==================================================
 # endregion Analyse
 # ==================================================
