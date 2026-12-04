@@ -799,7 +799,7 @@ class PALMTracer:
 		graph_data: dict[str, Any] = {"data": np.empty(0), "title": f"Tracks {src}"}
 		mean, source = src.endswith(" Mean"), src.removesuffix(" Mean")
 		labels = {"Track Count": ("Plane", "Track Count"), "Integrated Intensity": ("Plane", "Integrated Intensity"),
-				  "MSD":         ("Step (planes)", "MSD (μm²)"), "Instant D": ("Window", "Instant D (μm²/s)"), "Instant V": ("Window", "Instant V (µm/s)")}
+				  "MSD":         ("Lag (planes)", "MSD (μm²)"), "Instant D": ("Window", "Instant D (μm²/s)"), "Instant V": ("Window", "Instant V (µm/s)")}
 		if source not in labels or (mean and source == "Track Count"): return graph_data
 		xlabel, ylabel = labels[source]
 		graph_data["xlabel"], graph_data["ylabel"] = xlabel, f"log10({ylabel})" if log_scale else ylabel
@@ -877,8 +877,9 @@ class PALMTracer:
 		if df.empty: return graph_data
 		column = src
 		if src == "MSD":
-			column = f"Step {self.settings.graph['MSD Step'].value}"
-			graph_data["title"] += f" {column}"
+			lag = self.settings.graph["MSD Lag"].value
+			column = f"Step {lag}"
+			graph_data["title"] += f" Lag {lag}"
 		if not {"Track", column}.issubset(df.columns): return graph_data
 		tracks = df["Track"].astype(int).to_numpy()
 		values = self._log_data(df[column].to_numpy(dtype=float), log_scale)
