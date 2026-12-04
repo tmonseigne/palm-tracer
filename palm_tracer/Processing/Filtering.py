@@ -7,6 +7,7 @@ from typing import cast
 import numpy as np
 import pandas as pd
 
+from palm_tracer.Processing.Parsing import track_series_columns
 from palm_tracer.Settings import ROIManager
 from palm_tracer.Settings.Groups import Filters
 from palm_tracer.Settings.Types import CheckIntSelection, CheckRangeFloat, CheckRangeInt
@@ -137,8 +138,7 @@ class Filtering:
 		# ----- Base : Identifiants communs aux séries disponibles -----
 		id_sets: list[set[int]] = []
 		for df in (o_trc, o_msd, o_ind, o_inv, o_fit):
-			# Évite d'ajouter un ensemble vide qui annulerait l'intersection
-			if not df.empty and "Track" in df.columns: id_sets.append(set(df["Track"].unique().tolist()))
+			if "Track" in df.columns: id_sets.append(set(df["Track"].unique().tolist()))
 		keep_ids = set.intersection(*id_sets)
 
 		# ----- Filtre sur Instant D -----
@@ -147,10 +147,10 @@ class Filtering:
 			limits_d = f_tmp.value
 			o_ind = o_ind[o_ind["Track"].isin(keep_ids)]  # .					 Restreindre aux trajectoires admissibles jusqu'ici
 			if not o_ind.empty:
-				val_cols = [c for c in o_ind.columns if c != "Track"]  # .		 Colonnes de valeurs : toutes sauf Track
+				val_cols = list(track_series_columns(o_ind, "InD").values())
 				vals = o_ind[val_cols]
 				vals_np = vals.to_numpy(dtype=float)  # .						 Convertir en numpy pour un contrôle fin
-				finite = np.isfinite(vals_np)  # .								 Masque des valeurs finies (ni NaN, ni ±inf)
+				finite = np.isfinite(vals_np) & (vals_np >= 0)  # Exclut notamment la sentinelle -1.
 				outside = (vals_np <= limits_d[0]) | (vals_np >= limits_d[1])  # Valeurs hors bornes (sur le numpy brut)
 				outside &= finite  # .											 On ne compte les "outside" que là où c'est vraiment une valeur finie
 				n_valid, n_out = finite.sum(axis=1), outside.sum(axis=1)  # .	 Nombre de valeurs valides/hors bornes par ligne
@@ -169,12 +169,12 @@ class Filtering:
 			if not o_fit.empty:
 				filters = [
 						# Quel que soit l'ajustement.
-						[f["D Coeff"], "D(0) (μm²/s)"],
+						(f["D Coeff"], "Init D (µm²/s)"),
 						# Ajustement par loi de puissance
-						[f["Alpha"], "Alpha"],
-						[f["Speed"], "Average Speed (Last-First)(μm/s)"],
+						(f["Alpha"], "Pow α"),
+						(f["Speed"], "Pow V (µm/s)"),
 						# Ajustement exponentiel
-						[f["Confinement"], "Confinement Radius (μm)"]]
+						(f["Confinement"], "Exp Radius (µm)")]
 
 				for filt, col in filters:
 					if col in o_fit.columns and isinstance(filt, (CheckRangeFloat, CheckRangeInt)) and filt.active:

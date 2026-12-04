@@ -175,14 +175,18 @@ class Results:
 		return iter(self._data)
 
 	# --------------------------------------------------
-	def _get_active_key(self, keys: tuple[str, ...]) -> str:
+	def _get_active_key(self, keys: tuple[str, ...], keep_empty_filtered: bool = False) -> str:
 		"""
 		Retourne la dernière clé associée à un résultat non vide, ou la première clé par défaut.
 
 		:param keys: Clés classées par priorité croissante.
+		:param keep_empty_filtered: Garde une table filtrée sans ligne si son schéma est présent.
 		:return: Clé du résultat actif.
 		"""
-		return next((key for key in reversed(keys) if not self._data[key].empty), keys[0], )
+		for key in reversed(keys):
+			data = self._data[key]
+			if not data.empty or (keep_empty_filtered and key.startswith("f_") and "Track" in data.columns): return key
+		return keys[0]
 
 	# --------------------------------------------------
 	@property
@@ -228,12 +232,12 @@ class Results:
 	# --------------------------------------------------
 	def get_tracks_key(self) -> str:
 		"""Clé des trajectoires actives, en privilégiant les variantes filtrées et reconnectées."""
-		return self._get_active_key(("trc", "f_trc", "blk", "f_blk"))
+		return self._get_active_key(("trc", "f_trc", "blk", "f_blk"), keep_empty_filtered=True)
 
 	# --------------------------------------------------
 	def get_track_analysis_key(self) -> list[str]:
 		"""Clés des analyses des trajectoires, en privilégiant leurs variantes filtrées."""
-		return [self._get_active_key((key, f"f_{key}")) for key in ("MSD", "InD", "InV", "Fit")]
+		return [self._get_active_key((key, f"f_{key}"), keep_empty_filtered=True) for key in ("MSD", "InD", "InV", "Fit")]
 
 	# --------------------------------------------------
 	@property
@@ -299,7 +303,7 @@ class Results:
 		n_filt = filtered[column].nunique() if column in filtered.columns else len(filtered)
 		kind = f"{pre.lower()} {name}" if pre else name
 		count = Ui.format_number(n_init)
-		if n_filt == 0 or n_filt == n_init or n_init == 0: return count, f"{count} {kind}"
+		if (filtered.empty and "Track" not in filtered.columns) or n_filt == n_init or n_init == 0: return count, f"{count} {kind}"
 
 		counts = f"{Ui.format_number(n_filt)}/{count}"
 		tooltip = (f"{counts} {kind}\n{Ui.format_number(100 * n_filt / n_init)}% retained; "

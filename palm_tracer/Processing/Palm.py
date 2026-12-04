@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 from dataclasses import dataclass, field
+from operator import index
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,6 @@ import psutil
 from palm_tracer.Processing import Parsing
 from palm_tracer.Tools import FileIO
 
-N_TRC_CP_FIT = 12
 DENSITY = 0.1
 
 C_IMG, C_TAB_DBL, C_TAB_UINT = ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_uint64)
@@ -81,11 +81,10 @@ class Palm:
 		fn.restype = C_UINT
 		fn.argtypes = [C_TAB_DBL, C_TAB_DBL, C_UINT, C_DBL, C_UINT, C_UINT, C_DBL]
 
-		# bool TrackAnalysis(double* input, double* o_msd, double* o_ind, double* o_fit, uint64_t nRow, bool is_msd, bool is_ind, bool is_3d,
-		# double pixel_size, double exposure_time, uint64_t fit_mode, double* fit_params)
+		# TrackAnalysis(input, MSD, Instant D, Instant V, fits, n_rows, is_3d, pixel_size, time_step, fit_length, last_to_exclude)
 		fn = self._dll.TrackAnalysis
 		fn.restype = C_BOOL
-		fn.argtypes = [C_TAB_DBL, C_TAB_DBL, C_TAB_DBL, C_TAB_DBL, C_UINT, C_BOOL, C_BOOL, C_BOOL, C_DBL, C_DBL, C_UINT, C_TAB_DBL]
+		fn.argtypes = [C_TAB_DBL, C_TAB_DBL, C_TAB_DBL, C_TAB_DBL, C_TAB_DBL, C_UINT, C_BOOL, C_DBL, C_DBL, C_UINT, C_UINT]
 
 		# void Alignment(uint16_t* input, uint16_t* output, uint64_t h, uint64_t w, uint64_t planes, double* factors, uint64_t upsampling)
 		fn = self._dll.Alignment
@@ -312,66 +311,45 @@ class Palm:
 		return Parsing.parse_result(out[:count], "Tracking")
 
 	# --------------------------------------------------
-	def track_analysis(self, tracks: pd.DataFrame, is_msd: bool, is_ind: bool, is_3d: bool,
-					   pixel_size: float, exposure_time: float, fit_mode: int, fit_params: np.ndarray) -> dict[str, pd.DataFrame]:
+	def track_analysis(self, tracks: pd.DataFrame, is_3d: bool, pixel_size: float, time_step: float,
+					   fit_length: int, last_to_exclude: int = 0) -> dict[str, pd.DataFrame]:
 		"""
-		Exécute l'algorithme d'analyse des trajectoires.
+		Calcule le MSD, Instant D, Instant V et le tableau commun des fits en un seul appel natif.
 
-		:param tracks: Liste des points déjà suivis sous forme de DataFrame contenant toutes les informations reçues de la DLL.
-		:param is_msd: Calcul MSD.
-		:param is_ind: Calcul de la diffusion instantanée.
-		:param is_3d: Calcul sur la 3D.
-		:param pixel_size: Taille des pixels en micromètre.
-		:param exposure_time: Calibration temporelle utile pour les calculs.
-		:param fit_mode: Mode d'ajustement.
-		:param fit_params: Paramètres de l'ajustement (pour le moment uniquement fit length).
-		:return: :class:`DataFrame <pandas.DataFrame>` contenant les trajectoires détectées.
-
-		.. note:: Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px).
+		:param tracks: Détections groupées par trajectoire et triées par plan, avec une détection au plus par plan.
+		:param is_3d: Indique si Z, exprimé en µm, intervient dans les distances.
+		:param pixel_size: Taille du pixel XY en µm.
+		:param time_step: Temps entre deux plans consécutifs, en secondes.
+		:param fit_length: Nombre d'écarts du fit initial et durée en plans des fenêtres instantanées.
+		:param last_to_exclude: Nombre de plus grands écarts à écarter des fits globaux.
+		:return: Les quatre tableaux, indexés par MSD, InD, InV et Fit.
 		"""
-		res: dict[str, pd.DataFrame] = {"MSD": pd.DataFrame(), "InD": pd.DataFrame(), "Fit": pd.DataFrame()}
+		fit_length, last_to_exclude = index(fit_length), index(last_to_exclude)
 		required = Parsing.FILES_COLUMNS["Tracking"]["columns"]
-		if tracks.empty or not set(required).issubset(tracks.columns): return res
+		if tracks.empty or not set(required).issubset(tracks.columns): return {key: pd.DataFrame() for key in ("MSD", "InD", "InV", "Fit")}
+
 		track_points = tracks[required].copy()
-		if not is_3d: track_points["Z"] = 0  # Les calculs utilisent trois coordonnées, avec Z nul en 2D.
-
-		in_tracks = track_points.to_numpy(dtype=float, copy=False)
-		del track_points
-		in_tracks = self._as_c_contig(in_tracks, np.dtype(float), writeable=False)  # Assurance de contiguïté
-		params = self._as_c_contig(fit_params, np.dtype(float), writeable=False)  # . Assurance de contiguïté
-		n_row = len(tracks)  # .													  Nombre de points pour les trajectoires
-		# Même découpage que LoadTracks : un groupe par identifiant contigu, sans réordonner les points.
-		bounds = np.concatenate(([0], np.flatnonzero(in_tracks[1:, 0] != in_tracks[:-1, 0]) + 1, [n_row]))
-		lengths = np.diff(bounds)
-		# Chaque bloc contient sa longueur et l'identifiant ; une sentinelle termine chaque sortie.
-		# MSD : un lag par frame entre les extrémités, y compris les lags vides dus au blinking.
-		msd_size = 1
-		if is_msd:
-			valid = lengths >= 2
-			spans = in_tracks[bounds[1:][valid] - 1, 1] - in_tracks[bounds[:-1][valid], 1]
-			msd_size += int(np.sum(spans)) + 2 * int(np.count_nonzero(valid))
-		ind_size = 1
-		if is_ind:
-			fit_length = int(params[0])
-			windows = lengths[lengths > fit_length] - fit_length
-			ind_size += int(np.sum(windows)) + 2 * windows.size
-		# Fits : borne par trajectoire (8/9/10 métriques + identifiant + longueur), car certains sont rejetés.
-		fit_size = 1 + lengths.size * {2: 11, 3: N_TRC_CP_FIT}.get(fit_mode, 10)
-
-		# Sorties : buffer réel si demandé, sinon buffer dummy (évite pointeurs NULL)
-		o_msd: np.ndarray = np.empty((msd_size,), dtype=float, order="C")
-		o_ind: np.ndarray = np.empty((ind_size,), dtype=float, order="C")
-		o_fit = np.empty((fit_size if fit_mode != 0 else 1,), dtype=float, order="C")
-
-		self._dll.TrackAnalysis(in_tracks.ctypes.data_as(C_TAB_DBL), o_msd.ctypes.data_as(C_TAB_DBL), o_ind.ctypes.data_as(C_TAB_DBL),
-								o_fit.ctypes.data_as(C_TAB_DBL),
-								C_UINT(n_row), C_BOOL(is_msd), C_BOOL(is_ind), C_BOOL(is_3d), C_DBL(pixel_size), C_DBL(exposure_time),
-								C_UINT(fit_mode), params.ctypes.data_as(C_TAB_DBL))
-
-		if is_msd: res["MSD"] = Parsing.parse_result(o_msd, "MSD")
-		if is_ind: res["InD"] = Parsing.parse_result(o_ind, "Instant Diffusion")
-		if fit_mode != 0: res["Fit"] = Parsing.parse_result(o_fit, "Fit", fit_mode)
-		return res
+		if not is_3d: track_points["Z"] = 0
+		in_tracks = self._as_c_contig(track_points.to_numpy(dtype=float, copy=False), np.dtype(float), writeable=False)
+		n_rows = len(in_tracks)
+		# Les groupes sont contigus, comme dans LoadTracks. Les plans fixent les capacités des sorties.
+		keys = in_tracks[:, :2]
+		ids, planes = keys.T
+		same_track = ids[1:] == ids[:-1]
+		if np.any(same_track & (planes[1:] <= planes[:-1])):
+			raise ValueError("Les plans doivent être strictement croissants dans chaque trajectoire.")
+		bounds = np.concatenate(([0], np.flatnonzero(~same_track) + 1, [n_rows]))
+		spans = (planes[bounds[1:] - 1] - planes[bounds[:-1]]).astype(np.int64)
+		# Un préfixe et un identifiant par ligne, puis une sentinelle par tampon.
+		msd_size = 1 + sum(int(span) + 2 for span in spans[spans > 0])
+		instant_size = 1
+		if 0 < fit_length <= int(spans.max()):
+			instant_size += sum(int(span) - fit_length + 3 for span in spans[spans >= fit_length])
+		fit_size = 1 + (len(bounds) - 1) * (1 + len(Parsing.TRACK_FIT_COLUMNS))
+		outputs = tuple(np.empty(size, dtype=float) for size in (msd_size, instant_size, instant_size, fit_size))
+		self._dll.TrackAnalysis(in_tracks.ctypes.data_as(C_TAB_DBL), *(output.ctypes.data_as(C_TAB_DBL) for output in outputs),
+								n_rows, is_3d, pixel_size, time_step, fit_length, last_to_exclude)
+		return Parsing.parse_track_analysis(*outputs)
 
 	# --------------------------------------------------
 	def align(self, stack: np.ndarray, factors: np.ndarray, upsampling: int = 1) -> np.ndarray:
