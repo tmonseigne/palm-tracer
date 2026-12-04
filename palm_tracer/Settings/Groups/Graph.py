@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import cast
 
+from palm_tracer.Processing.Parsing import TRACK_FIT_COLUMNS
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
 from palm_tracer.Settings.Groups.GraphDisplay import GraphDisplay
@@ -13,11 +14,10 @@ from palm_tracer.Settings.Types import BaseSettingType, ButtonGroup, Combo, Spin
 DATA_SRC: dict[str, list] = {
 		"Localization":     ["Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta",
 							 "X", "Y", "Z", "Surface", "XY Quality", "Z Quality", "Count per Plane"],
-		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D", "Instant V",
-							 "Total Intensity", "D(0) (μm²/s)", "MSD(0) (μm²)", "MSE(0)", "A (μm²/s)", "B (μm²)", "MSE",
-							 "Alpha", "Average Speed (Last-First)(μm/s)", "A (μm²)", "B (s)", "C (μm²)", "Confinement Radius (μm)"],
+		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D", "Instant V", *TRACK_FIT_COLUMNS[2:]],
 		"No Dual":          ["Count per Plane", "MSD", "Instant V"],
-		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean", "Instant V", "Instant V Mean", "Track Count"],
+		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean",
+							 "Instant V", "Instant V Mean", "Track Count"],
 		}
 
 
