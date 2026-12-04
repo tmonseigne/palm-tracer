@@ -83,7 +83,7 @@ def group_base_test(group: sg.BaseSettingGroup, names: list[str],
 		pytest.param(sg.BeadsExtraction, ["Max Distance"], st.SpinFloat, 2, 1, id="beads"),
 		pytest.param(sg.Tracking, ["Max Distance"], st.SpinFloat, 2, 1, id="tracking"),
 		pytest.param(sg.BlinkingReconnection, ["Mode", "Max Duration", "Max Distance"], st.Combo, 1, 0, id="blinking"),
-		pytest.param(sg.TrackAnalysis, ["MSD", "Instant Diffusion", "Fit Length", "Fit", "3D"], st.CheckBox, True, False, id="track-analysis"),
+		pytest.param(sg.TrackAnalysis, ["Fit Length", "Last to Exclude", "3D"], st.SpinInt, 3, 4, id="track-analysis"),
 		pytest.param(sg.Gallery, ["ROI Size", "ROIs Per Line"], st.SpinInt, 11, 9, id="gallery"),
 		pytest.param(sg.GraphDisplay, ["Limits", "Sigma", "Gauss", "Gauss Mix", "KDE", "Poiss", "Exp", "Cumul", "Log Scale", "Count", "Bins"],
 					 st.CheckBox, False, True, id="graph-display"),
@@ -121,9 +121,9 @@ def test_group_update_notifies_after_all_values():
 	group = sg.Graph()
 	data = group.to_compact_dict()
 	data["settings"]["Mode"]["value"] = 2
-	data["settings"]["MSD Step"]["value"] = 5
+	data["settings"]["MSD Lag"]["value"] = 5
 	states: list[tuple[int, int]] = []
-	group.connect(lambda _: states.append((group["Mode"].value, group["MSD Step"].value)))
+	group.connect(lambda _: states.append((group["Mode"].value, group["MSD Lag"].value)))
 	group.update_from_compact_dict(data)
 	assert states == [(2, 5)]
 
@@ -399,7 +399,7 @@ def test_filters_t(qtbot):
 def test_graph(qtbot):
 	"""Vérifie la classe Graph (constructeur, getter, setter)."""
 	g = sg.Graph()
-	group_base_test(sg.Graph(), ["Mode", "Type", "Source", "Source B", "MSD Step", "Display"], st.ButtonGroup, 1, 0)
+	group_base_test(sg.Graph(), ["Mode", "Type", "Source", "Source B", "MSD Lag", "Display"], st.ButtonGroup, 1, 0)
 	g["Type"].value = 1  # Passage aux Tracks
 	g["Source"].value = 3  # Passage au MSD
 	g["Mode"].value = 1  # Passage aux Scatter Plot

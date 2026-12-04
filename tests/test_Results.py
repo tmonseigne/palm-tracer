@@ -37,8 +37,8 @@ def results() -> Results:
 # ==================================================
 def test_accessors(results, tmp_path):
 	"""Vérifie les accès aux résultats et la génération des noms de fichiers."""
-	expected_keys = ["loc", "dft", "bds", "trc", "blk", "MSD", "InD", "Fit",
-					 "f_loc", "f_dft", "f_trc", "f_blk", "f_MSD", "f_InD", "f_Fit"]
+	expected_keys = ["loc", "dft", "bds", "trc", "blk", "MSD", "InD", "InV", "Fit",
+					 "f_loc", "f_dft", "f_trc", "f_blk", "f_MSD", "f_InD", "f_InV", "f_Fit"]
 
 	assert list(results) == expected_keys, "Les clés des résultats ne sont pas valides."
 
@@ -180,13 +180,14 @@ def test_active_results(results):
 		assert results.get_tracks_key() == key, f"La clé de trajectoires active devrait être '{key}'."
 		assert results.tracks is results[key]
 
-	assert results.get_track_analysis_key() == ["MSD", "InD", "Fit"]
+	assert results.get_track_analysis_key() == ["MSD", "InD", "InV", "Fit"]
 	results._data["f_MSD"] = make_dataframe(1)
 	results._data["f_Fit"] = make_dataframe(1)
-	assert results.get_track_analysis_key() == ["f_MSD", "InD", "f_Fit"]
+	assert results.get_track_analysis_key() == ["f_MSD", "InD", "InV", "f_Fit"]
 	assert results.track_analysis == {
 			"MSD": results["f_MSD"],
 			"InD": results["InD"],
+			"InV": results["InV"],
 			"Fit": results["f_Fit"],
 			}
 
@@ -204,13 +205,14 @@ def test_status(results):
 				"Tracks Reconnected": ("0", "0 reconnected tracks"),
 				"MSD":                ("0", "0 tracks"),
 				"Instant D":          ("0", "0 tracks"),
+				"Instant V":          ("0", "0 tracks"),
 				"MSD Fit":            ("0", "0 tracks")}
 	assert results.get_status() == expected
 
 	results.stack_name = "stack.tif"
-	for key in ("loc", "bds", "trc", "blk", "MSD", "InD", "Fit"):
+	for key in ("loc", "bds", "trc", "blk", "MSD", "InD", "InV", "Fit"):
 		results._data[key] = make_dataframe(2)
-	for key in ("f_loc", "f_trc", "f_blk", "f_MSD", "f_InD", "f_Fit"):
+	for key in ("f_loc", "f_trc", "f_blk", "f_MSD", "f_InD", "f_InV", "f_Fit"):
 		results._data[key] = make_dataframe(1)
 
 	percentages = "50.00% retained; 50.00% filtered out."
@@ -221,6 +223,7 @@ def test_status(results):
 				"Tracks Reconnected": ("1/2", f"1/2 reconnected tracks\n{percentages}"),
 				"MSD":                ("1/2", f"1/2 tracks\n{percentages}"),
 				"Instant D":          ("1/2", f"1/2 tracks\n{percentages}"),
+				"Instant V":          ("1/2", f"1/2 tracks\n{percentages}"),
 				"MSD Fit":            ("1/2", f"1/2 tracks\n{percentages}")}
 	assert results.get_status() == expected
 
@@ -228,7 +231,7 @@ def test_status(results):
 	expected["Tracks Reconnected"] = ("2", "2 reconnected tracks")
 	assert results.get_status() == expected
 
-	for key in ("f_loc", "f_trc", "f_MSD", "f_InD", "f_Fit"):
+	for key in ("f_loc", "f_trc", "f_MSD", "f_InD", "f_InV", "f_Fit"):
 		results._data[key] = pd.DataFrame()
 	results._data["blk"] = pd.DataFrame()
 	expected = {"File":               ("stack", "stack.tif"),
@@ -238,6 +241,7 @@ def test_status(results):
 				"Tracks Reconnected": ("0", "0 reconnected tracks"),
 				"MSD":                ("2", "2 tracks"),
 				"Instant D":          ("2", "2 tracks"),
+				"Instant V":          ("2", "2 tracks"),
 				"MSD Fit":            ("2", "2 tracks")}
 	assert results.get_status() == expected
 
@@ -372,6 +376,7 @@ def test_open_results_folder_button(results, qtbot, tmp_path, monkeypatch, folde
 		pytest.param("Tracks Reconnected", ("blk", "f_blk"), id="reconnected-tracks"),
 		pytest.param("MSD", ("MSD", "f_MSD"), id="msd"),
 		pytest.param("Instant D", ("InD", "f_InD"), id="instant-diffusion"),
+		pytest.param("Instant V", ("InV", "f_InV"), id="instant-speed"),
 		pytest.param("MSD Fit", ("Fit", "f_Fit"), id="msd-fit")])
 def test_clear_button(results, qtbot, category, cleared_keys):
 	"""Vérifie qu'un clic vide les variantes ciblées, préserve les autres résultats et synchronise les vues."""
