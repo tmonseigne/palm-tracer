@@ -29,12 +29,12 @@ class Results:
 	"""
 
 	_data: dict[str, pd.DataFrame] = field(init=False, default_factory=lambda: {
-			"loc":   pd.DataFrame(), "dft": pd.DataFrame(), "bds": pd.DataFrame(),  # .	   Localisations.
-			"trc":   pd.DataFrame(), "blk": pd.DataFrame(),  # .						   Trajectoires.
-			"MSD":   pd.DataFrame(), "InD": pd.DataFrame(), "Fit": pd.DataFrame(),  # .	   Analyses des trajectoires.
-			"f_loc": pd.DataFrame(), "f_dft": pd.DataFrame(),  # .						   Localisations filtrées.
-			"f_trc": pd.DataFrame(), "f_blk": pd.DataFrame(),  # .						   Trajectoires filtrées.
-			"f_MSD": pd.DataFrame(), "f_InD": pd.DataFrame(), "f_Fit": pd.DataFrame()})  # Analyses des trajectoires filtrées.
+			"loc":   pd.DataFrame(), "dft": pd.DataFrame(), "bds": pd.DataFrame(),  # .								Localisations.
+			"trc":   pd.DataFrame(), "blk": pd.DataFrame(),  # .													Trajectoires.
+			"MSD":   pd.DataFrame(), "InD": pd.DataFrame(), "InV": pd.DataFrame(), "Fit": pd.DataFrame(),  # .		Analyses des trajectoires.
+			"f_loc": pd.DataFrame(), "f_dft": pd.DataFrame(),  # .													Localisations filtrées.
+			"f_trc": pd.DataFrame(), "f_blk": pd.DataFrame(),  # .													Trajectoires filtrées.
+			"f_MSD": pd.DataFrame(), "f_InD": pd.DataFrame(), "f_InV": pd.DataFrame(), "f_Fit": pd.DataFrame()})  # Analyses des trajectoires filtrées.
 	"""Résultats des différents calculs."""
 
 	_uis: dict[str, ResultsUI] = field(init=False, default_factory=dict)
@@ -59,6 +59,7 @@ class Results:
 			"blk": "tracking_reconnected", "f_blk": "tracking_reconnected_filtered",
 			"MSD": "tracking_MSD", "f_MSD": "tracking_MSD_filtered",
 			"InD": "tracking_InstantD", "f_InD": "tracking_InstantD_filtered",
+			"InV": "tracking_InstantV", "f_InV": "tracking_InstantV_filtered",
 			"Fit": "tracking_Fit", "f_Fit": "tracking_Fit_filtered"})
 	"""Alias entre les noms de fichiers et les clés dans le dictionnaire de DataFrames."""
 
@@ -174,14 +175,18 @@ class Results:
 		return iter(self._data)
 
 	# --------------------------------------------------
-	def _get_active_key(self, keys: tuple[str, ...]) -> str:
+	def _get_active_key(self, keys: tuple[str, ...], keep_empty_filtered: bool = False) -> str:
 		"""
 		Retourne la dernière clé associée à un résultat non vide, ou la première clé par défaut.
 
 		:param keys: Clés classées par priorité croissante.
+		:param keep_empty_filtered: Garde une table filtrée sans ligne si son schéma est présent.
 		:return: Clé du résultat actif.
 		"""
-		return next((key for key in reversed(keys) if not self._data[key].empty), keys[0], )
+		for key in reversed(keys):
+			data = self._data[key]
+			if not data.empty or (keep_empty_filtered and key.startswith("f_") and "Track" in data.columns): return key
+		return keys[0]
 
 	# --------------------------------------------------
 	@property
@@ -227,12 +232,12 @@ class Results:
 	# --------------------------------------------------
 	def get_tracks_key(self) -> str:
 		"""Clé des trajectoires actives, en privilégiant les variantes filtrées et reconnectées."""
-		return self._get_active_key(("trc", "f_trc", "blk", "f_blk"))
+		return self._get_active_key(("trc", "f_trc", "blk", "f_blk"), keep_empty_filtered=True)
 
 	# --------------------------------------------------
 	def get_track_analysis_key(self) -> list[str]:
 		"""Clés des analyses des trajectoires, en privilégiant leurs variantes filtrées."""
-		return [self._get_active_key(("MSD", "f_MSD")), self._get_active_key(("InD", "f_InD")), self._get_active_key(("Fit", "f_Fit"))]
+		return [self._get_active_key((key, f"f_{key}"), keep_empty_filtered=True) for key in ("MSD", "InD", "InV", "Fit")]
 
 	# --------------------------------------------------
 	@property
@@ -257,7 +262,7 @@ class Results:
 	def track_analysis(self) -> dict[str, pd.DataFrame]:
 		"""Analyses actives des trajectoires, éventuellement filtrés (:class:`~pandas.DataFrame`)."""
 		keys = self.get_track_analysis_key()
-		return {"MSD": self._data[keys[0]], "InD": self._data[keys[1]], "Fit": self._data[keys[2]]}
+		return {key: self._data[active] for key, active in zip(("MSD", "InD", "InV", "Fit"), keys, strict=True)}
 
 	# --------------------------------------------------
 	def get_status(self) -> dict[str, tuple[str, str]]:
@@ -273,6 +278,7 @@ class Results:
 			   "Tracks Reconnected": self.get_df_status(self._data["blk"], self._data["f_blk"], "tracks", "Reconnected"),
 			   "MSD":                self.get_df_status(self._data["MSD"], self._data["f_MSD"], "tracks"),
 			   "Instant D":          self.get_df_status(self._data["InD"], self._data["f_InD"], "tracks"),
+			   "Instant V":          self.get_df_status(self._data["InV"], self._data["f_InV"], "tracks"),
 			   "MSD Fit":            self.get_df_status(self._data["Fit"], self._data["f_Fit"], "tracks")}
 
 		return res
@@ -297,7 +303,7 @@ class Results:
 		n_filt = filtered[column].nunique() if column in filtered.columns else len(filtered)
 		kind = f"{pre.lower()} {name}" if pre else name
 		count = Ui.format_number(n_init)
-		if n_filt == 0 or n_filt == n_init or n_init == 0: return count, f"{count} {kind}"
+		if (filtered.empty and "Track" not in filtered.columns) or n_filt == n_init or n_init == 0: return count, f"{count} {kind}"
 
 		counts = f"{Ui.format_number(n_filt)}/{count}"
 		tooltip = (f"{counts} {kind}\n{Ui.format_number(100 * n_filt / n_init)}% retained; "
@@ -386,6 +392,7 @@ class Results:
 				"Tracks Reconnected": ("blk", "f_blk"),
 				"MSD":                ("MSD", "f_MSD"),
 				"Instant D":          ("InD", "f_InD"),
+				"Instant V":          ("InV", "f_InV"),
 				"MSD Fit":            ("Fit", "f_Fit"),
 				}
 		for category, keys in categories.items():

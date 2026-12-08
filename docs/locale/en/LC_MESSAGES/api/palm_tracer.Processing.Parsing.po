@@ -3,12 +3,17 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-04 16:06+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
 "Language-Team: English\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../api/palm_tracer.Processing.Parsing.rst:2
 msgid "Parsing"
@@ -90,7 +95,9 @@ msgstr "Converts angles in degrees to radians."
 
 #: of palm_tracer.Processing.Parsing.degrees_to_radians:3
 #, python-brace-format
-msgid "\\theta_{rad} = \\theta_{deg} \\times \\frac{\\pi}{180}\n\n"
+msgid ""
+"\\theta_{rad} = \\theta_{deg} \\times \\frac{\\pi}{180}\n"
+"\n"
 msgstr ""
 
 #: of palm_tracer.Processing.Parsing.degrees_to_radians:6
@@ -107,7 +114,9 @@ msgstr "Converts angles from radians to degrees."
 
 #: of palm_tracer.Processing.Parsing.radians_to_degrees:3
 #, python-brace-format
-msgid "\\theta_{deg} = \\theta_{rad} \\times \\frac{180}{\\pi}\n\n"
+msgid ""
+"\\theta_{deg} = \\theta_{rad} \\times \\frac{180}{\\pi}\n"
+"\n"
 msgstr ""
 
 #: of palm_tracer.Processing.Parsing.radians_to_degrees:6
@@ -124,7 +133,10 @@ msgstr "Constrains angles within a selected interval, for example with :math:`le
 
 #: of palm_tracer.Processing.Parsing.wrap_angle:3
 #, python-brace-format
-msgid "\\theta' \\in [-\\frac{\\pi}{2}, \\frac{\\pi}{2}[ \\quad\\quad \\text{and} \\quad\\quad\n\\theta' = (\\theta + \\frac{\\pi}{2}) \\bmod (\\pi) - \\frac{\\pi}{2}\n\n"
+msgid ""
+"\\theta' \\in [-\\frac{\\pi}{2}, \\frac{\\pi}{2}[ \\quad\\quad \\text{and} \\quad\\quad\n"
+"\\theta' = (\\theta + \\frac{\\pi}{2}) \\bmod (\\pi) - \\frac{\\pi}{2}\n"
+"\n"
 msgstr ""
 
 #: of palm_tracer.Processing.Parsing.manage_theta:4
@@ -253,3 +265,61 @@ msgstr "Fitting mode (if necessary, for tracks calculations)."
 #: of palm_tracer.Processing.Parsing.parse_result:14
 msgid ":class:`DataFrame <pandas.DataFrame>` parsé."
 msgstr "Parsed :class:`DataFrame <pandas.DataFrame>`."
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:1
+msgid "Décode les quatre tableaux de la nouvelle API en conservant les valeurs brutes."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:3
+msgid "Déplacements quadratiques moyens par écart de plans, en µm²."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:4
+msgid "Diffusion par fenêtre, en µm²/s."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:5
+msgid "Vitesse nette par fenêtre, en µm/s."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:6
+msgid "Métadonnées et paramètres des quatre ajustements par trajectoire."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.parse_track_analysis:7
+msgid "Résultats indexés par clé de tableau."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.track_series_columns:1
+msgid "Repère les colonnes d'une série par numéro d'écart ou de fenêtre et unité."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.track_series_columns:3
+msgid "Tableau d'analyse exporté ou relu."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.track_series_columns:4
+msgid "Clé du tableau d'analyse, MSD, InD ou InV."
+msgstr ""
+
+#: of palm_tracer.Processing.Parsing.track_series_columns:5
+msgid "Noms des colonnes par numéro d'écart ou de fenêtre."
+msgstr ""
+
+#~ msgid "Résout une colonne de fit, notamment les libellés historiques ambigus entre modèles."
+#~ msgstr ""
+
+#~ msgid "Tableau commun ou fichier historique à un seul modèle."
+#~ msgstr ""
+
+#~ msgid "Libellé de la grandeur recherchée."
+#~ msgstr ""
+
+#~ msgid "Libellé courant ou libellé historique équivalent."
+#~ msgstr ""
+
+#~ msgid "Repère les colonnes d'une série par numéro d'écart ou de fenêtre, avec ou sans unité dans l'en-tête."
+#~ msgstr ""
+
+#~ msgid "Préfixes possibles des colonnes, par exemple Lag et Step pour le MSD."
+#~ msgstr ""
