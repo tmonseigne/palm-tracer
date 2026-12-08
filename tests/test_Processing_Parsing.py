@@ -171,6 +171,17 @@ def test_parse_result_invalid(data, result_type):
 	"""Vérifie les formats de résultats incompatibles ou inconnus."""
 	with pytest.raises(ValueError): Parsing.parse_result(data, result_type)
 
+
+# --------------------------------------------------
+def test_parse_track_analysis_empty_fits():
+	"""Vérifie le schéma du tableau des ajustements lorsque le tampon ne contient que la sentinelle."""
+	empty_buffer = np.array([0.0])
+	fit = Parsing.parse_track_analysis(empty_buffer, empty_buffer, empty_buffer, empty_buffer)["Fit"]
+
+	assert fit.empty
+	assert fit.columns.tolist() == Parsing.TRACK_FIT_COLUMNS
+	assert fit[["Track", "Length"]].dtypes.tolist() == [np.dtype("int64"), np.dtype("int64")]
+
 # ==================================================
 # endregion Analyse
 # ==================================================

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
-from palm_tracer.Settings.Types import BaseSettingType, CheckBox, Combo, SpinInt
+from palm_tracer.Settings.Types import BaseSettingType, CheckBox, SpinInt
 
 
 # --------------------------------------------------
@@ -16,20 +16,16 @@ class TrackAnalysis(BaseSettingGroup):
 
 	Paramètres regroupés :
 
-	- ``MSD`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : calcule le déplacement quadratique moyen.
-	- ``Instant Diffusion`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : calcule la diffusion instantanée.
-	- ``Fit Length`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : longueur initiale de la fenêtre d'ajustement ; valeur par défaut : ``4``.
-	- ``Fit`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : modèle de mouvement utilisé pour l'ajustement.
+	- ``Fit Length`` : durée en plans d'une fenêtre et nombre d'écarts du fit initial (4 par défaut).
+	- ``Last to Exclude`` : nombre de grands écarts exclus des fits globaux (0 par défaut).
 	- ``3D`` (:class:`~palm_tracer.Settings.Types.CheckBox.CheckBox`) : prend en compte la coordonnée Z.
 	"""
 
 	label: str = "Track Analysis"
 	"""Libellé du groupe affiché dans l'interface."""
 	_settings: dict[str, BaseSettingGroup | BaseSettingType] = field(init=False, default_factory=lambda: {
-			"MSD":               CheckBox("MSD", "Compute mean squared displacement, in square micrometers (µm²).", False),
-			"Instant Diffusion": CheckBox("Instant Diffusion", "Compute instant diffusion coefficients, in square micrometers per second (µm²/s).", False),
-			"Fit Length":        SpinInt("Fit Length", "Number of initial MSD time lags used for fitting; each lag step is one plane.", 4, [2, 1000], 1),
-			"Fit":               Combo("Fit", "Expected tracks movement to fit.", 0, ["None", "Linear", "Power", "Exponential"]),
+			"Fit Length":      SpinInt("Fit Length", "Window duration and number of initial MSD lags, in planes.", 4, [2, 1000], 1),
+			"Last to Exclude": SpinInt("Last to Exclude", "Number of largest MSD lags excluded from global fits.", 0, [0, 10000], 1),
 			"3D":                CheckBox("3D", "Use the Z-axis during track analysis.", False)
 			})
 	"""Paramètres du groupe, créés indépendamment pour chaque instance."""

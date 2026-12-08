@@ -75,7 +75,7 @@ class PALMTracer:
 				Step("beads", ["bds"], self._beads_extraction, lambda x: x, allow_dirty=True, apply_filter=False),
 				Step("tracking", ["trc"], self._tracking, self.filtering.tracking),
 				Step("blinking", ["blk"], self._blinking_reconnection, self.filtering.tracking),
-				Step("track_analysis", ["MSD", "InD", "Fit"], self._track_analysis, self.filtering.track_analysis),
+				Step("track_analysis", ["MSD", "InD", "InV", "Fit"], self._track_analysis, self.filtering.track_analysis),
 				# Step("gallery", "gallery", ["gallery"], self._gallery),
 				# Step("graphical visualization", "visualization_graph", ["graph"], self._visualization_graph),
 				# Step("high-resolution visualization", "visualization_hr", ["hr"], self._visualization_hr),
@@ -391,23 +391,27 @@ class PALMTracer:
 				self.results[f_key] = pd.DataFrame()
 		# Cas spécial de l'analyse des trajectoires, qui modifie plusieurs résultats simultanément
 		else:
-			n_init = len(self.results["MSD"])
+			tracks = self.results.tracks
+			reference = self.results["Fit"]
+			if "Track" not in reference.columns: reference = tracks
+			n_init = reference["Track"].nunique() if "Track" in reference.columns else 0
 			o_name = self.results.get_tracks_key()
 			if "f_" not in o_name: o_name = f"f_{o_name}"  # Si aucun filtre la clé sera sans le f_ devant
-			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_Fit"] \
-				= step.filter_func(self.results.tracks, self.results["MSD"], self.results["InD"], self.results["Fit"])
+			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_InV"], self.results["f_Fit"] \
+				= step.filter_func(tracks, self.results["MSD"], self.results["InD"], self.results["InV"], self.results["Fit"])
 
-			n_end = len(self.results["f_MSD"])
-			if n_init != n_end:
+			filtered = self.results[o_name]
+			n_end = filtered["Track"].nunique() if "Track" in filtered.columns else 0
+			if n_init > n_end:
 				self._logger.add(f"\t\tFiltering of files {Ui.format_number(n_end)} row(s) instead of {Ui.format_number(n_init)}: "
 								 f"{Ui.format_number(n_init - n_end)} deletion(s)")
 				if self.settings.filters["Save"].value:
-					for key, name in [(o_name, "tracking"), ("f_MSD", "MSD"), ("f_InD", "Instant Diffusion"), ("f_Fit", "Fit")]:
-						if not self.results[key].empty:
+					for key, name in [(o_name, "tracking"), ("f_MSD", "MSD"), ("f_InD", "Instant Diffusion"), ("f_InV", "Instant V"), ("f_Fit", "Fit")]:
+						if len(self.results[key].columns):
 							self._logger.add(f"\t\tSaving the filtered {name} file.")
 							self.results.save(key, self._path, self._timestamp)
 			else:
-				for key in ["f_MSD", "f_InD", "f_Fit"]: self.results[key] = pd.DataFrame()
+				for key in ["f_MSD", "f_InD", "f_InV", "f_Fit"]: self.results[key] = pd.DataFrame()
 
 		return pipeline_dirty
 
@@ -548,24 +552,16 @@ class PALMTracer:
 		sc = self.settings.calibration.settings
 		s = self.settings.track_analysis.settings
 
-		if not s["MSD"] and not s["Instant Diffusion"] and s["Fit"] == 0:
-			self._logger.add("\tNo metrics selected, no track analysis can be performed.")
-			return
-
-		if s["MSD"] and s["Fit"] == 0: s["Fit"] = 1  # Si le MSD est sélectionné et pas d'ajustement, on fait un ajustement minimal.
-
 		# La DLL met X et Y à l'échelle, mais lit Z directement dans l'unité physique des calculs.
 		if s["3D"] and "Z" in df:
 			df = df.copy(deep=False)
 			df["Z"] = df["Z"] / 1000
-		res = self.palm.track_analysis(df, s["MSD"], s["Instant Diffusion"], s["3D"], sc["Pixel Size"] / 1000,
-									   sc["Exposure"], s["Fit"], np.array([s["Fit Length"]], dtype=float))
-		for key in res: self.results[key] = res[key]
-
-		for key, name in [("MSD", "MSD"), ("InD", "Instant Diffusion"), ("Fit", "Fit")]:
-			if s[name] and not res[key].empty:
-				self._logger.add(f"\tSaving the {name} file.")
-				self.results.save(key, self._path, self._timestamp)
+		res = self.palm.track_analysis(df, s["3D"], sc["Pixel Size"] / 1000, sc["Exposure"],
+									   s["Fit Length"], s["Last to Exclude"])
+		for key, data in res.items():
+			self.results[key] = data
+			self._logger.add(f"\tSaving the {self.results.KEYS_TO_FILE[key]} file.")
+			self.results.save(key, self._path, self._timestamp)
 
 	# ==================================================
 	# endregion Traitements
@@ -598,7 +594,7 @@ class PALMTracer:
 		"""
 		with self.results.signal_blocked():
 			df = {}
-			for key in ["loc", "dft", "trc", "blk", "MSD", "InD", "Fit"]:
+			for key in ["loc", "dft", "trc", "blk", "MSD", "InD", "InV", "Fit"]:
 				df[key] = self.results[key] if self.results[f"f_{key}"].empty or not last else self.results[f"f_{key}"]
 
 			self.results["f_loc"] = self.filtering.localization(df["loc"])
@@ -607,8 +603,8 @@ class PALMTracer:
 			self.results["f_blk"] = self.filtering.tracking(df["blk"])
 
 			o_name = "f_trc" if self.results["f_blk"].empty else "f_blk"
-			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_Fit"] \
-				= self.filtering.track_analysis(self.results.tracks, df["MSD"], df["InD"], df["Fit"])
+			self.results[o_name], self.results["f_MSD"], self.results["f_InD"], self.results["f_InV"], self.results["f_Fit"] \
+				= self.filtering.track_analysis(self.results.tracks, df["MSD"], df["InD"], df["InV"], df["Fit"])
 
 			for key in ["loc", "dft", "trc", "blk"]:
 				f_key = f"f_{key}"
@@ -799,7 +795,7 @@ class PALMTracer:
 		graph_data: dict[str, Any] = {"data": np.empty(0), "title": f"Tracks {src}"}
 		mean, source = src.endswith(" Mean"), src.removesuffix(" Mean")
 		labels = {"Track Count": ("Plane", "Track Count"), "Integrated Intensity": ("Plane", "Integrated Intensity"),
-				  "MSD":         ("Step (planes)", "MSD (μm²)"), "Instant D": ("Window", "Instant D (μm²/s)")}
+				  "MSD":         ("Lag (planes)", "MSD (µm²)"), "Instant D": ("Window", "Instant D (µm²/s)"), "Instant V": ("Window", "Instant V (µm/s)")}
 		if source not in labels or (mean and source == "Track Count"): return graph_data
 		xlabel, ylabel = labels[source]
 		graph_data["xlabel"], graph_data["ylabel"] = xlabel, f"log10({ylabel})" if log_scale else ylabel
@@ -817,15 +813,15 @@ class PALMTracer:
 			graph_data["data"] = self._get_track_intensity_data(mean, log_scale)
 			return graph_data
 
-		# MSD et Instant Diffusion
-		key, prefix = ("InD", "Window ") if source == "Instant D" else ("MSD", "Step ")
+		# MSD, Instant D et Instant V
+		key = {"Instant D": "InD", "Instant V": "InV"}.get(source, "MSD")
 		df = self.results.track_analysis[key]
 		if df.empty or "Track" not in df.columns: return graph_data
 		if not mean: graph_data["names"] = [f"Track {track}" for track in df["Track"].astype(int)]  # Plusieurs courbes identifiées
-		columns = [col for col in df.columns if col.startswith(prefix) and col[len(prefix):].isdigit() and int(col[len(prefix):]) > 0]
+		columns = Parsing.track_series_columns(df, key)
 		if not columns: return graph_data
-		steps: np.ndarray = np.arange(1, max(int(col[len(prefix):]) for col in columns) + 1, dtype=int)
-		values = df.reindex(columns=[f"{prefix}{step}" for step in steps]).to_numpy(dtype=float)
+		steps = np.arange(1, max(columns) + 1, dtype=int)
+		values = df.reindex(columns=[columns.get(int(step)) for step in steps]).to_numpy(dtype=float)
 		valid = np.isfinite(values) & (values >= 0)
 		values = np.where(valid, values, np.nan)
 		if mean:  # Moyenne des trajectoires
@@ -852,29 +848,38 @@ class PALMTracer:
 		"""
 		graph_data: dict[str, Any] = {"data": np.empty(0), "title": f"Tracks {src}"}
 		if self.settings.graph["Mode"].value == 0:
-			if src in {"Instant D", "D(0) (μm²/s)", "A (μm²/s)"}:
+			if src in {"Instant D", "Init D (µm²/s)", "Lin D (µm²/s)"}:
 				graph_data["fit_limit"] = float(np.log10(Parsing.TRACK_ANALYSIS_MIN)) if log_scale else Parsing.TRACK_ANALYSIS_MIN
 			elif src == "MSD" and not log_scale: graph_data["fit_limit"] = -1.0
 
-		if "Length" in src:
+		if src in {"Length", "Length On", "Length Off"}:
 			graph_data["bins"] = -1  # Bins sur des nombres entiers.
 			graph_data["data"] = self._get_track_length_data(src, with_track_ids)
 			return graph_data
 
 		analysis = self.results.track_analysis
-		if src == "Instant D":
-			values = analysis["InD"].drop(columns=["Track"], errors="ignore").to_numpy().ravel()  # Mélange de toutes les valeurs
-			values = self._log_data(values, log_scale)
+		if src in {"Instant D", "Instant V"}:
+			key = "InD" if src == "Instant D" else "InV"
+			df = analysis[key]
+			columns = list(Parsing.track_series_columns(df, key).values())
+			values = df[columns].to_numpy(dtype=float).ravel()
+			values = self._log_data(values[values >= 0], log_scale)
 			graph_data["data"] = values[np.isfinite(values)]
 			return graph_data
 
+		if src != "MSD" and src not in Parsing.TRACK_FIT_COLUMNS[2:]: return graph_data
 		df = analysis["MSD"] if src == "MSD" else analysis["Fit"]
 		if df.empty: return graph_data
-		column = src
+		column: str | None = src
 		if src == "MSD":
-			column = f"Step {self.settings.graph['MSD Step'].value}"
-			graph_data["title"] += f" {column}"
-		if not {"Track", column}.issubset(df.columns): return graph_data
+			lag = self.settings.graph["MSD Lag"].value
+			column = Parsing.track_series_columns(df, "MSD").get(lag)
+			graph_data["title"] += f" Lag {lag}"
+		if column is None or not {"Track", column}.issubset(df.columns): return graph_data
+		if src in Parsing.TRACK_FIT_COLUMNS[3:]:
+			quality = f"{src.split()[0]} Quality"
+			if quality in df.columns: df = df[df[quality] >= 0]
+			if src == "Exp Radius (µm)": df = df[df[column] >= 0]
 		tracks = df["Track"].astype(int).to_numpy()
 		values = self._log_data(df[column].to_numpy(dtype=float), log_scale)
 		data = np.column_stack((tracks, values))
@@ -893,15 +898,14 @@ class PALMTracer:
 		:param src: Source de longueur : ``Length``, ``Length On`` ou ``Length Off``.
 		:param with_track_ids: Renvoie un couple identifiant/valeur par trajectoire au lieu des durées individuelles.
 		:return: Durées sous forme 1D, ou couples trajectoire/durée sous forme ``(T, 2)``.
-			L'ancienne source ``Length Scatter`` conserve également les identifiants.
 		"""
 		df = self.results.tracks
 		if df.empty: return np.empty(0)
 		tracks_planes = df.groupby("Track", sort=False)["Plane"]
-		if src in {"Length Scatter", "Length"}:
+		if src == "Length":
 			bounds = tracks_planes.agg(["min", "max"])
 			total_lengths = (bounds["max"] - bounds["min"] + 1).to_numpy()
-			if src == "Length Scatter" or with_track_ids: return np.column_stack((bounds.index.to_numpy(), total_lengths))
+			if with_track_ids: return np.column_stack((bounds.index.to_numpy(), total_lengths))
 			return total_lengths
 
 		lengths: list[int] = []

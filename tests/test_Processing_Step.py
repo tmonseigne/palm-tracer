@@ -12,8 +12,8 @@ from palm_tracer.Settings.Groups import Localization
 # --------------------------------------------------
 @pytest.mark.parametrize("name, expected", [
 		pytest.param("FilterSingle", Callable[[pd.DataFrame], pd.DataFrame], id="single-dataframe"),
-		pytest.param("FilterTrackAnalysis", Callable[[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame],
-		tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]], id="track-analysis")])
+		pytest.param("FilterTrackAnalysis", Callable[[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame],
+		tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]], id="track-analysis")])
 def test_filter_aliases(name: str, expected):
 	"""Vérifie les alias de filtres sans dépendre de typing.TypeAlias, absent de Python 3.9."""
 	assert getattr(Step, name) == expected

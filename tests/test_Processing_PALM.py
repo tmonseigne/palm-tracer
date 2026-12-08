@@ -251,55 +251,45 @@ def test_blinking_reconnection_empty():
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("p", [True, False], ids=['ind-3d-enabled', 'ind-3d-disabled'])
-def test_track_analysis(p):
-	"""Vérifie les analyses des trajectoires avec ou sans diffusion instantanée et 3D."""
-	palm = Palm()
-	file = "tracking2"
-	path = Path(f"{INPUT_DIR}/{file}.csv")
-	if path.exists() and path.is_file():
-		t_input = pd.read_csv(path)
-		# Test avec ou sans diffusion instantanée et prise en compte de la 3D.
-		t_output = palm.track_analysis(t_input, True, p, p, 1, 1, 1, np.array([4], dtype=float))
-		for name in ["MSD", "InD", "Fit"]:
-			if t_output[name].empty: continue
-			if save_output: t_output[name].round(6).to_csv(f"{OUTPUT_DIR}/{file}-{name}-{p}.csv", index=False)
-
-			ref_path = REF_DIR / f"{file}-{name}-{p}.csv"
-			if ref_path.exists() and ref_path.is_file():
-				print(f"Comparaison avec : '{ref_path}'")
-				ref = pd.read_csv(ref_path)
-				# Comparaison entre le DataFrame t_output[name] et ref avec une tolérance de 1e-5 et ignore les NaN
-				np.testing.assert_allclose(t_output[name].to_numpy(float), ref.to_numpy(float), rtol=1e-5, atol=1e-5, equal_nan=True)
-	else:
-		Ui.print_warning(f"Fichier de Tracking '{path}' indisponible.")
+@pytest.mark.parametrize("is_3d", [False, True], ids=["planar", "spatial"])
+def test_track_analysis(is_3d):
+	"""Vérifie les quatre sorties et les colonnes sur une trajectoire discontinue."""
+	points = pd.DataFrame({"Track": 1, "Plane": [1, 2, 3, 6], "Id": [1, 2, 3, 4], "X": [0, 1, 2, 5],
+						   "Y": 0, "Z": [0, 1, 2, 5], "Integrated Intensity": 1, "Surface": 1})
+	result = Palm().track_analysis(points, is_3d, 1, 1, 3, 5)
+	factor = 2 if is_3d else 1
+	assert tuple(result) == ("MSD", "InD", "InV", "Fit")
+	assert result["MSD"].columns.tolist() == ["Track"] + [f"Lag {lag} (µm²)" for lag in range(1, 6)]
+	assert result["MSD"].iloc[0, 1:].tolist() == pytest.approx([factor * lag**2 for lag in range(1, 6)])
+	assert result["InD"].columns.tolist() == ["Track"] + [f"Window {window} (µm²/s)" for window in range(1, 4)]
+	assert result["InD"].iloc[0, 1:].tolist() == pytest.approx([3 * factor / (6 if is_3d else 4), -1, -1])
+	assert result["InV"].columns.tolist() == ["Track"] + [f"Window {window} (µm/s)" for window in range(1, 4)]
+	assert result["InV"].iloc[0, 1:].tolist() == pytest.approx([-1, -1, np.sqrt(factor)])
+	assert result["Fit"].columns.tolist() == Parsing.TRACK_FIT_COLUMNS
+	assert result["Fit"]["Init Quality"].iloc[0] > 0
+	assert result["Fit"].iloc[0, 6:].tolist() == [-1] * 12
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("mode", range(4), ids=['no-fit', 'linear', 'power', 'exponential'])
-def test_track_analysis_fit_modes(mode: int):
-	"""Vérifie les quatre modes d’ajustement des trajectoires."""
-	palm = Palm()
-	file = "tracking2"
-	path = Path(f"{INPUT_DIR}/{file}.csv")
-	if path.exists() and path.is_file():
-		t_input = pd.read_csv(path)
-		# Test sur différents modes d'ajustement.
-		t_output = palm.track_analysis(t_input, False, False, False, 1, 1, mode, np.array([4], dtype=float))
-		for name in ["MSD", "InD", "Fit"]:
-			if t_output[name].empty: continue
-			if save_output: t_output[name].round(6).to_csv(f"{OUTPUT_DIR}/{file}-{name}-{mode}.csv", index=False)
-
-			ref_path = REF_DIR / f"{file}-{name}-{mode}.csv"
-			if ref_path.exists() and ref_path.is_file():
-				print(f"Comparaison avec : '{ref_path}'")
-				ref = pd.read_csv(ref_path)
-				# Sans plateau observé, les paramètres exponentiels sont sensibles aux variations numériques entre plateformes.
-				# La tolérance relative de ce mode est alignée sur les tests C++ ; les autres modes restent à 1e-5.
-				rtol = 1e-3 if mode == 3 else 1e-5
-				np.testing.assert_allclose(t_output[name].to_numpy(float), ref.to_numpy(float), rtol=rtol, atol=1e-5, equal_nan=True)
-	else:
-		Ui.print_warning(f"Fichier de Tracking '{path}' indisponible.")
+@pytest.mark.parametrize("is_3d", [False, True], ids=["planar", "spatial"])
+def test_track_analysis_csv(is_3d):
+	"""Compare les quatre sorties aux CSV de référence de la trajectoire à vitesse constante."""
+	tracks = pd.read_csv(INPUT_DIR / "tracking2.csv")
+	result = Palm().track_analysis(tracks, is_3d, 1, 1, 4)
+	expected = {
+			"MSD": pd.read_csv(REF_DIR / f"tracking2-MSD-{is_3d}.csv"),
+			"InD": pd.read_csv(REF_DIR / "tracking2-InD.csv"),
+			"InV": pd.read_csv(REF_DIR / f"tracking2-InV-{is_3d}.csv"),
+			"Fit": pd.read_csv(REF_DIR / "tracking2-Fit.csv"),
+			}
+	if is_3d:
+		# La composante axiale multiplie le carré des déplacements par 3/2.
+		fit = expected["Fit"]
+		columns = ["Init B (µm²)", "Lin B (µm²)", "Pow K (µm²/plan^α)"]
+		fit[columns] = fit[columns] * 1.5
+		fit["Pow V (µm/s)"] = np.sqrt(3)
+	for key, reference in expected.items():
+		pd.testing.assert_frame_equal(result[key], reference, check_dtype=False, rtol=1e-5, atol=1e-5, obj=key)
 
 
 # --------------------------------------------------
@@ -309,14 +299,14 @@ def test_track_analysis_recovers_synthetic_model(mode: int):
 	lags = np.arange(1, 9, dtype=float)
 	if mode == 1:
 		expected_msd = 2 * lags + 3
-		columns, expected_params = ["A (μm²/s)", "B (μm²)"], [0.5, 3]
+		columns, expected_params = ["Lin D (µm²/s)", "Lin B (µm²)"], [0.5, 3]
 	elif mode == 2:
 		expected_msd = 2 * lags ** 1.3
-		columns, expected_params = ["Alpha", "B (μm²)"], [1.3, 2]
+		columns, expected_params = ["Pow α", "Pow K (µm²/plan^α)"], [1.3, 2]
 	else:
 		expected_msd = 20 * (1 - np.exp(-lags / 3))
 		# Le décalage temporel et l'ordonnée initiale ne sont pas identifiables séparément.
-		columns, expected_params = ["A (μm²)", "B (s)"], [20, 3]
+		columns, expected_params = ["Exp A (µm²)", "Exp τ (s)"], [20, 3]
 
 	def msd_residual(coordinates):
 		"""Construit les positions à partir du MSD cible, indépendamment du moteur de fit testé."""
@@ -333,52 +323,74 @@ def test_track_analysis_recovers_synthetic_model(mode: int):
 	tracks = pd.DataFrame({"Track": 1, "Plane": planes, "Id": planes, "X": positions[:, 0], "Y": positions[:, 1],
 						   "Z":     0.0, "Integrated Intensity": 100.0, "Surface": 1})
 
-	result = Palm().track_analysis(tracks, True, False, False, 1, 1, mode, np.array([4], dtype=float))
+	result = Palm().track_analysis(tracks, False, 1, 1, 4)
 	np.testing.assert_allclose(result["MSD"].iloc[0, 1:].to_numpy(float), expected_msd, atol=1e-6)
 	assert len(result["Fit"]) == 1
 	fit = result["Fit"].iloc[0]
 	np.testing.assert_allclose(fit[columns].to_numpy(float), expected_params, rtol=1e-2, atol=1e-2)
-	# La colonne historique « MSE » contient le coefficient R².
-	assert fit["MSE"] == pytest.approx(1, abs=1e-5)
+	assert fit[{1: "Lin Quality", 2: "Pow Quality", 3: "Exp Quality"}[mode]] == pytest.approx(1, abs=1e-5)
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("selection, is_msd, fit_length", [
-		pytest.param("all", False, 4, id="diffusion-without-msd"),
-		pytest.param("first", True, 18, id="single-observation"),
-		pytest.param("empty", True, 18, id="no-observations")])
-def test_track_analysis_small_inputs(selection, is_msd, fit_length):
-	"""Vérifie les calculs désactivés et les entrées trop petites pour une trajectoire."""
-	palm = Palm()
-	path = INPUT_DIR / "tracking2.csv"
-	if path.exists() and path.is_file():
-		tracks = pd.read_csv(path)
-		if selection == "first": tracks = tracks.iloc[[0]].copy()
-		if selection == "empty": tracks = pd.DataFrame()
-		palm.track_analysis(tracks, is_msd, True, False, 1, 1, 1, np.array([fit_length], dtype=float))
-	else:
-		Ui.print_warning(f"Fichier de Tracking '{path}' indisponible.")
+@pytest.mark.parametrize("count", [0, 1], ids=["empty", "single-observation"])
+def test_track_analysis_small_inputs(count):
+	"""Une détection isolée ne donne que les métadonnées et les sentinelles des fits."""
+	tracks = pd.read_csv(INPUT_DIR / "tracking2.csv").iloc[:count]
+	result = Palm().track_analysis(tracks, False, 1, 1, 4)
+	assert all(result[key].empty for key in ("MSD", "InD", "InV"))
+	assert len(result["Fit"]) == count
+	if count:
+		assert result["Fit"].iloc[0, 3:].tolist() == [-1] * 15
 
 
 # --------------------------------------------------
-@pytest.mark.parametrize("ids, planes, fit_length, mode, sizes", [
-		pytest.param([1, 1], [1, 100], 4, 1, (102, 1, 11), id="long-blinking"),
-		pytest.param([1, 1, 1, 2, 2], [8000, 8001, 8009, 15000, 15009], 1, 2, (23, 8, 23), id="separate-tracks"),
-		pytest.param([1], [16000], 4, 3, (1, 1, 13), id="single-point")])
-def test_track_analysis_buffer_sizes(monkeypatch, ids, planes, fit_length, mode, sizes):
-	"""Vérifie les allocations sans appeler la DLL, notamment quand le blinking dépasse l'ancienne marge."""
+def test_track_analysis_long_gap():
+	"""Deux détections distantes de 99 plans fournissent toutes les cases de fenêtre."""
+	points = pd.DataFrame({"Track": 1, "Plane": [1, 100], "Id": [1, 2], "X": [0, 3], "Y": 0, "Z": 0,
+						   "Integrated Intensity": 1, "Surface": 1})
+	result = Palm().track_analysis(points, False, 1, 1, 4)
+	assert result["MSD"].iloc[0, 1:].tolist() == [-1] * 98 + [9]
+	assert result["InD"].iloc[0, 1:].tolist() == [-1] * 96
+	assert result["InV"].iloc[0, 1:].tolist() == [-1] * 96
+
+
+# --------------------------------------------------
+@pytest.mark.parametrize("ids, planes, fit_length, sizes", [
+		pytest.param([1, 1], [1, 100], 4, (102, 99, 99, 20), id="long-blinking"),
+		pytest.param([1, 1, 1, 2, 2], [8000, 8001, 8009, 15000, 15009], 1, (23, 23, 23, 39), id="separate-tracks"),
+		pytest.param([1], [16000], 4, (1, 1, 1, 20), id="single-point")])
+def test_track_analysis_buffer_sizes(monkeypatch, ids, planes, fit_length, sizes):
+	"""Vérifie les quatre allocations et la transmission des paramètres au seul appel natif."""
 	columns = Parsing.FILES_COLUMNS["Tracking"]["columns"]
 	tracks = pd.DataFrame(np.ones((len(ids), len(columns))), columns=columns)
 	tracks["Track"], tracks["Plane"] = ids, planes
 	palm = Palm.__new__(Palm)
 	palm._dll = Mock()
-	parser = Mock(return_value=pd.DataFrame())
-	monkeypatch.setattr(Parsing, "parse_result", parser)
+	parser = Mock(return_value={})
+	monkeypatch.setattr(Parsing, "parse_track_analysis", parser)
 
-	palm.track_analysis(tracks, True, True, False, 1, 1, mode, np.array([fit_length], dtype=float))
+	palm.track_analysis(tracks, False, 1, 1, fit_length, 2)
 
 	palm._dll.TrackAnalysis.assert_called_once()
-	assert tuple(call.args[0].size for call in parser.call_args_list) == sizes
+	assert palm._dll.TrackAnalysis.call_args.args[-2:] == (fit_length, 2)
+	assert tuple(buffer.size for buffer in parser.call_args.args) == sizes
+
+
+# --------------------------------------------------
+@pytest.mark.parametrize("column, values", [
+		pytest.param("Plane", [2, 1], id="unsorted-planes"),
+		pytest.param("Plane", [1, 1], id="duplicate-plane")])
+def test_track_analysis_rejects_invalid_track_layout(column, values):
+	"""Protège le contrat de dimensionnement avant tout appel à la DLL."""
+	tracks = pd.read_csv(INPUT_DIR / "tracking2.csv").iloc[:2].copy()
+	tracks[column] = values
+	palm = Palm.__new__(Palm)
+	palm._dll = Mock()
+
+	with pytest.raises(ValueError):
+		palm.track_analysis(tracks, False, 1, 1, 4)
+
+	palm._dll.TrackAnalysis.assert_not_called()
 
 
 # ==================================================

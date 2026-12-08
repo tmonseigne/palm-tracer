@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import cast
 
+from palm_tracer.Processing.Parsing import TRACK_FIT_COLUMNS
 from palm_tracer.Settings.Groups.BaseSettingGroup import BaseSettingGroup
 from palm_tracer.Settings.Groups.BaseUIGroup import BaseUIGroup
 from palm_tracer.Settings.Groups.GraphDisplay import GraphDisplay
@@ -13,11 +14,10 @@ from palm_tracer.Settings.Types import BaseSettingType, ButtonGroup, Combo, Spin
 DATA_SRC: dict[str, list] = {
 		"Localization":     ["Integrated Intensity", "Sigma X", "Sigma Y", "Circularity", "Theta",
 							 "X", "Y", "Z", "Surface", "XY Quality", "Z Quality", "Count per Plane"],
-		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D",
-							 "Total Intensity", "D(0) (μm²/s)", "MSD(0) (μm²)", "MSE(0)", "A (μm²/s)", "B (μm²)", "MSE",
-							 "Alpha", "Average Speed (Last-First)(μm/s)", "A (μm²)", "B (s)", "C (μm²)", "Confinement Radius (μm)"],
-		"No Dual":          ["Count per Plane", "MSD"],
-		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean", "Track Count"],
+		"Tracking":         ["Length", "Length On", "Length Off", "MSD", "Instant D", "Instant V", *TRACK_FIT_COLUMNS[2:]],
+		"No Dual":          ["Count per Plane", "MSD", "Instant V"],
+		"Tracking Scatter": ["Integrated Intensity", "Integrated Intensity Mean", "MSD", "MSD Mean", "Instant D", "Instant D Mean",
+							 "Instant V", "Instant V Mean", "Track Count"],
 		}
 
 
@@ -34,7 +34,7 @@ class Graph(BaseSettingGroup):
 	- ``Type`` (:class:`~palm_tracer.Settings.Types.ButtonGroup.ButtonGroup`) : famille de données, localisations ou trajectoires.
 	- ``Source`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : première grandeur représentée.
 	- ``Source B`` (:class:`~palm_tracer.Settings.Types.Combo.Combo`) : seconde grandeur représentée lorsque le mode ``Dual`` est actif.
-	- ``MSD Step`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : décalage temporel sélectionné pour le MSD.
+	- ``MSD Lag`` (:class:`~palm_tracer.Settings.Types.SpinInt.SpinInt`) : décalage temporel sélectionné pour le MSD.
 	- ``Display`` (:class:`~palm_tracer.Settings.Groups.GraphDisplay.GraphDisplay`) : options de rendu du graphique.
 	"""
 
@@ -46,7 +46,7 @@ class Graph(BaseSettingGroup):
 			"Type":     ButtonGroup("Type", "Choose whether to plot localization data or track data.", 0, ["Localization", "Tracks"]),
 			"Source":   Combo("Source", "Data selected for Graph.", 0, DATA_SRC["Localization"].copy()),
 			"Source B": Combo("Source", "Data selected for Graph.", 0, DATA_SRC["Localization"].copy()),
-			"MSD Step": SpinInt("MSD Step", "Time lag selected for display, in planes.", 1, [1, 10000], 1),
+			"MSD Lag": SpinInt("MSD Lag", "Time lag selected for display, in planes.", 1, [1, 10000], 1),
 			"Display":  GraphDisplay()})
 	"""Paramètres du groupe, créés indépendamment pour chaque instance."""
 
@@ -82,8 +82,8 @@ class Graph(BaseSettingGroup):
 	def toggle_src(self):
 		"""Affiche ou masque l'option msd step à chaque changement de source."""
 		src = cast(Combo, self._settings["Source"])
-		if src.current_text == "MSD" and self._settings["Mode"].value == 0: self._settings["MSD Step"].show()
-		else: self._settings["MSD Step"].hide()
+		if src.current_text == "MSD" and self._settings["Mode"].value == 0: self._settings["MSD Lag"].show()
+		else: self._settings["MSD Lag"].hide()
 
 	# --------------------------------------------------
 	def toggle_mode(self, mode: int):
