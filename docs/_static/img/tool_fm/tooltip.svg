@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="754.000000" height="503" viewBox="0 0 754.000000 503" role="img" aria-labelledby="titre">
+<title id="titre">File Migrator Tool</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-logo-window" viewBox="0 0 100 100" fill="currentColor"><rect x="5" y="5" width="90" height="90" rx="14" fill="#141820"/><circle cx="49" cy="50" r="37" fill="#b7391f"/><path d="M18 45h62M20 61h59M34 16l35 72" fill="none" stroke="#ffe292" stroke-width="10"/><circle cx="50" cy="50" r="14" fill="#f3f2ea"/></symbol>
+<symbol id="i-os-min" viewBox="0 0 100 100" fill="currentColor"><path d="M12 53h76" stroke="currentColor" stroke-width="5"/></symbol>
+<symbol id="i-os-max" viewBox="0 0 100 100" fill="currentColor"><rect x="22" y="23" width="56" height="56" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="754" height="503" fill="#f1f1f1"/>
+<rect x="0" y="0" width="754" height="34" fill="url(#os-title)"/>
+<use href="#i-logo-window" x="3" y="3" width="26" height="26"/>
+<text x="33" y="23" font-size="18" fill="#1f2329">File Migrator Tool</text>
+<use href="#i-os-min" x="575" y="6" width="23" height="23" color="#1f2329"/>
+<use href="#i-os-max" x="641" y="6" width="23" height="23" color="#1f2329"/>
+<use href="#i-os-close" x="707" y="6" width="23" height="23" color="#1f2329"/>
+<rect x="0" y="33" width="754" height="10" fill="url(#os-title)"/>
+<rect x="9" y="49" width="736" height="42" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="377.0" y="76.0" font-size="18" text-anchor="middle" fill="#1f2329">Load folder</text>
+<text x="15" y="120" font-size="19" fill="#676c72">stack.PT</text>
+<text x="10" y="156" font-size="19" font-weight="600">Files</text>
+<path d="M8 170L746 170" fill="none" stroke="#8e9296" stroke-width="1"/>
+<text x="10" y="200" font-size="17">Localization:</text>
+<text x="223" y="200" font-size="17">locPALMTracer.txt</text>
+<text x="10" y="231" font-size="17">Tracking:</text>
+<text x="223" y="231" font-size="17">trcPALMTracer.txt</text>
+<text x="10" y="262" font-size="17">Tracking MSD:</text>
+<text x="223" y="262" font-size="17">trcPALMTracer-Full-MSD.txt</text>
+<text x="10" y="293" font-size="17">Tracking Instant Diffusion:</text>
+<text x="223" y="293" font-size="17">trcPALMTracer-Full-Dinst.txt</text>
+<text x="10" y="324" font-size="17">Tracking Fit</text>
+<text x="223" y="324" font-size="17">trcPALMTracer-Full-D.txt</text>
+<text x="10" y="355" font-size="17">Astigmatism 3D Model:</text>
+<text x="223" y="355" font-size="17">3DFit.txt</text>
+<text x="10" y="414" font-size="17">Unused files:</text>
+<text x="223" y="386" font-size="17">PALMProfile-Processing.log</text>
+<text x="223" y="409" font-size="17">PALMProfile-Tracking-Visualization.log</text>
+<text x="223" y="432" font-size="17">PALMProfile-Tracking.log</text>
+<rect x="9" y="455" width="736" height="39" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="377.0" y="480.5" font-size="18" text-anchor="middle" fill="#1f2329">Migrate</text>
+<rect x="72" y="137" width="436" height="32" fill="#f5f5f5" rx="4" stroke="#aeb0b2" stroke-width="1.5"/>
+<text x="83" y="159" font-size="16">C:\Git\palm-tracer\palm_tracer\tests\input\stack.PT</text>
+</g>
+</svg>

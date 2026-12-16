@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="295.667870" viewBox="0 0 554 546" role="img" aria-labelledby="titre">
+<title id="titre">HR Viewer - Source</title>
+<metadata>BSD 3-Clause License
+
+Copyright (c) 2018, Napari
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</metadata>
+<defs>
+<symbol id="i-dropdown" viewBox="0 0 100 100" fill="currentColor"><path d="M12 32h76L50 76Z" /></symbol>
+<symbol id="i-minus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60" fill="none" stroke="currentColor" stroke-width="11" /></symbol>
+<symbol id="i-plus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60M50 20v60" fill="none" stroke="currentColor" stroke-width="11" /></symbol>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+</defs>
+<g font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2"><rect x="0" y="0" width="554" height="546" fill="#23242b" /><g transform="translate(10 -547)">
+<rect x="0" y="564" width="534" height="519" fill="none" rx="7" stroke="#2e333e" stroke-width="1.5" />
+<rect x="10" y="554" width="74.56" height="21" fill="#23242b" />
+<text x="14" y="571" font-size="19">Source</text>
+<rect x="10.0" y="588" width="126.75" height="39" fill="#4560c4" rx="4" />
+<text x="73.375" y="613.8" font-size="18" text-anchor="middle" fill="#fff">2D</text>
+<rect x="137.75" y="588" width="126.75" height="39" fill="#424a54" rx="4" />
+<text x="201.125" y="613.8" font-size="18" text-anchor="middle">Z-Stack</text>
+<rect x="265.5" y="588" width="126.75" height="39" fill="#424a54" rx="4" />
+<text x="328.875" y="613.8" font-size="18" text-anchor="middle">3D Rotation</text>
+<rect x="393.25" y="588" width="126.75" height="39" fill="#424a54" rx="4" />
+<text x="456.625" y="613.8" font-size="18" text-anchor="middle">Track Stack</text>
+<rect x="10.0" y="637" width="254.5" height="39" fill="#4560c4" rx="4" />
+<text x="137.25" y="662.8" font-size="18" text-anchor="middle" fill="#fff">Localization</text>
+<rect x="265.5" y="637" width="254.5" height="39" fill="#424a54" rx="4" />
+<text x="392.75" y="662.8" font-size="18" text-anchor="middle">Tracks</text>
+<text x="18" y="713" font-size="19">Source</text>
+<rect x="214" y="685" width="302" height="39" fill="#424a54" rx="3" />
+<text x="225" y="710.8" font-size="18">Count</text>
+<use href="#i-dropdown" x="485" y="692.5" width="24" height="24" color="#91989e" />
+<text x="18" y="758" font-size="19">Intensity scale</text>
+<rect x="214" y="730" width="165" height="34" fill="#424a54" rx="3" />
+<text x="296.5" y="753.3" font-size="18" text-anchor="middle">1.000</text>
+<use href="#i-minus-sign" x="222" y="736.5" width="21" height="21" color="#929ba3" />
+<use href="#i-plus-sign" x="350" y="736.5" width="21" height="21" color="#929ba3" />
+<text x="18" y="803" font-size="19">Intensity mode</text>
+<rect x="214" y="775" width="141" height="39" fill="#424a54" rx="3" />
+<text x="225" y="800.8" font-size="18">Addition</text>
+<use href="#i-dropdown" x="324" y="782.5" width="24" height="24" color="#91989e" />
+<text x="18" y="848" font-size="19">Background Intensity</text>
+<rect x="214" y="820" width="161" height="34" fill="#424a54" rx="3" />
+<text x="294.5" y="843.3" font-size="18" text-anchor="middle">0</text>
+<use href="#i-minus-sign" x="222" y="826.5" width="21" height="21" color="#929ba3" />
+<use href="#i-plus-sign" x="346" y="826.5" width="21" height="21" color="#929ba3" />
+<text x="18" y="893" font-size="19">Upscaling ratio</text>
+<rect x="214" y="865" width="161" height="34" fill="#424a54" rx="3" />
+<text x="294.5" y="888.3" font-size="18" text-anchor="middle">4</text>
+<use href="#i-minus-sign" x="222" y="871.5" width="21" height="21" color="#929ba3" />
+<use href="#i-plus-sign" x="346" y="871.5" width="21" height="21" color="#929ba3" />
+<text x="18" y="936" font-size="19">Auto Crop</text>
+<rect x="214" y="913" width="27" height="27" fill="#424a54" rx="5" />
+<text x="18" y="975" font-size="19">Remove Beads</text>
+<rect x="214" y="952" width="27" height="27" fill="#4560c4" rx="5" />
+<use href="#i-checkmark" x="217" y="955" width="21" height="21" color="#fff" />
+<text x="18" y="1014" font-size="19">Drift Correction</text>
+<rect x="214" y="991" width="27" height="27" fill="#4560c4" rx="5" />
+<use href="#i-checkmark" x="217" y="994" width="21" height="21" color="#fff" />
+<rect x="19" y="1037" width="25" height="25" fill="#424a54" rx="5" />
+<text x="55" y="1056.0" font-size="20">Gaussian Mode</text>
+</g>
+</g></svg>

@@ -83,3 +83,78 @@ table.image-grid td {
 .sig .sig-prename.descclassname + .sig-name.descname::before {
   display: none;
 }
+
+/* Glissières de comparaison d’images. */
+.image-comparison-slider {
+  margin: 0 auto 1.5rem;
+  width: 34rem;
+  max-width: 100%;
+}
+
+.image-comparison-viewport {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-comparison-viewport img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.image-comparison-viewport img:first-child {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.image-comparison-viewport::after {
+  position: absolute;
+  inset: 0 auto 0 var(--split);
+  width: 2px;
+  background: white;
+  content: "";
+  pointer-events: none;
+}
+
+.image-comparison-viewport input {
+  position: absolute;
+  z-index: 1;
+  inset: 0 -1rem;
+  width: calc(100% + 2rem);
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.image-comparison-viewport input::-webkit-slider-thumb {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #222c3d;
+}
+
+.image-comparison-viewport input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #222c3d;
+}
+
+.image-comparison-viewport:focus-within {
+  outline: 3px solid #3475a7;
+  outline-offset: 3px;
+}
+
+.image-comparison-slider figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: .5rem;
+}

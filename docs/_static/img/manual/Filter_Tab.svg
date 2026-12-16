@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="1076" viewBox="0 0 540.000000 1076" role="img" aria-labelledby="titre">
+<title id="titre">Filter_Tab</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-start-range" viewBox="0 0 100 100" fill="currentColor"><path d="M15 22h8v56h-8zm15 28 40-28v56z"/></symbol>
+<symbol id="i-end-range" viewBox="0 0 100 100" fill="currentColor"><path d="M77 22h8v56h-8zM70 50 30 22v56z"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="1076" fill="#23242b"/>
+<rect x="1" y="43" width="538" height="1025" fill="#23242b" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="1" y="9" width="105" height="34" fill="#424a54" rx="4"/>
+<text x="53.5" y="32.475" font-size="18.5" text-anchor="middle">Processing</text>
+<rect x="108" y="9" width="119" height="34" fill="#424a54" rx="4"/>
+<text x="167.5" y="32.475" font-size="18.5" text-anchor="middle">Visualization</text>
+<rect x="229" y="9" width="84" height="34" fill="#4560c4" rx="4"/>
+<text x="271.0" y="32.475" font-size="18.5" text-anchor="middle" fill="#fff">Filtering</text>
+<rect x="315" y="9" width="50" height="34" fill="#424a54" rx="4"/>
+<text x="340.0" y="32.475" font-size="18.5" text-anchor="middle">Info</text>
+<rect x="11" y="63" width="518" height="991" fill="none" rx="7" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="21" y="53" width="84.82000000000001" height="21" fill="#23242b"/>
+<text x="25" y="70" font-size="19">Filters</text>
+<rect x="22" y="81" width="25" height="25" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="25" y="84" width="19" height="19" color="#fff"/>
+<text x="58" y="100.0" font-size="18">Filters</text>
+<text x="25" y="142" font-size="19">Save filtered</text>
+<rect x="154" y="123" width="24" height="24" fill="#424a54" rx="5"/>
+<text x="25" y="184" font-size="19">Plane</text>
+<rect x="154" y="166" width="24" height="24" fill="#424a54" rx="5"/>
+<rect x="181" y="162" width="132" height="34" fill="#424a54" rx="3"/>
+<text x="247.0" y="185.3" font-size="18" text-anchor="middle">1</text>
+<use href="#i-start-range" x="185" y="168.5" width="21" height="21" color="#f0f1f2"/>
+<text x="321" y="185" font-size="19">→</text>
+<rect x="344" y="162" width="133" height="34" fill="#424a54" rx="3"/>
+<text x="410.5" y="185.3" font-size="18" text-anchor="middle">6</text>
+<use href="#i-end-range" x="451" y="168.5" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="226" font-size="19">ROI Number</text>
+<rect x="154" y="208" width="24" height="24" fill="#424a54" rx="5"/>
+<rect x="181" y="205" width="113" height="34" fill="#424a54" rx="3"/>
+<text x="237.5" y="228.3" font-size="18" text-anchor="middle">1</text>
+<text x="25" y="275" font-size="19" font-weight="600">Localization</text>
+<text x="25" y="306" font-size="17">Z</text>
+<rect x="201" y="286" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="284" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="305.1" font-size="16" text-anchor="middle">−2 000</text>
+<use href="#i-start-range" x="233" y="289.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="306" font-size="16">→</text>
+<rect x="369" y="284" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="305.1" font-size="16" text-anchor="middle">2 000</text>
+<use href="#i-end-range" x="471" y="289.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="346" font-size="17">Intensity</text>
+<rect x="201" y="326" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="324" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="345.1" font-size="16" text-anchor="middle">0</text>
+<use href="#i-start-range" x="233" y="329.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="346" font-size="16">→</text>
+<rect x="369" y="324" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="345.1" font-size="16" text-anchor="middle">10 000 000</text>
+<use href="#i-end-range" x="471" y="329.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="386" font-size="17">Sigma X</text>
+<rect x="201" y="366" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="364" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="385.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="369.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="386" font-size="16">→</text>
+<rect x="369" y="364" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="385.1" font-size="16" text-anchor="middle">10.00</text>
+<use href="#i-end-range" x="471" y="369.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="426" font-size="17">Sigma Y</text>
+<rect x="201" y="406" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="404" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="425.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="409.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="426" font-size="16">→</text>
+<rect x="369" y="404" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="425.1" font-size="16" text-anchor="middle">10.00</text>
+<use href="#i-end-range" x="471" y="409.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="466" font-size="17">Circularity</text>
+<rect x="201" y="446" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="444" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="465.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="449.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="466" font-size="16">→</text>
+<rect x="369" y="444" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="465.1" font-size="16" text-anchor="middle">1.00</text>
+<use href="#i-end-range" x="471" y="449.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="506" font-size="17">Theta</text>
+<rect x="201" y="486" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="484" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="505.1" font-size="16" text-anchor="middle">−90.00</text>
+<use href="#i-start-range" x="233" y="489.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="506" font-size="16">→</text>
+<rect x="369" y="484" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="505.1" font-size="16" text-anchor="middle">90.00</text>
+<use href="#i-end-range" x="471" y="489.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="546" font-size="17">XY Quality</text>
+<rect x="201" y="526" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="524" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="545.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="529.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="546" font-size="16">→</text>
+<rect x="369" y="524" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="545.1" font-size="16" text-anchor="middle">1.00</text>
+<use href="#i-end-range" x="471" y="529.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="586" font-size="17">Z Quality</text>
+<rect x="201" y="566" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="564" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="585.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="569.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="586" font-size="16">→</text>
+<rect x="369" y="564" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="585.1" font-size="16" text-anchor="middle">1.00</text>
+<use href="#i-end-range" x="471" y="569.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="640" font-size="19" font-weight="600">Tracks</text>
+<text x="25" y="671" font-size="17">Track ID</text>
+<rect x="201" y="651" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="649" width="266" height="31" fill="#424a54" rx="3"/>
+<text x="362.0" y="670.1" font-size="16" text-anchor="middle">Ex: 1-10;15;20-25</text>
+<text x="25" y="711" font-size="17">Length</text>
+<rect x="201" y="691" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="689" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="710.1" font-size="16" text-anchor="middle">6</text>
+<use href="#i-start-range" x="233" y="694.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="711" font-size="16">→</text>
+<rect x="369" y="689" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="710.1" font-size="16" text-anchor="middle">232</text>
+<use href="#i-end-range" x="471" y="694.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="751" font-size="17">Time Inside ROI (%)</text>
+<rect x="201" y="731" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="729" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="750.1" font-size="16" text-anchor="middle">0</text>
+<use href="#i-start-range" x="233" y="734.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="751" font-size="16">→</text>
+<rect x="369" y="729" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="750.1" font-size="16" text-anchor="middle">100</text>
+<use href="#i-end-range" x="471" y="734.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="791" font-size="17">Instant D</text>
+<rect x="201" y="771" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="769" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="790.1" font-size="16" text-anchor="middle">−5.00</text>
+<use href="#i-start-range" x="233" y="774.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="791" font-size="16">→</text>
+<rect x="369" y="769" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="790.1" font-size="16" text-anchor="middle">5.00</text>
+<use href="#i-end-range" x="471" y="774.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="831" font-size="17">D Coeff (μm²/s)</text>
+<rect x="201" y="811" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="809" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="830.1" font-size="16" text-anchor="middle">−5.00</text>
+<use href="#i-start-range" x="233" y="814.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="831" font-size="16">→</text>
+<rect x="369" y="809" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="830.1" font-size="16" text-anchor="middle">5.00</text>
+<use href="#i-end-range" x="471" y="814.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="871" font-size="17">Alpha (Power)</text>
+<rect x="201" y="851" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="849" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="870.1" font-size="16" text-anchor="middle">−10.00</text>
+<use href="#i-start-range" x="233" y="854.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="871" font-size="16">→</text>
+<rect x="369" y="849" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="870.1" font-size="16" text-anchor="middle">10.00</text>
+<use href="#i-end-range" x="471" y="854.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="911" font-size="17">Speed (μm/s)</text>
+<rect x="201" y="891" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="889" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="910.1" font-size="16" text-anchor="middle">0.00</text>
+<use href="#i-start-range" x="233" y="894.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="911" font-size="16">→</text>
+<rect x="369" y="889" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="910.1" font-size="16" text-anchor="middle">1.00</text>
+<use href="#i-end-range" x="471" y="894.0" width="21" height="21" color="#f0f1f2"/>
+<text x="25" y="951" font-size="17">Confinement (μm)</text>
+<rect x="201" y="931" width="23" height="23" fill="#424a54" rx="5"/>
+<rect x="229" y="929" width="124" height="31" fill="#424a54" rx="3"/>
+<text x="291.0" y="950.1" font-size="16" text-anchor="middle">−10.00</text>
+<use href="#i-start-range" x="233" y="934.0" width="21" height="21" color="#f0f1f2"/>
+<text x="356" y="951" font-size="16">→</text>
+<rect x="369" y="929" width="128" height="31" fill="#424a54" rx="3"/>
+<text x="433.0" y="950.1" font-size="16" text-anchor="middle">10.00</text>
+<use href="#i-end-range" x="471" y="934.0" width="21" height="21" color="#f0f1f2"/>
+<rect x="21.0" y="1004" width="160.67" height="39" fill="#424a54" rx="4"/>
+<text x="101.335" y="1029.8" font-size="18" text-anchor="middle">Reset</text>
+<rect x="189.67" y="1004" width="160.67" height="39" fill="#424a54" rx="4"/>
+<text x="270.005" y="1029.8" font-size="18" text-anchor="middle">Update</text>
+<rect x="358.33" y="1004" width="160.67" height="39" fill="#424a54" rx="4"/>
+<text x="438.66499999999996" y="1029.8" font-size="18" text-anchor="middle">Save</text>
+</g>
+</svg>

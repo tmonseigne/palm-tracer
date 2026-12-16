@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.000000" height="101.45772594752187" viewBox="0 0 300.000000 101.45772594752187" role="img" aria-labelledby="titre">
+<title id="titre">Napari - Warning</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+</defs>
+<g transform="scale(0.874635568513)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="343" height="116" fill="#f3f3f3"/>
+<rect x="0.7" y="0.7" width="341.6" height="114.6" fill="#f1f1f1" rx="5" stroke="#9a9a9a" stroke-width="1.5"/>
+<path d="M3 5L3 111" fill="none" stroke="#dca021" stroke-width="5"/>
+<path d="M37 21q2.5-4 5 0l11 22q1.5 3-2 3H29q-3.5 0-2-3Z" fill="#ffc500" stroke="#e5a914"/>
+<path d="M39.5 26L39.5 36" fill="none" stroke="#1f2329" stroke-width="1.8"/>
+<circle cx="39.5" cy="41" r="1.1" fill="#1f2329"/>
+<use href="#i-os-close" x="295" y="17" width="28" height="28" color="#171717"/>
+<text x="67" y="39" font-size="20">The file must contain the</text>
+<text x="67" y="66" font-size="20">columns X, Y, Z, and</text>
+<text x="67" y="93" font-size="20">Integrated Intensity.</text>
+</g>
+</svg>

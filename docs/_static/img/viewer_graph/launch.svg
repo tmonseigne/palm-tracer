@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="365" viewBox="0 0 540.000000 365" role="img" aria-labelledby="titre">
+<title id="titre">Open Graph Viewer</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="365" fill="#23242b"/>
+<rect x="1" y="43" width="538" height="313" fill="#23242b" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="1" y="9" width="105" height="34" fill="#424a54" rx="4"/>
+<text x="53.5" y="32.475" font-size="18.5" text-anchor="middle">Processing</text>
+<rect x="108" y="9" width="119" height="34" fill="#4560c4" rx="4"/>
+<text x="167.5" y="32.475" font-size="18.5" text-anchor="middle" fill="#fff">Visualization</text>
+<rect x="229" y="9" width="84" height="34" fill="#424a54" rx="4"/>
+<text x="271.0" y="32.475" font-size="18.5" text-anchor="middle">Filtering</text>
+<rect x="315" y="9" width="50" height="34" fill="#424a54" rx="4"/>
+<text x="340.0" y="32.475" font-size="18.5" text-anchor="middle">Info</text>
+<rect x="21" y="63" width="27" height="27" fill="#424a54" rx="5"/>
+<text x="70" y="85" font-size="21" font-weight="600">Gallery</text>
+<rect x="21" y="116" width="27" height="27" fill="#424a54" rx="5"/>
+<text x="70" y="138" font-size="21" font-weight="600">Graph</text>
+<rect x="21" y="168" width="27" height="27" fill="#424a54" rx="5"/>
+<text x="70" y="190" font-size="21" font-weight="600">High Resolution</text>
+<rect x="12" y="212" width="516" height="39" fill="#424a54" rx="4"/>
+<text x="270.0" y="238.5" font-size="20" text-anchor="middle">Graph Viewer</text>
+<rect x="12.5" y="212.5" width="515" height="38" fill="none" stroke="#c80000" stroke-width="7" stroke-dasharray="28 14"/>
+<rect x="12" y="259" width="516" height="39" fill="#424a54" rx="4"/>
+<text x="270.0" y="285.5" font-size="20" text-anchor="middle">HR Viewer</text>
+<rect x="12" y="305" width="516" height="39" fill="#424a54" rx="4"/>
+<text x="270.0" y="331.5" font-size="20" text-anchor="middle">3D Viewer</text>
+</g>
+</svg>

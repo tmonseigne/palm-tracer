@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.000000" height="485.8536585365854" viewBox="0 0 300.000000 485.8536585365854" role="img" aria-labelledby="titre">
+<title id="titre">3D Viewer - Points 3D</title>
+<metadata>BSD 3-Clause License
+
+Copyright (c) 2018, Napari
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</metadata>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-visibility_off" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+<rect xmlns="http://www.w3.org/2000/svg" x="1.1" y="44.6" transform="matrix(0.8188 -0.5741 0.5741 0.8188 -19.1291 37.698)" width="98.1" height="9" />
+</symbol>
+<symbol id="i-pop_out" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M82.1,89.6H34.5c-5.2,0-9.3-3.9-9.3-8.9v-7.3h11.2v5.5h43.9V37.2h-5.6V26.5h7.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C91.4,85.7,87.3,89.6,82.1,89.6z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M65.3,73.5H17.9c-5.2,0-9.3-3.9-9.3-8.9V19.3c0-5,4.1-8.9,9.3-8.9h47.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C74.7,69.6,70.6,73.5,65.3,73.5z M19.8,62.8h43.7V21.1H19.8V62.8z" />
+</symbol>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+<symbol id="i-add" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg">
+	<g>
+		<path class="st0" d="M50,13.6c-20,0-36.3,16.3-36.3,36.3c0,20,16.3,36.3,36.3,36.3C70,86.3,86.3,70,86.3,50    C86.3,29.9,70,13.6,50,13.6z M50,79c-16,0-29.1-13-29.1-29.1c0-16,13-29.1,29.1-29.1C66,20.9,79,33.9,79,50C79,66,66,79,50,79z" />
+		<polygon class="st0" points="53.6,31.8 46.3,31.8 46.3,46.3 31.8,46.3 31.8,53.6 46.3,53.6 46.3,68.1 53.6,68.1 53.6,53.6    68.1,53.6 68.1,46.3 53.6,46.3   " />
+	</g>
+</g>
+</symbol>
+<symbol id="i-select" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg">
+	<g>
+		<path d="M47.2,86.9c-1.4,0-2.7-0.9-3.3-2.2l-25-60.6c-0.6-1.3-0.2-2.9,0.8-3.9s2.5-1.3,3.9-0.8l60.6,25c1.4,0.6,2.3,2,2.2,3.6    c-0.1,1.5-1.2,2.8-2.7,3.2l-26.4,6.6l-6.6,26.4c-0.4,1.5-1.7,2.6-3.2,2.7C47.3,86.9,47.2,86.9,47.2,86.9z M28.7,29.3L46.3,72    l4.5-18c0.3-1.3,1.3-2.3,2.6-2.6l18-4.5L28.7,29.3z" />
+	</g>
+</g>
+</symbol>
+<symbol id="i-pan" viewBox="0 0 100 100" fill="currentColor"><path d="M50 8v84M8 50h84m-55-29L50 8l13 13M37 79l13 13 13-13M21 37 8 50l13 13m58-26 13 13-13 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-transform" viewBox="0 0 25 25" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M11.6628 2.70711C12.0533 2.31658 12.6865 2.31658 13.077 2.70711L15.0099 4.64004C15.4004 5.03056 15.4004 5.66373 15.0099 6.05425C14.6194 6.44478 13.9862 6.44478 13.5957 6.05425L12.3699 4.82843L11.144 6.05425C10.7535 6.44478 10.1204 6.44478 9.72983 6.05425C9.33931 5.66373 9.33931 5.03056 9.72983 4.64004L11.6628 2.70711Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M16.7427 6.93503C17.295 6.93503 17.7427 7.38274 17.7427 7.93503V7.93513C17.7427 8.48741 17.295 8.93513 16.7427 8.93513C16.1904 8.93513 15.7427 8.48741 15.7427 7.93513V7.93503C15.7427 7.38274 16.1904 6.93503 16.7427 6.93503Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M7.74268 6.93503C7.19039 6.93503 6.74268 7.38274 6.74268 7.93503V7.93513C6.74268 8.48741 7.19039 8.93513 7.74268 8.93513C8.29496 8.93513 8.74268 8.48741 8.74268 7.93513V7.93503C8.74268 7.38274 8.29496 6.93503 7.74268 6.93503Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M22.208 11.838C22.5985 12.2285 22.5985 12.8617 22.208 13.2522L21.4896 13.9706L19.4872 13.1445L20.0867 12.5451L18.8609 11.3193C18.4703 10.9288 18.4703 10.2956 18.8609 9.90508C19.2514 9.51455 19.8845 9.51455 20.2751 9.90508L22.208 11.838ZM12.7797 19.5014L13.6058 21.5038L13.0771 22.0325C12.6865 22.4231 12.0534 22.4231 11.6628 22.0325L9.7299 20.0996C9.33938 19.7091 9.33938 19.0759 9.72991 18.6854C10.1204 18.2949 10.7536 18.2949 11.1441 18.6854L12.3699 19.9112L12.7797 19.5014Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M7.74268 17.935C7.19039 17.935 6.74268 17.4873 6.74268 16.935V16.9349C6.74268 16.3826 7.19039 15.9349 7.74268 15.9349C8.29496 15.9349 8.74268 16.3826 8.74268 16.9349V16.935C8.74268 17.4873 8.29496 17.935 7.74268 17.935Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M2.70711 11.838C2.31658 12.2285 2.31658 12.8617 2.70711 13.2522L4.64004 15.1851C5.03056 15.5757 5.66373 15.5757 6.05425 15.1851C6.44478 14.7946 6.44478 14.1615 6.05425 13.7709L4.82843 12.5451L6.05425 11.3193C6.44478 10.9288 6.44478 10.2956 6.05425 9.90507C5.66373 9.51454 5.03056 9.51454 4.64004 9.90507L2.70711 11.838Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M15.8886 21.793C15.9726 21.975 16.1546 22.1011 16.3506 22.1011H16.3926C16.6026 22.0871 16.7846 21.9331 16.8406 21.7231L17.7646 18.0271L21.4606 17.1031C21.6706 17.0471 21.8246 16.8651 21.8386 16.6551C21.8526 16.4311 21.7266 16.2351 21.5306 16.1511L13.0466 12.6511C12.8506 12.5811 12.6406 12.6231 12.5006 12.7631C12.3606 12.9031 12.3046 13.1271 12.3886 13.3091L15.8886 21.793Z" />
+</symbol>
+<symbol id="i-dropdown" viewBox="0 0 100 100" fill="currentColor"><path d="M12 32h76L50 76Z"/></symbol>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-new_points" viewBox="0 0 100 100" fill="currentColor"><circle xmlns="http://www.w3.org/2000/svg" cx="58.1" cy="23.5" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="55.8" cy="52.5" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="30" cy="39.8" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="23.1" cy="62.6" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="55.8" cy="77.6" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="77.2" cy="46.7" r="6.9" />
+</symbol>
+<symbol id="i-new_shapes" viewBox="0 0 100 100" fill="currentColor"><polygon xmlns="http://www.w3.org/2000/svg" points="22.8,65.8 29.9,18.1 85.7,67.4 51.9,79.5 " />
+</symbol>
+<symbol id="i-new_labels" viewBox="0 0 100 100" fill="currentColor"><circle xmlns="http://www.w3.org/2000/svg" cx="59.6" cy="42.7" r="4.9" />
+<path xmlns="http://www.w3.org/2000/svg" d="M41.1,84.2c-1,0-2-0.4-2.7-1.3l-22-26.7c-1.2-1.5-1-3.7,0.5-4.9l31.9-26.4c0.6-0.5,1.4-0.8,2.2-0.8c0,0,0,0,0,0l27.1,0.1  c1,0,2,0.5,2.7,1.3c0.7,0.8,0.9,1.9,0.7,2.9L76.5,55c-0.2,0.8-0.6,1.5-1.2,2L43.3,83.4C42.7,83.9,41.9,84.2,41.1,84.2z M24,54.5  l17.6,21.3l28.3-23.3l4-21.2l-21.6-0.1L24,54.5z" />
+</symbol>
+<symbol id="i-delete" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg">
+	<g>
+		<path d="M26.5,74.2c0,3.7,3,6.8,6.8,6.8h33.8c3.7,0,6.8-3,6.8-6.8V33.7H26.5V74.2z M33.3,40.4h33.8v33.8H33.3V40.4z" />
+		<polygon points="60.3,23.5 60.3,16.8 40.1,16.8 40.1,23.5 19.8,23.5 19.8,30.3 80.6,30.3 80.6,23.5   " />
+		<rect x="40.1" y="47.2" width="6.8" height="20.3" />
+		<rect x="53.6" y="47.2" width="6.8" height="20.3" />
+	</g>
+</g>
+</symbol>
+<symbol id="i-visibility" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" style="stroke-width:1.15387" d="m 50,15.5 a 27.499999,30 0 0 0 -27.5,30 h 8.365234 A 19.250001,24 0 0 1 50,23.5 19.250001,24 0 0 1 69.177735,45.5 H 77.5 A 27.499999,30 0 0 0 50,15.5 Z" /><path xmlns="http://www.w3.org/2000/svg" style="stroke-width:0.497456" d="M 25.43164,44.000001 A 12.099155,12.119378 0 0 0 13.333984,56.119141 V 86.880859 A 12.099155,12.119378 0 0 0 25.43164,99.000001 H 74.568359 A 12.099155,12.119378 0 0 0 86.666013,86.880859 V 56.119141 A 12.099155,12.119378 0 0 0 74.568359,44.000001 Z m 24.56836,6 A 12.5,12.5 0 0 1 62.499999,62.5 12.5,12.5 0 0 1 57.546874,72.425782 L 61.25,92.999998 H 38.75 L 42.453125,72.425782 A 12.5,12.5 0 0 1 37.5,62.5 12.5,12.5 0 0 1 50,50.000001 Z" /></symbol>
+</defs>
+<g transform="scale(0.731707317073)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="410" height="664" fill="#23242b"/>
+<use href="#i-visibility_off" x="16" y="12" width="17" height="17"/>
+<use href="#i-pop_out" x="43" y="12" width="17" height="17"/>
+<path d="M68 21L210 21" fill="none" stroke="#424a54" stroke-width="1"/>
+<text x="392" y="27" font-size="19" text-anchor="end">layer controls</text>
+<rect x="14" y="45" width="381" height="424" fill="#2e333e" rx="3"/>
+<rect x="135" y="54" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-os-close" x="140" y="59" width="32" height="32"/>
+<rect x="186" y="54" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-add" x="191" y="59" width="32" height="32"/>
+<rect x="237" y="54" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-select" x="242" y="59" width="32" height="32"/>
+<rect x="288" y="54" width="42" height="42" fill="#4560c4" rx="3"/>
+<use href="#i-pan" x="293" y="59" width="32" height="32"/>
+<rect x="339" y="54" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-transform" x="344" y="59" width="32" height="32"/>
+<text x="28" y="133" font-size="19">opacity:</text>
+<path d="M152 126L333 126" fill="none" stroke="#48515d" stroke-width="9"/>
+<path d="M152 126L319 126" fill="none" stroke="#576170" stroke-width="9"/>
+<circle cx="319" cy="126" r="12" fill="#596371"/>
+<text x="378" y="133" font-size="17" text-anchor="end">1.00</text>
+<text x="28" y="277" font-size="19">point size:</text>
+<path d="M152 270L333 270" fill="none" stroke="#48515d" stroke-width="9"/>
+<path d="M152 270L165 270" fill="none" stroke="#576170" stroke-width="9"/>
+<circle cx="165" cy="270" r="12" fill="#596371"/>
+<text x="378" y="277" font-size="17" text-anchor="end">1</text>
+<text x="28" y="174" font-size="19">blending:</text>
+<rect x="152" y="147" width="231" height="38" fill="#424a54" rx="3"/>
+<text x="163" y="172.3" font-size="18">translucent</text>
+<use href="#i-dropdown" x="352" y="154.0" width="24" height="24" color="#91989e"/>
+<text x="132" y="213" font-size="19" text-anchor="end">projection</text>
+<text x="132" y="240" font-size="19" text-anchor="end">mode:</text>
+<rect x="152" y="193" width="231" height="38" fill="#424a54" rx="3"/>
+<text x="163" y="218.3" font-size="18">all</text>
+<use href="#i-dropdown" x="352" y="200.0" width="24" height="24" color="#91989e"/>
+<text x="28" y="321" font-size="19">symbol:</text>
+<rect x="152" y="292" width="231" height="38" fill="#424a54" rx="3"/>
+<text x="163" y="317.3" font-size="18">disc</text>
+<use href="#i-dropdown" x="352" y="299.0" width="24" height="24" color="#91989e"/>
+<text x="28" y="366" font-size="19">face color:</text>
+<rect x="152" y="341" width="36" height="35" fill="#fff" rx="1"/>
+<rect x="197" y="339" width="186" height="38" fill="#424a54" rx="3"/>
+<text x="206" y="364.3" font-size="18">white</text>
+<text x="28" y="412" font-size="19">border color:</text>
+<rect x="152" y="387" width="36" height="35" fill="#696969" rx="1"/>
+<rect x="197" y="385" width="186" height="38" fill="#424a54" rx="3"/>
+<text x="206" y="410.3" font-size="18">dimgrey</text>
+<text x="28" y="449" font-size="19">display text:</text>
+<rect x="153" y="426" width="27" height="27" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="156" y="429" width="21" height="21" color="#fff"/>
+<circle cx="193" cy="482" r="2.7" fill="#aeb4bd"/>
+<circle cx="203" cy="482" r="2.7" fill="#aeb4bd"/>
+<circle cx="213" cy="482" r="2.7" fill="#aeb4bd"/>
+<use href="#i-visibility_off" x="16" y="501" width="17" height="17"/>
+<use href="#i-pop_out" x="43" y="501" width="17" height="17"/>
+<path d="M68 510L273 510" fill="none" stroke="#424a54" stroke-width="1"/>
+<text x="392" y="516" font-size="19" text-anchor="end">layer list</text>
+<rect x="14" y="531" width="47" height="45" fill="#424a54" rx="2" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_points" x="18" y="534" width="39" height="39"/>
+<rect x="66" y="531" width="47" height="45" fill="#424a54" rx="2" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_shapes" x="70" y="534" width="39" height="39"/>
+<rect x="118" y="531" width="47" height="45" fill="#424a54" rx="2" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_labels" x="122" y="534" width="39" height="39"/>
+<rect x="350" y="534" width="41" height="41" fill="#424a54" rx="3"/>
+<use href="#i-delete" x="354" y="537" width="33" height="33"/>
+<g transform="translate(14 597) scale(3.5 3.66667)">
+<path fill="#717171" d="M6 3h1v1h-1ZM7 3h1v1h-1ZM9 3h1v1h-1ZM5 4h1v1h-1ZM8 4h1v1h-1ZM9 5h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM9 8h1v1h-1Z"/>
+<path fill="#4d4d4d" d="M4 3h1v1h-1ZM3 4h1v1h-1ZM5 6h1v1h-1ZM8 6h1v1h-1ZM1 7h1v1h-1ZM3 7h1v1h-1ZM5 7h1v1h-1ZM8 7h1v1h-1ZM7 8h1v1h-1Z"/>
+<path fill="#383838" d="M6 1h1v1h-1ZM5 3h1v1h-1ZM8 3h1v1h-1ZM10 3h1v1h-1ZM10 4h1v1h-1ZM0 5h1v1h-1ZM2 5h1v1h-1ZM4 5h1v1h-1ZM10 5h1v1h-1ZM9 6h1v1h-1ZM4 8h1v1h-1ZM9 9h1v1h-1Z"/>
+<path fill="#2e2e2e" d="M9 2h1v1h-1ZM1 3h1v1h-1ZM9 4h1v1h-1ZM8 5h1v1h-1ZM4 6h1v1h-1ZM9 7h1v1h-1ZM10 7h1v1h-1ZM6 8h1v1h-1ZM4 9h1v1h-1Z"/>
+<path fill="#252525" d="M3 2h1v1h-1ZM10 2h1v1h-1ZM1 4h1v1h-1ZM2 6h1v1h-1ZM10 6h1v1h-1ZM2 8h1v1h-1ZM5 8h1v1h-1ZM8 8h1v1h-1ZM10 8h1v1h-1Z"/>
+<path fill="#1c1c1c" d="M8 1h1v1h-1ZM4 2h1v1h-1ZM2 3h1v1h-1ZM5 5h1v1h-1ZM7 5h1v1h-1ZM0 6h1v1h-1ZM3 6h1v1h-1ZM4 7h1v1h-1ZM3 8h1v1h-1ZM7 9h1v1h-1Z"/>
+<path fill="#131313" d="M4 1h1v1h-1ZM5 1h1v1h-1ZM7 1h1v1h-1ZM9 1h1v1h-1ZM2 2h1v1h-1ZM6 2h1v1h-1ZM8 2h1v1h-1ZM3 3h1v1h-1ZM0 4h1v1h-1ZM4 4h1v1h-1ZM0 7h1v1h-1ZM3 9h1v1h-1ZM6 9h1v1h-1ZM8 9h1v1h-1ZM10 9h1v1h-1ZM7 10h1v1h-1Z"/>
+<path fill="#070707" d="M3 1h1v1h-1ZM10 1h1v1h-1ZM5 2h1v1h-1ZM7 2h1v1h-1ZM2 4h1v1h-1ZM6 4h1v1h-1ZM7 4h1v1h-1ZM6 5h1v1h-1ZM1 8h1v1h-1ZM5 9h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM8 10h1v1h-1Z"/>
+<path fill="#000000" d="M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM4 0h1v1h-1ZM5 0h1v1h-1ZM6 0h1v1h-1ZM7 0h1v1h-1ZM8 0h1v1h-1ZM9 0h1v1h-1ZM10 0h1v1h-1ZM11 0h1v1h-1ZM0 1h1v1h-1ZM1 1h1v1h-1ZM2 1h1v1h-1ZM11 1h1v1h-1ZM0 2h1v1h-1ZM1 2h1v1h-1ZM11 2h1v1h-1ZM0 3h1v1h-1ZM11 3h1v1h-1ZM11 4h1v1h-1ZM1 5h1v1h-1ZM3 5h1v1h-1ZM11 5h1v1h-1ZM1 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM11 6h1v1h-1ZM2 7h1v1h-1ZM11 7h1v1h-1ZM0 8h1v1h-1ZM11 8h1v1h-1ZM0 9h1v1h-1ZM1 9h1v1h-1ZM2 9h1v1h-1ZM11 9h1v1h-1ZM0 10h1v1h-1ZM1 10h1v1h-1ZM2 10h1v1h-1ZM3 10h1v1h-1ZM4 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM11 10h1v1h-1ZM0 11h1v1h-1ZM1 11h1v1h-1ZM2 11h1v1h-1ZM3 11h1v1h-1ZM4 11h1v1h-1ZM5 11h1v1h-1ZM6 11h1v1h-1ZM7 11h1v1h-1ZM8 11h1v1h-1ZM9 11h1v1h-1ZM10 11h1v1h-1ZM11 11h1v1h-1Z"/>
+</g>
+<rect x="56" y="597" width="336" height="44" fill="#4560c4" rx="3"/>
+<rect x="61" y="602" width="35" height="34" fill="#576270" rx="3"/>
+<use href="#i-visibility" x="65" y="607" width="27" height="27"/>
+<text x="224.0" y="626" font-size="19" text-anchor="middle" font-weight="600">Points 3D</text>
+<use href="#i-lock" x="321" y="605" width="26" height="26"/>
+<use href="#i-new_points" x="353" y="605" width="26" height="26"/>
+</g>
+</svg>

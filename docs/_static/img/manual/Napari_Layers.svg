@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="459.000000" height="1023" viewBox="0 0 459.000000 1023" role="img" aria-labelledby="titre">
+<title id="titre">Napari layers</title>
+<metadata>BSD 3-Clause License
+
+Copyright (c) 2018, Napari
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</metadata>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-visibility_off" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+<rect xmlns="http://www.w3.org/2000/svg" x="1.1" y="44.6" transform="matrix(0.8188 -0.5741 0.5741 0.8188 -19.1291 37.698)" width="98.1" height="9" />
+</symbol>
+<symbol id="i-pop_out" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M82.1,89.6H34.5c-5.2,0-9.3-3.9-9.3-8.9v-7.3h11.2v5.5h43.9V37.2h-5.6V26.5h7.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C91.4,85.7,87.3,89.6,82.1,89.6z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M65.3,73.5H17.9c-5.2,0-9.3-3.9-9.3-8.9V19.3c0-5,4.1-8.9,9.3-8.9h47.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C74.7,69.6,70.6,73.5,65.3,73.5z M19.8,62.8h43.7V21.1H19.8V62.8z" />
+</symbol>
+<symbol id="i-pan" viewBox="0 0 100 100" fill="currentColor"><path d="M50 8v84M8 50h84m-55-29L50 8l13 13M37 79l13 13 13-13M21 37 8 50l13 13m58-26 13 13-13 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-transform" viewBox="0 0 25 25" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M11.6628 2.70711C12.0533 2.31658 12.6865 2.31658 13.077 2.70711L15.0099 4.64004C15.4004 5.03056 15.4004 5.66373 15.0099 6.05425C14.6194 6.44478 13.9862 6.44478 13.5957 6.05425L12.3699 4.82843L11.144 6.05425C10.7535 6.44478 10.1204 6.44478 9.72983 6.05425C9.33931 5.66373 9.33931 5.03056 9.72983 4.64004L11.6628 2.70711Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M16.7427 6.93503C17.295 6.93503 17.7427 7.38274 17.7427 7.93503V7.93513C17.7427 8.48741 17.295 8.93513 16.7427 8.93513C16.1904 8.93513 15.7427 8.48741 15.7427 7.93513V7.93503C15.7427 7.38274 16.1904 6.93503 16.7427 6.93503Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M7.74268 6.93503C7.19039 6.93503 6.74268 7.38274 6.74268 7.93503V7.93513C6.74268 8.48741 7.19039 8.93513 7.74268 8.93513C8.29496 8.93513 8.74268 8.48741 8.74268 7.93513V7.93503C8.74268 7.38274 8.29496 6.93503 7.74268 6.93503Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M22.208 11.838C22.5985 12.2285 22.5985 12.8617 22.208 13.2522L21.4896 13.9706L19.4872 13.1445L20.0867 12.5451L18.8609 11.3193C18.4703 10.9288 18.4703 10.2956 18.8609 9.90508C19.2514 9.51455 19.8845 9.51455 20.2751 9.90508L22.208 11.838ZM12.7797 19.5014L13.6058 21.5038L13.0771 22.0325C12.6865 22.4231 12.0534 22.4231 11.6628 22.0325L9.7299 20.0996C9.33938 19.7091 9.33938 19.0759 9.72991 18.6854C10.1204 18.2949 10.7536 18.2949 11.1441 18.6854L12.3699 19.9112L12.7797 19.5014Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M7.74268 17.935C7.19039 17.935 6.74268 17.4873 6.74268 16.935V16.9349C6.74268 16.3826 7.19039 15.9349 7.74268 15.9349C8.29496 15.9349 8.74268 16.3826 8.74268 16.9349V16.935C8.74268 17.4873 8.29496 17.935 7.74268 17.935Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M2.70711 11.838C2.31658 12.2285 2.31658 12.8617 2.70711 13.2522L4.64004 15.1851C5.03056 15.5757 5.66373 15.5757 6.05425 15.1851C6.44478 14.7946 6.44478 14.1615 6.05425 13.7709L4.82843 12.5451L6.05425 11.3193C6.44478 10.9288 6.44478 10.2956 6.05425 9.90507C5.66373 9.51454 5.03056 9.51454 4.64004 9.90507L2.70711 11.838Z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M15.8886 21.793C15.9726 21.975 16.1546 22.1011 16.3506 22.1011H16.3926C16.6026 22.0871 16.7846 21.9331 16.8406 21.7231L17.7646 18.0271L21.4606 17.1031C21.6706 17.0471 21.8246 16.8651 21.8386 16.6551C21.8526 16.4311 21.7266 16.2351 21.5306 16.1511L13.0466 12.6511C12.8506 12.5811 12.6406 12.6231 12.5006 12.7631C12.3606 12.9031 12.3046 13.1271 12.3886 13.3091L15.8886 21.793Z" />
+</symbol>
+<symbol id="i-histogram" viewBox="0 0 100 100" fill="currentColor"><rect xmlns="http://www.w3.org/2000/svg" x="15" y="38.398651" width="14.000001" height="46.60136" ry="0" style="stroke-width:1.52039" />
+
+
+
+
+
+
+
+
+<path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.24272561,-0.19362399,0.19362037,-0.24273015,98.803118,111.2704)" ns1:nodetypes="sccscccs" /><path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.19362398,-0.24272562,-0.24273014,0.19362038,111.2704,98.80312)" ns1:nodetypes="sccscccs" /><rect xmlns="http://www.w3.org/2000/svg" x="29" y="15" width="14.000001" height="70" ry="0" style="stroke-width:1.8634" /><rect xmlns="http://www.w3.org/2000/svg" x="43" y="51.758354" width="14.000001" height="33.241642" ry="0" style="stroke-width:1.28411" /><rect xmlns="http://www.w3.org/2000/svg" x="57.000004" y="66.190033" width="14.000001" height="18.809967" ry="0" style="stroke-width:0.965936" /><rect xmlns="http://www.w3.org/2000/svg" x="71" y="57.933762" width="14.000001" height="27.066242" ry="0" style="stroke-width:1.15869" /></symbol>
+<symbol id="i-dropdown" viewBox="0 0 100 100" fill="currentColor"><path d="M12 32h76L50 76Z"/></symbol>
+<symbol id="i-new_points" viewBox="0 0 100 100" fill="currentColor"><circle xmlns="http://www.w3.org/2000/svg" cx="58.1" cy="23.5" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="55.8" cy="52.5" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="30" cy="39.8" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="23.1" cy="62.6" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="55.8" cy="77.6" r="6.9" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="77.2" cy="46.7" r="6.9" />
+</symbol>
+<symbol id="i-new_shapes" viewBox="0 0 100 100" fill="currentColor"><polygon xmlns="http://www.w3.org/2000/svg" points="22.8,65.8 29.9,18.1 85.7,67.4 51.9,79.5 " />
+</symbol>
+<symbol id="i-new_labels" viewBox="0 0 100 100" fill="currentColor"><circle xmlns="http://www.w3.org/2000/svg" cx="59.6" cy="42.7" r="4.9" />
+<path xmlns="http://www.w3.org/2000/svg" d="M41.1,84.2c-1,0-2-0.4-2.7-1.3l-22-26.7c-1.2-1.5-1-3.7,0.5-4.9l31.9-26.4c0.6-0.5,1.4-0.8,2.2-0.8c0,0,0,0,0,0l27.1,0.1  c1,0,2,0.5,2.7,1.3c0.7,0.8,0.9,1.9,0.7,2.9L76.5,55c-0.2,0.8-0.6,1.5-1.2,2L43.3,83.4C42.7,83.9,41.9,84.2,41.1,84.2z M24,54.5  l17.6,21.3l28.3-23.3l4-21.2l-21.6-0.1L24,54.5z" />
+</symbol>
+<symbol id="i-delete" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg">
+	<g>
+		<path d="M26.5,74.2c0,3.7,3,6.8,6.8,6.8h33.8c3.7,0,6.8-3,6.8-6.8V33.7H26.5V74.2z M33.3,40.4h33.8v33.8H33.3V40.4z" />
+		<polygon points="60.3,23.5 60.3,16.8 40.1,16.8 40.1,23.5 19.8,23.5 19.8,30.3 80.6,30.3 80.6,23.5   " />
+		<rect x="40.1" y="47.2" width="6.8" height="20.3" />
+		<rect x="53.6" y="47.2" width="6.8" height="20.3" />
+	</g>
+</g>
+</symbol>
+<symbol id="i-visibility" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" style="stroke-width:1.15387" d="m 50,15.5 a 27.499999,30 0 0 0 -27.5,30 h 8.365234 A 19.250001,24 0 0 1 50,23.5 19.250001,24 0 0 1 69.177735,45.5 H 77.5 A 27.499999,30 0 0 0 50,15.5 Z" /><path xmlns="http://www.w3.org/2000/svg" style="stroke-width:0.497456" d="M 25.43164,44.000001 A 12.099155,12.119378 0 0 0 13.333984,56.119141 V 86.880859 A 12.099155,12.119378 0 0 0 25.43164,99.000001 H 74.568359 A 12.099155,12.119378 0 0 0 86.666013,86.880859 V 56.119141 A 12.099155,12.119378 0 0 0 74.568359,44.000001 Z m 24.56836,6 A 12.5,12.5 0 0 1 62.499999,62.5 12.5,12.5 0 0 1 57.546874,72.425782 L 61.25,92.999998 H 38.75 L 42.453125,72.425782 A 12.5,12.5 0 0 1 37.5,62.5 12.5,12.5 0 0 1 50,50.000001 Z" /></symbol>
+<symbol id="i-new_image" viewBox="0 0 440 440" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M373.1,344.4V273c-31-27.4-50.3-44.5-58-51.3c-7.5-6.6-18.1-6-24.9,1.4c-13.3,14.4-47,51.1-61.7,67.1  c-2.6,2.8-6.7,3-9.5,0.3c-7-6.8-17.4-16.9-22.9-22.3c-6.8-6.6-17-6.4-23.5,0.6c-10.4,11.1-36.3,38.8-77.9,83.1L373.1,344.4z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M358.4,77.8H81.6c-17,0-30.8,13.8-30.8,30.8v222.9c0,17,13.8,30.8,30.8,30.8h276.9c17,0,30.8-13.8,30.8-30.8V108.6  C389.2,91.6,375.5,77.8,358.4,77.8z M365.6,321.2c0,11.1-9,20.1-20.1,20.1H94.8c-11.1,0-20.1-9-20.1-20.1v-202  c0-11.1,9-20.1,20.1-20.1h250.7c11.1,0,20.1,9,20.1,20.1V321.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="157.1" cy="164.2" r="30.4" />
+</symbol>
+<symbol id="i-console" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M42.1,51l-29-23.2c-2.3-1.8-2.6-5.2-0.8-7.5c1.8-2.3,5.2-2.6,7.5-0.8l28.9,23.2c2.3,1.8,2.6,5.2,0.8,7.5c-1,1.3-2.6,2-4.1,2  C44.3,52.2,43.1,51.8,42.1,51z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M12.4,73.4c-1.8-2.3-1.5-5.7,0.8-7.5l28.9-23.2c2.3-1.8,5.7-1.5,7.5,0.8s1.5,5.7-0.8,7.5l-29,23.3c-0.9,0.7-2.1,1.2-3.3,1.2  C14.9,75.5,13.5,74.8,12.4,73.4z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M41.4,75.3c0-2.9,2.3-5.4,5.3-5.4l37.1-0.5c2.9,0,5.4,2.3,5.4,5.3c0,2.9-2.3,5.4-5.3,5.4l-37.2,0.5c-1.2,0-2.4-0.4-3.3-1.1  C42.2,78.5,41.4,77.1,41.4,75.3z" />
+</symbol>
+<symbol id="i-2D" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M74.7,86.9H26.4c-6.9,0-12.2-5.4-12.2-12.2V26.4c0-6.9,5.4-12.2,12.2-12.2h48.1c6.9,0,12.2,5.4,12.2,12.2v48.1  C86.9,81.5,81.5,86.9,74.7,86.9z M28.9,72.1h43.2V28.9H28.9V72.1z" />
+</symbol>
+<symbol id="i-roll" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg" transform="matrix(0.94391646,0,0,0.94391646,2.728414,-0.66040773)">
+	<path d="M 34.6,16.5 22.3,11.4 c -0.3,-0.1 -0.6,-0.2 -0.9,0 -0.3,0.1 -0.5,0.3 -0.6,0.6 -0.1,0.3 -0.2,0.6 0,0.9 l 1.8,4.3 -3.8,1.5 c -8,3.3 -12.1,7.7 -12,13 0,1.8 0.5,3.8 1.5,6 0.8,1.9 2.5,4.2 5.4,6.8 0.1,0.1 0.2,0.2 0.3,0.4 0.1,0.1 0.3,0.3 0.4,0.4 0.1,0.1 0.3,0.3 0.4,0.3 0.2,0.2 0.4,0.2 0.6,0.1 0.2,0 0.3,-0.2 0.4,-0.3 0,-0.2 0,-0.4 -0.1,-0.5 -0.1,-0.1 -0.1,-0.2 -0.2,-0.4 -0.1,-0.2 -0.2,-0.3 -0.2,-0.4 -0.4,-0.7 -0.7,-1.4 -1,-2 -0.5,-1.1 -0.8,-2.2 -1,-3.2 -0.2,-1 -0.2,-1.9 -0.1,-2.7 0,-0.8 0.3,-1.6 0.6,-2.3 0.4,-0.7 0.8,-1.4 1.3,-2 0.5,-0.6 1.2,-1.1 2,-1.7 0.8,-0.5 1.6,-1 2.4,-1.5 0.8,-0.4 1.8,-0.8 2.9,-1.3 l 3.8,-1.5 1.8,4.3 c 0.1,0.3 0.3,0.5 0.6,0.6 0.3,0.1 0.6,0.2 0.9,0 0.3,-0.1 0.5,-0.3 0.6,-0.6 l 5.1,-12.3 c 0.1,-0.3 0.2,-0.6 0,-0.9 0,-0.2 -0.2,-0.4 -0.6,-0.5 z" />
+</g>
+<path xmlns="http://www.w3.org/2000/svg" d="M 60.1,88.6 85.5,74.8 V 49.5 L 60.1,58.7 Z M 57.6,54.3 85.3,44.2 57.6,34.2 29.9,44.2 Z m 32.9,-10 v 30.4 c 0,0.9 -0.2,1.8 -0.7,2.6 -0.5,0.8 -1.1,1.4 -1.9,1.9 L 60,94.4 C 59.3,94.8 58.5,95 57.6,95 56.7,95 55.9,94.8 55.2,94.4 L 27.3,79.2 C 26.5,78.8 25.8,78.1 25.4,77.3 24.9,76.5 24.7,75.6 24.7,74.7 V 44.3 c 0,-1.1 0.3,-2 0.9,-2.9 0.6,-0.9 1.4,-1.5 2.4,-1.9 L 55.9,29.4 c 0.6,-0.2 1.2,-0.3 1.7,-0.3 0.6,0 1.2,0.1 1.7,0.3 l 27.9,10.1 c 1,0.4 1.8,1 2.4,1.9 0.6,0.9 0.9,1.8 0.9,2.9 z" transform="matrix(0.94391646,0,0,0.94391646,2.728414,-0.66040773)" />
+<path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.24272561,-0.19362399,0.19362037,-0.24273015,98.803122,111.2704)" ns1:nodetypes="sccscccs" /><path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.19362398,-0.24272562,-0.24273014,0.19362038,111.2704,98.803132)" ns1:nodetypes="sccscccs" /></symbol>
+<symbol id="i-transpose" viewBox="0 0 100 100" fill="currentColor"><g xmlns="http://www.w3.org/2000/svg">
+	<g>
+		<path d="M68.8,15.7l3.4-8.8l-21.4,9.6l9.6,21.4l3.5-9.1c11.1,4.2,17.4,10.7,20,20.6C85.9,37.4,83.5,23.8,68.8,15.7z" />
+	</g>
+</g>
+<path xmlns="http://www.w3.org/2000/svg" d="M52,91.9H17.5c-4.9,0-8.7-3.8-8.7-8.7V48.6c0-4.9,3.8-8.7,8.7-8.7h34.4c4.9,0,8.7,3.8,8.7,8.7v34.4  C60.7,88,56.9,91.9,52,91.9z M19.3,81.3h30.9V50.4H19.3V81.3z" />
+</symbol>
+<symbol id="i-canvas-grid-view" viewBox="0 0 100 100" fill="currentColor"><rect xmlns="http://www.w3.org/2000/svg" x="13" y="12" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,4.920403,5.0631235)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="41.700001" y="12" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,0.33238142,5.0631235)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="70.400002" y="12" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,-4.2556401,5.0631235)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="13" y="41.5" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,4.920403,0.40296208)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="41.700001" y="41.5" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,0.33238142,0.40296208)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="70.400002" y="41.5" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,-4.2556401,0.40296208)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="12.9" y="71" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,4.9294205,-4.2571994)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="41.599998" y="71" width="16.799999" height="16.799999" transform="matrix(0.99192462,0,0,0.99192462,0.34139912,-4.2571994)" ry="2.2179105" />
+<rect xmlns="http://www.w3.org/2000/svg" x="70.300003" y="71" width="16.799999" height="16.799999" transform="matrix(0.99192461,0,0,0.99192462,-4.2466228,-4.2571994)" ry="2.2179105" />
+<path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.24272561,-0.19362399,0.19362037,-0.24273015,98.803118,111.2704)" ns1:nodetypes="sccscccs" /><path xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" d="m 51.4,27.9 c 1.9,0 17.887156,3.858327 19.087156,5.458327 L 85.174865,64.058364 C 86.541094,67.313949 86.4,72.3 83.6,74.5 80.8,76.7 76.58445,76.407138 74.38445,73.607138 L 46.3,38.4 c -2.074631,-2.600791 -1.920843,-6.770066 1,-9.1 1.546365,-1.233524 2.7,-1.4 4.1,-1.4 z" transform="matrix(-0.19362398,-0.24272562,-0.24273014,0.19362038,111.2704,98.80312)" ns1:nodetypes="sccscccs" /></symbol>
+<symbol id="i-home" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M84.9,45.3l-6.8-6.8V21.9c0-2.6-2.1-4.7-4.7-4.7h-4.7c-2.6,0-4.7,2.1-4.7,4.7v2.6l-9.4-9.4c-1.3-1.2-2.5-2.6-4.7-2.6  s-3.4,1.4-4.7,2.6L15.1,45.3c-1.5,1.5-2.6,2.6-2.6,4.7c0,2.6,2,4.7,4.7,4.7h4.7v28.1c0,2.6,2.1,4.7,4.7,4.7h14.1V64.1  c0-2.6,2.1-4.7,4.7-4.7h9.4c2.6,0,4.7,2.1,4.7,4.7v23.4h14.1c2.6,0,4.7-2.1,4.7-4.7V54.7h4.7c2.7,0,4.7-2,4.7-4.7  C87.5,47.9,86.4,46.8,84.9,45.3z" />
+</symbol>
+<linearGradient id="r-11"><stop offset="0" stop-color="#000000"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="459" height="1023" fill="#23242b"/>
+<g transform="translate(0 -65) scale(1)">
+<use href="#i-visibility_off" x="19" y="83" width="18" height="18"/>
+<use href="#i-pop_out" x="46" y="83" width="18" height="18"/>
+<path d="M76 83L316 83" fill="none" stroke="#2e333e" stroke-width="1"/>
+<text x="434" y="91" font-size="19" text-anchor="end">layer controls</text>
+<rect x="15" y="108" width="430" height="431" fill="#2e333e" rx="3"/>
+<rect x="338" y="117" width="42" height="42" fill="#4560c4" rx="4"/>
+<use href="#i-pan" x="342" y="121" width="34" height="34"/>
+<rect x="388" y="117" width="42" height="42" fill="#424a54" rx="4"/>
+<use href="#i-transform" x="392" y="121" width="34" height="34"/>
+<text x="29" y="196" font-size="19">opacity:</text>
+<path d="M189 189L380 189" fill="none" stroke="#424b59" stroke-width="9"/>
+<path d="M189 189L364 189" fill="none" stroke="#576170" stroke-width="9"/>
+<circle cx="364" cy="189" r="12" fill="#596371"/>
+<text x="426" y="196" font-size="19" text-anchor="end">1.00</text>
+<text x="29" y="328" font-size="19">contrast limits:</text>
+<path d="M189 321L380 321" fill="none" stroke="#424b59" stroke-width="9"/>
+<path d="M189 321L357 321" fill="none" stroke="#576170" stroke-width="9"/>
+<circle cx="209" cy="321" r="12" fill="#596371"/>
+<circle cx="357" cy="321" r="12" fill="#596371"/>
+<rect x="389" y="301" width="42" height="42" fill="#424a54" rx="4"/>
+<use href="#i-histogram" x="393" y="305" width="34" height="34"/>
+<text x="29" y="373" font-size="19">gamma:</text>
+<path d="M189 366L380 366" fill="none" stroke="#424b59" stroke-width="9"/>
+<path d="M189 366L273 366" fill="none" stroke="#576170" stroke-width="9"/>
+<circle cx="273" cy="366" r="12" fill="#596371"/>
+<text x="426" y="373" font-size="19" text-anchor="end">1.00</text>
+<text x="29" y="237" font-size="19">blending:</text>
+<rect x="189" y="210" width="243" height="38" fill="#424a54" rx="3"/>
+<text x="200" y="234.95" font-size="17">translucent_no_depth</text>
+<use href="#i-dropdown" x="401" y="217.0" width="24" height="24" color="#91989e"/>
+<text x="29" y="281" font-size="19">auto-contrast:</text>
+<rect x="189.0" y="254" width="120.0" height="35" fill="#424a54" rx="4"/>
+<text x="249.0" y="277.1" font-size="16" text-anchor="middle">once</text>
+<rect x="312.0" y="254" width="120.0" height="35" fill="#4560c4" rx="4"/>
+<text x="372.0" y="277.1" font-size="16" text-anchor="middle" fill="#fff">continuous</text>
+<text x="29" y="415" font-size="19">colormap:</text>
+<rect x="189" y="387" width="41" height="38" fill="#424a54" rx="4"/>
+<rect x="198" y="397" width="23" height="16" fill="url(#r-11)" rx="1"/>
+<rect x="241" y="386" width="191" height="38" fill="#424a54" rx="3"/>
+<text x="252" y="411.3" font-size="18">gray</text>
+<use href="#i-dropdown" x="401" y="393.0" width="24" height="24" color="#91989e"/>
+<text x="29" y="461" font-size="19">projection mode:</text>
+<rect x="189" y="434" width="243" height="38" fill="#424a54" rx="3"/>
+<text x="200" y="459.3" font-size="18">mean</text>
+<use href="#i-dropdown" x="401" y="441.0" width="24" height="24" color="#91989e"/>
+<text x="29" y="506" font-size="19">interpolation:</text>
+<rect x="189" y="479" width="243" height="38" fill="#424a54" rx="3"/>
+<text x="200" y="504.3" font-size="18">nearest</text>
+<use href="#i-dropdown" x="401" y="486.0" width="24" height="24" color="#91989e"/>
+<circle cx="218" cy="552" r="2.7" fill="#aeb4bd"/>
+<circle cx="228" cy="552" r="2.7" fill="#aeb4bd"/>
+<circle cx="238" cy="552" r="2.7" fill="#aeb4bd"/>
+<use href="#i-visibility_off" x="19" y="567" width="18" height="18"/>
+<use href="#i-pop_out" x="46" y="567" width="18" height="18"/>
+<path d="M76 578L350 578" fill="none" stroke="#2e333e" stroke-width="1"/>
+<text x="434" y="585" font-size="19" text-anchor="end">layer list</text>
+<rect x="15" y="600" width="49" height="49" fill="#424a54" rx="3" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_points" x="19" y="604" width="41" height="41"/>
+<rect x="69" y="600" width="49" height="49" fill="#424a54" rx="3" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_shapes" x="73" y="604" width="41" height="41"/>
+<rect x="123" y="600" width="49" height="49" fill="#424a54" rx="3" stroke="#6d89f2" stroke-width="1.5"/>
+<use href="#i-new_labels" x="127" y="604" width="41" height="41"/>
+<rect x="402" y="605" width="41" height="41" fill="#424a54" rx="3"/>
+<use href="#i-delete" x="405" y="608" width="35" height="35"/>
+<rect x="57" y="666" width="386" height="44" fill="#424a54" rx="3"/>
+<rect x="15" y="666" width="42" height="44" fill="#07070a"/>
+<rect x="62" y="671" width="33" height="33" fill="#576270" rx="3"/>
+<use href="#i-visibility" x="66" y="676" width="25" height="25"/>
+<text x="253" y="695" font-size="18" text-anchor="middle" font-weight="600">ROI Filter</text>
+<use href="#i-lock" x="372" y="674" width="25" height="25"/>
+<use href="#i-new_shapes" x="404" y="674" width="25" height="25"/>
+<rect x="57" y="717" width="386" height="44" fill="#424a54" rx="3"/>
+<rect x="15" y="717" width="42" height="44" fill="#07070a"/>
+<rect x="62" y="722" width="33" height="33" fill="#343b47" rx="3"/>
+<use href="#i-visibility_off" x="66" y="727" width="25" height="25"/>
+<text x="253" y="746" font-size="18" text-anchor="middle" font-weight="600">Points Future</text>
+<use href="#i-lock" x="372" y="725" width="25" height="25"/>
+<use href="#i-new_points" x="404" y="725" width="25" height="25"/>
+<rect x="57" y="768" width="386" height="44" fill="#424a54" rx="3"/>
+<rect x="15" y="768" width="42" height="44" fill="#07070a"/>
+<rect x="62" y="773" width="33" height="33" fill="#343b47" rx="3"/>
+<use href="#i-visibility_off" x="66" y="778" width="25" height="25"/>
+<text x="253" y="797" font-size="18" text-anchor="middle" font-weight="600">Points Past</text>
+<use href="#i-lock" x="372" y="776" width="25" height="25"/>
+<use href="#i-new_points" x="404" y="776" width="25" height="25"/>
+<rect x="57" y="819" width="386" height="44" fill="#424a54" rx="3"/>
+<rect x="15" y="819" width="42" height="44" fill="#07070a"/>
+<rect x="62" y="824" width="33" height="33" fill="#576270" rx="3"/>
+<use href="#i-visibility" x="66" y="829" width="25" height="25"/>
+<text x="253" y="848" font-size="18" text-anchor="middle" font-weight="600">Points Filtered</text>
+<use href="#i-lock" x="372" y="827" width="25" height="25"/>
+<use href="#i-new_points" x="404" y="827" width="25" height="25"/>
+<rect x="57" y="870" width="386" height="44" fill="#424a54" rx="3"/>
+<rect x="15" y="870" width="42" height="44" fill="#07070a"/>
+<rect x="62" y="875" width="33" height="33" fill="#576270" rx="3"/>
+<use href="#i-visibility" x="66" y="880" width="25" height="25"/>
+<text x="253" y="899" font-size="18" text-anchor="middle" font-weight="600">ROI Present</text>
+<use href="#i-lock" x="372" y="878" width="25" height="25"/>
+<use href="#i-new_shapes" x="404" y="878" width="25" height="25"/>
+<rect x="57" y="921" width="386" height="44" fill="#424a54" rx="3"/>
+<g transform="translate(15 921) scale(3.5 3.66667)">
+<path fill="#1c2024" d="M11 0h1v1h-1Z"/>
+<path fill="#16191c" d="M11 1h1v1h-1ZM11 2h1v1h-1ZM11 3h1v1h-1ZM11 4h1v1h-1ZM11 5h1v1h-1ZM11 6h1v1h-1ZM11 7h1v1h-1ZM11 8h1v1h-1ZM11 9h1v1h-1ZM11 10h1v1h-1ZM11 11h1v1h-1Z"/>
+<path fill="#09090b" d="M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM4 0h1v1h-1ZM5 0h1v1h-1ZM6 0h1v1h-1ZM7 0h1v1h-1ZM8 0h1v1h-1ZM9 0h1v1h-1ZM10 0h1v1h-1Z"/>
+<path fill="#000000" d="M0 1h1v1h-1ZM1 1h1v1h-1ZM2 1h1v1h-1ZM3 1h1v1h-1ZM4 1h1v1h-1ZM5 1h1v1h-1ZM6 1h1v1h-1ZM7 1h1v1h-1ZM8 1h1v1h-1ZM9 1h1v1h-1ZM10 1h1v1h-1ZM0 2h1v1h-1ZM1 2h1v1h-1ZM2 2h1v1h-1ZM3 2h1v1h-1ZM4 2h1v1h-1ZM5 2h1v1h-1ZM6 2h1v1h-1ZM7 2h1v1h-1ZM8 2h1v1h-1ZM9 2h1v1h-1ZM10 2h1v1h-1ZM0 3h1v1h-1ZM1 3h1v1h-1ZM2 3h1v1h-1ZM3 3h1v1h-1ZM4 3h1v1h-1ZM5 3h1v1h-1ZM6 3h1v1h-1ZM7 3h1v1h-1ZM8 3h1v1h-1ZM9 3h1v1h-1ZM10 3h1v1h-1ZM0 4h1v1h-1ZM1 4h1v1h-1ZM2 4h1v1h-1ZM3 4h1v1h-1ZM4 4h1v1h-1ZM5 4h1v1h-1ZM6 4h1v1h-1ZM7 4h1v1h-1ZM8 4h1v1h-1ZM9 4h1v1h-1ZM10 4h1v1h-1ZM0 5h1v1h-1ZM1 5h1v1h-1ZM2 5h1v1h-1ZM3 5h1v1h-1ZM4 5h1v1h-1ZM5 5h1v1h-1ZM6 5h1v1h-1ZM7 5h1v1h-1ZM8 5h1v1h-1ZM9 5h1v1h-1ZM10 5h1v1h-1ZM0 6h1v1h-1ZM1 6h1v1h-1ZM2 6h1v1h-1ZM3 6h1v1h-1ZM4 6h1v1h-1ZM5 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM9 6h1v1h-1ZM10 6h1v1h-1ZM0 7h1v1h-1ZM1 7h1v1h-1ZM2 7h1v1h-1ZM3 7h1v1h-1ZM4 7h1v1h-1ZM5 7h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM8 7h1v1h-1ZM9 7h1v1h-1ZM10 7h1v1h-1ZM0 8h1v1h-1ZM1 8h1v1h-1ZM2 8h1v1h-1ZM3 8h1v1h-1ZM4 8h1v1h-1ZM5 8h1v1h-1ZM6 8h1v1h-1ZM7 8h1v1h-1ZM8 8h1v1h-1ZM9 8h1v1h-1ZM10 8h1v1h-1ZM0 9h1v1h-1ZM1 9h1v1h-1ZM2 9h1v1h-1ZM3 9h1v1h-1ZM4 9h1v1h-1ZM5 9h1v1h-1ZM6 9h1v1h-1ZM7 9h1v1h-1ZM8 9h1v1h-1ZM9 9h1v1h-1ZM10 9h1v1h-1ZM0 10h1v1h-1ZM1 10h1v1h-1ZM2 10h1v1h-1ZM3 10h1v1h-1ZM4 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM0 11h1v1h-1ZM1 11h1v1h-1ZM2 11h1v1h-1ZM3 11h1v1h-1ZM4 11h1v1h-1ZM5 11h1v1h-1ZM6 11h1v1h-1ZM7 11h1v1h-1ZM8 11h1v1h-1ZM9 11h1v1h-1ZM10 11h1v1h-1Z"/>
+</g>
+<rect x="62" y="926" width="33" height="33" fill="#343b47" rx="3"/>
+<use href="#i-visibility_off" x="66" y="931" width="25" height="25"/>
+<text x="253" y="950" font-size="18" text-anchor="middle" font-weight="600">Points Present</text>
+<use href="#i-lock" x="372" y="929" width="25" height="25"/>
+<use href="#i-new_points" x="404" y="929" width="25" height="25"/>
+<rect x="57" y="972" width="386" height="44" fill="#4560c4" rx="3"/>
+<g transform="translate(15 972) scale(3.5 3.66667)">
+<path fill="#242425" d="M2 4h1v1h-1ZM0 5h1v1h-1ZM1 5h1v1h-1ZM2 5h1v1h-1ZM7 5h1v1h-1ZM9 5h1v1h-1ZM1 6h1v1h-1ZM2 6h1v1h-1ZM0 7h1v1h-1ZM7 7h1v1h-1Z"/>
+<path fill="#1f1f1f" d="M11 0h1v1h-1ZM4 4h1v1h-1ZM7 4h1v1h-1ZM9 4h1v1h-1ZM6 5h1v1h-1ZM0 6h1v1h-1ZM9 6h1v1h-1ZM10 6h1v1h-1ZM3 7h1v1h-1ZM5 7h1v1h-1ZM6 7h1v1h-1ZM10 7h1v1h-1ZM2 8h1v1h-1ZM3 8h1v1h-1ZM4 8h1v1h-1ZM7 8h1v1h-1Z"/>
+<path fill="#1e1e1e" d="M3 5h1v1h-1ZM4 5h1v1h-1ZM5 5h1v1h-1ZM10 5h1v1h-1ZM3 6h1v1h-1ZM4 6h1v1h-1ZM5 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM1 7h1v1h-1ZM4 7h1v1h-1ZM8 7h1v1h-1ZM1 8h1v1h-1ZM5 8h1v1h-1ZM10 8h1v1h-1Z"/>
+<path fill="#1a1b1c" d="M0 3h1v1h-1ZM10 3h1v1h-1ZM11 3h1v1h-1ZM1 4h1v1h-1ZM3 4h1v1h-1ZM5 4h1v1h-1ZM6 4h1v1h-1ZM8 4h1v1h-1ZM10 4h1v1h-1ZM11 4h1v1h-1ZM8 5h1v1h-1ZM11 5h1v1h-1ZM6 6h1v1h-1ZM11 6h1v1h-1ZM2 7h1v1h-1ZM9 7h1v1h-1ZM11 7h1v1h-1ZM0 8h1v1h-1ZM6 8h1v1h-1ZM8 8h1v1h-1ZM9 8h1v1h-1ZM11 8h1v1h-1Z"/>
+<path fill="#171819" d="M11 1h1v1h-1ZM11 2h1v1h-1ZM1 3h1v1h-1ZM2 3h1v1h-1ZM3 3h1v1h-1ZM4 3h1v1h-1ZM5 3h1v1h-1ZM6 3h1v1h-1ZM7 3h1v1h-1ZM8 3h1v1h-1ZM9 3h1v1h-1ZM0 4h1v1h-1ZM11 9h1v1h-1ZM11 10h1v1h-1ZM11 11h1v1h-1Z"/>
+<path fill="#0e0e0e" d="M2 9h1v1h-1Z"/>
+<path fill="#09090b" d="M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM4 0h1v1h-1ZM5 0h1v1h-1ZM6 0h1v1h-1ZM7 0h1v1h-1ZM8 0h1v1h-1ZM9 0h1v1h-1ZM10 0h1v1h-1ZM1 9h1v1h-1ZM3 9h1v1h-1ZM5 9h1v1h-1ZM6 9h1v1h-1ZM7 9h1v1h-1ZM10 9h1v1h-1Z"/>
+<path fill="#080808" d="M0 9h1v1h-1ZM4 9h1v1h-1ZM8 9h1v1h-1ZM9 9h1v1h-1Z"/>
+<path fill="#000000" d="M0 1h1v1h-1ZM1 1h1v1h-1ZM2 1h1v1h-1ZM3 1h1v1h-1ZM4 1h1v1h-1ZM5 1h1v1h-1ZM6 1h1v1h-1ZM7 1h1v1h-1ZM8 1h1v1h-1ZM9 1h1v1h-1ZM10 1h1v1h-1ZM0 2h1v1h-1ZM1 2h1v1h-1ZM2 2h1v1h-1ZM3 2h1v1h-1ZM4 2h1v1h-1ZM5 2h1v1h-1ZM6 2h1v1h-1ZM7 2h1v1h-1ZM8 2h1v1h-1ZM9 2h1v1h-1ZM10 2h1v1h-1ZM0 10h1v1h-1ZM1 10h1v1h-1ZM2 10h1v1h-1ZM3 10h1v1h-1ZM4 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM0 11h1v1h-1ZM1 11h1v1h-1ZM2 11h1v1h-1ZM3 11h1v1h-1ZM4 11h1v1h-1ZM5 11h1v1h-1ZM6 11h1v1h-1ZM7 11h1v1h-1ZM8 11h1v1h-1ZM9 11h1v1h-1ZM10 11h1v1h-1Z"/>
+</g>
+<rect x="62" y="977" width="33" height="33" fill="#576270" rx="3"/>
+<use href="#i-visibility" x="66" y="982" width="25" height="25"/>
+<text x="253" y="1001" font-size="18" text-anchor="middle" font-weight="600">Raw</text>
+<use href="#i-lock" x="372" y="980" width="25" height="25"/>
+<use href="#i-new_image" x="404" y="980" width="25" height="25"/>
+<rect x="15" y="1030" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-console" x="19" y="1034" width="34" height="34"/>
+<rect x="65" y="1030" width="42" height="42" fill="#4560c4" rx="3"/>
+<use href="#i-2D" x="69" y="1034" width="34" height="34"/>
+<rect x="115" y="1030" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-roll" x="119" y="1034" width="34" height="34"/>
+<rect x="165" y="1030" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-transpose" x="169" y="1034" width="34" height="34"/>
+<rect x="215" y="1030" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-canvas-grid-view" x="219" y="1034" width="34" height="34"/>
+<rect x="265" y="1030" width="42" height="42" fill="#424a54" rx="3"/>
+<use href="#i-home" x="269" y="1034" width="34" height="34"/>
+</g>
+</g>
+</svg>

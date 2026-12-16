@@ -1,0 +1,403 @@
+# Traduction anglaise du tutoriel d'astigmatisme 3D.
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: https://github.com/tmonseigne/palm-tracer/issues\n"
+"POT-Creation-Date: 2026-12-11 17:08+0100\n"
+"PO-Revision-Date: 2026-12-11 17:14+0100\n"
+"Last-Translator: PALM Tracer contributors\n"
+"Language: en\n"
+"Language-Team: PALM Tracer\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../../user/examples/02_Astig_3D.rst:2
+msgid "Cas 2 : Astigmatisme 3D"
+msgstr "Case 2: 3D astigmatism"
+
+#: ../../../user/examples/02_Astig_3D.rst:4
+msgid "Calibrez un modèle d':term:`astigmatisme <Astigmatisme 3D>` à partir d'une pile de calibration contenant une bille. Appliquez-le ensuite à une acquisition pour estimer la position axiale Z de chaque localisation et reconstruire le volume."
+msgstr "Calibrate an :term:`astigmatism <Astigmatisme 3D>` model from a calibration stack containing a single bead. Then apply it to an acquisition to estimate the axial position Z of each localization and reconstruct the volume."
+
+#: ../../../user/examples/02_Astig_3D.rst:7
+msgid "Ouvrir les piles simulées"
+msgstr "Open the simulated stacks"
+
+#: ../../../user/examples/02_Astig_3D.rst:9
+msgid ":download:`Télécharger la pile de calibration <../../_static/samples/astig_bead.tif>` (101 plans de 20 × 20 pixels, 73 ko). La même bille est centrée sur chaque plan, de **−500 à +500 nm**, par pas de **10 nm**."
+msgstr ":download:`Download the calibration stack <../../_static/samples/astig_bead.tif>` (101 planes of 20 × 20 pixels, 73 kB). The same bead is centered on every plane, from **−500 to +500 nm** in **10 nm** steps."
+
+#: ../../../user/examples/02_Astig_3D.rst:11
+msgid ":download:`Télécharger la pile simulée <../../_static/samples/astig_stack.tif>` (80 plans de 96 × 96 pixels, 841 ko). La pile contient une bille et des points situés à différentes profondeurs."
+msgstr ":download:`Download the simulated stack <../../_static/samples/astig_stack.tif>` (80 planes of 96 × 96 pixels, 841 kB). The stack contains a bead and points at different depths."
+
+#: ../../../user/examples/02_Astig_3D.rst:13
+msgid "Après l':ref:`installation <install_page>`, ouvrez :menuselection:`Plugins --> PALM Tracer --> PALM Tracer` dans Napari. Dans :guilabel:`Batch`, cliquez sur :guilabel:`Add` et sélectionnez :file:`astig_bead.tif`. Gardez :guilabel:`Only one`."
+msgstr "After :ref:`installation <install_page>`, open :menuselection:`Plugins --> PALM Tracer --> PALM Tracer` in Napari. In :guilabel:`Batch`, click :guilabel:`Add`, select :file:`astig_bead.tif`, and keep :guilabel:`Only one` selected."
+
+#: ../../../user/examples/02_Astig_3D.rst:16
+msgid "Dans :guilabel:`Calibration`, saisissez **160 nm** dans :guilabel:`Pixel Size (nm)`. Utilisez cette taille de pixel pour les deux piles simulées."
+msgstr "In :guilabel:`Calibration`, enter **160 nm** for :guilabel:`Pixel Size (nm)`. Use this pixel size for both simulated stacks."
+
+#: ../../../user/examples/02_Astig_3D.rst:20
+msgid "Pour vos propres acquisitions, vérifiez la **taille des pixels** de chaque pile et le **pas axial entre deux plans de calibration** dans les métadonnées. Si l'une de ces valeurs manque, retrouvez-la dans les réglages d'acquisition avant de poursuivre. Le pas axial se renseigne dans :guilabel:`Plane Interval (nm)` au moment de calculer le modèle. Il vaut **10 nm** pour la pile simulée."
+msgstr "For your own acquisitions, check the metadata for the **pixel size** of each stack and the **axial step between calibration planes**. If either is missing, check the acquisition settings before continuing. Enter the axial step in :guilabel:`Plane Interval (nm)` when you compute the model. The simulated calibration stack uses **10 nm**."
+
+#: ../../../user/examples/02_Astig_3D.rst:24
+msgid "Fichier astig_bead.tif sélectionné dans Batch, mode Only one et taille de pixel réglée à 160 nm."
+msgstr "Batch with astig_bead.tif selected, Only one mode, and a pixel size of 160 nm."
+
+#: ../../../user/examples/02_Astig_3D.rst:30
+msgid "Chargement de la pile de calibration et réglage de la taille des pixels"
+msgstr "Loading the calibration stack and setting the pixel size"
+
+#: ../../../user/examples/02_Astig_3D.rst:32
+msgid "Avec le curseur sous l'image, comparez le premier plan, le plan central et le dernier plan. La bille est presque ronde au centre. Aux deux extrémités, elle s'allonge selon deux directions perpendiculaires."
+msgstr "Use the slider below the image to compare the first, central, and last planes. The bead is nearly round in the center. At the two ends of the stack, it stretches along perpendicular directions."
+
+#: ../../../user/examples/02_Astig_3D.rst:37
+msgid "Les indices affichés dans Napari commencent à **0**. Les indices **0, 50 et 100** correspondent aux plans **1, 51 et 101** dans la colonne ``Plane`` du CSV."
+msgstr "Napari indices start at **0**. Indices **0, 50, and 100** correspond to planes **1, 51, and 101** in the CSV's ``Plane`` column."
+
+#: ../../../user/examples/02_Astig_3D.rst:44
+msgid "Bille allongée au premier plan, indice 0 dans Napari."
+msgstr "Elongated bead in the first plane, at Napari index 0."
+
+#: ../../../user/examples/02_Astig_3D.rst:49
+msgid "Premier plan, indice 0 (−500 nm)"
+msgstr "First plane, index 0 (−500 nm)"
+
+#: ../../../user/examples/02_Astig_3D.rst:51
+msgid "Bille presque ronde au plan central, indice 50 dans Napari."
+msgstr "Nearly round bead in the central plane, at Napari index 50."
+
+#: ../../../user/examples/02_Astig_3D.rst:56
+msgid "Plan central, indice 50 (0 nm)"
+msgstr "Central plane, index 50 (0 nm)"
+
+#: ../../../user/examples/02_Astig_3D.rst:58
+msgid "Bille allongée dans l'autre direction au dernier plan, indice 100 dans Napari."
+msgstr "Bead elongated in the other direction in the last plane, at Napari index 100."
+
+#: ../../../user/examples/02_Astig_3D.rst:63
+msgid "Dernier plan, indice 100 (+500 nm)"
+msgstr "Last plane, index 100 (+500 nm)"
+
+#: ../../../user/examples/02_Astig_3D.rst:66
+msgid "Mesurer l'angle de la PSF"
+msgstr "Measure the PSF angle"
+
+#: ../../../user/examples/02_Astig_3D.rst:68
+msgid "L'angle :math:`\\theta` décrit l'orientation des axes de la PSF par rapport aux axes de la caméra. On l'estime sur plusieurs plans où la bille est nettement allongée, car l'orientation est moins bien déterminée quand la PSF est presque ronde."
+msgstr "The angle :math:`\\theta` describes the orientation of the PSF axes relative to the camera. Estimate it from several planes where the bead is clearly elongated, since the orientation is harder to determine when the PSF is nearly round."
+
+#: ../../../user/examples/02_Astig_3D.rst:70
+msgid "Fixez ensuite cet angle pour la calibration et l'analyse. Les largeurs :math:`\\sigma_x` et :math:`\\sigma_y` sont ainsi mesurées suivant les mêmes axes dans les deux piles. Fixer l'orientation évite aussi que les fluctuations d'un angle ajusté séparément pour chaque détection perturbent les largeurs utilisées pour estimer Z."
+msgstr "Keep this angle fixed for calibration and analysis. Both stacks then use the same axes to measure :math:`\\sigma_x` and :math:`\\sigma_y`. Fixing the orientation also prevents angle fluctuations between individual fits from affecting the widths used to estimate Z."
+
+#: ../../../user/examples/02_Astig_3D.rst:72
+msgid "Dans :guilabel:`Processing`, activez :guilabel:`Localization` et :guilabel:`Preview`. Comme la bille est isolée, désactivez :guilabel:`Watershed`. Réglez :guilabel:`ROI Radius` sur **7 pixels** pour que la fenêtre de **15 × 15 pixels** couvre les formes les plus allongées de la PSF."
+msgstr "In :guilabel:`Processing`, enable :guilabel:`Localization` and :guilabel:`Preview`. Disable :guilabel:`Watershed` because the bead is isolated. Set :guilabel:`ROI Radius` to **7 pixels** so that the **15 × 15 pixel** window covers the most elongated PSFs."
+
+#: ../../../user/examples/02_Astig_3D.rst:74
+msgid "Dans :guilabel:`Fit`, sélectionnez :guilabel:`Gaussian Fit`, puis :guilabel:`X, Y, SigmaX, SigmaY, Theta`. Laissez :guilabel:`θ` à **0°** comme point de départ de l'ajustement et :guilabel:`3D` décoché."
+msgstr "Under :guilabel:`Fit`, select :guilabel:`Gaussian Fit` and then :guilabel:`X, Y, SigmaX, SigmaY, Theta`. Leave :guilabel:`θ` at **0°** as the starting value and keep :guilabel:`3D` unchecked."
+
+#: ../../../user/examples/02_Astig_3D.rst:76
+msgid "Cliquez sur :guilabel:`Auto Threshold` au plan central. Sur cette pile, le bouton propose environ **10**. Parcourez les plans jusqu'aux deux extrémités et vérifiez que la bille est détectée une fois sur chacun des **101 plans**. Baissez le seuil si elle disparaît sur les plans où le signal s'étale, ou remontez-le si des points parasites apparaissent."
+msgstr "Click :guilabel:`Auto Threshold` on the central plane. For this stack, it suggests about **10**. Scroll to both ends of the stack and check that the bead is detected once on each of the **101 planes**. Lower the threshold if the bead disappears on planes where the signal spreads out, or raise it if spurious points appear."
+
+#: ../../../user/examples/02_Astig_3D.rst:78
+#: ../../../user/examples/02_Astig_3D.rst:84
+msgid "Aperçu de la bille avec les commandes de localisation et le mode d'ajustement à angle libre."
+msgstr "Bead preview with the localization controls and the fit mode that estimates the angle."
+
+#: ../../../user/examples/02_Astig_3D.rst:87
+msgid "Tracer l'histogramme des orientations"
+msgstr "Plot the orientation histogram"
+
+#: ../../../user/examples/02_Astig_3D.rst:89
+msgid "Pour mesurer l'angle sur toute la pile, gardez le mode :guilabel:`X, Y, SigmaX, SigmaY, Theta` et lancez :guilabel:`Start Processing` avec la localisation seule et les filtres désactivés. Les **101 orientations** sont enregistrées en degrés dans la colonne ``Theta`` du CSV des localisations."
+msgstr "To measure the angle throughout the stack, keep :guilabel:`X, Y, SigmaX, SigmaY, Theta` selected and click :guilabel:`Start Processing` with only localization enabled and the filters off. The **101 orientations** are saved in degrees in the ``Theta`` column of the localizations CSV."
+
+#: ../../../user/examples/02_Astig_3D.rst:92
+msgid "Dans :guilabel:`Visualization`, ouvrez le :ref:`Graph Viewer <viewer_graph_page>`. Choisissez :guilabel:`Histogram`, :guilabel:`Localization` et :guilabel:`Theta`. Dans :guilabel:`Display`, activez :guilabel:`Count` et saisissez **50** dans :guilabel:`Bins`. Activez :guilabel:`Apply Limits` pour retrouver le cadrage de la figure. Décochez cette option pour afficher les valeurs isolées. La classe la plus peuplée est proche de **10°**. Près du plan central, la PSF presque ronde donne un angle moins bien déterminé, ce qui explique des valeurs éloignées du pic."
+msgstr "Under :guilabel:`Visualization`, open the :ref:`Graph Viewer <viewer_graph_page>`. Select :guilabel:`Histogram`, :guilabel:`Localization`, and :guilabel:`Theta`. Under :guilabel:`Display`, enable :guilabel:`Count` and enter **50** for :guilabel:`Bins`. Enable :guilabel:`Apply Limits` to match the figure. Uncheck it to see isolated values. The most populated bin is close to **10°**. Near the central plane, the nearly round PSF makes the angle harder to estimate, which explains values far from the peak."
+
+#: ../../../user/examples/02_Astig_3D.rst:96
+msgid "Graph Viewer avec la source Theta, 50 classes, le compteur de localisations et le pic autour de 10 degrés."
+msgstr "Graph Viewer with Theta as the source, 50 bins, the localization count, and a peak near 10 degrees."
+
+#: ../../../user/examples/02_Astig_3D.rst:102
+msgid "Distribution de Theta pour les 101 localisations de la calibration"
+msgstr "Theta distribution for the 101 calibration localizations"
+
+#: ../../../user/examples/02_Astig_3D.rst:105
+msgid "Estimer l'angle dans la console"
+msgstr "Estimate the angle from the console"
+
+#: ../../../user/examples/02_Astig_3D.rst:107
+msgid "Vous pouvez aussi estimer l'angle approximativement avec les messages de la console, sans lancer le traitement de toute la pile. Avec :guilabel:`Preview` actif, la console affiche l'indice du plan courant et les statistiques d'orientation sous ``Theta mean`` et ``Theta median (robust)``. La moyenne et la médiane résument les orientations lorsque plusieurs points sont localisés sur le même plan. Avec une seule détection, les deux valeurs correspondent à l'angle mesuré pour ce point."
+msgstr "You can also estimate the angle from the console messages without processing the whole stack. With :guilabel:`Preview` enabled, the console shows the current plane index and the orientation statistics under ``Theta mean`` and ``Theta median (robust)``. The mean and median summarize the orientations when several points are localized in one plane. With a single detection, both values equal the measured angle for that point."
+
+#: ../../../user/examples/02_Astig_3D.rst:111
+msgid "Parcourez, par exemple, les indices **10, 20, 30, 70, 80 et 90** et notez l'angle affiché sur chacun. La PSF y est assez allongée pour que l'orientation soit mesurable."
+msgstr "Visit indices **10, 20, 30, 70, 80, and 90**, for example, and note the angle displayed for each. The PSF is elongated enough on these planes to measure its orientation."
+
+#: ../../../user/examples/02_Astig_3D.rst
+msgid "Voir le journal de l'aperçu dans la console"
+msgstr "View the preview log in the console"
+
+#: ../../../user/examples/02_Astig_3D.rst:152
+msgid "Retenez **10°** pour le réglage de l'angle fixe."
+msgstr "Use **10°** as the fixed angle."
+
+#: ../../../user/examples/02_Astig_3D.rst:155
+msgid "Choisir la fenêtre et calculer le modèle"
+msgstr "Choose the fitting window and compute the model"
+
+#: ../../../user/examples/02_Astig_3D.rst:157
+msgid "Repassez en mode :guilabel:`X, Y, SigmaX, SigmaY` et saisissez **10°** dans :guilabel:`θ`. Si vous voulez voir les bords de la fenêtre d'ajustement dans Napari, sélectionnez :guilabel:`Square` dans :guilabel:`ROI Shape` et affichez :guilabel:`ROI Present`. Aux indices **0** et **100** dans Napari, comparez le signal au même contraste avec un rayon de **3**, puis de **7 pixels**. La fenêtre de **7 × 7 pixels** coupe une partie de la PSF allongée. Dans l'essai de référence, l'axe long atteint environ **3,1 pixels** d'écart-type et l'axe court **0,8 pixel**. À contraste constant, la bille paraît moins lumineuse aux extrémités. Le même flux intégré s'étale sur plus de pixels et l'intensité de crête baisse."
+msgstr "Switch back to :guilabel:`X, Y, SigmaX, SigmaY` and enter **10°** for :guilabel:`θ`. To see the fitting window in Napari, select :guilabel:`Square` under :guilabel:`ROI Shape` and show :guilabel:`ROI Present`. At Napari indices **0** and **100**, compare the signal at the same contrast with a radius of **3**, then **7 pixels**. The **7 × 7 pixel** window clips part of the elongated PSF. In the reference run, the standard deviation is about **3.1 pixels** along the long axis and **0.8 pixels** along the short axis. At the same contrast the bead looks dimmer at the ends of the stack. The same integrated signal spreads over more pixels, which lowers the peak intensity."
+
+#: ../../../user/examples/02_Astig_3D.rst:159
+#: ../../../user/examples/02_Astig_3D.rst:165
+msgid "Dernier plan avec les fenêtres de rayons 3 et 7 pixels superposées."
+msgstr "Last plane with the 3- and 7-pixel-radius windows superimposed."
+
+#: ../../../user/examples/02_Astig_3D.rst:167
+msgid "Gardez le rayon de **7 pixels** et cliquez sur :guilabel:`Start Processing` avec la localisation seule, même si vous avez déjà calculé l'histogramme à angle libre. On obtient **101 localisations** avec l'angle fixe, une par plan. Dans :guilabel:`Information`, utilisez :guilabel:`Open results folder` et repérez le CSV de ce dernier traitement pour la calibration."
+msgstr "Keep the **7-pixel** radius and click :guilabel:`Start Processing` with only localization enabled, even if you have already plotted the histogram with the angle free to vary. The fixed-angle fit yields **101 localizations**, one per plane. In :guilabel:`Information`, click :guilabel:`Open results folder` and find the CSV from this latest run for calibration."
+
+#: ../../../user/examples/02_Astig_3D.rst:169
+msgid "Panneau Information avec les 101 localisations de la pile de calibration et le bouton Open results folder."
+msgstr "Information panel showing the 101 calibration localizations and the Open results folder button."
+
+#: ../../../user/examples/02_Astig_3D.rst:175
+msgid "Résultats de la localisation à angle fixe sur la pile de calibration"
+msgstr "Fixed-angle localization results for the calibration stack"
+
+#: ../../../user/examples/02_Astig_3D.rst:177
+msgid "Ouvrez :menuselection:`Plugins --> PALM Tracer --> Astigmatism 3D Tool`. Dans :guilabel:`Compute Model`, chargez le CSV avec :guilabel:`Load Localization file (CSV)`. Renseignez **160 nm/px** dans :guilabel:`Pixel Size (nm/px)` et **500 nm** dans :guilabel:`Z Max (nm)`. Activez :guilabel:`Get Z from plane`, entrez **10 nm** dans :guilabel:`Plane Interval (nm)` et laissez :guilabel:`Flip Z` décoché."
+msgstr "Open :menuselection:`Plugins --> PALM Tracer --> Astigmatism 3D Tool`. Under :guilabel:`Compute Model`, load the CSV with :guilabel:`Load Localization file (CSV)`. Enter **160 nm/px** for :guilabel:`Pixel Size (nm/px)` and **500 nm** for :guilabel:`Z Max (nm)`. Enable :guilabel:`Get Z from plane`, enter **10 nm** for :guilabel:`Plane Interval (nm)`, and leave :guilabel:`Flip Z` unchecked."
+
+#: ../../../user/examples/02_Astig_3D.rst:181
+msgid "Pour vos acquisitions, isolez une ou plusieurs billes dans un fichier de calibration séparé, comme ici. Laissez assez de marge autour d'elles pour contenir les PSF les plus étirées et faciliter une détection régulière sur toute la pile."
+msgstr "For your own acquisitions, isolate one or more beads in a separate calibration file, as in this example. Leave enough space around them to contain the most elongated PSFs and help detect the beads consistently throughout the stack."
+
+#: ../../../user/examples/02_Astig_3D.rst:183
+msgid "Le modèle :file:`astigmatism_3d_model.csv` est enregistré à côté du CSV chargé. Gardez son chemin pour traiter la seconde pile. La :ref:`page de l'outil d'astigmatisme 3D <tool_astig_page>` détaille les autres graphes et les métriques d'erreur sur Z."
+msgstr "PALM Tracer saves :file:`astigmatism_3d_model.csv` alongside the loaded CSV. Keep its path for processing the second stack. The :ref:`3D astigmatism tool page <tool_astig_page>` describes the other plots and the Z error metrics."
+
+#: ../../../user/examples/02_Astig_3D.rst:185
+#: ../../../user/examples/02_Astig_3D.rst:191
+msgid "Onglet Compute Model avec la taille de pixel, le pas axial, les deux courbes Cross et les points mesurés."
+msgstr "Compute Model tab showing the pixel size, axial step, both Cross curves, and the measured points."
+
+#: ../../../user/examples/02_Astig_3D.rst:194
+msgid "Estimer Z et repérer la bille fiduciaire"
+msgstr "Estimate Z and identify the fiducial bead"
+
+#: ../../../user/examples/02_Astig_3D.rst:196
+msgid "Sélectionnez :file:`astig_stack.tif` dans :guilabel:`Batch`. Dans :guilabel:`Calibration`, gardez **160 nm** pour :guilabel:`Pixel Size (nm)`. Dans :guilabel:`Processing`, ouvrez la section :guilabel:`Localization`. Activez :guilabel:`Watershed`, réglez :guilabel:`ROI Radius` sur **3 pixels** et gardez l'angle fixe de **10°** pour :guilabel:`θ` dans :guilabel:`Gaussian Fit`."
+msgstr "Select :file:`astig_stack.tif` in :guilabel:`Batch`. In :guilabel:`Calibration`, keep :guilabel:`Pixel Size (nm)` at **160 nm**. Under :guilabel:`Processing`, open :guilabel:`Localization`. Enable :guilabel:`Watershed`, set :guilabel:`ROI Radius` to **3 pixels**, and keep :guilabel:`θ` fixed at **10°** under :guilabel:`Gaussian Fit`."
+
+#: ../../../user/examples/02_Astig_3D.rst:199
+msgid "Essayez :guilabel:`Auto Threshold` sur plusieurs plans. Vers le milieu de cette pile, il peut proposer environ **16,7**. Baissez le seuil pour retenir des signaux plus faibles, quitte à garder quelques faux positifs que les filtres permettront de trier. Remontez-le si les détections parasites deviennent trop nombreuses. Le traitement de référence utilise **14**. Vérifiez dans l'aperçu que les détections restent distinctes sur plusieurs plans."
+msgstr "Try :guilabel:`Auto Threshold` on several planes. Near the middle of this stack, it may suggest about **16.7**. Lower the threshold to retain weaker signals. The filters can remove some of the resulting false positives. Raise the threshold if spurious detections become too numerous. The reference run uses **14**. Use the preview to check that detections remain distinct on several planes."
+
+#: ../../../user/examples/02_Astig_3D.rst:201
+msgid "Dans :guilabel:`Gaussian Fit`, cochez :guilabel:`3D`, laissez :guilabel:`Use default model` décoché et indiquez le fichier calibré dans :guilabel:`Specific Model`. Réglez :guilabel:`Z max (nm)` sur **500**. L'estimation recherche ainsi Z entre **−500 et +500 nm**, ce qui évite d'extrapoler les courbes au-delà de la plage de calibration. Activez :guilabel:`Beads Extraction` et réglez :guilabel:`Max Distance` sur **0,50 pixel**. Cliquez sur :guilabel:`Start Processing` avec les filtres désactivés pour extraire la bille sur tout le champ."
+msgstr "Under :guilabel:`Gaussian Fit`, enable :guilabel:`3D`, leave :guilabel:`Use default model` unchecked, and select the calibrated file in :guilabel:`Specific Model`. Set :guilabel:`Z max (nm)` to **500** to limit the Z search to **−500 to +500 nm** and avoid extrapolating beyond the calibration range. Enable :guilabel:`Beads Extraction` and set :guilabel:`Max Distance` to **0.50 pixels**. Click :guilabel:`Start Processing` with the filters off to extract the bead across the entire field."
+
+#: ../../../user/examples/02_Astig_3D.rst:203
+#: ../../../user/examples/02_Astig_3D.rst:209
+msgid "Réglages de localisation avec l'estimation 3D, le modèle sélectionné et la distance d'extraction de la bille."
+msgstr "Localization settings showing 3D estimation, the selected model, and the bead extraction distance."
+
+#: ../../../user/examples/02_Astig_3D.rst:211
+msgid "Le traitement de référence donne **4 041 localisations** et une bille suivie sur **80 plans**. Dans le :ref:`HR Viewer <viewer_hr_page>`, choisissez :guilabel:`2D`, :guilabel:`Localization` et :guilabel:`Count`. Décochez :guilabel:`Auto Crop` et :guilabel:`Remove Beads`. Dans la liste des calques, activez les icônes en forme d’œil devant :guilabel:`Beads`, :guilabel:`Points` et :guilabel:`Points Filtered`. Masquez :guilabel:`Visualization` pour distinguer la bille orange, les localisations conservées en vert et, après filtrage, les localisations écartées en rouge."
+msgstr "The reference run yields **4,041 localizations** and one bead tracked across **80 planes**. In the :ref:`HR Viewer <viewer_hr_page>`, select :guilabel:`2D`, :guilabel:`Localization`, and :guilabel:`Count`. Uncheck :guilabel:`Auto Crop` and :guilabel:`Remove Beads`. In the layer list, turn on the eye icons for :guilabel:`Beads`, :guilabel:`Points`, and :guilabel:`Points Filtered`. Hide :guilabel:`Visualization` to see the bead in orange, retained localizations in green, and rejected localizations in red after filtering."
+
+#: ../../../user/examples/02_Astig_3D.rst:213
+msgid "HR Viewer avant correction de dérive, avec les calques Beads, Points et Points Filtered visibles."
+msgstr "HR Viewer before drift correction, with the Beads, Points, and Points Filtered layers visible."
+
+#: ../../../user/examples/02_Astig_3D.rst:219
+msgid "Affichage de la bille et des localisations dans le HR Viewer."
+msgstr "Showing the bead and localizations in the HR Viewer."
+
+#: ../../../user/examples/02_Astig_3D.rst:221
+msgid "À zoom et contraste identiques, comparez les positions de la bille avec et sans :guilabel:`Drift Correction`. En bas à gauche, la trace orange se resserre après correction."
+msgstr "Compare the bead positions with and without :guilabel:`Drift Correction` at the same zoom and contrast. The orange trace in the lower left becomes more compact after correction."
+
+#: ../../../user/examples/02_Astig_3D.rst:229
+msgid "Sans correction, la dérive étale la trace orange de la bille et disperse les localisations vertes."
+msgstr "Without correction, drift stretches the orange bead trace and spreads out the green localizations."
+
+#: ../../../user/examples/02_Astig_3D.rst:233
+msgid "Sans correction de dérive."
+msgstr "Without drift correction."
+
+#: ../../../user/examples/02_Astig_3D.rst:235
+msgid "Les positions de la bille, en orange, se regroupent dans le coin inférieur gauche après correction."
+msgstr "The orange bead positions cluster in the lower-left corner after correction."
+
+#: ../../../user/examples/02_Astig_3D.rst:239
+msgid "Avec correction de dérive."
+msgstr "With drift correction."
+
+#: ../../../user/examples/02_Astig_3D.rst:242
+msgid "Filtrer en deux passes"
+msgstr "Filter in two passes"
+
+#: ../../../user/examples/02_Astig_3D.rst:244
+msgid "Dans le :ref:`Graph Viewer <viewer_graph_page>`, sélectionnez :guilabel:`Histogram`, :guilabel:`Localization` et :guilabel:`Z`. Activez :guilabel:`Count` et :guilabel:`Apply Limits`, puis réglez :guilabel:`Bins` sur **200** pour retrouver le cadrage des figures."
+msgstr "In the :ref:`Graph Viewer <viewer_graph_page>`, select :guilabel:`Histogram`, :guilabel:`Localization`, and :guilabel:`Z`. Enable :guilabel:`Count` and :guilabel:`Apply Limits`, then set :guilabel:`Bins` to **200** to match the figures."
+
+#: ../../../user/examples/02_Astig_3D.rst:246
+msgid "Dans :guilabel:`Filters`, limitez :guilabel:`Z` à **−350 à +350 nm** et cliquez sur :guilabel:`Update`. Le traitement de référence conserve **3 265 localisations**. Les axes de l’histogramme s’adaptent aux données affichées après filtrage. Dans le HR Viewer, gardez le même cadrage et cliquez sur :guilabel:`Generate` pour faire la comparaison."
+msgstr "Under :guilabel:`Filters`, limit :guilabel:`Z` to **−350 to +350 nm** and click :guilabel:`Update`. The reference run retains **3,265 localizations**. The histogram axes adjust to the data displayed after filtering. In the HR Viewer, keep the same framing and click :guilabel:`Generate` to compare the renders."
+
+#: ../../../user/examples/02_Astig_3D.rst:254
+msgid "Graph Viewer avant le filtre Z, avec 4 041 localisations et la case Z décochée."
+msgstr "Graph Viewer before Z filtering, with 4,041 localizations and the Z checkbox cleared."
+
+#: ../../../user/examples/02_Astig_3D.rst:259
+#: ../../../user/examples/02_Astig_3D.rst:280
+msgid "Avant le filtre Z."
+msgstr "Before Z filtering."
+
+#: ../../../user/examples/02_Astig_3D.rst:261
+msgid "Graph Viewer après le filtre Z de −350 à +350 nm, avec 3 265 localisations retenues."
+msgstr "Graph Viewer after filtering Z from −350 to +350 nm, with 3,265 localizations retained."
+
+#: ../../../user/examples/02_Astig_3D.rst:266
+#: ../../../user/examples/02_Astig_3D.rst:286
+msgid "Après le filtre Z."
+msgstr "After Z filtering."
+
+#: ../../../user/examples/02_Astig_3D.rst:276
+msgid "Projection XY avant filtrage."
+msgstr "XY projection before filtering."
+
+#: ../../../user/examples/02_Astig_3D.rst:282
+msgid "Projection XY après correction de dérive, avec les localisations hors de la plage de Z en rouge."
+msgstr "Drift-corrected XY projection with localizations outside the Z range shown in red."
+
+#: ../../../user/examples/02_Astig_3D.rst:288
+msgid "Avec le filtre Z toujours actif, affichez l'histogramme :guilabel:`Integrated Intensity`. Comparez-le avec et sans une borne basse de **1 100 ADU** dans :guilabel:`Intensity`. Après :guilabel:`Update` puis :guilabel:`Generate` dans le HR Viewer, il reste **2 672 localisations** dans l'essai de référence. Les axes de l’histogramme s’adaptent aux valeurs affichées après filtrage."
+msgstr "Keep the Z filter on and display the :guilabel:`Integrated Intensity` histogram. Compare it with and without a lower bound of **1,100 ADU** under :guilabel:`Intensity`. After clicking :guilabel:`Update` and then :guilabel:`Generate` in the HR Viewer, the reference run retains **2,672 localizations**. The histogram axes adjust to the values displayed after filtering."
+
+#: ../../../user/examples/02_Astig_3D.rst:296
+msgid "Graph Viewer avec le filtre Z seul et 3 265 localisations, dont certaines sous 1 100 ADU."
+msgstr "Graph Viewer with only the Z filter and 3,265 localizations, including some below 1,100 ADU."
+
+#: ../../../user/examples/02_Astig_3D.rst:301
+#: ../../../user/examples/02_Astig_3D.rst:322
+msgid "Filtre Z seul."
+msgstr "Z filter only."
+
+#: ../../../user/examples/02_Astig_3D.rst:303
+msgid "Graph Viewer avec les filtres Z et intensité actifs. Il reste 2 672 localisations au seuil de 1 100 ADU."
+msgstr "Graph Viewer with the Z and intensity filters enabled, retaining 2,672 localizations at the 1,100 ADU threshold."
+
+#: ../../../user/examples/02_Astig_3D.rst:308
+#: ../../../user/examples/02_Astig_3D.rst:328
+msgid "Filtres Z et intensité."
+msgstr "Z and intensity filters."
+
+#: ../../../user/examples/02_Astig_3D.rst:310
+msgid "La correction de dérive reste active dans les deux vues. Déplacez le curseur pour repérer les points verts qui passent en rouge quand le seuil d’intensité s’ajoute au filtre Z. Les points encore verts dessinent la couronne et le tronc du palmier."
+msgstr "Drift correction stays enabled in both views. Move the slider to see which green points turn red when the intensity threshold is added to the Z filter. The remaining green points trace the crown and trunk of the palm tree."
+
+#: ../../../user/examples/02_Astig_3D.rst:318
+msgid "Rendu corrigé de la dérive avec le filtre Z seul. Des points verts subsistent autour du palmier."
+msgstr "Drift-corrected render with only the Z filter. Green points remain around the palm tree."
+
+#: ../../../user/examples/02_Astig_3D.rst:324
+msgid "Rendu corrigé de la dérive avec les filtres Z et intensité. La couronne et le tronc se détachent en vert."
+msgstr "Drift-corrected render with the Z and intensity filters. The crown and trunk stand out in green."
+
+#: ../../../user/examples/02_Astig_3D.rst:332
+msgid "Afficher la profondeur en projection XY"
+msgstr "Show depth in an XY projection"
+
+#: ../../../user/examples/02_Astig_3D.rst:334
+msgid "Gardez les filtres Z et intensité actifs. Dans le HR Viewer, sélectionnez :guilabel:`Z` dans :guilabel:`Source` en mode :guilabel:`2D`. Cochez :guilabel:`Remove Beads` et :guilabel:`Drift Correction`, puis cliquez sur :guilabel:`Generate`."
+msgstr "Keep the Z and intensity filters enabled. In the HR Viewer, select :guilabel:`Z` under :guilabel:`Source` in :guilabel:`2D` mode. Enable :guilabel:`Remove Beads` and :guilabel:`Drift Correction`, then click :guilabel:`Generate`."
+
+#: ../../../user/examples/02_Astig_3D.rst:336
+msgid "Affichez :guilabel:`Visualization` et masquez les calques :guilabel:`Beads`, :guilabel:`Points` et :guilabel:`Points Filtered`. Dans les contrôles du calque, choisissez :guilabel:`inferno` pour :guilabel:`colormap`. La position Z des localisations détermine leur intensité dans la projection et la palette rend les différences de profondeur visibles sur les palmes."
+msgstr "Show :guilabel:`Visualization` and hide :guilabel:`Beads`, :guilabel:`Points`, and :guilabel:`Points Filtered`. In the layer controls, choose :guilabel:`inferno` for :guilabel:`colormap`. The Z position of each localization determines its intensity in the projection, and the colormap makes the differences in depth visible across the fronds."
+
+#: ../../../user/examples/02_Astig_3D.rst:338
+msgid "HR Viewer en mode 2D avec la source Z et les filtres actifs. Les palmes apparaissent en violet, orange et jaune selon leur profondeur."
+msgstr "HR Viewer in 2D mode with Z as the source and both filters enabled. The fronds appear in purple, orange, and yellow according to depth."
+
+#: ../../../user/examples/02_Astig_3D.rst:344
+msgid "Projection XY du palmier où l’intensité code la position Z."
+msgstr "XY projection of the palm tree with intensity encoding Z position."
+
+#: ../../../user/examples/02_Astig_3D.rst:348
+msgid "Reconstruire en 3D"
+msgstr "Reconstruct the volume in 3D"
+
+#: ../../../user/examples/02_Astig_3D.rst:350
+msgid "Dans le HR Viewer, gardez les filtres Z et intensité et choisissez :guilabel:`Z-Stack`. Avec un :guilabel:`Upscaling ratio` de **8**, le pas du rendu en XY vaut **20 nm**. Réglez :guilabel:`Z Step (nm)` sur **20** pour obtenir le même pas dans les trois directions, puis cliquez sur :guilabel:`Generate`."
+msgstr "In the HR Viewer, keep the Z and intensity filters enabled and select :guilabel:`Z-Stack`. With an :guilabel:`Upscaling ratio` of **8**, the XY sampling step is **20 nm**. Set :guilabel:`Z Step (nm)` to **20** to use the same spacing in all three dimensions, then click :guilabel:`Generate`."
+
+#: ../../../user/examples/02_Astig_3D.rst:352
+msgid "Parcourez les coupes, puis passez Napari en affichage 3D et faites tourner la vue. Certaines palmes visibles ensemble dans la projection XY occupent des profondeurs différentes."
+msgstr "Scroll through the slices, then switch Napari to 3D view and rotate the volume. Some fronds that overlap in the XY projection lie at different depths."
+
+#: ../../../user/examples/02_Astig_3D.rst:354
+msgid "Coupe du Z-Stack du palmier simulé. Le lien ouvre l’animation des coupes."
+msgstr "Slice from the simulated palm tree Z-stack. The link opens the slice animation."
+
+#: ../../../user/examples/02_Astig_3D.rst:361
+msgid "Pile Z du palmier simulé."
+msgstr "Z-stack of the simulated palm tree."
+
+#: ../../../user/examples/02_Astig_3D.rst:364
+msgid "Version scriptée"
+msgstr "Scripted workflow"
+
+#: ../../../user/examples/02_Astig_3D.rst:366
+msgid "Placez les deux scripts Python et les deux piles TIFF téléchargés dans un même dossier, puis ouvrez un terminal dans ce dossier."
+msgstr "Put the two Python scripts and the two downloaded TIFF stacks in the same folder, then open a terminal there."
+
+#: ../../../user/examples/02_Astig_3D.rst:369
+msgid "Créer le modèle d’astigmatisme"
+msgstr "Create the astigmatism model"
+
+#: ../../../user/examples/02_Astig_3D.rst:371
+msgid ":download:`Télécharger le script de calibration <../../_static/scripts/astig_calibration.py>`. Le script localise la bille à **10°** avec une fenêtre de rayon **7 pixels**. Il associe les plans à des positions espacées de **10 nm** et enregistre :file:`astigmatism_3d_model.csv` dans le dossier de résultats de la pile de calibration."
+msgstr ":download:`Download the calibration script <../../_static/scripts/astig_calibration.py>`. The script localizes the bead at **10°** with a fitting window of radius **7 pixels**. It assigns axial positions spaced **10 nm** apart to the planes and saves :file:`astigmatism_3d_model.csv` in the calibration stack's results folder."
+
+#: ../../../user/examples/02_Astig_3D.rst
+msgid "Voir le script de calibration"
+msgstr "View the calibration script"
+
+#: ../../../user/examples/02_Astig_3D.rst:386
+msgid "Reconstruire la pile Z"
+msgstr "Reconstruct the Z-stack"
+
+#: ../../../user/examples/02_Astig_3D.rst:388
+msgid ":download:`Télécharger le script de reconstruction <../../_static/scripts/astig_example.py>`. Donnez-lui le chemin de la pile simulée et celui du modèle produit par la première commande. Le script estime Z, extrait la bille pour corriger la dérive, puis applique les filtres Z et intensité sur le champ entier. Il écrit :file:`z_stack.tif` dans le dossier de résultats de la pile simulée, avec un pas de reconstruction de **20 nm** dans les trois directions."
+msgstr ":download:`Download the reconstruction script <../../_static/scripts/astig_example.py>`. Pass the path to the simulated stack and the model from the first command. The script estimates Z, extracts the fiducial bead for drift correction, then applies the Z and intensity filters across the entire field. It saves :file:`z_stack.tif` in the simulated stack's results folder with a reconstruction step of **20 nm** in all three dimensions."
+
+#: ../../../user/examples/02_Astig_3D.rst
+msgid "Voir le script de reconstruction"
+msgstr "View the reconstruction script"
+
+#: ../../../user/examples/02_Astig_3D.rst:268
+msgid "Gardez :guilabel:`Drift Correction` active dans les deux vues. Déplacez le curseur pour voir les localisations écartées par le filtre Z, affichées en rouge."
+msgstr "Keep :guilabel:`Drift Correction` enabled in both views. Move the slider to see the localizations rejected by the Z filter, shown in red."
+
+#: ../../../user/examples/02_Astig_3D.rst:179
+msgid "Choisissez :guilabel:`Cross` dans :guilabel:`Graph Type`. Vérifiez que les points suivent les deux courbes et que celles-ci se croisent près de Z = 0. Dans :guilabel:`Sigma Sanity Check`, les deux **R²** mesurent la qualité d'ajustement des largeurs de la PSF sur X et sur Y, séparément. Pour ce parcours, visez **plus de 99 %** sur chacun des axes avant de passer à la reconstruction 3D. Ici, R² atteint **99,95 %** sur X et **99,97 %** sur Y."
+msgstr "Select :guilabel:`Cross` under :guilabel:`Graph Type`. Check that the points follow the two curves and that the curves cross near Z = 0. Under :guilabel:`Sigma Sanity Check`, the two **R²** values measure how well the fitted curves match the PSF widths along X and Y. Aim for **over 99%** on each axis before proceeding to 3D reconstruction. Here, R² reaches **99.95%** on X and **99.97%** on Y."
