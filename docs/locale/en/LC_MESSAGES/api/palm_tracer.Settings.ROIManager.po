@@ -184,7 +184,7 @@ msgstr "Returns"
 
 #: of palm_tracer.Settings.ROIManager.ROIManager.get_roi_limits:3
 msgid "Positions x_min, x_max, y_min, y_max."
-msgstr ""
+msgstr "Positions of x_min, x_max, y_min, and y_max."
 
 #: ../../api/palm_tracer.Settings.ROIManager.rst
 msgid "Type renvoyé"

@@ -35,8 +35,9 @@ Ordre des calculs et du filtrage
    et des localisations non filtrées dans les autres cas.
    Le fichier :file:`beads-<horodatage>.csv` sert à la correction de dérive et à l'exclusion des billes dans la reconstruction haute résolution.
 #. :guilabel:`Tracking` relie les localisations entre plans en privilégiant lui aussi le tableau filtré s'il est non vide.
-   **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la longueur et le pourcentage de points dans la ROI.
-#. :guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de longueur
+   **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la durée et le pourcentage de points dans la ROI.
+   Le filtre :guilabel:`Length` mesure la durée du premier au dernier plan retenu inclus, interruptions comprises.
+#. :guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de durée
    aurait écartés. **Après la reconnexion**, le pipeline applique les mêmes critères de filtrage aux trajectoires reconnectées.
 #. :guilabel:`Track Analysis` calcule le :term:`MSD <MSD (Mean Squared Displacement)>`, les ajustements du mouvement et les mesures
    :ref:`Instant D et Instant V <track-analysis-instant>`. L'analyse utilise le premier tableau non vide parmi les trajectoires reconnectées et filtrées,

@@ -901,13 +901,12 @@ class PALMTracer:
 		"""
 		df = self.results.tracks
 		if df.empty: return np.empty(0)
-		tracks_planes = df.groupby("Track", sort=False)["Plane"]
 		if src == "Length":
-			bounds = tracks_planes.agg(["min", "max"])
-			total_lengths = (bounds["max"] - bounds["min"] + 1).to_numpy()
-			if with_track_ids: return np.column_stack((bounds.index.to_numpy(), total_lengths))
-			return total_lengths
+			durations = Parsing.track_durations(df)
+			if with_track_ids: return np.column_stack((durations.index.to_numpy(), durations.to_numpy()))
+			return durations.to_numpy()
 
+		tracks_planes = df.groupby("Track", sort=False)["Plane"]
 		lengths: list[int] = []
 		lengths_by_track: list[tuple[int, float]] = []
 		for track, planes in tracks_planes:

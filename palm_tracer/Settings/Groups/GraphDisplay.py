@@ -45,9 +45,9 @@ class GraphDisplay(BaseSettingGroup):
 			"Exp":       CheckBox("Show Exponential", "Displays the Exponential inverse curve associated with the mean of the data."),
 			"Cumul":     CheckBox("Cumulative Histogram", "Show cumulative histogram instead of simple histogram."),
 			"Log Scale": CheckBox("Log Scale", "Apply a logarithmic scale to the data."),
-			"Count":     CheckBox("Count", "The data on Y is expressed in terms of count (instead of density."),
+			"Count":     CheckBox("Count", "The data on Y is expressed in terms of count (instead of density.", True),
 			"Bins":      SpinInt("Bins", "Use -1 for bins of width 1 on integer data, 0 for automatic binning, or a positive number to set the bin count.",
-								 0, [-1, 1000])
+								 200, [-1, 1000])
 			})
 	"""Paramètres du groupe, créés indépendamment pour chaque instance."""
 	_mode: int = field(init=False, default=1)

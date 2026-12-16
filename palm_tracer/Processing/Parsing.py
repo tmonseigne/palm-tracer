@@ -376,6 +376,18 @@ def track_series_columns(data: pd.DataFrame, key: str) -> dict[int, str]:
 	return columns
 
 
+# --------------------------------------------------
+def track_durations(data: pd.DataFrame) -> pd.Series:
+	"""
+	Calcule la durée de chaque trajectoire du premier au dernier plan inclus, interruptions comprises.
+
+	:param data: Tableau de trajectoires contenant les colonnes ``Track`` et ``Plane``.
+	:return: Durées en plans indexées par identifiant de trajectoire, dans l'ordre de première apparition.
+	"""
+	bounds = data.groupby("Track", sort=False)["Plane"].agg(["min", "max"])
+	return bounds["max"] - bounds["min"] + 1
+
+
 # ==================================================
 # endregion Analyse
 # ==================================================

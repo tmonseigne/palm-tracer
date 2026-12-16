@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 16:06+0100\n"
+"POT-Creation-Date: 2026-12-16 17:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -268,58 +268,52 @@ msgstr "Parsed :class:`DataFrame <pandas.DataFrame>`."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:1
 msgid "Décode les quatre tableaux de la nouvelle API en conservant les valeurs brutes."
-msgstr ""
+msgstr "Decodes the four tables returned by the new API and preserves their raw values."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:3
 msgid "Déplacements quadratiques moyens par écart de plans, en µm²."
-msgstr ""
+msgstr "Mean squared displacements by frame lag, in µm²."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:4
 msgid "Diffusion par fenêtre, en µm²/s."
-msgstr ""
+msgstr "Diffusion coefficient per window, in µm²/s."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:5
 msgid "Vitesse nette par fenêtre, en µm/s."
-msgstr ""
+msgstr "Net velocity per window, in µm/s."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:6
 msgid "Métadonnées et paramètres des quatre ajustements par trajectoire."
-msgstr ""
+msgstr "Metadata and parameters for the four fits of each track."
 
 #: of palm_tracer.Processing.Parsing.parse_track_analysis:7
 msgid "Résultats indexés par clé de tableau."
-msgstr ""
+msgstr "Results indexed by table key."
 
 #: of palm_tracer.Processing.Parsing.track_series_columns:1
 msgid "Repère les colonnes d'une série par numéro d'écart ou de fenêtre et unité."
-msgstr ""
+msgstr "Identifies the columns of a series by frame lag or window number and unit."
 
 #: of palm_tracer.Processing.Parsing.track_series_columns:3
 msgid "Tableau d'analyse exporté ou relu."
-msgstr ""
+msgstr "Analysis table exported to or loaded from a file."
 
 #: of palm_tracer.Processing.Parsing.track_series_columns:4
 msgid "Clé du tableau d'analyse, MSD, InD ou InV."
-msgstr ""
+msgstr "Analysis table key, either MSD, InD, or InV."
 
 #: of palm_tracer.Processing.Parsing.track_series_columns:5
 msgid "Noms des colonnes par numéro d'écart ou de fenêtre."
-msgstr ""
+msgstr "Column names indexed by frame lag or window number."
 
-#~ msgid "Résout une colonne de fit, notamment les libellés historiques ambigus entre modèles."
-#~ msgstr ""
+#: of palm_tracer.Processing.Parsing.track_durations:1
+msgid "Calcule la durée de chaque trajectoire du premier au dernier plan inclus, interruptions comprises."
+msgstr "Computes the duration of each track from the first through the last frame, including gaps."
 
-#~ msgid "Tableau commun ou fichier historique à un seul modèle."
-#~ msgstr ""
+#: of palm_tracer.Processing.Parsing.track_durations:3
+msgid "Tableau de trajectoires contenant les colonnes ``Track`` et ``Plane``."
+msgstr "Track table containing the ``Track`` and ``Plane`` columns."
 
-#~ msgid "Libellé de la grandeur recherchée."
-#~ msgstr ""
-
-#~ msgid "Libellé courant ou libellé historique équivalent."
-#~ msgstr ""
-
-#~ msgid "Repère les colonnes d'une série par numéro d'écart ou de fenêtre, avec ou sans unité dans l'en-tête."
-#~ msgstr ""
-
-#~ msgid "Préfixes possibles des colonnes, par exemple Lag et Step pour le MSD."
-#~ msgstr ""
+#: of palm_tracer.Processing.Parsing.track_durations:4
+msgid "Durées en plans indexées par identifiant de trajectoire, dans l'ordre de première apparition."
+msgstr "Durations in frames indexed by track ID in order of first appearance."

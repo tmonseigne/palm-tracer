@@ -102,8 +102,8 @@ def test_localization(qtbot, f):
 # ==================================================
 @pytest.mark.parametrize("select_tracks, select_length, active, expected", [
 		pytest.param(True, False, True, 66, id="track-ids"),
-		pytest.param(False, True, True, 166, id="length"),
-		pytest.param(True, True, True, 9, id="track-ids-and-length"),
+		pytest.param(False, True, True, 218, id="length"),
+		pytest.param(True, True, True, 11, id="track-ids-and-length"),
 		pytest.param(True, True, False, 435, id="filters-disabled")])
 def test_tracking(qtbot, f, select_tracks, select_length, active, expected):
 	"""Vérifie les critères séparés, leur intersection et la désactivation du filtrage."""
@@ -115,6 +115,19 @@ def test_tracking(qtbot, f, select_tracks, select_length, active, expected):
 	filters.tracking["Length"].value = [3, 10000]
 	filters.active = active
 	assert len(f.tracking(src)) == expected
+
+
+# --------------------------------------------------
+@pytest.mark.parametrize("limits, expected_indices", [
+		pytest.param([3, 3], [0, 2], id="reconnected-track"),
+		pytest.param([2, 2], [1, 3], id="consecutive-track")])
+def test_tracking_length_includes_gaps(qtbot, f, limits: list[int], expected_indices: list[int]):
+	"""Vérifie la durée de trajectoires intercalées dont les plans ne sont pas triés."""
+	src = pd.DataFrame({"Track": [1, 2, 1, 2], "Plane": [4, 3, 2, 4]})
+	f.filters.tracking["Length"].active = True
+	f.filters.tracking["Length"].value = limits
+
+	pd.testing.assert_frame_equal(f.tracking(src), src.iloc[expected_indices])
 
 
 # --------------------------------------------------
@@ -188,7 +201,7 @@ def test_tracking_time_inside_roi(qtbot, f, roi_active, limits, expected_tracks)
 		pytest.param(True, id="length-active")])
 def test_tracking_ignores_roi_without_percentage(qtbot, f, length_active):
 	"""Vérifie que la ROI active ne retire aucun point lorsque le critère de pourcentage est décoché."""
-	src = pd.DataFrame({"Track": [1, 1, 2, 2], "X": [5, 20, 20, 30], "Y": [5, 20, 20, 30]})
+	src = pd.DataFrame({"Track": [1, 1, 2, 2], "Plane": [1, 2, 1, 2], "X": [5, 20, 20, 30], "Y": [5, 20, 20, 30]})
 	f.rois.set_xy_roi(0, 10, 0, 10, add=False)
 	f.filters["ROI"].active = True
 	f.filters.tracking["ROI Time"].active = False

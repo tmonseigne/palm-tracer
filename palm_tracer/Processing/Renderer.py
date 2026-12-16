@@ -615,9 +615,8 @@ class Renderer:
 
 		# Durée totale de la trajectoire en nombre de plans couverts.
 		elif source == "Track Duration":
-			first_plane = data.groupby("Track")["Plane"].transform("min").to_numpy(dtype=float)
-			last_plane = data.groupby("Track")["Plane"].transform("max").to_numpy(dtype=float)
-			data["Color"] = last_plane - first_plane + 1  # +1 pour inclure les deux bornes.
+			durations = Parsing.track_durations(data)
+			data["Color"] = data["Track"].map(durations).to_numpy(dtype=float)
 		# Autre source.
 		else:
 			data["Color"] = np.ones(len(trc), dtype=float)

@@ -33,11 +33,11 @@ msgstr "In PALM Tracer's :ref:`Visualization tab <manual_visualization>`, click 
 
 #: ../../user/viewer_3d.rst:14
 msgid "Lancement de la visionneuse."
-msgstr ""
+msgstr "Opening the viewer."
 
 #: ../../user/viewer_3d.rst:20
 msgid "Bouton de lancement de la visionneuse"
-msgstr ""
+msgstr "Button to open the viewer"
 
 #: ../../user/viewer_3d.rst:23
 msgid "Organisation de l'interface"

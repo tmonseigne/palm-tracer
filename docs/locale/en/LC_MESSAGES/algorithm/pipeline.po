@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-18 16:07+0100\n"
+"POT-Creation-Date: 2026-12-16 17:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -56,33 +56,33 @@ msgid ":guilabel:`Beads Extraction` extrait les trajectoires des billes fiduciai
 msgstr ":guilabel:`Beads Extraction` extracts fiducial bead tracks from filtered localizations when that table is nonempty and from unfiltered localizations otherwise. The :file:`beads-<timestamp>.csv` file is used to correct drift and exclude beads from the high-resolution reconstruction."
 
 #: ../../algorithm/pipeline.rst:37
-msgid ":guilabel:`Tracking` relie les localisations entre plans en privilégiant lui aussi le tableau filtré s'il est non vide. **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la longueur et le pourcentage de points dans la ROI."
-msgstr ":guilabel:`Tracking` links localizations across frames and also prefers the filtered table when it is nonempty. **After tracking**, the pipeline applies the enabled criteria for frames, track IDs, track length, and the percentage of points in the ROI."
+msgid ":guilabel:`Tracking` relie les localisations entre plans en privilégiant lui aussi le tableau filtré s'il est non vide. **Après le suivi**, le pipeline applique les critères activés sur les plans, les identifiants, la durée et le pourcentage de points dans la ROI. Le filtre :guilabel:`Length` mesure la durée du premier au dernier plan retenu inclus, interruptions comprises."
+msgstr ":guilabel:`Tracking` links localizations across frames and also uses the filtered table when it is nonempty. **After tracking**, the pipeline applies the enabled filters for frames, track IDs, duration, and percentage of points inside the ROI. The :guilabel:`Length` filter measures duration from the first through the last retained frame, including gaps."
 
-#: ../../algorithm/pipeline.rst:39
-msgid ":guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de longueur aurait écartés. **Après la reconnexion**, le pipeline applique les mêmes critères de filtrage aux trajectoires reconnectées."
-msgstr ":guilabel:`Blinking Reconnection` uses the **unfiltered tracking results**. This lets it link short segments that a length filter would have excluded. **After reconnection**, the pipeline applies the same filtering criteria to the reconnected tracks."
+#: ../../algorithm/pipeline.rst:40
+msgid ":guilabel:`Blinking Reconnection` utilise le **suivi non filtré**. La reconnexion peut ainsi relier des segments courts qu'un filtre de durée aurait écartés. **Après la reconnexion**, le pipeline applique les mêmes critères de filtrage aux trajectoires reconnectées."
+msgstr ":guilabel:`Blinking Reconnection` uses the **unfiltered tracking results**. This lets it link short segments that a duration filter would have excluded. **After reconnection**, the pipeline applies the same filters to the reconnected tracks."
 
-#: ../../algorithm/pipeline.rst:41
+#: ../../algorithm/pipeline.rst:42
 msgid ":guilabel:`Track Analysis` calcule le :term:`MSD <MSD (Mean Squared Displacement)>`, les ajustements du mouvement et les mesures :ref:`Instant D et Instant V <track-analysis-instant>`. L'analyse utilise le premier tableau non vide parmi les trajectoires reconnectées et filtrées, les trajectoires reconnectées, le suivi filtré, puis le suivi non filtré. **Après les analyses**, le pipeline applique les critères de filtrage des trajectoires et les filtres activés sur les mesures disponibles, puis conserve les mêmes identifiants de trajectoire dans les tableaux filtrés de suivi et d'analyse."
 msgstr ":guilabel:`Track Analysis` calculates :term:`MSD <MSD (Mean Squared Displacement)>`, motion fits, and the :ref:`Instant D and Instant V <track-analysis-instant>` measurements. It uses the first nonempty table from filtered reconnected tracks, reconnected tracks, filtered tracking results, and unfiltered tracking results, in that order. **After analysis**, the pipeline applies the track filtering criteria and the enabled filters for the available measurements, then retains the same track IDs in the filtered tracking and analysis tables."
 
-#: ../../algorithm/pipeline.rst:46
+#: ../../algorithm/pipeline.rst:47
 msgid ":guilabel:`Gallery`, :guilabel:`Graph` et :guilabel:`HR` génèrent les sorties activées dans :guilabel:`Visualization`."
 msgstr ":guilabel:`Gallery`, :guilabel:`Graph`, and :guilabel:`HR` generate the outputs enabled in :guilabel:`Visualization`."
 
-#: ../../algorithm/pipeline.rst:49
+#: ../../algorithm/pipeline.rst:50
 msgid "Enregistrement des résultats filtrés"
 msgstr "Saving filtered results"
 
-#: ../../algorithm/pipeline.rst:51
+#: ../../algorithm/pipeline.rst:52
 msgid "Les tableaux filtrés sont disponibles en mémoire. Pour les enregistrer en CSV pendant le traitement, cochez :guilabel:`Save filtered` dans :guilabel:`Filtering`. Seuls les tableaux filtrés non vides sont enregistrés, par exemple :file:`localizations_filtered-<horodatage>.csv` ou :file:`tracking_reconnected_filtered-<horodatage>.csv`. Pour la localisation, le suivi et la reconnexion, le filtrage doit avoir réduit le nombre de lignes. Après les analyses, l'écriture des résultats filtrés se déclenche si le nombre de lignes du tableau MSD change."
 msgstr "Filtered tables are available in memory. To save them as CSV files during processing, check :guilabel:`Save filtered` in :guilabel:`Filtering`. Only nonempty filtered tables are saved, for example :file:`localizations_filtered-<timestamp>.csv` or :file:`tracking_reconnected_filtered-<timestamp>.csv`. For localization, tracking, and reconnection, filtering must have reduced the row count. After track analysis, filtered results are written if the row count in the MSD table changes."
 
-#: ../../algorithm/pipeline.rst:58
+#: ../../algorithm/pipeline.rst:59
 msgid "Réutilisation des résultats"
 msgstr "Reusing results"
 
-#: ../../algorithm/pipeline.rst:60
+#: ../../algorithm/pipeline.rst:61
 msgid "Le pipeline peut reprendre les résultats du dernier traitement si les réglages et les étapes amont le permettent. Un calcul en amont invalide généralement la réutilisation en aval. L'extraction des billes peut réutiliser un résultat antérieur malgré cette invalidation. Le journal indique les étapes calculées, reprises ou ignorées. Les fichiers de résultats repris sont renommés avec le nouvel horodatage."
 msgstr "The pipeline can reuse results from the previous run if the settings and upstream steps allow it. An upstream calculation generally prevents reuse downstream. Bead extraction can still reuse an earlier result. The log lists the steps that were run, reused, or skipped. Reused result files are renamed with the new timestamp."

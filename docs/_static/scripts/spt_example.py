@@ -10,7 +10,8 @@ from palm_tracer.Tools.FileIO import read_tif_shape, save_tif
 
 
 def main(path: Path):
-	"""Traite le TIFF et enregistre deux reconstructions au même agrandissement.
+	"""
+	Traite le TIFF et enregistre deux reconstructions au même agrandissement.
 
 	:param path: Chemin de la pile TIFF simulée.
 	"""
@@ -42,8 +43,8 @@ def main(path: Path):
 	s.rois.set_size(width, height)  # .											Définit la taille du champ dans lequel dessiner la ROI.
 	s.rois.set_xy_roi(10, 118, 15, 120)  # .									Rectangle en pixels : X min, X max, Y min, Y max.
 	cast(CheckInt, s.filters["ROI"]).active = True  # .							Applique le rectangle à la sélection des localisations.
-	length = cast(CheckRangeInt, s.filters.tracking["Length"])  # .				Récupère le filtre de longueur.
-	length.value = [6, planes]  # .												Garde au moins six points détectés, jusqu’au nombre de plans de la pile.
+	length = cast(CheckRangeInt, s.filters.tracking["Length"])  # .				Récupère le filtre de durée.
+	length.value = [6, planes]  # .												Garde les trajectoires qui couvrent au moins six plans, interruptions comprises.
 	length.active = True  # .													Applique le filtre aux trajectoires.
 	s.filters["Save"].value = True  # .											Enregistre aussi les tableaux filtrés en CSV.
 

@@ -18,7 +18,8 @@ class FiltersT(BaseSettingGroup):
 
 	- ``Track`` (:class:`~palm_tracer.Settings.Types.CheckIntSelection.CheckIntSelection`) : identifiants individuels ou intervalles, par exemple
 	  ``1-10;15;20-25``.
-	- ``Length`` (:class:`~palm_tracer.Settings.Types.CheckRangeInt.CheckRangeInt`) : intervalle de longueur ; valeur par défaut : ``[1, 10000]``.
+	- ``Length`` (:class:`~palm_tracer.Settings.Types.CheckRangeInt.CheckRangeInt`) : durée en plans, interruptions comprises ;
+	  valeur par défaut : ``[1, 100000]``.
 	- ``Time Inside ROI`` (:class:`~palm_tracer.Settings.Types.CheckRangeInt.CheckRangeInt`) : pourcentage des points de la trajectoire situés dans la
 	  zone d'intérêt sélectionnée ; valeur par défaut : ``[0, 100]``. Désactivé, ce critère ignore la ROI.
 	  Activé, il conserve tous les points des trajectoires retenues, même ceux à l'extérieur de la ROI.
@@ -38,7 +39,8 @@ class FiltersT(BaseSettingGroup):
 	_settings: dict[str, BaseSettingGroup | BaseSettingType] = field(init=False, default_factory=lambda: {
 			"Track":       CheckIntSelection("Track ID", ("Selected Track IDs. Use - to specify a range and ; "
 														  "to separate multiple values or ranges. Example: 1-10;15;20-25.")),
-			"Length":      CheckRangeInt("Length", "Track length range, in number of localized points.", [1, 100000], [1, 100000]),
+			"Length":      CheckRangeInt("Length", "Track duration range in frames, from the first to the last retained frame, including gaps.",
+										 [1, 100000], [1, 100000]),
 			"ROI Time":    CheckRangeInt("Time Inside ROI (%)",
 										 "Keep tracks whose percentage of points inside the selected ROI is within the inclusive range. "
 										 "Keep all their points, including points outside the ROI. When unchecked, ignore the ROI for track selection. "

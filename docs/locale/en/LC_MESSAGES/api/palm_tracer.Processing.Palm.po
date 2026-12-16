@@ -2,11 +2,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer \n"
-"Report-Msgid-Bugs-To: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>POT-Creation-Date: 2026-10-22 13:56+0200\n"
-"POT-Creation-Date: 2026-12-04 10:29+0100\n"
+"Report-Msgid-Bugs-To: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>\n"
+"POT-Creation-Date: 2026-12-16 17:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>Language: en\n"
+"Last-Translator: Thibaut Monseigne <thibaut.monseigne@u-bordeaux.fr>\n"
+"Language: en\n"
 "Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -195,36 +197,35 @@ msgstr "Maximum speed of a point between two planes (in pixels)."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:1
 msgid "Calcule le MSD, Instant D, Instant V et le tableau commun des fits en un seul appel natif."
-msgstr ""
+msgstr "Computes MSD, Instant D, Instant V, and the shared fit table in a single native call."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:3
 msgid "Détections groupées par trajectoire et triées par plan, avec une détection au plus par plan."
-msgstr ""
+msgstr "Detections grouped by track and sorted by frame, with at most one detection per frame."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:4
 msgid "Indique si Z, exprimé en µm, intervient dans les distances."
-msgstr ""
+msgstr "Whether Z, expressed in µm, is included in distance calculations."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:5
-#, fuzzy
 msgid "Taille du pixel XY en µm."
-msgstr "Pixel size in nanometers."
+msgstr "XY pixel size in µm."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:6
 msgid "Temps entre deux plans consécutifs, en secondes."
-msgstr ""
+msgstr "Time between consecutive frames, in seconds."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:7
 msgid "Nombre d'écarts du fit initial et durée en plans des fenêtres instantanées."
-msgstr ""
+msgstr "Number of frame lags in the initial fit and duration of the instantaneous windows in frames."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:8
 msgid "Nombre de plus grands écarts à écarter des fits globaux."
-msgstr ""
+msgstr "Number of the largest frame lags to exclude from the global fits."
 
 #: of palm_tracer.Processing.Palm.Palm.track_analysis:9
 msgid "Les quatre tableaux, indexés par MSD, InD, InV et Fit."
-msgstr ""
+msgstr "The four tables keyed by MSD, InD, InV, and Fit."
 
 #: of palm_tracer.Processing.Palm.Palm.align:4
 msgid "Facteurs d'alignement."
@@ -301,30 +302,3 @@ msgstr "A relative RMS deviation of 20 percent gives 0.5; a non-finite or non-po
 #: of palm_tracer.Processing.Palm.Palm.astigmatism_3d_estimation:23
 msgid "La seconde valeur est enregistrée dans la colonne ``Z Quality``. Elle atteint 1 lorsque les largeurs mesurées concordent exactement avec le modèle à la position estimée."
 msgstr "The second value is stored in the ``Z Quality`` column. It reaches 1 when the measured widths agree exactly with the model at the estimated position."
-
-#~ msgid "Exécute l'algorithme d'analyse des trajectoires."
-#~ msgstr "Runs the track analysis algorithm."
-
-#~ msgid "Calcul MSD."
-#~ msgstr "MSD calculation."
-
-#~ msgid "Calcul de la diffusion instantanée."
-#~ msgstr "Instantaneous diffusion computes."
-
-#~ msgid "Calcul sur la 3D."
-#~ msgstr "3D calculation."
-
-#~ msgid "Taille des pixels en micromètre."
-#~ msgstr "Pixel size in micrometers."
-
-#~ msgid "Calibration temporelle utile pour les calculs."
-#~ msgstr "Time calibration useful for computes."
-
-#~ msgid "Mode d'ajustement."
-#~ msgstr "Fitting mode."
-
-#~ msgid "Paramètres de l'ajustement (pour le moment uniquement fit length)."
-#~ msgstr "Fitting settings (currently only fit length)."
-
-#~ msgid "Pour obtenir des valeurs de diffusion en **µm²**, le paramètre ``pixel_size`` doit être exprimé en micromètres par pixel (µm/px)."
-#~ msgstr "To obtain diffusion values in **µm²**, the ``pixel_size`` parameter must be expressed in micrometers per pixel (µm/px)."

@@ -7,7 +7,7 @@ from typing import cast
 import numpy as np
 import pandas as pd
 
-from palm_tracer.Processing.Parsing import track_series_columns
+from palm_tracer.Processing.Parsing import track_durations, track_series_columns
 from palm_tracer.Settings import ROIManager
 from palm_tracer.Settings.Groups import Filters
 from palm_tracer.Settings.Types import CheckIntSelection, CheckRangeFloat, CheckRangeInt
@@ -66,7 +66,8 @@ class Filtering:
 		"""
 		Filtre un DataFrame de trajectoires.
 		Limite d'abord les points aux plans sélectionnés, puis filtre les trajectoires par identifiant,
-		longueur et pourcentage de points dans la ROI. Ces deux derniers critères portent sur les points retenus.
+		durée et pourcentage de points dans la ROI. Ces deux derniers critères portent sur les points retenus.
+		La durée couvre le premier au dernier plan retenu inclus, interruptions comprises.
 		La ROI est ignorée lorsque le critère de pourcentage est désactivé. Sinon, elle sélectionne
 		les trajectoires sans retirer leurs points extérieurs ; le filtre des plans reste indépendant.
 
@@ -92,12 +93,12 @@ class Filtering:
 			for minimum, maximum in track_filter.ranges: mask |= res["Track"].between(minimum, maximum).to_numpy()
 			res = res[mask]
 
-		# Length Filter
+		# Durée totale en plans, comme dans le Graph Viewer.
 		if length_filter.active and not res.empty:
 			limits = length_filter.value
-			counts = res.groupby("Track").size()  # .								  Comptage par trajectoire
-			keep_ids = counts.index[(counts >= limits[0]) & (counts <= limits[1])]  # IDs de trajectoires gardées: min_len <= nb points <= max_len
-			res = res[res["Track"].isin(keep_ids)]  # .								  Filtrage (on garde l'ordre original)
+			durations = track_durations(res)
+			keep_ids = durations.index[durations.between(limits[0], limits[1])]
+			res = res[res["Track"].isin(keep_ids)]
 
 		# La ROI sélectionne des trajectoires entières, uniquement lorsque le critère de pourcentage est actif.
 		if not time_filter.active or res.empty: return res

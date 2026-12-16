@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PALM Tracer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 09:32+0100\n"
+"POT-Creation-Date: 2026-12-16 17:12+0100\n"
 "PO-Revision-Date: 2026-12-09 11:37+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -76,9 +76,8 @@ msgid "Essayez :guilabel:`Auto Threshold`. Sur le plan central, il propose envir
 msgstr "Try :guilabel:`Auto Threshold`. It suggests about **15.8** on the middle frame. You can lower the threshold to **13** to detect fainter signals. This also adds spurious detections that you can screen with the quality filter. In the comparison, a threshold of **6** retains more faint signals. At **26**, only the brightest particles are detected. Check the preview on several frames, then click :guilabel:`Start Processing` with only localization enabled."
 
 #: ../../user/examples/01_SPT.rst:56
-#, fuzzy
 msgid "Onglet Processing avec Preview, Auto Threshold et les réglages gaussiens."
-msgstr "Processing tab with Preview, Auto Threshold, Gaussian fitting settings, and the Start Processing button."
+msgstr "Processing tab with Preview, Auto Threshold, and Gaussian fitting settings."
 
 #: ../../user/examples/01_SPT.rst:62
 msgid "Commandes de localisation dans l'onglet Processing"
@@ -326,7 +325,7 @@ msgstr "Keep :guilabel:`Drift Correction` enabled. In :guilabel:`Filters`, check
 
 #: ../../user/examples/01_SPT.rst:310
 msgid "HR Viewer réglé sur Track ID, Max et un agrandissement de 8, avec correction de dérive et filtre Length de 6 à 232 plans."
-msgstr ""
+msgstr "HR Viewer set to Track ID, Max, and a magnification of 8, with drift correction enabled and the Length filter set to 6–232 frames."
 
 #: ../../user/examples/01_SPT.rst:316
 msgid "Filtre de longueur avec la correction de dérive active"
