@@ -1,6 +1,6 @@
 [project]
 name = "palm-tracer"
-version = "1.4.0"
+version = "1.0.0"
 description = "PALM Tracer is an all-in-one software package for the analysis of single molecule localization microscopy (SMLM) data."
 readme = "README.md"
 license = "AGPL-3.0-only"
