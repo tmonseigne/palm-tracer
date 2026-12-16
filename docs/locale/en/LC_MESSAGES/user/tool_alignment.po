@@ -1,0 +1,104 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-18 11:14+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../user/tool_alignment.rst:2
+msgid "Outil d'alignement"
+msgstr "Alignment tool"
+
+#: ../../user/tool_alignment.rst:9
+msgid "L'outil applique des coefficients existants pour aligner une pile TIFF."
+msgstr "The tool applies existing coefficients to align a TIFF stack."
+
+#: ../../user/tool_alignment.rst:12
+msgid "Lancement"
+msgstr "Launch"
+
+#: ../../user/tool_alignment.rst:14
+msgid "Dans Napari, ouvrez :menuselection:`Plugins --> PALM Tracer --> Alignment Tool`."
+msgstr "In Napari, open :menuselection:`Plugins --> PALM Tracer --> Alignment Tool`."
+
+#: ../../user/tool_alignment.rst:17
+msgid "Organisation de l'interface"
+msgstr "Interface organization"
+
+#: ../../user/tool_alignment.rst:19
+msgid "L'outil est organisé en deux onglets correspondant aux deux étapes principales du workflow."
+msgstr "The tool is organized into two tabs corresponding to the two main steps of the workflow."
+
+#: ../../user/tool_alignment.rst:23
+msgid "Faites un clic droit dans une zone libre du panneau de commandes et cochez :guilabel:`Always on top` pour garder la fenêtre au premier plan. Si le panneau est ancré dans Napari, détachez-le d'abord."
+msgstr "Right-click an empty area of the controls panel and check :guilabel:`Always on top` to keep the window above other windows. If the panel is docked in Napari, undock it first."
+
+#: ../../user/tool_alignment.rst:31 ../../user/tool_alignment.rst:36
+msgid "Onglet 1 : Calcul des coefficients d'alignement"
+msgstr "Tab 1: Alignment coefficient computation"
+
+#: ../../user/tool_alignment.rst:38 ../../user/tool_alignment.rst:43
+msgid "Onglet 2 : Alignement"
+msgstr "Tab 2: Alignment"
+
+#: ../../user/tool_alignment.rst:47
+msgid "Calcul des coefficients"
+msgstr "Coefficient calculation"
+
+#: ../../user/tool_alignment.rst:49
+msgid "L'onglet :guilabel:`Compute Alignment Coefficients` est prévu pour calculer les coefficients à partir d'une image avec les deux vues côte à côte. Le bouton de calcul est désactivé dans cette version."
+msgstr "The :guilabel:`Compute Alignment Coefficients` tab is designed to calculate coefficients from an image with both views side by side. The calculation button is disabled in this version."
+
+#: ../../user/tool_alignment.rst:53
+msgid "Alignement d'une pile"
+msgstr "Stack alignment"
+
+#: ../../user/tool_alignment.rst:55
+msgid "Dans :guilabel:`Apply Alignment`, chargez la pile avec :guilabel:`Load image file (TIFF)` et les coefficients avec :guilabel:`Load coefficients file`."
+msgstr "In :guilabel:`Apply Alignment`, load the stack with :guilabel:`Load image file (TIFF)` and the coefficients with :guilabel:`Load coefficients file`."
+
+#: ../../user/tool_alignment.rst:57
+msgid "Le format actuellement pris en charge correspond à celui de MetaMorph : un fichier texte contenant une ligne d'en-tête suivie de deux lignes de 10 valeurs."
+msgstr "The supported MetaMorph format is a text file with one header line followed by two lines of 10 values."
+
+#: ../../user/tool_alignment.rst:59
+msgid "Survolez le nom d'un fichier chargé pour afficher son chemin complet."
+msgstr "Hover over a loaded file name to see its full path."
+
+#: ../../user/tool_alignment.rst:61 ../../user/tool_alignment.rst:67
+msgid "Interface d'alignement d'une pile."
+msgstr "Stack alignment interface."
+
+#: ../../user/tool_alignment.rst:69
+msgid ":guilabel:`Upscaling factor` règle le suréchantillonnage du TIFF de sortie."
+msgstr ":guilabel:`Upscaling factor` sets the upsampling factor for the output TIFF."
+
+#: ../../user/tool_alignment.rst:72
+msgid "L'agrandissement modifie la résolution spatiale des données :"
+msgstr "Magnification modifies the spatial resolution of the data:"
+
+#: ../../user/tool_alignment.rst:73
+msgid "la taille de pixel est divisée par le facteur d'agrandissement, par exemple, **100 nm/pixel** devient **50 nm/pixel** avec un facteur de 2."
+msgstr "the pixel size is divided by the magnification factor; for example, **100 nm/pixel** becomes **50 nm/pixel** with a factor of 2."
+
+#: ../../user/tool_alignment.rst:74
+msgid "Pensez à mettre à jour vos paramètres de calibration pour les traitements ultérieurs."
+msgstr "Remember to update your calibration settings for subsequent processing steps."
+
+#: ../../user/tool_alignment.rst:77
+msgid "L'appui sur le bouton :guilabel:`Start alignment` lance le calcul d'alignement. Un nouveau fichier TIFF est généré dans le même dossier que le fichier d'origine, avec le suffixe :file:`_aligned`. Exemple : :file:`stack.tif` → :file:`stack_aligned.tif`."
+msgstr "Click :guilabel:`Start alignment` to align the stack. The tool creates a TIFF in the original folder with the suffix :file:`_aligned`, for example :file:`stack.tif` → :file:`stack_aligned.tif`."
+
+#: ../../user/tool_alignment.rst:80
+msgid "Le fichier original n'est **pas modifié**."
+msgstr "The original file is **not modified**."

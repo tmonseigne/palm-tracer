@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="754.000000" height="422" viewBox="0 0 754.000000 422" role="img" aria-labelledby="titre">
+<title id="titre">Alignment Tool</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-logo-window" viewBox="0 0 100 100" fill="currentColor"><rect x="5" y="5" width="90" height="90" rx="14" fill="#141820"/><circle cx="49" cy="50" r="37" fill="#b7391f"/><path d="M18 45h62M20 61h59M34 16l35 72" fill="none" stroke="#ffe292" stroke-width="10"/><circle cx="50" cy="50" r="14" fill="#f3f2ea"/></symbol>
+<symbol id="i-os-min" viewBox="0 0 100 100" fill="currentColor"><path d="M12 53h76" stroke="currentColor" stroke-width="5"/></symbol>
+<symbol id="i-os-max" viewBox="0 0 100 100" fill="currentColor"><rect x="22" y="23" width="56" height="56" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="754" height="422" fill="#f1f1f1"/>
+<rect x="0" y="0" width="754" height="34" fill="url(#os-title)"/>
+<use href="#i-logo-window" x="3" y="3" width="26" height="26"/>
+<text x="33" y="23" font-size="18" fill="#1f2329">Alignment Tool</text>
+<use href="#i-os-min" x="575" y="6" width="23" height="23" color="#1f2329"/>
+<use href="#i-os-max" x="641" y="6" width="23" height="23" color="#1f2329"/>
+<use href="#i-os-close" x="707" y="6" width="23" height="23" color="#1f2329"/>
+<rect x="0" y="33" width="754" height="10" fill="url(#os-title)"/>
+<rect x="9" y="54" width="293" height="35" fill="#f0f0f0" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="155.5" y="78" font-size="19" text-anchor="middle">Compute Alignment Coefficients</text>
+<rect x="305" y="54" width="166" height="35" fill="#fdfdfd" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="388.0" y="78" font-size="19" text-anchor="middle">Apply Alignment</text>
+<rect x="10" y="89" width="733" height="322" fill="#fcfcfc" rx="5" stroke="#dedede" stroke-width="1.5"/>
+<rect x="22" y="111" width="707" height="233" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="32" y="101" width="74.56" height="21" fill="#f3f3f3"/>
+<text x="36" y="118" font-size="19">Inputs</text>
+<rect x="31" y="132" width="688" height="41" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="375.0" y="158.5" font-size="18" text-anchor="middle" fill="#1f2329">Load image file (TIFF)</text>
+<text x="37" y="203" font-size="19" fill="#686e75" font-style="italic">No TIFF file loaded</text>
+<rect x="31" y="219" width="688" height="41" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="375.0" y="245.5" font-size="18" text-anchor="middle" fill="#1f2329">Load coefficients file</text>
+<text x="37" y="290" font-size="19" fill="#686e75" font-style="italic">No coefficients file loaded</text>
+<text x="31" y="328" font-size="19">Upscaling factor:</text>
+<rect x="174" y="303" width="118" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M177 340L289 340" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="182" y="329" font-size="19">1</text>
+<path d="M231 326l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<rect x="21" y="354" width="709" height="41" fill="#f4f4f4" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="375.5" y="380.5" font-size="18" text-anchor="middle" fill="#696969">Start alignment</text>
+</g>
+</svg>

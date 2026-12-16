@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="555.000000" height="1080" viewBox="0 0 555.000000 1080" role="img" aria-labelledby="titre">
+<title id="titre">Astigmatism 3D Tool</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="555" height="1080" fill="#f1f1f1"/>
+<g transform="translate(0 0) scale(1)">
+<rect x="9" y="8" width="164" height="35" fill="#fdfdfd" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="91.0" y="32" font-size="19" text-anchor="middle">Compute Model</text>
+<rect x="176" y="8" width="123" height="35" fill="#f0f0f0" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="237.5" y="32" font-size="19" text-anchor="middle">Compute Z</text>
+<rect x="8" y="44" width="539" height="1029" fill="#fcfcfc"/>
+<rect x="20" y="68" width="512" height="442" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="30" y="58" width="74.56" height="21" fill="#f3f3f3"/>
+<text x="34" y="75" font-size="19">Inputs</text>
+<rect x="30" y="91" width="491" height="34" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="275.5" y="114.0" font-size="18" text-anchor="middle" fill="#1f2329">Load Localization file (CSV)</text>
+<text x="35" y="156" font-size="18" fill="#667079">No file loaded</text>
+<text x="36" y="204" font-size="19">Only one bead:</text>
+<rect x="215" y="185" width="25" height="25" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="36" y="251" font-size="19">Pixel Size (nm/px):</text>
+<rect x="212" y="226" width="171" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M215 263L380 263" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="220" y="252" font-size="19">160</text>
+<path d="M322 249l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<text x="36" y="300" font-size="19">Z Max (nm):</text>
+<rect x="212" y="275" width="171" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M215 312L380 312" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="220" y="301" font-size="19">500</text>
+<path d="M322 298l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<text x="36" y="392" font-size="19">Plane Interval (nm):</text>
+<rect x="212" y="367" width="171" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M215 404L380 404" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="220" y="393" font-size="19">20</text>
+<path d="M322 390l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<text x="36" y="348" font-size="19">Get Z from plane:</text>
+<rect x="215" y="328" width="25" height="25" fill="#994800" rx="5"/>
+<use href="#i-checkmark" x="218" y="331" width="19" height="19" color="#fff"/>
+<text x="36" y="440" font-size="19">Flip Z:</text>
+<rect x="215" y="420" width="25" height="25" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="36" y="484" font-size="19">Set as default model:</text>
+<rect x="215" y="464" width="25" height="25" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<rect x="20" y="534" width="512" height="68" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="30" y="524" width="115.60000000000001" height="21" fill="#f3f3f3"/>
+<text x="34" y="541" font-size="19">Graph Type</text>
+<rect x="30.0" y="556" width="160.33" height="35" fill="#994800" rx="4"/>
+<text x="110.165" y="579.8" font-size="18" text-anchor="middle" fill="#fff">Cross</text>
+<rect x="195.33" y="556" width="160.33" height="35" fill="#f9f9f9" rx="4"/>
+<text x="275.495" y="579.8" font-size="18" text-anchor="middle">Slope</text>
+<rect x="360.67" y="556" width="160.33" height="35" fill="#f9f9f9" rx="4"/>
+<text x="440.83500000000004" y="579.8" font-size="18" text-anchor="middle">Curve</text>
+<rect x="20" y="626" width="512" height="339" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="30" y="616" width="136.12" height="21" fill="#f3f3f3"/>
+<text x="34" y="633" font-size="19">Sanity Check</text>
+<path d="M276 654L276 953" fill="none" stroke="#999" stroke-width="1"/>
+<text x="36" y="675" font-size="17" font-weight="600">Sigma Sanity Check</text>
+<path d="M36 689L261 689" fill="none" stroke="#8e9296" stroke-width="1"/>
+<text x="36" y="720" font-size="17">RMSE x:</text>
+<text x="207" y="720" font-size="17" text-anchor="end">--</text>
+<text x="219" y="720" font-size="16">px</text>
+<text x="36" y="751" font-size="17">RMSE y:</text>
+<text x="207" y="751" font-size="17" text-anchor="end">--</text>
+<text x="219" y="751" font-size="16">px</text>
+<text x="36" y="782" font-size="17">RMSE xy:</text>
+<text x="207" y="782" font-size="17" text-anchor="end">--</text>
+<text x="219" y="782" font-size="16">px</text>
+<text x="36" y="813" font-size="17">MAE x:</text>
+<text x="207" y="813" font-size="17" text-anchor="end">--</text>
+<text x="219" y="813" font-size="16">px</text>
+<text x="36" y="844" font-size="17">MAE y:</text>
+<text x="207" y="844" font-size="17" text-anchor="end">--</text>
+<text x="219" y="844" font-size="16">px</text>
+<text x="36" y="875" font-size="17">R² x:</text>
+<text x="207" y="875" font-size="17" text-anchor="end">--</text>
+<text x="219" y="875" font-size="16">%</text>
+<text x="36" y="906" font-size="17">R² y:</text>
+<text x="207" y="906" font-size="17" text-anchor="end">--</text>
+<text x="219" y="906" font-size="16">%</text>
+<text x="36" y="937" font-size="17">Slope:</text>
+<text x="207" y="937" font-size="17" text-anchor="end">--</text>
+<text x="219" y="937" font-size="16">px/nm</text>
+<text x="288" y="675" font-size="17" font-weight="600">Z Sanity Check</text>
+<path d="M288 689L513 689" fill="none" stroke="#8e9296" stroke-width="1"/>
+<text x="288" y="720" font-size="17">RMSE z:</text>
+<text x="459" y="720" font-size="17" text-anchor="end">--</text>
+<text x="471" y="720" font-size="16">nm</text>
+<text x="288" y="751" font-size="17">MAE z:</text>
+<text x="459" y="751" font-size="17" text-anchor="end">--</text>
+<text x="471" y="751" font-size="16">nm</text>
+<text x="288" y="782" font-size="17">P95 z:</text>
+<text x="459" y="782" font-size="17" text-anchor="end">--</text>
+<text x="471" y="782" font-size="16">nm</text>
+<text x="288" y="813" font-size="17">Bias z:</text>
+<text x="459" y="813" font-size="17" text-anchor="end">--</text>
+<text x="471" y="813" font-size="16">nm</text>
+<text x="288" y="844" font-size="17">STD z:</text>
+<text x="459" y="844" font-size="17" text-anchor="end">--</text>
+<text x="471" y="844" font-size="16">nm</text>
+<text x="288" y="875" font-size="17">Curve Mean dist:</text>
+<text x="459" y="875" font-size="17" text-anchor="end">--</text>
+<text x="471" y="875" font-size="16">px</text>
+<text x="288" y="906" font-size="17">Curve P95 dist:</text>
+<text x="459" y="906" font-size="17" text-anchor="end">--</text>
+<text x="471" y="906" font-size="16">px</text>
+<text x="288" y="937" font-size="17">Astigmatism:</text>
+<text x="459" y="937" font-size="17" text-anchor="end">--</text>
+<text x="471" y="937" font-size="16">nm</text>
+</g>
+</g>
+</svg>

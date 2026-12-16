@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="555.000000" height="1080" viewBox="0 0 555.000000 1080" role="img" aria-labelledby="titre">
+<title id="titre">Astigmatism 3D Tool</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="555" height="1080" fill="#f1f1f1"/>
+<g transform="translate(0 0) scale(1)">
+<rect x="9" y="8" width="164" height="35" fill="#f0f0f0" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="91.0" y="32" font-size="19" text-anchor="middle">Compute Model</text>
+<rect x="176" y="8" width="123" height="35" fill="#fdfdfd" rx="4" stroke="#e1e1e1" stroke-width="1.5"/>
+<text x="237.5" y="32" font-size="19" text-anchor="middle">Compute Z</text>
+<rect x="8" y="44" width="539" height="1029" fill="#fcfcfc"/>
+<rect x="20" y="68" width="512" height="390" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="30" y="58" width="74.56" height="21" fill="#f3f3f3"/>
+<text x="34" y="75" font-size="19">Inputs</text>
+<rect x="30" y="91" width="491" height="34" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="275.5" y="114.0" font-size="18" text-anchor="middle" fill="#1f2329">Load Localization file (CSV)</text>
+<text x="35" y="156" font-size="18" fill="#667079">No file loaded</text>
+<rect x="30" y="175" width="491" height="34" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="275.5" y="198.0" font-size="18" text-anchor="middle" fill="#1f2329">Load Model file (CSV)</text>
+<text x="35" y="240" font-size="18" fill="#667079">No Model file loaded</text>
+<rect x="34" y="262" width="25" height="25" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="70" y="281.0" font-size="18">Use default model</text>
+<text x="36" y="335" font-size="19">Pixel Size (nm/px):</text>
+<rect x="191" y="310" width="171" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M194 347L359 347" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="199" y="336" font-size="19">160</text>
+<path d="M301 333l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<text x="36" y="384" font-size="19">Z Max (nm):</text>
+<rect x="191" y="359" width="171" height="37" fill="#fcfcfc" rx="5" stroke="#e7e7e7" stroke-width="1.5"/>
+<path d="M194 396L359 396" fill="none" stroke="#7f7f7" stroke-width="1"/>
+<text x="199" y="385" font-size="19">500</text>
+<path d="M301 382l6 -6 6 6 m25 -6 l6 6 6 -6" fill="none" stroke="#1f2329"/>
+<text x="36" y="432" font-size="19">Save Backup:</text>
+<rect x="195" y="412" width="25" height="25" fill="#994800" rx="5"/>
+<use href="#i-checkmark" x="198" y="415" width="19" height="19" color="#fff"/>
+<rect x="20" y="482" width="512" height="68" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="30" y="472" width="115.60000000000001" height="21" fill="#f3f3f3"/>
+<text x="34" y="489" font-size="19">Graph Type</text>
+<rect x="30.0" y="504" width="160.33" height="35" fill="#994800" rx="4"/>
+<text x="110.165" y="527.8" font-size="18" text-anchor="middle" fill="#fff">Cross</text>
+<rect x="195.33" y="504" width="160.33" height="35" fill="#f9f9f9" rx="4"/>
+<text x="275.495" y="527.8" font-size="18" text-anchor="middle">Slope</text>
+<rect x="360.67" y="504" width="160.33" height="35" fill="#f9f9f9" rx="4"/>
+<text x="440.83500000000004" y="527.8" font-size="18" text-anchor="middle">Curve</text>
+<rect x="20" y="562" width="512" height="34" fill="#f9f9f9" rx="4" stroke="#d8d8d8" stroke-width="1.5"/>
+<text x="276.0" y="585.0" font-size="18" text-anchor="middle" fill="#1f2329">Compute Z</text>
+</g>
+</g>
+</svg>
