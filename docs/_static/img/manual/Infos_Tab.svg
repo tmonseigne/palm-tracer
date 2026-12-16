@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="497" viewBox="0 0 540.000000 497" role="img" aria-labelledby="titre">
+<title id="titre">Infos_Tab</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-cross" viewBox="0 0 100 100" fill="currentColor"><path d="m24 19 53 62m1-62L21 82" fill="none" stroke="#171820" stroke-width="19" stroke-linecap="round"/><path d="m25 18 52 62m1-62L22 81" fill="none" stroke="#b85155" stroke-width="12" stroke-linecap="round"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="497" fill="#23242b"/>
+<rect x="1" y="43" width="538" height="446" fill="#23242b" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="1" y="9" width="105" height="34" fill="#424a54" rx="4"/>
+<text x="53.5" y="32.475" font-size="18.5" text-anchor="middle">Processing</text>
+<rect x="108" y="9" width="119" height="34" fill="#424a54" rx="4"/>
+<text x="167.5" y="32.475" font-size="18.5" text-anchor="middle">Visualization</text>
+<rect x="229" y="9" width="84" height="34" fill="#424a54" rx="4"/>
+<text x="271.0" y="32.475" font-size="18.5" text-anchor="middle">Filtering</text>
+<rect x="315" y="9" width="50" height="34" fill="#4560c4" rx="4"/>
+<text x="340.0" y="32.475" font-size="18.5" text-anchor="middle" fill="#fff">Info</text>
+<g transform="translate(12 72) scale(1)">
+<rect x="0" y="0" width="516" height="402" fill="none" rx="7" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="10" y="-10" width="125.86000000000001" height="21" fill="#23242b"/>
+<text x="14" y="7" font-size="19">Information</text>
+<text x="20" y="40" font-size="19">File:</text>
+<text x="222" y="40" font-size="19">stack</text>
+<text x="20" y="79" font-size="19">Localizations:</text>
+<text x="222" y="79" font-size="19">456</text>
+<use href="#i-cross" x="476" y="60" width="25" height="25"/>
+<text x="20" y="118" font-size="19">Beads:</text>
+<text x="222" y="118" font-size="19">8</text>
+<use href="#i-cross" x="476" y="99" width="25" height="25"/>
+<text x="20" y="157" font-size="19">Tracks:</text>
+<text x="222" y="157" font-size="19">446</text>
+<use href="#i-cross" x="476" y="138" width="25" height="25"/>
+<text x="20" y="196" font-size="19">Tracks Reconnected:</text>
+<text x="222" y="196" font-size="19">32/420</text>
+<use href="#i-cross" x="476" y="177" width="25" height="25"/>
+<text x="20" y="235" font-size="19">MSD:</text>
+<text x="222" y="235" font-size="19">32</text>
+<use href="#i-cross" x="476" y="216" width="25" height="25"/>
+<text x="20" y="274" font-size="19">Instant D:</text>
+<text x="222" y="274" font-size="19">0</text>
+<use href="#i-cross" x="476" y="255" width="25" height="25"/>
+<text x="20" y="313" font-size="19">Instant V:</text>
+<text x="222" y="313" font-size="19">0</text>
+<use href="#i-cross" x="476" y="294" width="25" height="25"/>
+<text x="20" y="352" font-size="19">MSD Fit:</text>
+<text x="222" y="352" font-size="19">0</text>
+<use href="#i-cross" x="476" y="333" width="25" height="25"/>
+<rect x="18" y="364" width="480" height="40" fill="#424a54" rx="4"/>
+<text x="258.0" y="390.65" font-size="19" text-anchor="middle">Open results folder</text>
+</g>
+</g>
+</svg>

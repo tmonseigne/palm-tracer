@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="946" viewBox="0 0 540.000000 946" role="img" aria-labelledby="titre">
+<title id="titre">Processing_Tab</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-minus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+<symbol id="i-plus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60M50 20v60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+<symbol id="i-dropdown" viewBox="0 0 100 100" fill="currentColor"><path d="M12 32h76L50 76Z"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="946" fill="#23242b"/>
+<rect x="1" y="43" width="538" height="895" fill="#23242b" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="1" y="9" width="105" height="34" fill="#4560c4" rx="4"/>
+<text x="53.5" y="32.475" font-size="18.5" text-anchor="middle" fill="#fff">Processing</text>
+<rect x="108" y="9" width="119" height="34" fill="#424a54" rx="4"/>
+<text x="167.5" y="32.475" font-size="18.5" text-anchor="middle">Visualization</text>
+<rect x="229" y="9" width="84" height="34" fill="#424a54" rx="4"/>
+<text x="271.0" y="32.475" font-size="18.5" text-anchor="middle">Filtering</text>
+<rect x="315" y="9" width="50" height="34" fill="#424a54" rx="4"/>
+<text x="340.0" y="32.475" font-size="18.5" text-anchor="middle">Info</text>
+<rect x="21" y="62" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="24" y="65" width="20" height="20" color="#fff"/>
+<text x="58" y="81.76" font-size="20">Localization</text>
+<text x="32" y="121" font-size="19">Preview</text>
+<rect x="142" y="101" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="145" y="104" width="20" height="20" color="#fff"/>
+<text x="32" y="165" font-size="19">Threshold</text>
+<rect x="142" y="141" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="224.0" y="164.3" font-size="18" text-anchor="middle">63.95</text>
+<use href="#i-minus-sign" x="150" y="147.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="277" y="147.5" width="21" height="21" color="#929ba3"/>
+<rect x="26" y="186" width="501" height="39" fill="#424a54" rx="4"/>
+<text x="276.5" y="212.15" font-size="19" text-anchor="middle">Auto Threshold</text>
+<text x="32" y="264" font-size="19">ROI Shape</text>
+<rect x="142" y="238" width="127" height="38" fill="#424a54" rx="3"/>
+<text x="153" y="263.3" font-size="18">Circle</text>
+<use href="#i-dropdown" x="238" y="245.0" width="24" height="24" color="#91989e"/>
+<text x="32" y="308" font-size="19">ROI Radius</text>
+<rect x="142" y="282" width="149" height="34" fill="#424a54" rx="3"/>
+<text x="216.5" y="305.3" font-size="18" text-anchor="middle">7</text>
+<use href="#i-minus-sign" x="150" y="288.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="262" y="288.5" width="21" height="21" color="#929ba3"/>
+<text x="32" y="396" font-size="19">Fit</text>
+<rect x="142" y="370" width="169" height="38" fill="#424a54" rx="3"/>
+<text x="153" y="395.3" font-size="18">Nothing</text>
+<use href="#i-dropdown" x="280" y="377.0" width="24" height="24" color="#91989e"/>
+<text x="32" y="350" font-size="19">Watershed</text>
+<rect x="142" y="330" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="145" y="333" width="20" height="20" color="#fff"/>
+<rect x="21" y="420" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="24" y="423" width="20" height="20" color="#fff"/>
+<text x="58" y="439.76" font-size="20">Beads Extraction</text>
+<rect x="21" y="508" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="24" y="511" width="20" height="20" color="#fff"/>
+<text x="58" y="527.76" font-size="20">Tracking</text>
+<rect x="21" y="596" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="24" y="599" width="20" height="20" color="#fff"/>
+<text x="58" y="615.76" font-size="20">Blinking Reconnection</text>
+<rect x="21" y="767" width="26" height="26" fill="#4560c4" rx="5"/>
+<use href="#i-checkmark" x="24" y="770" width="20" height="20" color="#fff"/>
+<text x="58" y="786.76" font-size="20">Track Analysis</text>
+<text x="34" y="481" font-size="19">Max Distance</text>
+<rect x="165" y="456" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="247.0" y="479.3" font-size="18" text-anchor="middle">10.50</text>
+<use href="#i-minus-sign" x="173" y="462.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="300" y="462.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="569" font-size="19">Max Distance</text>
+<rect x="165" y="544" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="247.0" y="567.3" font-size="18" text-anchor="middle">1.00</text>
+<use href="#i-minus-sign" x="173" y="550.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="300" y="550.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="658" font-size="19">Mode</text>
+<rect x="229" y="633" width="162" height="39" fill="#424a54" rx="3"/>
+<text x="240" y="658.8" font-size="18">Immobile</text>
+<use href="#i-dropdown" x="360" y="640.5" width="24" height="24" color="#91989e"/>
+<text x="34" y="704" font-size="19">Max Duration (plane)</text>
+<rect x="229" y="679" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="311.0" y="702.3" font-size="18" text-anchor="middle">1</text>
+<use href="#i-minus-sign" x="237" y="685.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="364" y="685.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="747" font-size="19">Max Distance</text>
+<rect x="229" y="722" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="311.0" y="745.3" font-size="18" text-anchor="middle">1.00</text>
+<use href="#i-minus-sign" x="237" y="728.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="364" y="728.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="829" font-size="19">Fit Length</text>
+<rect x="229" y="804" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="311.0" y="827.3" font-size="18" text-anchor="middle">4</text>
+<use href="#i-minus-sign" x="237" y="810.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="364" y="810.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="872" font-size="19">Last to Exclude</text>
+<rect x="229" y="847" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="311.0" y="870.3" font-size="18" text-anchor="middle">0</text>
+<use href="#i-minus-sign" x="237" y="853.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="364" y="853.5" width="21" height="21" color="#929ba3"/>
+<text x="34" y="918" font-size="19">3D</text>
+<rect x="229" y="899" width="26" height="26" fill="#424a54" rx="5"/>
+</g>
+</svg>

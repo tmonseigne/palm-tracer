@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="900" viewBox="0 0 540.000000 900" role="img" aria-labelledby="titre">
+<title id="titre">Napari_Widget</title>
+<metadata>BSD 3-Clause License
+
+Copyright (c) 2018, Napari
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</metadata>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+<symbol id="i-visibility_off" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+<rect xmlns="http://www.w3.org/2000/svg" x="1.1" y="44.6" transform="matrix(0.8188 -0.5741 0.5741 0.8188 -19.1291 37.698)" width="98.1" height="9" />
+</symbol>
+<symbol id="i-pop_out" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M82.1,89.6H34.5c-5.2,0-9.3-3.9-9.3-8.9v-7.3h11.2v5.5h43.9V37.2h-5.6V26.5h7.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C91.4,85.7,87.3,89.6,82.1,89.6z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M65.3,73.5H17.9c-5.2,0-9.3-3.9-9.3-8.9V19.3c0-5,4.1-8.9,9.3-8.9h47.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C74.7,69.6,70.6,73.5,65.3,73.5z M19.8,62.8h43.7V21.1H19.8V62.8z" />
+</symbol>
+<symbol id="i-dropdown" viewBox="0 0 100 100" fill="currentColor"><path d="M12 32h76L50 76Z"/></symbol>
+<symbol id="i-minus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+<symbol id="i-plus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60M50 20v60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="900" fill="#23242b"/>
+<use href="#i-os-close" x="7" y="8" width="18" height="18"/>
+<use href="#i-visibility_off" x="37" y="8" width="18" height="18"/>
+<use href="#i-pop_out" x="67" y="8" width="18" height="18"/>
+<path d="M92 18L408 18" fill="none" stroke="#2e333e" stroke-width="1"/>
+<text x="527" y="23" font-size="19" text-anchor="end">PALMTracer</text>
+<rect x="15.0" y="53" width="250.5" height="39" fill="#424a54" rx="4"/>
+<text x="140.25" y="78.8" font-size="18" text-anchor="middle">Load Setting</text>
+<rect x="274.5" y="53" width="250.5" height="39" fill="#424a54" rx="4"/>
+<text x="399.75" y="78.8" font-size="18" text-anchor="middle">Reset Setting</text>
+<g transform="translate(4 107) scale(1)">
+<text x="14" y="24" font-size="21" font-weight="600">Batch</text>
+<text x="20" y="71" font-size="19">Files</text>
+<rect x="94.0" y="45" width="140.33" height="39" fill="#424a54" rx="4"/>
+<text x="164.16500000000002" y="70.8" font-size="18" text-anchor="middle">Add</text>
+<rect x="242.33" y="45" width="140.33" height="39" fill="#424a54" rx="4"/>
+<text x="312.495" y="70.8" font-size="18" text-anchor="middle">Remove</text>
+<rect x="390.67" y="45" width="140.33" height="39" fill="#424a54" rx="4"/>
+<text x="460.83500000000004" y="70.8" font-size="18" text-anchor="middle">Clear</text>
+<rect x="94" y="92" width="437" height="39" fill="#424a54" rx="3"/>
+<text x="105" y="117.8" font-size="18">stack.tif</text>
+<use href="#i-dropdown" x="500" y="99.5" width="24" height="24" color="#91989e"/>
+<text x="20" y="175" font-size="19">Mode</text>
+<rect x="87" y="147" width="234" height="39" fill="#424a54" rx="3"/>
+<text x="98" y="172.8" font-size="18">Only one</text>
+<use href="#i-dropdown" x="290" y="154.5" width="24" height="24" color="#91989e"/>
+</g>
+<g transform="translate(4 310) scale(1)">
+<text x="14" y="24" font-size="21" font-weight="600">Calibration</text>
+<text x="20" y="60" font-size="19">Pixel Size (nm)</text>
+<rect x="246" y="36" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="59.3" font-size="18" text-anchor="middle">160</text>
+<use href="#i-minus-sign" x="254" y="42.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="42.5" width="21" height="21" color="#929ba3"/>
+<text x="20" y="103" font-size="19">Time Step (s/plane)</text>
+<rect x="246" y="79" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="102.3" font-size="18" text-anchor="middle">0.050</text>
+<use href="#i-minus-sign" x="254" y="85.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="85.5" width="21" height="21" color="#929ba3"/>
+<text x="20" y="146" font-size="19">Intensity (photon/ADU)</text>
+<rect x="246" y="122" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="145.3" font-size="18" text-anchor="middle">0.0120</text>
+<use href="#i-minus-sign" x="254" y="128.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="128.5" width="21" height="21" color="#929ba3"/>
+</g>
+<g transform="translate(0 496) scale(1)">
+<rect x="1" y="43" width="538" height="279" fill="#23242b" stroke="#2e333e" stroke-width="1.5"/>
+<rect x="1" y="9" width="105" height="34" fill="#4560c4" rx="4"/>
+<text x="53.5" y="32.475" font-size="18.5" text-anchor="middle" fill="#fff">Processing</text>
+<rect x="108" y="9" width="119" height="34" fill="#424a54" rx="4"/>
+<text x="167.5" y="32.475" font-size="18.5" text-anchor="middle">Visualization</text>
+<rect x="229" y="9" width="84" height="34" fill="#424a54" rx="4"/>
+<text x="271.0" y="32.475" font-size="18.5" text-anchor="middle">Filtering</text>
+<rect x="315" y="9" width="50" height="34" fill="#424a54" rx="4"/>
+<text x="340.0" y="32.475" font-size="18.5" text-anchor="middle">Info</text>
+<rect x="21" y="62" width="26" height="26" fill="#424a54" rx="5"/>
+<text x="58" y="81.76" font-size="20">Localization</text>
+<rect x="21" y="115" width="26" height="26" fill="#424a54" rx="5"/>
+<text x="58" y="134.76" font-size="20">Beads Extraction</text>
+<rect x="21" y="168" width="26" height="26" fill="#424a54" rx="5"/>
+<text x="58" y="187.76" font-size="20">Tracking</text>
+<rect x="21" y="221" width="26" height="26" fill="#424a54" rx="5"/>
+<text x="58" y="240.76" font-size="20">Blinking Reconnection</text>
+<rect x="21" y="274" width="26" height="26" fill="#424a54" rx="5"/>
+<text x="58" y="293.76" font-size="20">Track Analysis</text>
+</g>
+<rect x="15.0" y="845" width="250.5" height="39" fill="#424a54" rx="4"/>
+<text x="140.25" y="870.8" font-size="18" text-anchor="middle">Start Processing</text>
+<rect x="274.5" y="845" width="250.5" height="39" fill="#424a54" rx="4"/>
+<text x="399.75" y="870.8" font-size="18" text-anchor="middle">Load Last Result</text>
+</g>
+</svg>

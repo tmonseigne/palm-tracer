@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540.000000" height="170" viewBox="0 0 540.000000 170" role="img" aria-labelledby="titre">
+<title id="titre">Calibration</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-minus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+<symbol id="i-plus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60M50 20v60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="540" height="170" fill="#23242b"/>
+<text x="14" y="24" font-size="21" font-weight="600">Calibration</text>
+<text x="20" y="60" font-size="19">Pixel Size (nm)</text>
+<rect x="246" y="36" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="59.3" font-size="18" text-anchor="middle">160</text>
+<use href="#i-minus-sign" x="254" y="42.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="42.5" width="21" height="21" color="#929ba3"/>
+<text x="20" y="103" font-size="19">Time Step (s/plane)</text>
+<rect x="246" y="79" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="102.3" font-size="18" text-anchor="middle">0.050</text>
+<use href="#i-minus-sign" x="254" y="85.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="85.5" width="21" height="21" color="#929ba3"/>
+<text x="20" y="146" font-size="19">Intensity (photon/ADU)</text>
+<rect x="246" y="122" width="164" height="34" fill="#424a54" rx="3"/>
+<text x="328.0" y="145.3" font-size="18" text-anchor="middle">0.0120</text>
+<use href="#i-minus-sign" x="254" y="128.5" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="381" y="128.5" width="21" height="21" color="#929ba3"/>
+</g>
+</svg>
