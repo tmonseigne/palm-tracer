@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="519.000000" height="336" viewBox="0 0 519.000000 336" role="img" aria-labelledby="titre">
+<title id="titre">Graph Viewer — Display</title>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-checkmark" viewBox="0 0 100 100" fill="currentColor"><path d="m18 51 20 20 43-43" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+<g transform="scale(1.000000000000)" font-family="Segoe UI, sans-serif" fill="#1f2329" color="#c9cdd2">
+<rect x="0" y="0" width="519" height="336" fill="#f3f3f3"/>
+<rect x="10" y="10" width="499" height="316" fill="none" rx="7" stroke="#686868" stroke-width="1.5"/>
+<rect x="20" y="0" width="81.04" height="21" fill="#f3f3f3"/>
+<text x="24" y="17" font-size="18">Display</text>
+<rect x="24" y="36.0" width="24" height="24" fill="#994800" rx="5"/>
+<use href="#i-checkmark" x="27" y="39.0" width="18" height="18" color="#fff"/>
+<text x="124" y="55.0" font-size="18">Apply Limits</text>
+<rect x="279" y="36.0" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="316" y="55.0" font-size="18">Show σ</text>
+<rect x="24" y="79.5" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="124" y="98.5" font-size="18">Show Gaussian</text>
+<rect x="279" y="79.5" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="316" y="98.5" font-size="18">Show Gaussian Mixture</text>
+<rect x="24" y="123.0" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="124" y="142.0" font-size="18">Show KDE</text>
+<rect x="279" y="123.0" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="316" y="142.0" font-size="18">Show Poisson</text>
+<rect x="24" y="166.5" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="124" y="185.5" font-size="18">Show Exponential</text>
+<rect x="279" y="166.5" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="316" y="185.5" font-size="18">Cumulative Histogram</text>
+<rect x="24" y="210.0" width="24" height="24" fill="#f0f0f0" rx="5" stroke="#858585" stroke-width="1.5"/>
+<text x="124" y="229.0" font-size="18">Log Scale</text>
+<rect x="279" y="210.0" width="24" height="24" fill="#994800" rx="5"/>
+<use href="#i-checkmark" x="282" y="213.0" width="18" height="18" color="#fff"/>
+<text x="316" y="229.0" font-size="18">Count</text>
+<rect x="18" y="248" width="99" height="39" fill="#fff"/>
+<text x="67.5" y="273.8" font-size="18" text-anchor="middle">200</text>
+<text x="124" y="274" font-size="18">Bins</text>
+</g>
+</svg>

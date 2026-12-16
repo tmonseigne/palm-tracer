@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.000000" height="245.67567567567568" viewBox="0 0 300.000000 245.67567567567568" role="img" aria-labelledby="titre">
+<title id="titre">3D Viewer</title>
+<metadata>BSD 3-Clause License
+
+Copyright (c) 2018, Napari
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</metadata>
+<defs>
+<linearGradient id="os-title"><stop stop-color="#f8f0e2"/><stop offset="1" stop-color="#eef0f6"/></linearGradient>
+<symbol id="i-os-close" viewBox="0 0 100 100" fill="currentColor"><path d="m20 20 60 60m0-60L20 80" fill="none" stroke="currentColor" stroke-width="6"/></symbol>
+<symbol id="i-visibility_off" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M50.5,77.3C26.7,77.3,8.1,52.1,7.3,51L6,49.2l1.3-1.8C8.1,46.3,26.7,21,50.5,21s42.4,25.3,43.2,26.3l1.3,1.8L93.7,51  C92.9,52.1,74.3,77.3,50.5,77.3z M13.8,49.2c4.6,5.6,19.5,21.9,36.7,21.9s32.1-16.4,36.7-21.9c-4.6-5.6-19.5-21.9-36.7-21.9  C33.3,27.2,18.4,43.6,13.8,49.2z" />
+<circle xmlns="http://www.w3.org/2000/svg" cx="50.5" cy="49.2" r="17.3" />
+<rect xmlns="http://www.w3.org/2000/svg" x="1.1" y="44.6" transform="matrix(0.8188 -0.5741 0.5741 0.8188 -19.1291 37.698)" width="98.1" height="9" />
+</symbol>
+<symbol id="i-pop_out" viewBox="0 0 100 100" fill="currentColor"><path xmlns="http://www.w3.org/2000/svg" d="M82.1,89.6H34.5c-5.2,0-9.3-3.9-9.3-8.9v-7.3h11.2v5.5h43.9V37.2h-5.6V26.5h7.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C91.4,85.7,87.3,89.6,82.1,89.6z" />
+<path xmlns="http://www.w3.org/2000/svg" d="M65.3,73.5H17.9c-5.2,0-9.3-3.9-9.3-8.9V19.3c0-5,4.1-8.9,9.3-8.9h47.5c5.2,0,9.3,3.9,9.3,8.9v45.3  C74.7,69.6,70.6,73.5,65.3,73.5z M19.8,62.8h43.7V21.1H19.8V62.8z" />
+</symbol>
+<symbol id="i-minus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+<symbol id="i-plus-sign" viewBox="0 0 100 100" fill="currentColor"><path d="M20 50h60M50 20v60" fill="none" stroke="currentColor" stroke-width="11"/></symbol>
+</defs>
+<g transform="scale(0.810810810811)" font-family="Segoe UI, sans-serif" fill="#f0f1f2" color="#c9cdd2">
+<rect x="0" y="0" width="370" height="303" fill="#23242b"/>
+<use href="#i-os-close" x="8" y="11" width="16" height="16"/>
+<use href="#i-visibility_off" x="34" y="11" width="17" height="17"/>
+<use href="#i-pop_out" x="61" y="11" width="17" height="17"/>
+<path d="M86 20L233 20" fill="none" stroke="#424a54" stroke-width="1"/>
+<text x="352" y="26" font-size="19" text-anchor="end">3D Viewer</text>
+<rect x="13" y="44" width="344" height="39" fill="#424a54" rx="4"/>
+<text x="185.0" y="70.5" font-size="20" text-anchor="middle">Load CSV</text>
+<text x="34" y="116" font-size="20">Point Size</text>
+<rect x="192" y="92" width="165" height="33" fill="#424a54" rx="3"/>
+<text x="274.5" y="114.8" font-size="18" text-anchor="middle">1.0</text>
+<use href="#i-minus-sign" x="200" y="98.0" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="328" y="98.0" width="21" height="21" color="#929ba3"/>
+<text x="34" y="158" font-size="20">Pixel Size (nm)</text>
+<rect x="192" y="134" width="165" height="33" fill="#424a54" rx="3"/>
+<text x="274.5" y="156.8" font-size="18" text-anchor="middle">160</text>
+<use href="#i-minus-sign" x="200" y="140.0" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="328" y="140.0" width="21" height="21" color="#929ba3"/>
+<text x="34" y="200" font-size="20">XY Scale</text>
+<rect x="192" y="176" width="165" height="33" fill="#424a54" rx="3"/>
+<text x="274.5" y="198.8" font-size="18" text-anchor="middle">1.0</text>
+<use href="#i-minus-sign" x="200" y="182.0" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="328" y="182.0" width="21" height="21" color="#929ba3"/>
+<text x="34" y="242" font-size="20">Z Scale</text>
+<rect x="192" y="218" width="165" height="33" fill="#424a54" rx="3"/>
+<text x="274.5" y="240.8" font-size="18" text-anchor="middle">1.0</text>
+<use href="#i-minus-sign" x="200" y="224.0" width="21" height="21" color="#929ba3"/>
+<use href="#i-plus-sign" x="328" y="224.0" width="21" height="21" color="#929ba3"/>
+<text x="34" y="282" font-size="20">Remove Outliers</text>
+<rect x="193" y="261" width="26" height="26" fill="#424a54" rx="5"/>
+</g>
+</svg>

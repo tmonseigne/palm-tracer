@@ -1,0 +1,136 @@
+# Traductions anglaises de PALM Tracer.
+# Distribué sous la même licence que PALM Tracer (AGPL-3.0-only).
+msgid ""
+msgstr ""
+"Project-Id-Version: PALM Tracer\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-23 09:40+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: English\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../user/viewer_3d.rst:2
+msgid "Visionneuse 3D"
+msgstr "3D Viewer"
+
+#: ../../user/viewer_3d.rst:6
+msgid "La visionneuse affiche en trois dimensions des localisations déjà calculées."
+msgstr "The viewer displays previously computed localizations in three dimensions."
+
+#: ../../user/viewer_3d.rst:9
+msgid "Lancement"
+msgstr "Launch"
+
+#: ../../user/viewer_3d.rst:11
+msgid "Dans l':ref:`onglet Visualization <manual_visualization>` de PALM Tracer, cliquez sur :guilabel:`3D Viewer`. Vous pouvez aussi ouvrir la visionneuse depuis :menuselection:`Plugins --> PALM Tracer --> 3D Viewer`."
+msgstr "In PALM Tracer's :ref:`Visualization tab <manual_visualization>`, click :guilabel:`3D Viewer`. You can also open the viewer from :menuselection:`Plugins --> PALM Tracer --> 3D Viewer`."
+
+#: ../../user/viewer_3d.rst:14
+msgid "Lancement de la visionneuse."
+msgstr ""
+
+#: ../../user/viewer_3d.rst:20
+msgid "Bouton de lancement de la visionneuse"
+msgstr ""
+
+#: ../../user/viewer_3d.rst:23
+msgid "Organisation de l'interface"
+msgstr "Interface organization"
+
+#: ../../user/viewer_3d.rst:25 ../../user/viewer_3d.rst:32
+msgid "Vue d'ensemble de Napari avec le widget Viewer 3D"
+msgstr "Overview of Napari with the 3D Viewer widget"
+
+#: ../../user/viewer_3d.rst:35
+msgid "Volet des calques"
+msgstr "Layers panel"
+
+#: ../../user/viewer_3d.rst:37
+msgid "Contrôles du calque Points 3D dans Napari."
+msgstr "Controls for the Points 3D layer in Napari."
+
+#: ../../user/viewer_3d.rst:44
+msgid "Calque Points 3D"
+msgstr "Points 3D layer"
+
+#: ../../user/viewer_3d.rst:46
+msgid "À gauche, le calque :guilabel:`Points 3D` permet de modifier l'opacité, le symbole et la couleur des points."
+msgstr "On the left, the :guilabel:`Points 3D` layer controls let you change the opacity, symbol and color of the points."
+
+#: ../../user/viewer_3d.rst:49
+msgid "Volet de visualisation"
+msgstr "Visualization panel"
+
+#: ../../user/viewer_3d.rst:51
+msgid "Volet de visualisation de Napari."
+msgstr "Napari visualization panel."
+
+#: ../../user/viewer_3d.rst:58
+msgid "Volet de visualisation de Napari"
+msgstr "Napari visualization panel"
+
+#: ../../user/viewer_3d.rst:60
+msgid "Dans la vue centrale, utilisez la molette pour zoomer et maintenez le clic gauche en déplaçant la souris pour faire pivoter le nuage de points."
+msgstr "In the central view, scroll to zoom and drag with the left mouse button to rotate the point cloud."
+
+#: ../../user/viewer_3d.rst:63
+msgid "Ouverture des fichiers"
+msgstr "File opening"
+
+#: ../../user/viewer_3d.rst:65
+msgid "Dans le panneau à droite, cliquez sur :guilabel:`Load CSV` ou déposez un fichier de localisations CSV dans la fenêtre. Le fichier doit contenir les colonnes ``X`` et ``Y`` en pixels, ``Z`` en nanomètres et ``Integrated Intensity``."
+msgstr "In the panel on the right, click :guilabel:`Load CSV` or drop a localization CSV into the window. The file must contain the columns ``X`` and ``Y`` in pixels, ``Z`` in nanometers, and ``Integrated Intensity``."
+
+#: ../../user/viewer_3d.rst:70 ../../user/viewer_3d.rst:79
+msgid "Options de visualisation"
+msgstr "Visualization options"
+
+#: ../../user/viewer_3d.rst:72
+msgid "Options de visualisation."
+msgstr "Visualization options."
+
+#: ../../user/viewer_3d.rst:81
+msgid ":guilabel:`Point Size` règle le diamètre des points en nanomètres dans la vue."
+msgstr ":guilabel:`Point Size` sets the point diameter in nanometers in the view."
+
+#: ../../user/viewer_3d.rst:82
+msgid "Renseignez :guilabel:`Pixel Size (nm)` avec la taille d'un pixel de l'acquisition. La visionneuse s'en sert pour convertir X et Y en nanomètres."
+msgstr "Set :guilabel:`Pixel Size (nm)` to the acquisition pixel size. The viewer uses it to convert X and Y to nanometers."
+
+#: ../../user/viewer_3d.rst:83
+msgid ":guilabel:`XY Scale` et :guilabel:`Z Scale` multiplient les coordonnées à l'affichage. Laissez les deux facteurs à 1 pour conserver l'échelle physique."
+msgstr ":guilabel:`XY Scale` and :guilabel:`Z Scale` multiply the displayed coordinates. Leave both factors at 1 to preserve the physical scale."
+
+#: ../../user/viewer_3d.rst:84
+msgid ":guilabel:`Remove Outliers` affiche uniquement les points dont l'intensité intégrée est strictement positive. Vous pouvez décocher l'option pour réafficher tous les points."
+msgstr ":guilabel:`Remove Outliers` displays only points with a strictly positive integrated intensity. Clear the checkbox to show all points again."
+
+#: ../../user/viewer_3d.rst:86
+msgid "Nuage de points après filtrage par intensité intégrée."
+msgstr "Point cloud after filtering by integrated intensity."
+
+#: ../../user/viewer_3d.rst:93
+msgid "Affichage après filtrage par intensité intégrée"
+msgstr "View after filtering by integrated intensity"
+
+#: ../../user/viewer_3d.rst:96
+msgid "Messages de l'application"
+msgstr "Application messages"
+
+#: ../../user/viewer_3d.rst:98
+msgid "Si le CSV ne contient pas les quatre colonnes attendues, Napari affiche cet avertissement."
+msgstr "Napari shows this warning if the CSV is missing any of the four required columns."
+
+#: ../../user/viewer_3d.rst:100
+msgid "Avertissement de Napari lorsque le CSV ne contient pas les colonnes attendues."
+msgstr "Napari warning when the CSV is missing required columns."
+
+#: ../../user/viewer_3d.rst:107
+msgid "Notification Napari"
+msgstr "Napari notification"
